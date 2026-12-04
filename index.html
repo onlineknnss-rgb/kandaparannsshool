@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#C82909">
+    <title>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় | স্থাপিতঃ ১৯৪১</title>
+
+    <!-- Google Fonts: Hind Siliguri & Noto Serif Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Color Palette Variables & Styling -->
+    <style>
+        :root {
+            --color-50: #FEEBE7;
+            --color-100: #FCC6BB;
+            --color-200: #FAA18F;
+            --color-300: #F87C63;
+            --color-400: #F54927;
+            --color-500: #F4320B;
+            --color-600: #C82909;
+            --color-700: #9C2007;
+            --color-800: #701705;
+            --color-900: #440E03;
+            --color-950: #180501;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #ffffff;
+            color: var(--color-950);
+        }
+
+        .font-serif-bn {
+            font-family: 'Noto Serif Bengali', serif;
+        }
+
+        /* Hero Deep Gradient & Geometric Pattern */
+        .hero-bg {
+            background: linear-gradient(135deg, var(--color-950) 0%, var(--color-900) 50%, var(--color-700) 100%);
+            position: relative;
+        }
+
+        .hero-pattern {
+            background-image: radial-gradient(rgba(250, 161, 143, 0.14) 1.5px, transparent 1.5px),
+                              radial-gradient(rgba(244, 50, 11, 0.12) 1.5px, transparent 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* Marquee Ticker Animation */
+        @keyframes marqueeScroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .animate-marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marqueeScroll 32s linear infinite;
+        }
+
+        .marquee-wrapper:hover .animate-marquee {
+            animation-play-state: paused;
+        }
+
+        /* Floating Emblem Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-50);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-400);
+            border-radius: 9999px;
+        }
+
+        /* ---------- Responsive / device optimisation ---------- */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        img { max-width: 100%; }
+        section[id] { scroll-margin-top: 4.5rem; }
+        .nav-link { padding: 0.5rem 0.5rem; font-size: 13px; }
+        @media (min-width: 1536px) { .nav-link { padding: 0.5rem 0.65rem; font-size: 14px; } }
+        #desktop-nav { flex-wrap: wrap; row-gap: 4px; }
+        @media (min-width: 1536px) { #desktop-nav { flex-wrap: nowrap; } }
+        @media (max-width: 639px) {
+            input, select, textarea { font-size: 16px !important; }   /* stops iPhone auto-zoom */
+        }
+        @media (hover: none) { .hover\:scale-105:hover { transform: none; } }
+        @media (prefers-reduced-motion: reduce) {
+            .animate-float { animation: none !important; }
+            html { scroll-behavior: auto !important; }
+        }
+        @media (max-width: 380px) { header h1 { font-size: 0.9rem !important; } header p { font-size: 10px !important; } }
+        @media print { header { display: none !important; } }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: 'var(--color-50)',
+                            100: 'var(--color-100)',
+                            200: 'var(--color-200)',
+                            300: 'var(--color-300)',
+                            400: 'var(--color-400)',
+                            500: 'var(--color-500)',
+                            600: 'var(--color-600)',
+                            700: 'var(--color-700)',
+                            800: 'var(--color-800)',
+                            900: 'var(--color-900)',
+                            950: 'var(--color-950)',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="icon" id="site-favicon" href="">
+</head>
+<body class="antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+    <!-- =====================================================================
+         1. STICKY HEADER & NAVIGATION BAR
+    ====================================================================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b border-brand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap justify-between items-center gap-x-4 py-2.5 sm:py-3 min-w-0">
+
+                <!-- School Emblem Logo & Title -->
+                <a href="#home" class="flex items-center gap-2.5 sm:gap-3 group focus:outline-none min-w-0 flex-1 xl:flex-none">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 group-hover:scale-105 transition-transform duration-300 flex-shrink-0">
+                        <img data-school-logo="true"
+                             alt="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় লোগো"
+                             class="w-full h-full object-contain">
+                    </div>
+                    <div>
+                        <h1 class="font-serif-bn text-base sm:text-xl lg:text-2xl font-bold text-brand-900 leading-tight group-hover:text-brand-600 transition">
+                            কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়
+                        </h1>
+                        <p class="text-xs sm:text-sm font-medium text-brand-700 flex items-center gap-1.5">
+                            <span class="inline-block w-2 h-2 rounded-full bg-brand-500"></span>
+                            স্থাপিতঃ ১৯৪১ • কান্দাপাড়া, বাগেরহাট
+                        </p>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation Menu -->
+                <nav id="desktop-nav" aria-label="প্রধান মেনু" class="hidden xl:flex items-center justify-center gap-1 flex-wrap xl:w-full 2xl:w-auto xl:order-last 2xl:order-none xl:pt-2 xl:mt-2 xl:border-t xl:border-brand-100 2xl:pt-0 2xl:mt-0 2xl:border-0"></nav>
+
+                <!-- Mobile / Tablet Controls -->
+                <div class="flex items-center gap-2 xl:hidden">
+                    <a id="mobile-header-admission-link" href="https://adknnss.netlify.app" target="_blank" rel="noopener noreferrer" class="bg-brand-500 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg shadow">
+                        ভর্তি আবেদন
+                    </a>
+                    <button type="button" id="mobile-menu-btn" aria-label="মেনু" class="p-2.5 rounded-xl text-brand-900 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        <svg id="menu-icon-bars" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <svg id="menu-icon-close" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Navigation -->
+        <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-brand-200 px-4 pt-2 pb-5 shadow-xl">
+            <div id="mobile-nav" class="flex flex-col space-y-1.5"></div>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         2. HERO SECTION
+    ====================================================================== -->
+    <section id="home" class="hero-bg text-white overflow-hidden">
+        <div class="hero-pattern py-12 sm:py-16 lg:py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+
+                    <!-- Left Hero Content -->
+                    <div class="lg:col-span-7 text-center lg:text-left space-y-5">
+                        <div class="inline-flex items-center gap-2 bg-brand-900/80 border border-brand-400/50 rounded-full px-4 py-1.5 text-xs sm:text-sm font-semibold text-brand-100 shadow">
+                            
+                            <span id="hero-badge-text">ঐতিহ্য ও গৌরবের ৮৫ বছর • স্থাপিতঃ ১৯৪১ ইং</span>
+                        </div>
+
+                        <h2 id="hero-headline" class="font-serif-bn text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                            <span class="block text-white">কান্দাপাড়া নূরুন্নেছা</span>
+                            <span class="block text-brand-300 mt-1">মাধ্যমিক বিদ্যালয়</span>
+                        </h2>
+
+                        <p id="hero-subheadline" class="text-base sm:text-lg text-brand-100 max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            “শিক্ষাই আলো, চরিত্রই শক্তি” — ১৯৪১ সাল থেকে বাগেরহাটের কান্দাপাড়া জনপদে মানসম্মত শিক্ষা, নৈতিক মূল্যবোধ এবং বিজ্ঞানমনস্ক আলোকিত প্রজন্ম গড়ার প্রত্যয়ে নিবেদিত একটি ঐতিহ্যবাহী বিদ্যাপীঠ।
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a id="hero-admission-link" href="https://adknnss.netlify.app" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-base shadow-lg shadow-brand-950/50 border border-brand-400 transition transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5">
+                                
+                                অনলাইন ভর্তি আবেদন
+                            </a>
+                            <a href="#notices" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-brand-900/70 hover:bg-brand-800 border border-brand-300/60 text-brand-50 font-bold text-base transition flex items-center justify-center gap-2.5">
+                                
+                                সাম্প্রতিক নোটিশ
+                            </a>
+                        </div>
+
+                        <!-- 4 Key Highlights (Dynamic) -->
+                        <div id="hero-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-6 border-t border-brand-700/70">
+                            <!-- Rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Right Hero School Crest Card -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative w-72 sm:w-80 lg:w-92 animate-float">
+                            <div class="absolute inset-0 rounded-full bg-brand-500/25 blur-2xl"></div>
+                            <div class="relative bg-brand-950/75 backdrop-blur-md border-2 border-brand-400/50 rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+                                <div class="w-44 h-44 sm:w-52 sm:h-52 mx-auto">
+                                    <img data-school-logo="true"
+                                         alt="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় মনোগ্রাম"
+                                         class="w-full h-full object-contain">
+                                </div>
+                                <div class="mt-5 space-y-1.5">
+                                    <span class="inline-block px-3.5 py-1 rounded-full bg-brand-500 text-white text-xs font-bold tracking-wide shadow">
+                                        স্থাপিতঃ ১৯৪১
+                                    </span>
+                                    <h3 class="font-serif-bn text-lg sm:text-xl font-bold text-white pt-1">
+                                        কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়
+                                    </h3>
+                                    <p class="text-sm text-brand-200 font-medium">
+                                        কান্দাপাড়া, বাগেরহাট
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         3. SCROLLING NOTICE TICKER
+    ====================================================================== -->
+    <div class="bg-brand-800 text-white border-b border-brand-600 overflow-hidden shadow-sm">
+        <div class="max-w-7xl mx-auto flex items-center">
+            <div class="bg-brand-500 text-white font-bold px-3 sm:px-5 py-2.5 text-xs sm:text-sm flex items-center gap-2 z-10 shadow-md flex-shrink-0">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-100 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-white"></span>
+                </span>
+                জরুরি বিজ্ঞপ্তি:
+            </div>
+            <div class="marquee-wrapper relative flex-1 overflow-hidden py-2 px-3">
+                <div id="live-ticker-text" class="animate-marquee text-xs sm:text-sm font-medium text-brand-50">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         4. NOTICE BOARD SECTION
+    ====================================================================== -->
+    <section id="notices" class="py-14 sm:py-20 bg-brand-50/70 border-b border-brand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-brand-200">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-brand-100">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs mb-1.5">
+                            সাম্প্রতিক বিজ্ঞপ্তি ও ঘোষণা
+                        </span>
+                        <h2 class="font-serif-bn text-2xl sm:text-3xl font-bold text-brand-900">
+                            বিদ্যালয় <span class="text-brand-500">নোটিশ বোর্ড</span>
+                        </h2>
+                    </div>
+
+                    <!-- Search & Category Filter Tabs -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="relative">
+                            
+                            <input type="text" id="notice-search" oninput="applyNoticeFilters()" placeholder="নোটিশ খুঁজুন..." class="w-full sm:w-52 pl-3 pr-3 py-1.5 rounded-xl bg-brand-50/60 border border-brand-200 focus:border-brand-500 outline-none text-xs sm:text-sm">
+                        </div>
+                        <div class="flex flex-wrap gap-1.5" id="notice-filters">
+                            <button type="button" onclick="filterNotices('সকল', this)" class="notice-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-500 text-white shadow-sm transition cursor-pointer">সকল</button>
+                            <button type="button" onclick="filterNotices('পরীক্ষা', this)" class="notice-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">পরীক্ষা</button>
+                            <button type="button" onclick="filterNotices('ছুটি', this)" class="notice-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">ছুটি</button>
+                            <button type="button" onclick="filterNotices('ভর্তি', this)" class="notice-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">ভর্তি</button>
+                            <button type="button" onclick="filterNotices('সাধারণ', this)" class="notice-filter-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-50 text-brand-800 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">সাধারণ</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notices List -->
+                <div id="notices-list" class="divide-y divide-brand-100 mt-2">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         5. ABOUT, HISTORY & HEAD TEACHER'S MESSAGE
+    ====================================================================== -->
+    <section id="about" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
+                    প্রতিষ্ঠাকাল: ১৯৪১ ইং
+                </span>
+                <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">
+                    বিদ্যালয়ের <span class="text-brand-500">ইতিহাস ও প্রধান শিক্ষকের বাণী</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Left 7 Columns: Founding Story -->
+                <div class="lg:col-span-7 bg-brand-50 rounded-3xl p-6 sm:p-8 lg:p-10 border border-brand-200 space-y-4">
+                    <div class="inline-flex items-center gap-2 text-brand-700 font-bold text-sm">
+                        
+                        <span>গৌরবময় ঐতিহ্যের পথচলা (১৯৪১ – ২০২৬)</span>
+                    </div>
+                    <h3 id="about-title" class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">
+                        কান্দাপাড়া ও বাগেরহাট অঞ্চলের শিক্ষাবিস্তারে অগ্রণী প্রতিষ্ঠান
+                    </h3>
+                    <div id="about-paragraphs" class="space-y-3 text-sm sm:text-base text-brand-950/85 leading-relaxed">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-brand-200">
+                        <div class="bg-white rounded-2xl p-4 border border-brand-200">
+                            <h4 class="font-bold text-brand-800 text-sm mb-1 flex items-center gap-1.5">
+                                আমাদের লক্ষ্য
+                            </h4>
+                            <p id="about-mission" class="text-xs sm:text-sm text-brand-900/80 leading-relaxed"></p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-brand-200">
+                            <h4 class="font-bold text-brand-800 text-sm mb-1 flex items-center gap-1.5">
+                                আমাদের রূপকল্প
+                            </h4>
+                            <p id="about-vision" class="text-xs sm:text-sm text-brand-900/80 leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right 5 Columns: Head Teacher's Message -->
+                <div class="lg:col-span-5 bg-white rounded-3xl overflow-hidden shadow-lg border border-brand-200">
+                    <div class="bg-brand-900 px-6 py-4 text-white flex items-center justify-between border-b-2 border-brand-500">
+                        <h3 class="font-serif-bn font-bold text-lg text-brand-50">প্রধান শিক্ষকের বাণী</h3>
+                        
+                    </div>
+                    <div class="p-6 sm:p-7 space-y-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-20 h-20 rounded-2xl p-0.5 bg-gradient-to-tr from-brand-600 to-brand-300 flex-shrink-0 shadow">
+                                <img id="ht-photo" src="" alt="প্রধান শিক্ষক" class="w-full h-full object-cover rounded-xl bg-brand-900">
+                            </div>
+                            <div>
+                                <h4 id="ht-name" class="font-serif-bn font-bold text-brand-900 text-lg">প্রধান শিক্ষক</h4>
+                                <p id="ht-designation" class="text-xs sm:text-sm font-bold text-brand-600">প্রধান শিক্ষক</p>
+                                <p class="text-xs text-brand-800 mt-0.5">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</p>
+                            </div>
+                        </div>
+                        <div class="bg-brand-50 p-5 rounded-2xl border border-brand-200 relative">
+                            <p id="ht-message" class="text-sm sm:text-base text-brand-950/90 leading-relaxed italic">
+                                <!-- Rendered dynamically via JS -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         6. ACADEMIC INFORMATION SECTION (3 Dynamic Interactive Tabs)
+    ====================================================================== -->
+    <section id="academics" class="py-14 sm:py-20 bg-brand-50/70 border-t border-b border-brand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-white text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
+                    পাঠ্যক্রম ও একাডেমিক কাঠামো
+                </span>
+                <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">
+                    একাডেমিক <span class="text-brand-500">তথ্যাবলি</span>
+                </h2>
+            </div>
+
+            <!-- Interactive Tab Buttons -->
+            <div id="academic-tab-buttons" class="flex flex-wrap justify-center gap-2.5 sm:gap-3 mb-8">
+                <!-- Rendered via JS -->
+            </div>
+
+            <!-- Active Academic Tab Content Card -->
+            <div id="academic-tab-content" class="max-w-4xl mx-auto bg-white rounded-3xl p-6 sm:p-9 border border-brand-200 shadow-md">
+                <!-- Rendered via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         7. TEACHERS DIRECTORY SECTION (শিক্ষকমণ্ডলী)
+    ====================================================================== -->
+    <section id="teachers" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
+                    অভিজ্ঞ ও নিবেদিতপ্রাণ শিক্ষকবৃন্দ
+                </span>
+                <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">
+                    আমাদের সম্মানিত <span class="text-brand-500">শিক্ষকমণ্ডলী</span>
+                </h2>
+                <p class="text-sm sm:text-base text-brand-900/80 mt-2">
+                    কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়ের দক্ষ, অভিজ্ঞ ও নিবেদিতপ্রাণ শিক্ষকমণ্ডলীর পূর্ণাঙ্গ তালিকা ও যোগাযোগ তথ্য।
+                </p>
+            </div>
+
+            <!-- Search & Subject Filter Bar -->
+            <div class="bg-brand-50/90 border border-brand-200 rounded-3xl p-4 sm:p-6 mb-8 space-y-4">
+                <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+                    <div class="relative flex-1 max-w-md">
+                        
+                        <input type="text" id="teacher-search" oninput="applyTeacherFilters()" placeholder="শিক্ষকের নাম, বিষয় বা ঠিকানা দিয়ে খুঁজুন..." class="w-full pl-4 pr-4 py-2.5 rounded-xl bg-white border border-brand-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+
+                    <div class="text-xs sm:text-sm font-bold text-brand-800 bg-white px-4 py-2.5 rounded-xl border border-brand-200 text-center">
+                        মোট প্রদর্শিত শিক্ষক: <span id="teacher-count" class="text-brand-600 text-base">১২</span> জন
+                    </div>
+                </div>
+
+                <!-- Subject Filter Buttons -->
+                <div class="flex flex-wrap gap-2" id="teacher-subject-filters">
+                    <button type="button" onclick="filterTeachersBySubject('all', this)" class="teacher-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-500 text-white shadow-sm transition cursor-pointer">
+                        সকল শিক্ষক
+                    </button>
+                    <button type="button" onclick="filterTeachersBySubject('language', this)" class="teacher-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        বাংলা ও ইংরেজি
+                    </button>
+                    <button type="button" onclick="filterTeachersBySubject('stem', this)" class="teacher-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        গণিত, বিজ্ঞান ও আইসিটি
+                    </button>
+                    <button type="button" onclick="filterTeachersBySubject('social', this)" class="teacher-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        ইতিহাস ও সামাজিক বিজ্ঞান
+                    </button>
+                    <button type="button" onclick="filterTeachersBySubject('livelihood', this)" class="teacher-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        বাস ও জীবিকা / কৃষি / একাউন্টিং
+                    </button>
+                    <button type="button" onclick="filterTeachersBySubject('culture_religion', this)" class="teacher-filter-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        শিল্প-সংস্কৃতি ও ধর্ম শিক্ষা
+                    </button>
+                </div>
+            </div>
+
+            <!-- Dynamic Teachers Grid -->
+            <div id="teachers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         8. PHOTO GALLERY SECTION
+    ====================================================================== -->
+    <section id="gallery" class="py-14 sm:py-20 bg-brand-50/70 border-t border-b border-brand-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+                <div>
+                    <span class="inline-block px-3.5 py-1 rounded-full bg-white text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
+                        স্মৃতির অ্যালবাম
+                    </span>
+                    <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">
+                        ক্যাম্পাস <span class="text-brand-500">ফটো গ্যালারি</span>
+                    </h2>
+                </div>
+
+                <!-- Gallery Filter Buttons -->
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="filterGallery('all', this)" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-brand-500 text-white shadow-sm transition cursor-pointer">
+                        সকল ছবি
+                    </button>
+                    <button type="button" onclick="filterGallery('campus', this)" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        ক্যাম্পাস ও ল্যাব
+                    </button>
+                    <button type="button" onclick="filterGallery('events', this)" class="gal-filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-brand-900 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
+                        অনুষ্ঠান ও ক্রীড়া
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gallery Grid -->
+            <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Rendered via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         9. CONTACT SECTION & FOOTER
+    ====================================================================== -->
+    <section id="contact" class="py-14 sm:py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
+                    সরাসরি যোগাযোগ করুন
+                </span>
+                <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">
+                    বিদ্যালয়ের <span class="text-brand-500">যোগাযোগ ও ঠিকানা</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left: Contact Info Cards -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="bg-brand-50 rounded-2xl p-5 border border-brand-200 flex items-start gap-4">
+                        
+                        <div>
+                            <h4 class="font-bold text-brand-900 text-base">বিদ্যালয়ের ঠিকানা</h4>
+                            <p id="contact-sec-address" class="text-sm text-brand-900/80 mt-1">কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট।</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-brand-50 rounded-2xl p-5 border border-brand-200 flex items-start gap-4">
+                        
+                        <div>
+                            <h4 class="font-bold text-brand-900 text-base">ফোন ও মোবাইল</h4>
+                            <p class="text-sm text-brand-900/80 mt-1">
+                                অফিস ও যোগাযোগ: <a id="contact-sec-phone" href="tel:01309114778" class="font-bold text-brand-700 hover:text-brand-500 transition">01309114778</a>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-brand-50 rounded-2xl p-5 border border-brand-200 flex items-start gap-4">
+                        
+                        <div>
+                            <h4 class="font-bold text-brand-900 text-base">ইমেইল ও অফিস সময়</h4>
+                            <p class="text-sm text-brand-900/80 mt-1">
+                                ইমেইল: <a id="contact-sec-email" href="mailto:online.knnss@gmail.com" class="font-bold text-brand-700 hover:text-brand-500 transition">online.knnss@gmail.com</a><br>
+                                <span id="contact-sec-hours">রবিবার – বৃহস্পতিবার (সকাল ১০:০০ – বিকাল ৪:০০)</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Interactive Contact Message Form -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-brand-200">
+                    <h3 class="font-serif-bn text-xl font-bold text-brand-900 mb-4">আপনার মতামত বা জিজ্ঞাসা পাঠান</h3>
+                    <form id="contact-form" onsubmit="handleContactSubmit(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">আপনার নাম *</label>
+                                <input type="text" id="contact-name" required placeholder="পূর্ণ নাম লিখুন" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">মোবাইল নম্বর *</label>
+                                <input type="tel" id="contact-phone" required placeholder="০১XXXXXXXXX" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">বিষয় *</label>
+                            <input type="text" id="contact-subject" required placeholder="যেমন: ভর্তি তথ্য / প্রশংসাপত্র সংক্রান্ত" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">বিস্তারিত বার্তা *</label>
+                            <textarea id="contact-message" rows="3" required placeholder="আপনার বার্তাটি এখানে লিখুন..." class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition inline-flex items-center gap-2 cursor-pointer">
+                            বার্তা পাঠান
+                        </button>
+                    </form>
+
+                    <!-- Inline Confirmation Banner -->
+                    <div id="contact-feedback" class="hidden mt-4 p-4 rounded-2xl bg-brand-50 border border-brand-300 text-brand-900 text-sm flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            
+                            <span id="contact-feedback-text" class="font-semibold">আপনার বার্তাটি সফলভাবে বিদ্যালয় অফিসে পাঠানো হয়েছে।</span>
+                        </div>
+                        <button type="button" onclick="document.getElementById('contact-feedback').classList.add('hidden')" class="text-brand-700 hover:text-brand-950 font-bold text-xs cursor-pointer">বন্ধ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer in --color-950 -->
+    <footer class="bg-brand-950 text-brand-100 pt-14 pb-8 border-t-4 border-brand-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-brand-900">
+
+                <!-- Brand Column -->
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-16 h-16 flex-shrink-0">
+                            <img data-school-logo="true"
+                                 alt="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় লোগো"
+                                 class="w-full h-full object-contain rounded-full">
+                        </div>
+                        <div>
+                            <h3 class="font-serif-bn text-xl font-bold text-white">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</h3>
+                            <p class="text-xs text-brand-300 font-semibold">স্থাপিতঃ ১৯৪১ • কান্দাপাড়া, বাগেরহাট</p>
+                        </div>
+                    </div>
+                    <p class="text-sm text-brand-200/80 leading-relaxed">
+                        ১৯৪১ সাল থেকে বাগেরহাটের কান্দাপাড়া অঞ্চলে আধুনিক, বিজ্ঞানমনস্ক ও নৈতিক শিক্ষার আলো ছড়িয়ে আসছে এই ঐতিহ্যবাহী বিদ্যাপীঠ।
+                    </p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="lg:col-span-3 space-y-3">
+                    <h4 class="text-base font-bold text-white border-l-4 border-brand-500 pl-3">দ্রুত লিংক</h4>
+                    <ul class="space-y-2 text-sm text-brand-200">
+                        <li><a href="#home" class="hover:text-brand-400 transition">মূলপাতা</a></li>
+                        <li><a href="#notices" class="hover:text-brand-400 transition">নোটিশ বোর্ড</a></li>
+                        <li><a href="#about" class="hover:text-brand-400 transition">বিদ্যালয়ের পরিচিতি</a></li>
+                        <li><a href="#academics" class="hover:text-brand-400 transition">একাডেমিক তথ্য</a></li>
+                        <li><a id="footer-testimonial-link" href="https://knnss.netlify.app" target="_blank" rel="noopener noreferrer" class="hover:text-brand-400 transition inline-flex items-center gap-1.5">টেস্টিমোনিয়াল ডাউনলোড </a></li>
+                        <li><button type="button" onclick="handleAdmitCardClick()" class="hover:text-brand-400 transition cursor-pointer">প্রবেশপত্র ডাউনলোড</button></li>
+                        <li><a id="footer-admission-link" href="https://adknnss.netlify.app" target="_blank" rel="noopener noreferrer" class="hover:text-brand-400 transition inline-flex items-center gap-1.5">ভর্তি আবেদন </a></li>
+                    </ul>
+                </div>
+
+                <!-- Address & Contact Info -->
+                <div class="lg:col-span-4 space-y-3">
+                    <h4 class="text-base font-bold text-white border-l-4 border-brand-500 pl-3">যোগাযোগের ঠিকানা</h4>
+                    <ul class="space-y-2.5 text-sm text-brand-200">
+                        <li class="flex items-start gap-2.5">
+                            
+                            <span id="footer-address">কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            
+                            <a id="footer-phone" href="tel:01309114778" class="hover:text-brand-400 transition font-semibold">01309114778</a>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            
+                            <a id="footer-email" href="mailto:online.knnss@gmail.com" class="hover:text-brand-400 transition font-semibold">online.knnss@gmail.com</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-brand-300/75 gap-3 text-center">
+                <p id="footer-copyright">© ২০২৬ কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১), কান্দাপাড়া, বাগেরহাট। সর্বস্বত্ব সংরক্ষিত।</p>
+                <div class="flex items-center gap-4">
+                    <span id="footer-board">মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, যশোর</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MODAL 1: NOTICE DETAILS MODAL
+    ====================================================================== -->
+    <div id="notice-modal" class="fixed inset-0 z-50 hidden bg-brand-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border-2 border-brand-500">
+            <div class="bg-brand-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-brand-500">
+                <div class="flex items-center gap-2">
+                    
+                    <span class="font-bold text-sm sm:text-base">অফিসিয়াল নোটিশ</span>
+                </div>
+                <button type="button" onclick="closeNoticeModal()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-center justify-between text-xs">
+                    <span id="modal-notice-category" class="px-3 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold">ভর্তি</span>
+                    <span id="modal-notice-date" class="text-brand-800 font-medium">০৩ ডিসেম্বর, ২০২৬</span>
+                </div>
+                <h3 id="modal-notice-title" class="font-serif-bn text-xl font-bold text-brand-900 leading-snug">
+                    নোটিশ শিরোনাম
+                </h3>
+                <div id="modal-notice-body" class="text-sm sm:text-base text-brand-950/90 leading-relaxed bg-brand-50 p-4 rounded-2xl border border-brand-200 whitespace-pre-line">
+                    বিস্তারিত বিবরণ...
+                </div>
+                <div class="pt-2 flex justify-between items-center text-xs text-brand-800 border-t border-brand-100">
+                    <span>আদেশক্রমে: প্রধান শিক্ষক</span>
+                    <button type="button" onclick="closeNoticeModal()" class="px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold transition cursor-pointer">
+                        বন্ধ করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 2: GALLERY LIGHTBOX MODAL
+    ====================================================================== -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden bg-brand-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border-2 border-brand-400">
+            <div class="bg-brand-900 px-5 py-3.5 flex items-center justify-between text-white">
+                <h4 id="lightbox-title" class="font-bold text-sm sm:text-base text-brand-50">ছবির শিরোনাম</h4>
+                <button type="button" onclick="closeLightbox()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
+            </div>
+            <div class="bg-brand-950 flex items-center justify-center">
+                <img id="lightbox-img" src="" alt="Gallery Preview" class="max-h-[70vh] w-full object-contain">
+            </div>
+            <div class="p-4 bg-brand-50 text-xs sm:text-sm text-brand-900 flex justify-between items-center">
+                <span id="lightbox-caption">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়, বাগেরহাট</span>
+                <button type="button" onclick="closeLightbox()" class="px-4 py-1.5 rounded-lg bg-brand-500 text-white font-bold text-xs cursor-pointer">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 3: TEACHER PROFILE DETAILS MODAL
+    ====================================================================== -->
+    <div id="teacher-modal" class="fixed inset-0 z-50 hidden bg-brand-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl overflow-hidden border-2 border-brand-500">
+            <div class="bg-brand-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-brand-500">
+                <div class="flex items-center gap-2">
+                    
+                    <span class="font-bold text-sm sm:text-base">শিক্ষক পরিচিতি ও বিস্তারিত তথ্য</span>
+                </div>
+                <button type="button" onclick="closeTeacherModal()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
+            </div>
+            <div class="p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+                    <div id="tm-avatar-wrap" class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-brand-800 to-brand-500 text-white flex items-center justify-center text-3xl font-bold shadow-md flex-shrink-0 overflow-hidden">
+                        <span id="tm-avatar">শ</span>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap justify-center sm:justify-start gap-1.5">
+                            <span id="tm-designation" class="px-3 py-0.5 rounded-full bg-brand-500 text-white text-xs font-bold">সহকারী শিক্ষক</span>
+                            <span id="tm-award-badge" class="hidden px-3 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold">
+                                জেলার শ্রেষ্ঠ শিক্ষক নির্বাচিত
+                            </span>
+                        </div>
+                        <h3 id="tm-name" class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">শিক্ষকের নাম</h3>
+                        <p id="tm-subject" class="text-sm font-bold text-brand-600">বিষয়</p>
+                    </div>
+                </div>
+
+                <div class="bg-brand-50 rounded-2xl p-4 border border-brand-200 space-y-3 text-sm">
+                    <p id="tm-bio" class="text-brand-950/90 leading-relaxed"></p>
+                    <div class="pt-3 border-t border-brand-200 space-y-2 text-xs sm:text-sm">
+                        <div class="flex items-start gap-2 text-brand-900">
+                            
+                            <span><strong>ঠিকানা:</strong> <span id="tm-address"></span></span>
+                        </div>
+                        <div class="flex items-center gap-2 text-brand-900">
+                            
+                            <span><strong>মোবাইল নম্বর:</strong> <span id="tm-phone" class="font-bold"></span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-end gap-3 pt-1">
+                    <a id="tm-call-link" href="tel:" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+                        সরাসরি কল করুন
+                    </a>
+                    <button type="button" onclick="closeTeacherModal()" class="px-5 py-2.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 font-bold text-sm border border-brand-200 transition cursor-pointer">
+                        বন্ধ করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL 4: ADMIT CARD SERVICE UNAVAILABLE MODAL
+    ====================================================================== -->
+    <div id="service-notice-modal" class="fixed inset-0 z-50 hidden bg-brand-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-2 border-brand-500">
+            <div class="bg-brand-900 px-6 py-4 flex items-center justify-between text-white border-b-2 border-brand-500">
+                <div class="flex items-center gap-2">
+                    
+                    <span class="font-bold text-sm sm:text-base">প্রবেশপত্র ডাউনলোড সেবা</span>
+                </div>
+                <button type="button" onclick="closeServiceNoticeModal()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
+            </div>
+            <div class="p-6 sm:p-7 text-center space-y-4">
+                
+                <h3 class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">
+                    সেবাটি এখনো চালু হয়নি
+                </h3>
+                <p id="admit-modal-desc" class="text-sm text-brand-900/80 leading-relaxed bg-brand-50 p-3.5 rounded-2xl border border-brand-200">
+                    খুব শীঘ্রই অনলাইন প্রবেশপত্র ডাউনলোড সেবা চালু করা হবে। যেকোনো জরুরি প্রয়োজনে বিদ্যালয় অফিসে (01309114778) যোগাযোগ করার জন্য অনুরোধ করা হলো।
+                </p>
+                <div class="pt-2">
+                    <button type="button" onclick="closeServiceNoticeModal()" class="w-full py-2.5 px-6 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">
+                        ঠিক আছে, বন্ধ করুন
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase: শুধু ডাটাবেস (পড়ার জন্য) — অ্যাডমিন লগইন/Auth এখানে নেই -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="shared.js"></script>
+
+    <script>
+        // Live data from Firebase: every visitor sees the latest admin changes
+        if (SITE_REF) {
+            SITE_REF.on('value', snap => {
+                const v = snap.val();
+                if (v && v.json) {
+                    try {
+                        appState = mergeState(JSON.parse(v.json));
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+                        renderAllPublicSections();
+                    } catch (err) { console.error('Remote data parse error:', err); }
+                }
+            }, err => console.error('Firebase read error:', err));
+        }
+
+        // -------------------------------------------------------------------
+        // 3. PUBLIC RENDERING FUNCTIONS
+        // -------------------------------------------------------------------
+        let activeNoticeCategory = 'সকল';
+        let activeAcademicTabIndex = 0;
+        let currentTeacherSubject = 'all';
+        let activeGalleryCategory = 'all';
+
+        function renderAllPublicSections() {
+            // Hero & Stats
+            document.getElementById('hero-badge-text').textContent = appState.hero.badge;
+            document.getElementById('hero-subheadline').textContent = appState.hero.subheadline;
+            document.getElementById('hero-stats-grid').innerHTML = appState.hero.stats.map(s => `
+                <div class="bg-brand-950/50 border border-brand-700/60 rounded-2xl p-3 text-center">
+                    <div class="text-xl sm:text-2xl font-bold text-brand-300">${s.value}</div>
+                    <div class="text-xs text-brand-100 mt-0.5">${s.label}</div>
+                </div>
+            `).join('');
+
+            // Scrolling Ticker
+            document.getElementById('live-ticker-text').textContent = appState.tickerText;
+
+            // About & Head Teacher
+            document.getElementById('about-title').textContent = appState.about.title;
+            document.getElementById('about-paragraphs').innerHTML = appState.about.paragraphs
+                .filter(p => p.trim())
+                .map(p => `<p>${p}</p>`)
+                .join('');
+            document.getElementById('about-mission').textContent = appState.about.mission;
+            document.getElementById('about-vision').textContent = appState.about.vision;
+
+            document.getElementById('ht-photo').src = appState.headTeacher.photo || 'https://placehold.co/200x200/440E03/FEEBE7?text=প্রধান+শিক্ষক';
+            document.getElementById('ht-name').textContent = appState.headTeacher.name;
+            document.getElementById('ht-designation').textContent = appState.headTeacher.designation;
+            document.getElementById('ht-message').textContent = appState.headTeacher.message;
+
+            // Academics
+            renderAcademicTabs();
+
+            // Notices
+            applyNoticeFilters();
+
+            // Teachers
+            applyTeacherFilters();
+
+            // Gallery
+            renderGallery(activeGalleryCategory);
+
+            // Contact & Footer
+            document.getElementById('contact-sec-address').textContent = appState.contact.address;
+            const cPhone = document.getElementById('contact-sec-phone');
+            cPhone.textContent = appState.contact.phone;
+            cPhone.href = 'tel:' + appState.contact.phone;
+
+            const cEmail = document.getElementById('contact-sec-email');
+            cEmail.textContent = appState.contact.email;
+            cEmail.href = 'mailto:' + appState.contact.email;
+            document.getElementById('contact-sec-hours').textContent = appState.contact.officeHours;
+
+            document.getElementById('footer-address').textContent = appState.contact.address;
+            document.getElementById('footer-copyright').textContent = appState.footer.copyright;
+            document.getElementById('footer-board').textContent = appState.footer.board;
+            bindSchoolLogos();
+            const fPhone = document.getElementById('footer-phone');
+            fPhone.textContent = appState.contact.phone;
+            fPhone.href = 'tel:' + appState.contact.phone;
+
+            const fEmail = document.getElementById('footer-email');
+            fEmail.textContent = appState.contact.email;
+            fEmail.href = 'mailto:' + appState.contact.email;
+
+            document.getElementById('admit-modal-desc').textContent =
+                `খুব শীঘ্রই অনলাইন প্রবেশপত্র ডাউনলোড সেবা চালু করা হবে। যেকোনো জরুরি প্রয়োজনে বিদ্যালয় অফিসে (${appState.contact.phone}) যোগাযোগ করার জন্য অনুরোধ করা হলো।`;
+
+            renderMenu();
+
+            // Menu & Hero & Footer Redirect URLs
+            const admUrl = appState.menuLinks.admissionUrl || 'https://adknnss.netlify.app';
+            document.getElementById('mobile-header-admission-link').href = admUrl;
+            document.getElementById('hero-admission-link').href = admUrl;
+            document.getElementById('footer-admission-link').href = admUrl;
+
+            const tUrl = appState.menuLinks.testimonialUrl || 'https://knnss.netlify.app';
+            document.getElementById('footer-testimonial-link').href = tUrl;
+        }
+
+        // --- Notices Public Logic ---
+        function filterNotices(category, btn) {
+            activeNoticeCategory = category;
+            document.querySelectorAll('.notice-filter-btn').forEach(b => {
+                b.classList.remove('bg-brand-500', 'text-white', 'shadow-sm');
+                b.classList.add('bg-brand-50', 'text-brand-800', 'border', 'border-brand-200');
+            });
+            btn.classList.remove('bg-brand-50', 'text-brand-800', 'border', 'border-brand-200');
+            btn.classList.add('bg-brand-500', 'text-white', 'shadow-sm');
+            applyNoticeFilters();
+        }
+
+        function applyNoticeFilters() {
+            const q = (document.getElementById('notice-search')?.value || '').trim().toLowerCase();
+            const list = appState.notices.filter(n => {
+                const matchCat = activeNoticeCategory === 'সকল' || n.category === activeNoticeCategory;
+                const matchQ = !q || n.title.toLowerCase().includes(q) || n.details.toLowerCase().includes(q);
+                return matchCat && matchQ;
+            });
+
+            const container = document.getElementById('notices-list');
+            if (list.length === 0) {
+                container.innerHTML = `<div class="py-8 text-center text-sm font-semibold text-brand-800">কোনো নোটিশ পাওয়া যায়নি।</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(notice => `
+                <div onclick="openNoticeById(${notice.id})" class="py-4 px-3 hover:bg-brand-50 rounded-2xl transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group">
+                    <div class="space-y-1">
+                        <div class="flex items-center gap-2.5 text-xs">
+                            <span class="px-2.5 py-0.5 rounded-md bg-brand-100 text-brand-800 font-bold">
+                                ${notice.category}
+                            </span>
+                            <span class="text-brand-700 font-medium">
+                                ${notice.date}
+                            </span>
+                        </div>
+                        <h3 class="font-bold text-brand-950 group-hover:text-brand-600 transition text-sm sm:text-base">
+                            ${notice.title}
+                        </h3>
+                    </div>
+                    <span class="text-xs font-bold text-brand-600 group-hover:text-brand-800 flex items-center gap-1 flex-shrink-0">
+                        বিস্তারিত 
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        function openNoticeById(id) {
+            const notice = appState.notices.find(n => n.id === id);
+            if (!notice) return;
+            document.getElementById('modal-notice-category').textContent = notice.category;
+            document.getElementById('modal-notice-date').textContent = notice.date;
+            document.getElementById('modal-notice-title').textContent = notice.title;
+            document.getElementById('modal-notice-body').textContent = notice.details;
+            document.getElementById('notice-modal').classList.remove('hidden');
+        }
+
+        function closeNoticeModal() {
+            document.getElementById('notice-modal').classList.add('hidden');
+        }
+
+        // --- Academic Tabs Public Logic ---
+        function renderAcademicTabs() {
+            const btnsEl = document.getElementById('academic-tab-buttons');
+            const contentEl = document.getElementById('academic-tab-content');
+            const tabs = appState.academics;
+            if (!tabs || tabs.length === 0) return;
+
+            if (activeAcademicTabIndex >= tabs.length) activeAcademicTabIndex = 0;
+
+            btnsEl.innerHTML = tabs.map((t, idx) => {
+                const active = idx === activeAcademicTabIndex;
+                return `<button type="button" onclick="selectAcademicTab(${idx})" class="px-5 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer ${active ? 'bg-brand-500 text-white shadow-md' : 'bg-white text-brand-900 hover:bg-brand-100 border border-brand-200'}">
+                    ${t.tabLabel}
+                </button>`;
+            }).join('');
+
+            const current = tabs[activeAcademicTabIndex];
+            contentEl.innerHTML = `
+                <div class="space-y-4">
+                    <span class="inline-block px-3 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 text-xs font-bold">${current.tabLabel}</span>
+                    <h3 class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">${current.title}</h3>
+                    <p class="text-sm sm:text-base text-brand-950/85 leading-relaxed">${current.description}</p>
+                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-3 border-t border-brand-100">
+                        ${current.bullets.map(b => `
+                            <li class="flex items-start gap-2.5 bg-brand-50/70 p-3.5 rounded-2xl border border-brand-200 text-xs sm:text-sm font-medium text-brand-900">
+                                
+                                <span>${b}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function selectAcademicTab(idx) {
+            activeAcademicTabIndex = idx;
+            renderAcademicTabs();
+        }
+
+        // --- Teachers Public Logic ---
+        function filterTeachersBySubject(subject, btn) {
+            currentTeacherSubject = subject;
+            document.querySelectorAll('.teacher-filter-btn').forEach(b => {
+                b.classList.remove('bg-brand-500', 'text-white', 'shadow-sm');
+                b.classList.add('bg-white', 'text-brand-900', 'border', 'border-brand-200');
+            });
+            btn.classList.remove('bg-white', 'text-brand-900', 'border', 'border-brand-200');
+            btn.classList.add('bg-brand-500', 'text-white', 'shadow-sm');
+            applyTeacherFilters();
+        }
+
+        function applyTeacherFilters() {
+            const query = (document.getElementById('teacher-search')?.value || '').trim().toLowerCase();
+            const filtered = appState.teachers.filter(t => {
+                const matchesSubject = currentTeacherSubject === 'all' || t.category === currentTeacherSubject;
+                const matchesQuery = !query ||
+                    t.name.toLowerCase().includes(query) ||
+                    t.subject.toLowerCase().includes(query) ||
+                    t.designation.toLowerCase().includes(query) ||
+                    t.address.toLowerCase().includes(query) ||
+                    t.phone.includes(query);
+                return matchesSubject && matchesQuery;
+            });
+
+            const grid = document.getElementById('teachers-grid');
+            const countEl = document.getElementById('teacher-count');
+            if (countEl) countEl.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-brand-50 border border-brand-200 rounded-3xl p-8 text-center">
+                        
+                        <p class="font-bold text-brand-900">দুঃখিত, আপনার অনুসন্ধানের সাথে মিলে এমন কোনো শিক্ষক পাওয়া যায়নি।</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(teacher => {
+                const isSenior = teacher.designation.includes('ঊর্ধ্বতন');
+                const badgeClass = isSenior ? 'bg-brand-800 text-white' : 'bg-brand-500 text-white';
+                const initialChar = teacher.name.charAt(0);
+                const avatarHtml = teacher.photo
+                    ? `<img loading="lazy" decoding="async" src="${teacher.photo}" alt="${teacher.name}" class="w-full h-full object-cover rounded-full bg-white">`
+                    : `<div class="w-full h-full rounded-full bg-brand-950 text-brand-50 flex items-center justify-center font-serif-bn text-2xl font-bold">${initialChar}</div>`;
+
+                return `
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition border ${teacher.isAwarded ? 'border-amber-400 ring-2 ring-amber-300/40' : 'border-brand-200'} flex flex-col justify-between group">
+                    <div>
+                        ${teacher.isAwarded ? `
+                            <div class="mb-3 flex justify-center">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold shadow-xs">
+                                    জেলার শ্রেষ্ঠ শিক্ষক নির্বাচিত
+                                </span>
+                            </div>
+                        ` : ''}
+
+                        <div class="w-20 h-20 mx-auto rounded-full p-1 bg-gradient-to-tr from-brand-800 via-brand-500 to-brand-300 mb-3.5 shadow">
+                            ${avatarHtml}
+                        </div>
+
+                        <div class="text-center">
+                            <span class="inline-block px-3 py-0.5 rounded-full ${badgeClass} text-[11px] font-bold mb-2">
+                                ${teacher.designation}
+                            </span>
+                            <h3 class="font-serif-bn text-lg font-bold text-brand-900 group-hover:text-brand-600 transition">
+                                ${teacher.name}
+                            </h3>
+                            <p class="text-xs sm:text-sm font-bold text-brand-600 mt-1">
+                                ${teacher.subject}
+                            </p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-brand-100 space-y-2 text-xs text-brand-900/85">
+                            <p class="line-clamp-2 leading-relaxed">
+                                ${teacher.bio}
+                            </p>
+                            <div class="flex items-start gap-1.5 text-brand-800 font-medium pt-1">
+                                
+                                <span>${teacher.address}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-brand-100 flex items-center justify-between gap-2">
+                        <a href="tel:${teacher.phone}" class="flex-1 py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-500 text-brand-900 hover:text-white border border-brand-200 hover:border-brand-500 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                            ${teacher.phone}
+                        </a>
+                        <button type="button" onclick="openTeacherModal(${teacher.id})" class="py-2 px-3 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-bold text-xs transition cursor-pointer">
+                            বিস্তারিত
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function openTeacherModal(id) {
+            const teacher = appState.teachers.find(t => t.id === id);
+            if (!teacher) return;
+
+            const avatarWrap = document.getElementById('tm-avatar-wrap');
+            if (teacher.photo) {
+                avatarWrap.innerHTML = `<img src="${teacher.photo}" alt="${teacher.name}" class="w-full h-full object-cover">`;
+            } else {
+                avatarWrap.innerHTML = `<span id="tm-avatar">${teacher.name.charAt(0)}</span>`;
+            }
+
+            document.getElementById('tm-designation').textContent = teacher.designation;
+            document.getElementById('tm-name').textContent = teacher.name;
+            document.getElementById('tm-subject').textContent = teacher.subject;
+            document.getElementById('tm-bio').textContent = teacher.bio;
+            document.getElementById('tm-address').textContent = teacher.address;
+            document.getElementById('tm-phone').textContent = teacher.phone;
+            document.getElementById('tm-call-link').href = 'tel:' + teacher.phone;
+
+            const awardBadge = document.getElementById('tm-award-badge');
+            if (teacher.isAwarded) {
+                awardBadge.classList.remove('hidden');
+            } else {
+                awardBadge.classList.add('hidden');
+            }
+
+            document.getElementById('teacher-modal').classList.remove('hidden');
+        }
+
+        function closeTeacherModal() {
+            document.getElementById('teacher-modal').classList.add('hidden');
+        }
+
+        // --- Gallery Public Logic ---
+        function renderGallery(filter = 'all') {
+            activeGalleryCategory = filter;
+            const grid = document.getElementById('gallery-grid');
+            const list = filter === 'all' ? appState.gallery : appState.gallery.filter(i => i.cat === filter);
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm font-bold text-brand-800">এই ক্যাটাগরিতে কোনো ছবি নেই।</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(item => `
+                <div onclick="openLightbox(${item.id})" class="cursor-pointer group relative rounded-2xl overflow-hidden shadow-md border border-brand-200 aspect-[4/3] bg-brand-900">
+                    <img loading="lazy" decoding="async" src="${item.img}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-brand-950/95 via-brand-950/30 to-transparent flex flex-col justify-end p-5">
+                        <span class="inline-block w-fit px-2.5 py-0.5 rounded bg-brand-500 text-white text-xs font-bold mb-1.5">${item.label}</span>
+                        <h4 class="text-white font-bold text-base leading-snug group-hover:text-brand-200 transition">${item.title}</h4>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterGallery(cat, btn) {
+            document.querySelectorAll('.gal-filter-btn').forEach(b => {
+                b.classList.remove('bg-brand-500', 'text-white', 'shadow-sm');
+                b.classList.add('bg-white', 'text-brand-900', 'border', 'border-brand-200');
+            });
+            btn.classList.remove('bg-white', 'text-brand-900', 'border', 'border-brand-200');
+            btn.classList.add('bg-brand-500', 'text-white', 'shadow-sm');
+            renderGallery(cat);
+        }
+
+        function openLightbox(id) {
+            const item = appState.gallery.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('lightbox-title').textContent = item.title;
+            document.getElementById('lightbox-img').src = item.img;
+            document.getElementById('lightbox-caption').textContent = `${item.label} • কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়`;
+            document.getElementById('lightbox-modal').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox-modal').classList.add('hidden');
+        }
+
+        // --- Menu Bar Admit Card Handler ---
+        function handleAdmitCardClick() {
+            if (appState.menuLinks.admitCardStatus === 'enabled' && appState.menuLinks.admitCardUrl) {
+                window.open(appState.menuLinks.admitCardUrl, '_blank', 'noopener,noreferrer');
+            } else {
+                document.getElementById('service-notice-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeServiceNoticeModal() {
+            document.getElementById('service-notice-modal').classList.add('hidden');
+        }
+
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value.trim();
+            document.getElementById('contact-feedback-text').textContent =
+                `ধন্যবাদ ${name}! আপনার বার্তাটি সফলভাবে গৃহীত হয়েছে। বিদ্যালয় অফিস থেকে শীঘ্রই যোগাযোগ করা হবে।`;
+            document.getElementById('contact-feedback').classList.remove('hidden');
+            document.getElementById('contact-form').reset();
+        }
+
+        // -------------------------------------------------------------------
+        // MENU BAR (data comes from the admin panel)
+        // -------------------------------------------------------------------
+        function renderMenu() {
+            const desk = document.getElementById('desktop-nav');
+            const mob = document.getElementById('mobile-nav');
+            if (!desk || !mob) return;
+            const items = (appState.menu || []).filter(it => it.visible !== false);
+            let d = '', m = '';
+            items.forEach(it => {
+                const label = menuEsc(it.label);
+                const badge = it.key === 'teachers' ? appState.teachers.length : null;
+                if (it.key === 'admit') {
+                    d += `<button type="button" onclick="handleAdmitCardClick()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
+                    m += `<button type="button" onclick="closeMobileMenu(); handleAdmitCardClick();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer"> ${label}</button>`;
+                    return;
+                }
+                const url = menuItemUrl(it);
+                const external = !url.startsWith('#');
+                const blank = (it.newTab || (external && it.newTab !== false && /^https?:/i.test(url) && it.newTab === true)) && external;
+                const attrs = `href="${menuEsc(url)}"` + (blank ? ' target="_blank" rel="noopener noreferrer"' : '');
+                const bd = badge !== null ? ` <span class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-brand-100 text-brand-700">${badge}</span>` : '';
+                if (it.style === 'button') {
+                    d += `<a ${attrs} class="ml-1.5 bg-brand-500 hover:bg-brand-700 text-white font-bold px-4 py-2 rounded-xl shadow-md hover:shadow-lg transition flex items-center gap-1.5 text-sm whitespace-nowrap">${label}</a>`;
+                    m += `<a ${attrs} onclick="closeMobileMenu()" class="mt-1 w-full bg-brand-500 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow flex justify-center items-center gap-2">${label}</a>`;
+                } else {
+                    d += `<a ${attrs} class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap inline-flex items-center gap-1.5">${label}${bd}</a>`;
+                    m += `<a ${attrs} onclick="closeMobileMenu()" class="px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center justify-between"><span class="inline-flex items-center gap-2">${label}</span>${badge !== null ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-700">${badge} জন</span>` : ''}</a>`;
+                }
+            });
+            desk.innerHTML = d;
+            mob.innerHTML = m;
+        }
+
+        // -------------------------------------------------------------------
+        // 5. MOBILE MENU & MODAL BACKDROP LISTENERS
+        // -------------------------------------------------------------------
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIconBars = document.getElementById('menu-icon-bars');
+        const menuIconClose = document.getElementById('menu-icon-close');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            if (mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.remove('hidden');
+                menuIconBars.classList.add('hidden'); menuIconClose.classList.remove('hidden');
+                mobileMenuBtn.setAttribute('aria-expanded', 'true');
+            } else {
+                closeMobileMenu();
+            }
+        });
+
+        function closeMobileMenu() {
+            mobileMenu.classList.add('hidden');
+            menuIconClose.classList.add('hidden'); menuIconBars.classList.remove('hidden');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('notice-modal')) closeNoticeModal();
+            if (e.target === document.getElementById('lightbox-modal')) closeLightbox();
+            if (e.target === document.getElementById('teacher-modal')) closeTeacherModal();
+            if (e.target === document.getElementById('service-notice-modal')) closeServiceNoticeModal();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            bindSchoolLogos();
+            renderAllPublicSections();
+        });
+    </script>
+</body>
+</html>

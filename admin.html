@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#C82909">
+    <meta name="robots" content="noindex, nofollow">
+    <title>অ্যাডমিন প্যানেল | কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</title>
+
+    <!-- Google Fonts: Hind Siliguri & Noto Serif Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Custom Color Palette Variables & Styling -->
+    <style>
+        :root {
+            --color-50: #FEEBE7;
+            --color-100: #FCC6BB;
+            --color-200: #FAA18F;
+            --color-300: #F87C63;
+            --color-400: #F54927;
+            --color-500: #F4320B;
+            --color-600: #C82909;
+            --color-700: #9C2007;
+            --color-800: #701705;
+            --color-900: #440E03;
+            --color-950: #180501;
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #ffffff;
+            color: var(--color-950);
+        }
+
+        .font-serif-bn {
+            font-family: 'Noto Serif Bengali', serif;
+        }
+
+        /* Hero Deep Gradient & Geometric Pattern */
+        .hero-bg {
+            background: linear-gradient(135deg, var(--color-950) 0%, var(--color-900) 50%, var(--color-700) 100%);
+            position: relative;
+        }
+
+        .hero-pattern {
+            background-image: radial-gradient(rgba(250, 161, 143, 0.14) 1.5px, transparent 1.5px),
+                              radial-gradient(rgba(244, 50, 11, 0.12) 1.5px, transparent 1.5px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+
+        /* Marquee Ticker Animation */
+        @keyframes marqueeScroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .animate-marquee {
+            display: inline-block;
+            white-space: nowrap;
+            animation: marqueeScroll 32s linear infinite;
+        }
+
+        .marquee-wrapper:hover .animate-marquee {
+            animation-play-state: paused;
+        }
+
+        /* Floating Emblem Animation */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--color-50);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--color-400);
+            border-radius: 9999px;
+        }
+
+        /* ---------- Responsive / device optimisation ---------- */
+        html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+        body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        img { max-width: 100%; }
+        @media (max-width: 639px) {
+            input, select, textarea { font-size: 16px !important; }   /* stops iPhone auto-zoom */
+            #admin-panel-modal { padding: 0 !important; align-items: stretch !important; }
+            #admin-dashboard-box { height: 100dvh !important; max-height: 100dvh !important; border-radius: 0 !important; border-width: 0 !important; }
+            #admin-login-box { margin: auto 12px !important; }
+            .admin-nav-btn { min-height: 44px; }
+            #admin-dashboard-box button, #admin-dashboard-box select { min-height: 40px; }
+        }
+        @media (min-width: 640px) and (max-width: 1023px) {
+            #admin-dashboard-box { height: 94dvh !important; }
+        }
+        /* extra device optimisation */
+        #admin-dashboard-box main { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        #admin-dashboard-box aside { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        #admin-dashboard-box aside .admin-nav-btn { flex-shrink: 0; }
+        #admin-dashboard-box img, #admin-dashboard-box video { max-width: 100%; height: auto; }
+        #admin-dashboard-box [data-idx] { min-width: 0; }
+        #admin-panel-modal { overscroll-behavior: contain; }
+        @media (max-width: 1023px) { #admin-dashboard-box aside { padding: 8px; gap: 6px; } }
+        @media (min-width: 1024px) { #admin-dashboard-box { max-height: 92vh; } }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: 'var(--color-50)',
+                            100: 'var(--color-100)',
+                            200: 'var(--color-200)',
+                            300: 'var(--color-300)',
+                            400: 'var(--color-400)',
+                            500: 'var(--color-500)',
+                            600: 'var(--color-600)',
+                            700: 'var(--color-700)',
+                            800: 'var(--color-800)',
+                            900: 'var(--color-900)',
+                            950: 'var(--color-950)',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <link rel="icon" id="site-favicon" href="">
+</head>
+<body class="antialiased bg-brand-950 selection:bg-brand-500 selection:text-white overflow-x-hidden">
+
+    <!-- ডাটাবেস লোড হওয়ার সময় সংক্ষিপ্ত ওভারলে (পুরনো তথ্য দিয়ে সেভ হওয়া ঠেকায়) -->
+    <div id="admin-loading" class="hidden fixed inset-0 z-[60] bg-brand-950/80 backdrop-blur-sm flex items-center justify-center text-white font-bold text-sm">
+        ডাটাবেস থেকে তথ্য লোড হচ্ছে…
+    </div>
+
+    <!-- =====================================================================
+         ADMIN PANEL (আলাদা পেজ) — লগইন + ৭টি ম্যানেজমেন্ট ট্যাব
+    ====================================================================== -->
+    <div id="admin-panel-modal" class="fixed inset-0 z-50 bg-brand-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
+
+        <!-- A. Admin Login View -->
+        <div id="admin-login-box" class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-2 border-brand-500 my-auto">
+            <div class="bg-brand-900 px-6 py-5 text-white flex items-center justify-between border-b-2 border-brand-500">
+                <div class="flex items-center gap-3">
+                    <img data-school-logo="true" alt="Logo" class="w-10 h-10 object-contain">
+                    <div>
+                        <h3 class="font-serif-bn font-bold text-lg text-white">অ্যাডমিন প্যানেল লগইন</h3>
+                        <p class="text-xs text-brand-200">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeAdminPanel()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
+            </div>
+            <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
+                <div id="admin-login-error" class="hidden p-3 rounded-xl bg-brand-50 border border-brand-400 text-brand-700 text-xs font-bold">
+                    ভুল ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড! অনুগ্রহ করে আবার চেষ্টা করুন।
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">ইমেইল অথবা মোবাইল নম্বর</label>
+                    <input type="text" id="admin-login-user" required placeholder="ইমেইল বা মোবাইল নম্বর লিখুন" autocapitalize="none" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">পাসওয়ার্ড</label>
+                    <input type="password" id="admin-login-pass" required placeholder="পাসওয়ার্ড লিখুন" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 outline-none text-sm">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+                    লগইন করুন
+                </button>
+            </form>
+        </div>
+
+        <!-- B. Full-Screen Admin Dashboard Container -->
+        <div id="admin-dashboard-box" class="hidden bg-white rounded-3xl max-w-7xl w-full h-[92vh] shadow-2xl overflow-hidden border-2 border-brand-500 flex flex-col">
+
+            <!-- Admin Top Header -->
+            <div class="bg-brand-950 text-white px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-brand-500 flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <img data-school-logo="true" alt="Logo" class="w-10 h-10 object-contain">
+                    <div>
+                        <h3 class="font-serif-bn font-bold text-base sm:text-lg text-white flex items-center gap-2">
+                            ওয়েবসাইট অ্যাডমিন কন্ট্রোল প্যানেল
+                            <span class="px-2 py-0.5 rounded bg-brand-500 text-[10px] font-bold">LIVE</span>
+                        </h3>
+                        <p class="text-xs text-brand-300">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১)</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="adminLogout()" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        লগআউট
+                    </button>
+                    <button type="button" onclick="window.open('index.html', '_blank')" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        ওয়েবসাইট দেখুন
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toast Notification inside Admin -->
+            <div id="admin-toast" class="hidden bg-emerald-600 text-white px-4 py-2 text-xs sm:text-sm font-bold text-center flex-shrink-0">
+                পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে!
+            </div>
+
+            <!-- Admin Body: Sidebar Tabs + Main Workspace -->
+            <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+                <!-- Left Navigation Tabs -->
+                <aside class="lg:w-64 bg-brand-900 text-brand-100 p-3 flex lg:flex-col gap-1.5 overflow-x-auto lg:overflow-y-auto border-b lg:border-b-0 lg:border-r border-brand-800 flex-shrink-0">
+                    <button type="button" onclick="switchAdminTab('overview', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-brand-500 text-white whitespace-nowrap cursor-pointer">
+                        ড্যাশবোর্ড ও সারসংক্ষেপ
+                    </button>
+                    <button type="button" onclick="switchAdminTab('notices', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        নোটিশ ও টিকার
+                    </button>
+                    <button type="button" onclick="switchAdminTab('teachers', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        শিক্ষকমণ্ডলী এডিট
+                    </button>
+                    <button type="button" onclick="switchAdminTab('students', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        শিক্ষার্থী তালিকা (শ্রেণি ভিত্তিক)
+                    </button>
+                    <button type="button" onclick="switchAdminTab('gallery', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        ফটো গ্যালারি
+                    </button>
+                    <button type="button" onclick="switchAdminTab('about', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        পরিচিতি ও প্রধান শিক্ষক
+                    </button>
+                    <button type="button" onclick="switchAdminTab('academics', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        একাডেমিক তথ্য
+                    </button>
+                    <button type="button" onclick="switchAdminTab('menubar', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        মেনুবার এডিট
+                    </button>
+                    <button type="button" onclick="switchAdminTab('settings', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        যোগাযোগ, মেনু ও সেটিংস
+                    </button>
+                </aside>
+
+                <!-- Right Content Panels -->
+                <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto bg-brand-50/40 space-y-6">
+
+                    <!-- TAB 1: DASHBOARD OVERVIEW -->
+                    <div id="admin-tab-overview" class="admin-tab-panel space-y-6">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
+                                <div class="text-xs font-bold text-brand-700">মোট নোটিশ</div>
+                                <div id="adm-stat-notices" class="text-2xl font-bold text-brand-600 mt-1">0</div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
+                                <div class="text-xs font-bold text-brand-700">মোট শিক্ষক</div>
+                                <div id="adm-stat-teachers" class="text-2xl font-bold text-brand-600 mt-1">0</div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
+                                <div class="text-xs font-bold text-brand-700">গ্যালারি ছবি</div>
+                                <div id="adm-stat-gallery" class="text-2xl font-bold text-brand-600 mt-1">0</div>
+                            </div>
+                            <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
+                                <div class="text-xs font-bold text-brand-700">মোট শিক্ষার্থী</div>
+                                <div id="adm-stat-students" class="text-2xl font-bold text-brand-600 mt-1">–</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-6 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">সক্রিয় রিডাইরেক্ট লিংকসমূহ</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                                <div class="p-4 rounded-xl bg-brand-50 border border-brand-200">
+                                    <div class="font-bold text-brand-800 mb-1">ভর্তি আবেদন পোর্টাল:</div>
+                                    <a id="adm-overview-admission-url" href="https://adknnss.netlify.app" target="_blank" rel="noopener noreferrer" class="text-brand-600 font-bold underline break-all">https://adknnss.netlify.app</a>
+                                </div>
+                                <div class="p-4 rounded-xl bg-brand-50 border border-brand-200">
+                                    <div class="font-bold text-brand-800 mb-1">টেস্টিমোনিয়াল ডাউনলোড পোর্টাল:</div>
+                                    <a id="adm-overview-testimonial-url" href="https://knnss.netlify.app" target="_blank" rel="noopener noreferrer" class="text-brand-600 font-bold underline break-all">https://knnss.netlify.app</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-6 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">সর্বশেষ অ্যাডমিন লগইন</h4>
+                            <p class="text-xs text-brand-700">কোন নম্বর/ইমেইল দিয়ে লগইন হয়েছে তা এখানে দেখা যায়। ১০ দিনের পুরোনো রেকর্ড নিজে থেকেই মুছে যায়।</p>
+                            <div id="adm-login-log" class="divide-y divide-brand-100 max-h-72 overflow-y-auto"><p class="text-xs text-brand-700">লোড হচ্ছে...</p></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: NOTICES & TICKER MANAGEMENT -->
+                    <div id="admin-tab-notices" class="admin-tab-panel hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">চলমান জরুরি নোটিশ টিকার আপডেট</h4>
+                            <textarea id="adm-ticker-input" rows="2" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 outline-none text-sm"></textarea>
+                            <button type="button" onclick="saveTickerText()" class="px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm cursor-pointer">
+                                টিকার সেভ করুন
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 id="adm-notice-form-title" class="font-serif-bn text-lg font-bold text-brand-900">নতুন নোটিশ প্রকাশ করুন</h4>
+                                <button type="button" id="adm-notice-cancel-btn" onclick="resetNoticeForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">নতুন নোটিশ মোডে ফিরুন</button>
+                            </div>
+                            <form onsubmit="saveAdminNotice(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="hidden" id="adm-notice-id">
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">নোটিশের শিরোনাম *</label>
+                                    <input type="text" id="adm-notice-title" required placeholder="শিরোনাম লিখুন" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">ক্যাটাগরি *</label>
+                                        <select id="adm-notice-cat" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                            <option value="ভর্তি">ভর্তি</option>
+                                            <option value="পরীক্ষা">পরীক্ষা</option>
+                                            <option value="ছুটি">ছুটি</option>
+                                            <option value="সাধারণ">সাধারণ</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">তারিখ *</label>
+                                        <input type="text" id="adm-notice-date" required placeholder="০৩ ডিসেম্বর, ২০২৬" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">বিস্তারিত বিবরণ *</label>
+                                    <textarea id="adm-notice-details" rows="3" required placeholder="নোটিশের পূর্ণ বিবরণ লিখুন..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
+                                        নোটিশ সংরক্ষণ করুন
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">প্রকাশিত সকল নোটিশ (এডিট / ডিলিট)</h4>
+                            <div id="admin-notices-list" class="divide-y divide-brand-100">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: TEACHERS MANAGEMENT -->
+                    <div id="admin-tab-teachers" class="admin-tab-panel hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 id="adm-teacher-form-title" class="font-serif-bn text-lg font-bold text-brand-900">নতুন শিক্ষক যোগ করুন / তথ্য পরিবর্তন</h4>
+                                <button type="button" id="adm-teacher-cancel-btn" onclick="resetTeacherForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">ফর্ম রিসেট করুন</button>
+                            </div>
+                            <form onsubmit="saveAdminTeacher(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <input type="hidden" id="adm-teacher-id">
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">শিক্ষকের নাম *</label>
+                                    <input type="text" id="adm-teacher-name" required placeholder="পূর্ণ নাম" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">পদবি *</label>
+                                    <input type="text" id="adm-teacher-desig" required placeholder="সহকারী শিক্ষক / ঊর্ধ্বতন সহকারী শিক্ষক" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">বিষয় *</label>
+                                    <input type="text" id="adm-teacher-subject" required placeholder="যেমন: বাংলা শিক্ষক" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ফিল্টার বিভাগ *</label>
+                                    <select id="adm-teacher-cat" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                        <option value="language">বাংলা ও ইংরেজি</option>
+                                        <option value="stem">গণিত, বিজ্ঞান ও আইসিটি</option>
+                                        <option value="social">ইতিহাস ও সামাজিক বিজ্ঞান</option>
+                                        <option value="livelihood">বাস ও জীবিকা / কৃষি / একাউন্টিং</option>
+                                        <option value="culture_religion">শিল্প-সংস্কৃতি ও ধর্ম শিক্ষা</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">মোবাইল নম্বর *</label>
+                                    <input type="text" id="adm-teacher-phone" required placeholder="017XXXXXXXX" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ঠিকানা *</label>
+                                    <input type="text" id="adm-teacher-address" required placeholder="গ্রাম, উপজেলা, জেলা" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ছবি আপলোড (ঐচ্ছিক)</label>
+                                    <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'adm-teacher-photo')" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                    <input type="hidden" id="adm-teacher-photo">
+                                </div>
+                                <div class="flex items-center gap-2 pt-5">
+                                    <input type="checkbox" id="adm-teacher-award" class="w-4 h-4 accent-brand-500">
+                                    <label for="adm-teacher-award" class="text-xs font-bold text-brand-900">জেলার শ্রেষ্ঠ শিক্ষক সম্মাননা ব্যাজ</label>
+                                </div>
+                                <div class="sm:col-span-2 lg:col-span-3">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">বিস্তারিত পরিচিতি *</label>
+                                    <textarea id="adm-teacher-bio" rows="2" required placeholder="শিক্ষকের সংক্ষিপ্ত জীবনী ও দায়িত্বসমূহ..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                </div>
+                                <div class="sm:col-span-2 lg:col-span-3">
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
+                                        শিক্ষকের তথ্য সংরক্ষণ করুন
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">সকল শিক্ষকমণ্ডলীর তালিকা</h4>
+                            <div id="admin-teachers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: STUDENTS (CLASS-WISE) -->
+                    <div id="admin-tab-students" class="admin-tab-panel hidden space-y-6">
+
+                        <div id="stu-error" class="hidden p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold leading-relaxed"></div>
+
+                        <!-- শ্রেণি বাছাই -->
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">শ্রেণি বাছাই করুন</h4>
+                            <div id="stu-class-tabs" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- যোগ / এডিট ফর্ম -->
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <h4 id="stu-form-title" class="font-serif-bn text-lg font-bold text-brand-900">নতুন শিক্ষার্থী যোগ করুন</h4>
+                                <button type="button" id="stu-cancel-btn" onclick="resetStudentForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">বাতিল</button>
+                            </div>
+                            <form onsubmit="saveStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="hidden" id="stu-id">
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">শিক্ষার্থীর নাম *</label>
+                                    <input type="text" id="stu-name" required placeholder="পূর্ণ নাম লিখুন" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label>
+                                        <input type="text" inputmode="numeric" id="stu-roll" required placeholder="যেমন: ১২" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">লিঙ্গ</label>
+                                        <select id="stu-gender" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                            <option value="">— বাছাই —</option>
+                                            <option value="ছাত্র">ছাত্র</option>
+                                            <option value="ছাত্রী">ছাত্রী</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">পিতার নাম</label>
+                                    <input type="text" id="stu-father" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">মাতার নাম</label>
+                                    <input type="text" id="stu-mother" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">অভিভাবকের মোবাইল</label>
+                                    <input type="text" inputmode="tel" id="stu-phone" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                </div>
+                                <div id="stu-group-wrap" class="hidden">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">বিভাগ (৯ম–১০ম)</label>
+                                    <select id="stu-group" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                        <option value="">— বাছাই —</option>
+                                        <option value="বিজ্ঞান">বিজ্ঞান</option>
+                                        <option value="মানবিক">মানবিক</option>
+                                        <option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ঠিকানা</label>
+                                    <input type="text" id="stu-address" placeholder="গ্রাম, ইউনিয়ন/ওয়ার্ড" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                </div>
+                                <div class="sm:col-span-2 flex items-start gap-3">
+                                    <img id="stu-photo-preview" alt="প্রিভিউ" class="hidden w-20 h-20 object-cover rounded-xl border border-brand-200 bg-brand-50 flex-shrink-0" referrerpolicy="no-referrer">
+                                    <div class="flex-1">
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">ছবির লিংক (URL)</label>
+                                        <input type="text" id="stu-photo" oninput="previewStudentPhoto()" placeholder="https://... (গুগল ড্রাইভের শেয়ার লিংকও চলবে)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                        <p class="text-[11px] text-brand-700 mt-1 leading-relaxed">গুগল ড্রাইভের ছবি হলে ফাইলটি "যে কেউ লিংকসহ দেখতে পারবে" করে শেয়ার লিংক পেস্ট করুন — নিজে থেকেই ছবির লিংকে রূপান্তর হবে।</p>
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <button type="submit" id="stu-save-btn" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
+                                        শিক্ষার্থী সংরক্ষণ করুন
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- শিক্ষার্থী তালিকা -->
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <h4 id="stu-list-title" class="font-serif-bn text-lg font-bold text-brand-900">শিক্ষার্থী তালিকা</h4>
+                                <input type="text" id="stu-search" oninput="renderStudentList()" placeholder="নাম / রোল / মোবাইল দিয়ে খুঁজুন" class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                            </div>
+                            <div id="stu-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: PHOTO GALLERY MANAGEMENT -->
+                    <div id="admin-tab-gallery" class="admin-tab-panel hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 id="adm-gal-form-title" class="font-serif-bn text-lg font-bold text-brand-900">ফটো গ্যালারিতে নতুন ছবি যোগ / এডিট</h4>
+                                <button type="button" id="adm-gal-cancel-btn" onclick="resetGalleryForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">বাতিল করুন</button>
+                            </div>
+                            <form onsubmit="saveAdminGallery(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="hidden" id="adm-gal-id">
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ছবির শিরোনাম *</label>
+                                    <input type="text" id="adm-gal-title" required placeholder="যেমন: বার্ষিক ক্রীড়া প্রতিযোগিতা" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">ক্যাটাগরি *</label>
+                                        <select id="adm-gal-cat" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                            <option value="campus">ক্যাম্পাস ও ল্যাব</option>
+                                            <option value="events">অনুষ্ঠান ও ক্রীড়া</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">ছোট ব্যাজ লেবেল *</label>
+                                        <input type="text" id="adm-gal-label" required placeholder="যেমন: ক্যাম্পাস" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ডিভাইস থেকে ছবি আপলোড করুন</label>
+                                    <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'adm-gal-img')" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">অথবা ছবির সরাসরি লিংক (URL) *</label>
+                                    <input type="text" id="adm-gal-img" required placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
+                                        গ্যালারিতে সংরক্ষণ করুন
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">গ্যালারির সকল ছবি</h4>
+                            <div id="admin-gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <!-- Rendered via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 5: ABOUT, HERO & HEAD TEACHER -->
+                    <div id="admin-tab-about" class="admin-tab-panel hidden space-y-6">
+                        <form onsubmit="saveAdminAbout(event)" class="space-y-6">
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">হিরো ব্যানার ও পরিসংখ্যান কার্ড</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">উপরের ব্যাজ লেখা</label>
+                                        <input type="text" id="adm-hero-badge" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">উপ-শিরোনাম (Subheadline)</label>
+                                        <input type="text" id="adm-hero-sub" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                </div>
+                                <div id="adm-stats-inputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+                                    <!-- Rendered via JS -->
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">বিদ্যালয়ের ইতিহাস, লক্ষ্য ও রূপকল্প</h4>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">পরিচিতি শিরোনাম</label>
+                                    <input type="text" id="adm-about-title" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ইতিহাসের বিবরণ (প্রতি অনুচ্ছেদে নতুন লাইন দিন)</label>
+                                    <textarea id="adm-about-desc" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">আমাদের লক্ষ্য (Mission)</label>
+                                        <textarea id="adm-about-mission" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">আমাদের রূপকল্প (Vision)</label>
+                                        <textarea id="adm-about-vision" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">প্রধান শিক্ষকের তথ্য ও বাণী</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রধান শিক্ষকের নাম</label>
+                                        <input type="text" id="adm-ht-name" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">পদবি</label>
+                                        <input type="text" id="adm-ht-desig" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রধান শিক্ষকের ছবি আপলোড</label>
+                                        <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'adm-ht-photo')" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">অথবা ছবির লিংক (URL)</label>
+                                        <input type="text" id="adm-ht-photo" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রধান শিক্ষকের বাণী</label>
+                                        <textarea id="adm-ht-msg" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow cursor-pointer">
+                                সকল পরিচিতি তথ্য সেভ করুন
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- TAB 6: ACADEMIC TABS MANAGEMENT -->
+                    <div id="admin-tab-academics" class="admin-tab-panel hidden space-y-6">
+                        <form onsubmit="saveAdminAcademics(event)" class="space-y-5">
+                            <div id="adm-academics-editor" class="space-y-5">
+                                <!-- Rendered via JS -->
+                            </div>
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow cursor-pointer">
+                                একাডেমিক তথ্য সংরক্ষণ করুন
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- TAB: MENU BAR EDITOR -->
+                    <div id="admin-tab-menubar" class="admin-tab-panel hidden space-y-4">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-2">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">মেনুবার এডিট</h4>
+                            <p class="text-xs text-brand-800">মেনুর নাম, লিংক, ক্রম বদলান, মেনু লুকান, নতুন মেনু যোগ করুন বা মুছুন। শেষে নিচের "মেনুবার সংরক্ষণ করুন" বাটনে চাপুন। (অ্যাডমিন লগইন বাটন সবসময় মেনুবারে থাকবে।)</p>
+                            <p class="text-xs text-brand-700">লিংকের উদাহরণ: <b>#notices</b> (এই পাতার নোটিশ অংশ), <b>#contact</b>, অথবা <b>https://example.com</b></p>
+                        </div>
+                        <datalist id="menu-url-suggest">
+                            <option value="#home"></option><option value="#notices"></option><option value="#about"></option>
+                            <option value="#academics"></option><option value="#teachers"></option><option value="#gallery"></option><option value="#contact"></option>
+                        </datalist>
+                        <div id="adm-menu-list" class="space-y-3"></div>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" onclick="menuAdd()" class="px-4 py-2.5 rounded-xl bg-brand-100 hover:bg-brand-200 text-brand-900 font-bold text-xs sm:text-sm cursor-pointer">নতুন মেনু যোগ করুন</button>
+                            <button type="button" onclick="menuResetDefault()" class="px-4 py-2.5 rounded-xl bg-white border border-brand-200 hover:bg-brand-50 text-brand-800 font-bold text-xs sm:text-sm cursor-pointer">ডিফল্ট মেনু</button>
+                            <button type="button" onclick="saveMenuBar()" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm shadow cursor-pointer">মেনুবার সংরক্ষণ করুন</button>
+                        </div>
+                    </div>
+
+                    <!-- TAB 7: CONTACT, MENU LINKS & ADMIN SETTINGS -->
+                    <div id="admin-tab-settings" class="admin-tab-panel hidden space-y-6">
+                        <form onsubmit="saveAdminSettings(event)" class="space-y-6">
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">যোগাযোগ ও ফুটার তথ্য</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">যোগাযোগের মোবাইল নম্বর</label>
+                                        <input type="text" id="adm-set-phone" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">অফিসিয়াল ইমেইল</label>
+                                        <input type="email" id="adm-set-email" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">বিদ্যালয়ের ঠিকানা</label>
+                                        <input type="text" id="adm-set-address" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">অফিস সময়সূচি</label>
+                                        <input type="text" id="adm-set-hours" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">মেনুবার ও ফুটার সেবা লিংক নিয়ন্ত্রণ</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">ভর্তি আবেদন রিডাইরেক্ট লিংক (URL)</label>
+                                        <input type="url" id="adm-set-admission-url" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">টেস্টিমোনিয়াল ডাউনলোড রিডাইরেক্ট লিংক (URL)</label>
+                                        <input type="url" id="adm-set-testimonial-url" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র ডাউনলোড সেবা অবস্থা</label>
+                                        <select id="adm-set-admit-status" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                            <option value="disabled">বন্ধ (ক্লিক করলে "সেবাটি এখনো চালু হয়নি" দেখাবে)</option>
+                                            <option value="enabled">চালু (নির্ধারিত লিংকে রিডাইরেক্ট করবে)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র লিংক (যদি চালু করা হয়)</label>
+                                        <input type="text" id="adm-set-admit-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">ওয়েবসাইটের লোগো</h4>
+                                <div class="flex items-center gap-4">
+                                    <img id="adm-logo-preview" alt="লোগো প্রিভিউ" class="w-20 h-20 object-contain rounded-xl bg-brand-100 p-1">
+                                    <div class="flex-1 space-y-2">
+                                        <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                        <label class="flex items-center gap-2 text-xs font-bold text-brand-900">
+                                            <input type="checkbox" id="adm-logo-transparent" checked> সাদা ব্যাকগ্রাউন্ড মুছে স্বচ্ছ করুন
+                                        </label>
+                                        <button type="button" onclick="resetLogoToDefault()" class="text-xs font-bold text-brand-700 underline cursor-pointer">ডিফল্ট লোগো ফিরিয়ে আনুন</button>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="adm-set-logo">
+                                <p class="text-xs text-brand-700">নতুন লোগো বেছে নেওয়ার পর নিচের "সেটিংস সংরক্ষণ করুন" বাটনে চাপুন।</p>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">ফুটার লেখা (স্বত্ব)</h4>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">কপিরাইট / স্বত্ব লেখা</label>
+                                    <textarea id="adm-set-copyright" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ফুটারের শিক্ষা বোর্ড লেখা</label>
+                                    <input type="text" id="adm-set-board" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">অ্যাডমিন লগইন পাসওয়ার্ড পরিবর্তন</h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">নতুন পাসওয়ার্ড (বদলাতে না চাইলে ফাঁকা রাখুন, কমপক্ষে ৬ অক্ষর)</label>
+                                        <input type="password" id="adm-set-password" autocomplete="new-password" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="px-6 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow cursor-pointer">
+                                সেটিংস সংরক্ষণ করুন
+                            </button>
+                        </form>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">ডাটা ব্যাকআপ, রিস্টোর ও রিসেট</h4>
+                            <p class="text-xs text-brand-800">আপনার সকল আপডেটকৃত ডাটা ব্যাকআপ ফাইল হিসেবে সংরক্ষণ করতে অথবা ডিফল্ট অবস্থায় ফিরিয়ে নিতে নিচের বাটন ব্যবহার করুন।</p>
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                <button type="button" onclick="exportBackupJson()" class="px-4 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white font-bold text-xs cursor-pointer">
+                                    ব্যাকআপ ডাউনলোড (JSON)
+                                </button>
+                                <label class="px-4 py-2 rounded-xl bg-brand-100 hover:bg-brand-200 text-brand-900 font-bold text-xs cursor-pointer inline-flex items-center gap-1">
+                                    ব্যাকআপ আপলোড করুন
+                                    <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                                </label>
+                                <button type="button" onclick="resetToDefaultData()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-bold text-xs transition cursor-pointer">
+                                    ডিফল্ট ডাটা রিসেট করুন
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase: ডাটাবেস + Auth (লগইন) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="shared.js"></script>
+
+    <script>
+        // -------------------------------------------------------------------
+        // ADMIN PAGE: লগইন অবস্থা, ডাটাবেস সংযোগ ও সংরক্ষণ
+        // -------------------------------------------------------------------
+        let remoteLoaded = false;
+
+        function closeAdminPanel() { window.location.href = 'index.html'; }
+
+        function showAdminLogin() {
+            document.getElementById('admin-loading').classList.add('hidden');
+            document.getElementById('admin-dashboard-box').classList.add('hidden');
+            document.getElementById('admin-login-box').classList.remove('hidden');
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('admin-login-box').classList.add('hidden');
+            document.getElementById('admin-dashboard-box').classList.remove('hidden');
+            if (!remoteLoaded) {
+                document.getElementById('admin-loading').classList.remove('hidden');
+                setTimeout(() => {
+                    if (!remoteLoaded) {
+                        hideAdminLoading();
+                        showAdminToast('ইন্টারনেট ধীর — সেভ করার আগে সংযোগ ঠিক আছে কিনা দেখুন।');
+                    }
+                }, 10000);
+            }
+            refreshAdminDashboard();
+            loadLoginLog();
+        }
+
+        function hideAdminLoading() {
+            document.getElementById('admin-loading').classList.add('hidden');
+        }
+
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            let u = document.getElementById('admin-login-user').value.trim();
+            const p = document.getElementById('admin-login-pass').value;
+            // Mobile number login: 01XXXXXXXXX  ->  01XXXXXXXXX@phone.knnss.app
+            if (!u.includes('@')) {
+                const bn = '০১২৩৪৫৬৭৮৯';
+                u = u.replace(/[০-৯]/g, ch => bn.indexOf(ch)).replace(/[^0-9]/g, '') + '@phone.knnss.app';
+            }
+            if (!fbAuth) { document.getElementById('admin-login-error').classList.remove('hidden'); return; }
+
+            fbAuth.signInWithEmailAndPassword(u, p).then(() => {
+                document.getElementById('admin-login-error').classList.add('hidden');
+                recordAdminLogin();          // ড্যাশবোর্ড দেখানো হয় onAuthStateChanged থেকে
+            }).catch(() => {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+            });
+        }
+
+        function adminLogout() {
+            document.getElementById('admin-login-user').value = '';
+            document.getElementById('admin-login-pass').value = '';
+            if (fbAuth) fbAuth.signOut(); else showAdminLogin();
+        }
+
+        // পেজ রিফ্রেশ করলেও লগইন থাকে (Firebase সেশন)
+        if (fbAuth) {
+            fbAuth.onAuthStateChanged(user => { if (user) showAdminDashboard(); else showAdminLogin(); });
+        }
+
+        // ডাটাবেস থেকে সর্বশেষ তথ্য আনা (মূল ওয়েবসাইটের সাথে একই 'site' নোড)
+        if (SITE_REF) {
+            SITE_REF.on('value', snap => {
+                const v = snap.val();
+                if (v && v.json) {
+                    try {
+                        appState = mergeState(JSON.parse(v.json));
+                        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+                    } catch (err) { console.error('Remote data parse error:', err); }
+                }
+                const first = !remoteLoaded;
+                remoteLoaded = true;
+                hideAdminLoading();
+                bindSchoolLogos();
+                // শুধু প্রথমবার ফর্ম রিফ্রেশ করা হয়, যাতে লেখার সময় ফর্ম মুছে না যায়
+                if (first && fbAuth && fbAuth.currentUser) refreshAdminDashboard();
+            }, err => { console.error('Firebase read error:', err); hideAdminLoading(); });
+        }
+
+        // সংরক্ষণ: লোকাল ক্যাশ + অনলাইন ডাটাবেস (শুধু লগইন করা অ্যাডমিন লিখতে পারে)
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.error('State save error:', err);
+            }
+            if (SITE_REF && fbAuth && fbAuth.currentUser) {
+                const copy = Object.assign({}, appState);
+                delete copy.adminAuth;
+                SITE_REF.set({
+                    json: JSON.stringify(copy),
+                    updatedAt: firebase.database.ServerValue.TIMESTAMP
+                }).catch(err => {
+                    console.error('Online save error:', err);
+                    showAdminToast('অনলাইনে সেভ হয়নি! ইন্টারনেট/Rules চেক করুন।');
+                });
+            } else {
+                showAdminToast('লগইন করা নেই — অনলাইনে সেভ হয়নি!');
+            }
+        }
+
+        // ---------- Menu editor (admin) ----------
+        let menuDraft = [];
+        const MENU_FIXED_URL_KEYS = ['admission', 'testimonial', 'admit'];
+
+        function loadMenuDraft() {
+            menuDraft = JSON.parse(JSON.stringify(appState.menu || []));
+            renderMenuEditor();
+        }
+
+        function renderMenuEditor() {
+            const box = document.getElementById('adm-menu-list');
+            if (!box) return;
+            if (!menuDraft.length) {
+                box.innerHTML = '<p class="text-xs text-brand-700 py-4 text-center">কোনো মেনু নেই। "নতুন মেনু যোগ করুন" বাটনে চাপুন।</p>';
+                return;
+            }
+            box.innerHTML = menuDraft.map((it, i) => {
+                const fixed = MENU_FIXED_URL_KEYS.includes(it.key);
+                const note = it.key === 'admit' ? 'প্রবেশপত্র পপআপ খোলে' : (fixed ? 'লিংক "সেটিংস" ট্যাব থেকে বদলাবে' : '');
+                return `
+                <div data-idx="${i}" class="rounded-xl border border-brand-200 bg-white p-3 space-y-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[11px] font-bold text-brand-800 mb-0.5">মেনুর নাম</label>
+                            <input type="text" class="mn-label w-full px-3 py-2 rounded-lg border border-brand-200 text-sm" value="${menuEsc(it.label)}">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-brand-800 mb-0.5">লিংক ${note ? '<span class="font-normal text-brand-600">(' + note + ')</span>' : ''}</label>
+                            <input type="text" list="menu-url-suggest" class="mn-url w-full px-3 py-2 rounded-lg border border-brand-200 text-sm ${fixed ? 'bg-brand-50 text-brand-500' : ''}" value="${menuEsc(fixed ? '' : it.url)}" placeholder="${fixed ? 'স্বয়ংক্রিয়' : '#notices অথবা https://...'}" ${fixed ? 'disabled' : ''}>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold text-brand-900">
+                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="mn-vis" ${it.visible !== false ? 'checked' : ''}> দেখান</label>
+                        <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="mn-newtab" ${it.newTab ? 'checked' : ''} ${it.key === 'admit' ? 'disabled' : ''}> নতুন ট্যাবে খুলুন</label>
+                        <select class="mn-style px-2 py-1.5 rounded-lg border border-brand-200 bg-white text-xs">
+                            <option value="link" ${it.style !== 'button' ? 'selected' : ''}>সাধারণ লিংক</option>
+                            <option value="button" ${it.style === 'button' ? 'selected' : ''}>হাইলাইট বাটন</option>
+                        </select>
+                        <span class="ml-auto inline-flex items-center gap-1.5">
+                            <button type="button" onclick="menuMove(${i}, -1)" aria-label="উপরে" class="px-3 h-9 text-xs font-bold rounded-lg bg-brand-100 hover:bg-brand-200 text-brand-800 cursor-pointer">উপরে</button>
+                            <button type="button" onclick="menuMove(${i}, 1)" aria-label="নিচে" class="px-3 h-9 text-xs font-bold rounded-lg bg-brand-100 hover:bg-brand-200 text-brand-800 cursor-pointer">নিচে</button>
+                            <button type="button" onclick="menuDelete(${i})" aria-label="মুছুন" class="px-3 h-9 text-xs font-bold rounded-lg bg-red-100 hover:bg-red-200 text-red-700 cursor-pointer">মুছুন</button>
+                        </span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function syncMenuDraft() {
+            document.querySelectorAll('#adm-menu-list [data-idx]').forEach(row => {
+                const it = menuDraft[+row.dataset.idx];
+                if (!it) return;
+                it.label = row.querySelector('.mn-label').value;
+                const u = row.querySelector('.mn-url');
+                if (!u.disabled) it.url = u.value.trim();
+                it.visible = row.querySelector('.mn-vis').checked;
+                it.newTab = row.querySelector('.mn-newtab').checked;
+                it.style = row.querySelector('.mn-style').value;
+            });
+        }
+
+        function menuMove(i, dir) {
+            syncMenuDraft();
+            const j = i + dir;
+            if (j < 0 || j >= menuDraft.length) return;
+            [menuDraft[i], menuDraft[j]] = [menuDraft[j], menuDraft[i]];
+            renderMenuEditor();
+        }
+
+        function menuDelete(i) {
+            syncMenuDraft();
+            if (!confirm('"' + (menuDraft[i].label || 'এই মেনু') + '" মেনুটি মুছে ফেলবেন?')) return;
+            menuDraft.splice(i, 1);
+            renderMenuEditor();
+        }
+
+        function menuAdd() {
+            syncMenuDraft();
+            menuDraft.push({ id: 'm_' + Date.now(), key: '', label: 'নতুন মেনু', url: 'https://', style: 'link', newTab: true, visible: true });
+            renderMenuEditor();
+            const rows = document.querySelectorAll('#adm-menu-list [data-idx]');
+            const last = rows[rows.length - 1];
+            if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('.mn-label').select(); }
+        }
+
+        function menuResetDefault() {
+            if (!confirm('মেনু ডিফল্ট অবস্থায় ফিরিয়ে আনবেন? (সংরক্ষণ বাটনে চাপার পর কার্যকর হবে)')) return;
+            menuDraft = JSON.parse(JSON.stringify(DEFAULT_MENU));
+            renderMenuEditor();
+        }
+
+        function saveMenuBar() {
+            syncMenuDraft();
+            for (const it of menuDraft) {
+                if (!String(it.label).trim()) { showAdminToast('মেনুর নাম ফাঁকা রাখা যাবে না।'); return; }
+                if (!MENU_FIXED_URL_KEYS.includes(it.key) && !String(it.url).trim()) { showAdminToast('"' + it.label + '" মেনুর লিংক দিন।'); return; }
+                it.label = String(it.label).trim();
+            }
+            appState.menu = JSON.parse(JSON.stringify(menuDraft));
+            saveAppState();
+            showAdminToast('মেনুবার সংরক্ষিত হয়েছে!');
+        }
+
+        // ---------- Admin login history (kept for 10 days, then auto-deleted) ----------
+        const LOGIN_LOG_DAYS = 10;
+
+        function loginWho(email) {
+            return String(email || '').replace('@phone.knnss.app', '');
+        }
+
+        function recordAdminLogin() {
+            if (typeof firebase === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
+            try {
+                firebase.database().ref('loginLog').push({
+                    who: fbAuth.currentUser.email || '',
+                    at: firebase.database.ServerValue.TIMESTAMP
+                }).then(loadLoginLog).catch(err => console.error('Login log error:', err));
+            } catch (err) { console.error(err); }
+        }
+
+        function loadLoginLog() {
+            const box = document.getElementById('adm-login-log');
+            if (!box || typeof firebase === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
+            const cutoff = Date.now() - LOGIN_LOG_DAYS * 24 * 60 * 60 * 1000;
+            firebase.database().ref('loginLog').once('value').then(snap => {
+                const rows = [];
+                snap.forEach(ch => {
+                    const v = ch.val();
+                    if (!v || typeof v.at !== 'number' || v.at < cutoff) { ch.ref.remove(); return; }  // auto-delete after 10 days
+                    rows.push(v);
+                });
+                rows.sort((a, b) => b.at - a.at);
+                if (!rows.length) { box.innerHTML = '<p class="text-xs text-brand-700">কোনো লগইন রেকর্ড নেই।</p>'; return; }
+                box.innerHTML = rows.slice(0, 30).map((r, i) => `
+                    <div class="py-2 flex items-center justify-between gap-3 text-xs sm:text-sm">
+                        <span class="font-bold text-brand-900 break-all">${i === 0 ? '<span class="px-1.5 py-0.5 mr-1 rounded bg-emerald-100 text-emerald-700 text-[10px]">সর্বশেষ</span>' : ''}${menuEsc(loginWho(r.who))}</span>
+                        <span class="text-brand-700 whitespace-nowrap">${new Date(r.at).toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                    </div>`).join('');
+            }).catch(() => { box.innerHTML = '<p class="text-xs text-red-700">লগইন তালিকা পড়া যায়নি। Firebase Rules-এ loginLog যোগ করুন।</p>'; });
+        }
+
+        function showAdminToast(msg = 'পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে!') {
+            const t = document.getElementById('admin-toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        function switchAdminTab(tabName, btn) {
+            document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById('admin-tab-' + tabName).classList.remove('hidden');
+            if (tabName === 'overview') loadLoginLog();
+
+            document.querySelectorAll('.admin-nav-btn').forEach(b => {
+                b.classList.remove('bg-brand-500', 'text-white');
+                b.classList.add('text-brand-100', 'hover:bg-brand-800');
+            });
+            btn.classList.remove('text-brand-100', 'hover:bg-brand-800');
+            btn.classList.add('bg-brand-500', 'text-white');
+        }
+
+        function handleImageFileUpload(event, targetInputId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Shrink the photo so the website stays fast and free
+                const img = new Image();
+                img.onload = function() {
+                    const MAX = 900;
+                    let w = img.width, h = img.height;
+                    if (Math.max(w, h) > MAX) { const r = MAX / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    document.getElementById(targetInputId).value = c.toDataURL('image/jpeg', 0.75);
+                    showAdminToast('ছবি সফলভাবে আপলোড হয়েছে! এখন সংরক্ষণ বাটনে ক্লিক করুন।');
+                };
+                img.onerror = function() { showAdminToast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Logo upload: keeps transparency (PNG), optionally removes the white background
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX = 400;
+                    let w = img.width, h = img.height;
+                    if (Math.max(w, h) > MAX) { const r = MAX / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    const ctx = c.getContext('2d', { willReadFrequently: true });
+                    ctx.drawImage(img, 0, 0, w, h);
+                    if (document.getElementById('adm-logo-transparent').checked) removeWhiteBackground(ctx, w, h);
+                    const url = c.toDataURL('image/png');
+                    document.getElementById('adm-set-logo').value = url;
+                    document.getElementById('adm-logo-preview').src = url;
+                    showAdminToast('লোগো বাছাই হয়েছে! এখন "সেটিংস সংরক্ষণ করুন" বাটনে চাপুন।');
+                };
+                img.onerror = function() { showAdminToast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Clears only the white area connected to the image edges (inner whites stay)
+        function removeWhiteBackground(ctx, w, h) {
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const d = imgData.data;
+            const isBg = i => d[i + 3] < 10 || (d[i] >= 228 && d[i + 1] >= 228 && d[i + 2] >= 228);
+            const seen = new Uint8Array(w * h);
+            const stack = [];
+            const push = (x, y) => {
+                if (x < 0 || y < 0 || x >= w || y >= h) return;
+                const k = y * w + x;
+                if (seen[k] || !isBg(k * 4)) return;
+                seen[k] = 1; stack.push(k);
+            };
+            for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+            for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+            while (stack.length) {
+                const k = stack.pop();
+                const x = k % w, y = (k - x) / w;
+                push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1);
+            }
+            for (let k = 0; k < w * h; k++) if (seen[k]) d[k * 4 + 3] = 0;
+            // soften the edge so no white fringe is left
+            const out = new Uint8ClampedArray(d);
+            for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+                const k = y * w + x;
+                if (seen[k]) continue;
+                if (seen[k - 1] || seen[k + 1] || seen[k - w] || seen[k + w]) {
+                    const m = Math.min(d[k * 4], d[k * 4 + 1], d[k * 4 + 2]);
+                    if (m > 150) out[k * 4 + 3] = Math.max(0, Math.min(255, (255 - m) / 105 * 255));
+                }
+            }
+            imgData.data.set(out);
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        function resetLogoToDefault() {
+            document.getElementById('adm-set-logo').value = '';
+            document.getElementById('adm-logo-preview').src = SCHOOL_EMBLEM_DATA_URI;
+            showAdminToast('ডিফল্ট লোগো বাছাই হয়েছে! এখন "সেটিংস সংরক্ষণ করুন" বাটনে চাপুন।');
+        }
+
+        function refreshAdminDashboard() {
+            loadMenuDraft();
+            // Stats
+            document.getElementById('adm-stat-notices').textContent = appState.notices.length;
+            document.getElementById('adm-stat-teachers').textContent = appState.teachers.length;
+            document.getElementById('adm-stat-gallery').textContent = appState.gallery.length;
+
+            const admUrl = appState.menuLinks.admissionUrl || 'https://adknnss.netlify.app';
+            const ovAdm = document.getElementById('adm-overview-admission-url');
+            ovAdm.textContent = admUrl;
+            ovAdm.href = admUrl;
+
+            const tUrl = appState.menuLinks.testimonialUrl || 'https://knnss.netlify.app';
+            const ovTest = document.getElementById('adm-overview-testimonial-url');
+            ovTest.textContent = tUrl;
+            ovTest.href = tUrl;
+
+            // Ticker & Notices List
+            document.getElementById('adm-ticker-input').value = appState.tickerText;
+            document.getElementById('admin-notices-list').innerHTML = appState.notices.map(n => `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-800 text-[11px] font-bold mr-2">${n.category}</span>
+                        <span class="text-xs text-brand-700">${n.date}</span>
+                        <div class="font-bold text-sm text-brand-950 mt-0.5">${n.title}</div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <button type="button" onclick="editAdminNotice(${n.id})" class="px-3 py-1.5 rounded-lg bg-brand-100 hover:bg-brand-500 text-brand-900 hover:text-white text-xs font-bold cursor-pointer">এডিট</button>
+                        <button type="button" onclick="deleteAdminNotice(${n.id})" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Teachers List
+            document.getElementById('admin-teachers-list').innerHTML = appState.teachers.map(t => `
+                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="font-bold text-sm text-brand-950">${t.name}</div>
+                        <div class="text-xs text-brand-600 font-semibold">${t.designation} • ${t.subject}</div>
+                        <div class="text-xs text-brand-800">${t.phone}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" onclick="editAdminTeacher(${t.id})" class="px-3 py-1.5 rounded-lg bg-brand-900 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">এডিট</button>
+                        <button type="button" onclick="deleteAdminTeacher(${t.id})" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Gallery List
+            document.getElementById('admin-gallery-list').innerHTML = appState.gallery.map(g => `
+                <div class="rounded-xl overflow-hidden border border-brand-200 bg-brand-50/50 flex flex-col justify-between">
+                    <img loading="lazy" decoding="async" src="${g.img}" alt="${g.title}" class="w-full h-36 object-cover">
+                    <div class="p-3 space-y-2">
+                        <span class="px-2 py-0.5 rounded bg-brand-500 text-white text-[10px] font-bold">${g.label}</span>
+                        <div class="font-bold text-xs text-brand-950 line-clamp-1">${g.title}</div>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="editAdminGallery(${g.id})" class="flex-1 py-1.5 rounded-lg bg-brand-900 text-white text-xs font-bold cursor-pointer">এডিট</button>
+                            <button type="button" onclick="deleteAdminGallery(${g.id})" class="flex-1 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // About & Head Teacher Inputs
+            document.getElementById('adm-hero-badge').value = appState.hero.badge;
+            document.getElementById('adm-hero-sub').value = appState.hero.subheadline;
+            document.getElementById('adm-stats-inputs').innerHTML = appState.hero.stats.map((s, idx) => `
+                <div class="bg-brand-50 p-2.5 rounded-xl border border-brand-200 space-y-1.5">
+                    <input type="text" id="adm-stat-val-${idx}" value="${s.value}" class="w-full px-2.5 py-1 rounded-lg border border-brand-200 text-xs font-bold">
+                    <input type="text" id="adm-stat-lbl-${idx}" value="${s.label}" class="w-full px-2.5 py-1 rounded-lg border border-brand-200 text-xs">
+                </div>
+            `).join('');
+
+            document.getElementById('adm-about-title').value = appState.about.title;
+            document.getElementById('adm-about-desc').value = appState.about.paragraphs.join('\n\n');
+            document.getElementById('adm-about-mission').value = appState.about.mission;
+            document.getElementById('adm-about-vision').value = appState.about.vision;
+
+            document.getElementById('adm-ht-name').value = appState.headTeacher.name;
+            document.getElementById('adm-ht-desig').value = appState.headTeacher.designation;
+            document.getElementById('adm-ht-photo').value = appState.headTeacher.photo;
+            document.getElementById('adm-ht-msg').value = appState.headTeacher.message;
+
+            // Academics Editor
+            document.getElementById('adm-academics-editor').innerHTML = appState.academics.map((ac, idx) => `
+                <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                    <h4 class="font-bold text-brand-800 text-sm">ট্যাব ${idx + 1}: ${ac.tabLabel}</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-brand-900 mb-1">ট্যাব বাটন নাম</label>
+                            <input type="text" id="adm-ac-label-${idx}" value="${ac.tabLabel}" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-brand-900 mb-1">শিরোনাম</label>
+                            <input type="text" id="adm-ac-title-${idx}" value="${ac.title}" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-brand-900 mb-1">সংক্ষিপ্ত বিবরণ</label>
+                            <textarea id="adm-ac-desc-${idx}" rows="2" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm">${ac.description}</textarea>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-brand-900 mb-1">বৈশিষ্ট্যসমূহ (প্রতি লাইনে একটি পয়েন্ট)</label>
+                            <textarea id="adm-ac-bullets-${idx}" rows="3" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm">${ac.bullets.join('\n')}</textarea>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Settings Inputs
+            document.getElementById('adm-set-phone').value = appState.contact.phone;
+            document.getElementById('adm-set-email').value = appState.contact.email;
+            document.getElementById('adm-set-address').value = appState.contact.address;
+            document.getElementById('adm-set-hours').value = appState.contact.officeHours;
+            document.getElementById('adm-set-logo').value = appState.logo || '';
+            document.getElementById('adm-logo-preview').src = appState.logo || SCHOOL_EMBLEM_DATA_URI;
+            document.getElementById('adm-set-copyright').value = appState.footer.copyright;
+            document.getElementById('adm-set-board').value = appState.footer.board;
+
+            document.getElementById('adm-set-admission-url').value = appState.menuLinks.admissionUrl || 'https://adknnss.netlify.app';
+            document.getElementById('adm-set-testimonial-url').value = appState.menuLinks.testimonialUrl;
+            document.getElementById('adm-set-admit-status').value = appState.menuLinks.admitCardStatus;
+            document.getElementById('adm-set-admit-url').value = appState.menuLinks.admitCardUrl || '';
+
+            document.getElementById('adm-set-password').value = '';
+        }
+
+        // --- Ticker & Notices CRUD ---
+        function saveTickerText() {
+            appState.tickerText = document.getElementById('adm-ticker-input').value.trim();
+            saveAppState();
+            showAdminToast('জরুরি নোটিশ টিকার আপডেট হয়েছে!');
+        }
+
+        function saveAdminNotice(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('adm-notice-id').value;
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                title: document.getElementById('adm-notice-title').value.trim(),
+                category: document.getElementById('adm-notice-cat').value,
+                date: document.getElementById('adm-notice-date').value.trim(),
+                details: document.getElementById('adm-notice-details').value.trim()
+            };
+
+            if (idVal) {
+                const idx = appState.notices.findIndex(n => n.id === Number(idVal));
+                if (idx > -1) appState.notices[idx] = payload;
+            } else {
+                appState.notices.unshift(payload);
+            }
+
+            saveAppState();
+            resetNoticeForm();
+            refreshAdminDashboard();
+            showAdminToast('নোটিশ সফলভাবে সংরক্ষিত হয়েছে!');
+        }
+
+        function editAdminNotice(id) {
+            const n = appState.notices.find(item => item.id === id);
+            if (!n) return;
+            document.getElementById('adm-notice-id').value = n.id;
+            document.getElementById('adm-notice-title').value = n.title;
+            document.getElementById('adm-notice-cat').value = n.category;
+            document.getElementById('adm-notice-date').value = n.date;
+            document.getElementById('adm-notice-details').value = n.details;
+            document.getElementById('adm-notice-form-title').textContent = 'নোটিশ এডিট করুন';
+            document.getElementById('adm-notice-cancel-btn').classList.remove('hidden');
+        }
+
+        function resetNoticeForm() {
+            document.getElementById('adm-notice-id').value = '';
+            document.getElementById('adm-notice-title').value = '';
+            document.getElementById('adm-notice-date').value = '০৩ ডিসেম্বর, ২০২৬';
+            document.getElementById('adm-notice-details').value = '';
+            document.getElementById('adm-notice-form-title').textContent = 'নতুন নোটিশ প্রকাশ করুন';
+            document.getElementById('adm-notice-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteAdminNotice(id) {
+            appState.notices = appState.notices.filter(n => n.id !== id);
+            saveAppState();
+            refreshAdminDashboard();
+            showAdminToast('নোটিশটি ডিলিট করা হয়েছে।');
+        }
+
+        // --- Teachers CRUD ---
+        function saveAdminTeacher(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('adm-teacher-id').value;
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                name: document.getElementById('adm-teacher-name').value.trim(),
+                designation: document.getElementById('adm-teacher-desig').value.trim(),
+                subject: document.getElementById('adm-teacher-subject').value.trim(),
+                category: document.getElementById('adm-teacher-cat').value,
+                phone: document.getElementById('adm-teacher-phone').value.trim(),
+                address: document.getElementById('adm-teacher-address').value.trim(),
+                bio: document.getElementById('adm-teacher-bio').value.trim(),
+                photo: document.getElementById('adm-teacher-photo').value.trim(),
+                isAwarded: document.getElementById('adm-teacher-award').checked
+            };
+
+            if (idVal) {
+                const idx = appState.teachers.findIndex(t => t.id === Number(idVal));
+                if (idx > -1) appState.teachers[idx] = payload;
+            } else {
+                appState.teachers.push(payload);
+            }
+
+            saveAppState();
+            resetTeacherForm();
+            refreshAdminDashboard();
+            showAdminToast('শিক্ষকের তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+        }
+
+        function editAdminTeacher(id) {
+            const t = appState.teachers.find(item => item.id === id);
+            if (!t) return;
+            document.getElementById('adm-teacher-id').value = t.id;
+            document.getElementById('adm-teacher-name').value = t.name;
+            document.getElementById('adm-teacher-desig').value = t.designation;
+            document.getElementById('adm-teacher-subject').value = t.subject;
+            document.getElementById('adm-teacher-cat').value = t.category;
+            document.getElementById('adm-teacher-phone').value = t.phone;
+            document.getElementById('adm-teacher-address').value = t.address;
+            document.getElementById('adm-teacher-bio').value = t.bio;
+            document.getElementById('adm-teacher-photo').value = t.photo || '';
+            document.getElementById('adm-teacher-award').checked = Boolean(t.isAwarded);
+            document.getElementById('adm-teacher-form-title').textContent = `এডিট করছেন: ${t.name}`;
+            document.getElementById('adm-teacher-cancel-btn').classList.remove('hidden');
+        }
+
+        function resetTeacherForm() {
+            document.getElementById('adm-teacher-id').value = '';
+            document.getElementById('adm-teacher-name').value = '';
+            document.getElementById('adm-teacher-desig').value = '';
+            document.getElementById('adm-teacher-subject').value = '';
+            document.getElementById('adm-teacher-phone').value = '';
+            document.getElementById('adm-teacher-address').value = '';
+            document.getElementById('adm-teacher-bio').value = '';
+            document.getElementById('adm-teacher-photo').value = '';
+            document.getElementById('adm-teacher-award').checked = false;
+            document.getElementById('adm-teacher-form-title').textContent = 'নতুন শিক্ষক যোগ করুন / তথ্য পরিবর্তন';
+            document.getElementById('adm-teacher-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteAdminTeacher(id) {
+            appState.teachers = appState.teachers.filter(t => t.id !== id);
+            saveAppState();
+            refreshAdminDashboard();
+            showAdminToast('শিক্ষকের তথ্য মুছে ফেলা হয়েছে।');
+        }
+
+        // --- Gallery CRUD ---
+        function saveAdminGallery(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('adm-gal-id').value;
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                title: document.getElementById('adm-gal-title').value.trim(),
+                cat: document.getElementById('adm-gal-cat').value,
+                label: document.getElementById('adm-gal-label').value.trim(),
+                img: document.getElementById('adm-gal-img').value.trim()
+            };
+
+            if (idVal) {
+                const idx = appState.gallery.findIndex(g => g.id === Number(idVal));
+                if (idx > -1) appState.gallery[idx] = payload;
+            } else {
+                appState.gallery.unshift(payload);
+            }
+
+            saveAppState();
+            resetGalleryForm();
+            refreshAdminDashboard();
+            showAdminToast('গ্যালারি ছবি সংরক্ষিত হয়েছে!');
+        }
+
+        function editAdminGallery(id) {
+            const g = appState.gallery.find(item => item.id === id);
+            if (!g) return;
+            document.getElementById('adm-gal-id').value = g.id;
+            document.getElementById('adm-gal-title').value = g.title;
+            document.getElementById('adm-gal-cat').value = g.cat;
+            document.getElementById('adm-gal-label').value = g.label;
+            document.getElementById('adm-gal-img').value = g.img;
+            document.getElementById('adm-gal-form-title').textContent = 'গ্যালারির ছবি এডিট করুন';
+            document.getElementById('adm-gal-cancel-btn').classList.remove('hidden');
+        }
+
+        function resetGalleryForm() {
+            document.getElementById('adm-gal-id').value = '';
+            document.getElementById('adm-gal-title').value = '';
+            document.getElementById('adm-gal-label').value = '';
+            document.getElementById('adm-gal-img').value = '';
+            document.getElementById('adm-gal-form-title').textContent = 'ফটো গ্যালারিতে নতুন ছবি যোগ / এডিট';
+            document.getElementById('adm-gal-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteAdminGallery(id) {
+            appState.gallery = appState.gallery.filter(g => g.id !== id);
+            saveAppState();
+            refreshAdminDashboard();
+            showAdminToast('গ্যালারি থেকে ছবিটি ডিলিট করা হয়েছে।');
+        }
+
+        // --- About & Head Teacher Save ---
+        function saveAdminAbout(e) {
+            e.preventDefault();
+            appState.hero.badge = document.getElementById('adm-hero-badge').value.trim();
+            appState.hero.subheadline = document.getElementById('adm-hero-sub').value.trim();
+            appState.hero.stats = appState.hero.stats.map((_, idx) => ({
+                value: document.getElementById(`adm-stat-val-${idx}`).value.trim(),
+                label: document.getElementById(`adm-stat-lbl-${idx}`).value.trim()
+            }));
+
+            appState.about.title = document.getElementById('adm-about-title').value.trim();
+            appState.about.paragraphs = document.getElementById('adm-about-desc').value.split('\n').filter(line => line.trim());
+            appState.about.mission = document.getElementById('adm-about-mission').value.trim();
+            appState.about.vision = document.getElementById('adm-about-vision').value.trim();
+
+            appState.headTeacher.name = document.getElementById('adm-ht-name').value.trim();
+            appState.headTeacher.designation = document.getElementById('adm-ht-desig').value.trim();
+            appState.headTeacher.photo = document.getElementById('adm-ht-photo').value.trim();
+            appState.headTeacher.message = document.getElementById('adm-ht-msg').value.trim();
+
+            saveAppState();
+            showAdminToast('পরিচিতি ও প্রধান শিক্ষকের বাণী আপডেট হয়েছে!');
+        }
+
+        // --- Academics Save ---
+        function saveAdminAcademics(e) {
+            e.preventDefault();
+            appState.academics = appState.academics.map((ac, idx) => ({
+                id: ac.id,
+                tabLabel: document.getElementById(`adm-ac-label-${idx}`).value.trim(),
+                title: document.getElementById(`adm-ac-title-${idx}`).value.trim(),
+                description: document.getElementById(`adm-ac-desc-${idx}`).value.trim(),
+                bullets: document.getElementById(`adm-ac-bullets-${idx}`).value.split('\n').map(b => b.trim()).filter(Boolean)
+            }));
+            saveAppState();
+            showAdminToast('একাডেমিক তথ্য সফলভাবে আপডেট হয়েছে!');
+        }
+
+        // --- Settings Save & Backup ---
+        function saveAdminSettings(e) {
+            e.preventDefault();
+            appState.contact.phone = document.getElementById('adm-set-phone').value.trim();
+            appState.contact.email = document.getElementById('adm-set-email').value.trim();
+            appState.contact.address = document.getElementById('adm-set-address').value.trim();
+            appState.contact.officeHours = document.getElementById('adm-set-hours').value.trim();
+            appState.logo = document.getElementById('adm-set-logo').value;
+            appState.footer.copyright = document.getElementById('adm-set-copyright').value.trim() || DEFAULT_STATE.footer.copyright;
+            appState.footer.board = document.getElementById('adm-set-board').value.trim();
+
+            appState.menuLinks.admissionUrl = document.getElementById('adm-set-admission-url').value.trim() || 'https://adknnss.netlify.app';
+            appState.menuLinks.testimonialUrl = document.getElementById('adm-set-testimonial-url').value.trim();
+            appState.menuLinks.admitCardStatus = document.getElementById('adm-set-admit-status').value;
+            appState.menuLinks.admitCardUrl = document.getElementById('adm-set-admit-url').value.trim();
+
+            const newPass = document.getElementById('adm-set-password').value.trim();
+            if (newPass) {
+                if (newPass.length < 6) { showAdminToast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।'); return; }
+                if (fbAuth && fbAuth.currentUser) {
+                    fbAuth.currentUser.updatePassword(newPass)
+                        .then(() => showAdminToast('পাসওয়ার্ড পরিবর্তন হয়েছে!'))
+                        .catch(() => showAdminToast('পাসওয়ার্ড বদলাতে আবার লগআউট করে লগইন করুন।'));
+                }
+                document.getElementById('adm-set-password').value = '';
+            }
+
+            saveAppState();
+            refreshAdminDashboard();
+            showAdminToast('যোগাযোগ, মেনু ও অ্যাডমিন সেটিংস সংরক্ষিত হয়েছে!');
+        }
+
+        function exportBackupJson() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'knnss-website-backup.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importBackupJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    appState = Object.assign({}, DEFAULT_STATE, imported);
+                    saveAppState();
+                    refreshAdminDashboard();
+                    showAdminToast('ব্যাকআপ ডাটা সফলভাবে রিস্টোর হয়েছে!');
+                } catch (err) {
+                    showAdminToast('সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetToDefaultData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveAppState();
+            refreshAdminDashboard();
+            showAdminToast('সব তথ্য ডিফল্ট অবস্থায় ফিরিয়ে আনা হয়েছে!');
+        }
+
+        document.addEventListener('DOMContentLoaded', bindSchoolLogos);
+        bindSchoolLogos();
+    
+        // ===================================================================
+        // শিক্ষার্থী তালিকা (শ্রেণি ভিত্তিক) — আলাদা ডাটাবেস নোড: students/{শ্রেণি}/{id}
+        // এই তথ্য মূল ওয়েবসাইটে যায় না; শুধু লগইন করা অ্যাডমিন দেখতে ও লিখতে পারে।
+        // ===================================================================
+        const STU_CLASSES = [
+            { key: 'c6',  label: '৬ষ্ঠ শ্রেণি' },
+            { key: 'c7',  label: '৭ম শ্রেণি' },
+            { key: 'c8',  label: '৮ম শ্রেণি' },
+            { key: 'c9',  label: '৯ম শ্রেণি',  hasGroup: true },
+            { key: 'c10', label: '১০ম শ্রেণি', hasGroup: true }
+        ];
+        let stuData = {};            // { c6: { id: {...} }, ... }
+        let stuClass = 'c6';
+        let stuRef = null, stuListening = false;
+
+        function stuBn(n) { return String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
+        function stuEn(t) { return String(t || '').replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch)); }
+
+        // ছবির লিংক ঠিক করা: গুগল ড্রাইভ শেয়ার লিংক -> সরাসরি ছবির লিংক
+        function normalizePhotoUrl(raw) {
+            let u = String(raw || '').trim();
+            if (!u) return '';
+            let m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) ||
+                    u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*?\bid=([\w-]+)/);
+            if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
+            if (!/^https?:\/\//i.test(u)) return '';
+            return u;
+        }
+
+        function previewStudentPhoto() {
+            const img = document.getElementById('stu-photo-preview');
+            const url = normalizePhotoUrl(document.getElementById('stu-photo').value);
+            if (url) { img.src = url; img.classList.remove('hidden'); }
+            else { img.removeAttribute('src'); img.classList.add('hidden'); }
+        }
+
+        function showStuError(msg) {
+            const box = document.getElementById('stu-error');
+            if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
+            box.textContent = msg;
+            box.classList.remove('hidden');
+        }
+
+        function startStudentsListener() {
+            if (stuListening || typeof firebase === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
+            stuListening = true;
+            stuRef = firebase.database().ref('students');
+            stuRef.on('value', snap => {
+                stuData = snap.val() || {};
+                showStuError('');
+                renderStudentUI();
+            }, err => {
+                console.error('Students read error:', err);
+                stuListening = false;
+                showStuError('শিক্ষার্থীর তথ্য পড়া যায়নি। Firebase Realtime Database → Rules-এ "students" নোডের অনুমতি যোগ করুন (লগইন করা অ্যাডমিন পড়তে ও লিখতে পারবে)।');
+            });
+        }
+
+        function stopStudentsListener() {
+            if (stuRef) stuRef.off();
+            stuRef = null; stuListening = false; stuData = {};
+        }
+
+        function stuList(classKey) {
+            const obj = stuData[classKey] || {};
+            return Object.keys(obj).map(id => Object.assign({ id }, obj[id]));
+        }
+
+        function stuTotal() {
+            return STU_CLASSES.reduce((n, c) => n + stuList(c.key).length, 0);
+        }
+
+        function selectStudentClass(key) {
+            stuClass = key;
+            resetStudentForm();
+            document.getElementById('stu-search').value = '';
+            renderStudentUI();
+        }
+
+        function renderStudentUI() {
+            // শ্রেণি ট্যাব
+            document.getElementById('stu-class-tabs').innerHTML = STU_CLASSES.map(c => {
+                const active = c.key === stuClass;
+                return `<button type="button" onclick="selectStudentClass('${c.key}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border ${active ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-brand-900 border-brand-200 hover:bg-brand-50'}">${c.label} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/25' : 'bg-brand-100 text-brand-800'}">${stuBn(stuList(c.key).length)}</span></button>`;
+            }).join('');
+
+            // বিভাগ ঘর শুধু ৯ম–১০ম এ
+            const cls = STU_CLASSES.find(c => c.key === stuClass);
+            document.getElementById('stu-group-wrap').classList.toggle('hidden', !cls.hasGroup);
+
+            // ড্যাশবোর্ডের মোট সংখ্যা
+            const st = document.getElementById('adm-stat-students');
+            if (st) st.textContent = stuListening ? stuBn(stuTotal()) : '–';
+
+            renderStudentList();
+        }
+
+        function renderStudentList() {
+            const cls = STU_CLASSES.find(c => c.key === stuClass);
+            const q = stuEn(document.getElementById('stu-search').value).trim().toLowerCase();
+            let rows = stuList(stuClass);
+            const total = rows.length;
+            if (q) rows = rows.filter(r => [r.name, r.roll, r.phone, r.father, r.mother].some(v => stuEn(v).toLowerCase().includes(q)));
+            rows.sort((a, b) => (parseInt(stuEn(a.roll), 10) || 0) - (parseInt(stuEn(b.roll), 10) || 0));
+
+            document.getElementById('stu-list-title').textContent = `${cls.label} — মোট ${stuBn(total)} জন` + (q ? ` (${stuBn(rows.length)} জন পাওয়া গেছে)` : '');
+
+            const box = document.getElementById('stu-list');
+            if (!rows.length) {
+                box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 md:col-span-2">${total ? 'কাউকে পাওয়া যায়নি।' : 'এই শ্রেণিতে এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।'}</p>`;
+                return;
+            }
+            box.innerHTML = rows.map(r => {
+                const photo = normalizePhotoUrl(r.photo);
+                const avatar = photo
+                    ? `<img src="${menuEsc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-cover border border-brand-200 bg-brand-50 flex-shrink-0" onerror="this.outerHTML='<div class=&quot;w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0&quot;>ছবি নেই</div>'">`
+                    : `<div class="w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">ছবি নেই</div>`;
+                const meta = [r.gender, r.group].filter(Boolean).map(menuEsc).join(' • ');
+                return `
+                <div class="p-3 rounded-xl border border-brand-200 bg-brand-50/50 flex items-start gap-3">
+                    ${avatar}
+                    <div class="flex-1 min-w-0 text-xs sm:text-sm">
+                        <div class="font-bold text-brand-900 break-words"><span class="px-1.5 py-0.5 mr-1 rounded bg-brand-500 text-white text-[11px]">রোল ${menuEsc(stuBn(stuEn(r.roll)))}</span>${menuEsc(r.name)}</div>
+                        ${meta ? `<div class="text-brand-700 mt-0.5">${meta}</div>` : ''}
+                        ${r.father ? `<div class="text-brand-800">পিতা: ${menuEsc(r.father)}</div>` : ''}
+                        ${r.mother ? `<div class="text-brand-800">মাতা: ${menuEsc(r.mother)}</div>` : ''}
+                        ${r.phone ? `<div class="text-brand-800">মোবাইল: ${menuEsc(r.phone)}</div>` : ''}
+                        ${r.address ? `<div class="text-brand-700">${menuEsc(r.address)}</div>` : ''}
+                        <div class="flex gap-3 mt-2">
+                            <button type="button" onclick="editStudent('${r.id}')" class="text-xs font-bold text-brand-600 underline cursor-pointer">এডিট</button>
+                            <button type="button" onclick="deleteStudent('${r.id}')" class="text-xs font-bold text-red-700 underline cursor-pointer">মুছুন</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function saveStudent(e) {
+            e.preventDefault();
+            if (!stuListening || !stuRef) { showAdminToast('ডাটাবেসের সাথে সংযোগ নেই — Rules/লগইন দেখুন।'); return; }
+            const idVal = document.getElementById('stu-id').value;
+            const roll = stuEn(document.getElementById('stu-roll').value).replace(/[^0-9]/g, '');
+            const name = document.getElementById('stu-name').value.trim();
+            if (!name || !roll) { showAdminToast('নাম ও রোল নম্বর দিন।'); return; }
+
+            // একই শ্রেণিতে একই রোল ঠেকানো
+            const dup = stuList(stuClass).find(s => s.id !== idVal && stuEn(s.roll) === roll);
+            if (dup) { showAdminToast(`রোল ${stuBn(roll)} আগেই আছে (${dup.name})। অন্য রোল দিন।`); return; }
+
+            const rawPhoto = document.getElementById('stu-photo').value.trim();
+            const photo = normalizePhotoUrl(rawPhoto);
+            if (rawPhoto && !photo) { showAdminToast('ছবির লিংক https:// দিয়ে শুরু হতে হবে।'); return; }
+
+            const cls = STU_CLASSES.find(c => c.key === stuClass);
+            const payload = {
+                name, roll: Number(roll),
+                gender: document.getElementById('stu-gender').value,
+                group: cls.hasGroup ? document.getElementById('stu-group').value : '',
+                father: document.getElementById('stu-father').value.trim(),
+                mother: document.getElementById('stu-mother').value.trim(),
+                phone: document.getElementById('stu-phone').value.trim(),
+                address: document.getElementById('stu-address').value.trim(),
+                photo,
+                updatedAt: firebase.database.ServerValue.TIMESTAMP
+            };
+            const id = idVal || stuRef.child(stuClass).push().key;
+            const btn = document.getElementById('stu-save-btn');
+            btn.disabled = true;
+            stuRef.child(stuClass).child(id).set(payload).then(() => {
+                btn.disabled = false;
+                showAdminToast(idVal ? 'শিক্ষার্থীর তথ্য আপডেট হয়েছে!' : 'নতুন শিক্ষার্থী যোগ হয়েছে!');
+                resetStudentForm();
+                document.getElementById('stu-roll').focus();
+            }).catch(err => {
+                console.error('Student save error:', err);
+                btn.disabled = false;
+                showAdminToast('সেভ হয়নি! ইন্টারনেট/Rules চেক করুন।');
+            });
+        }
+
+        function editStudent(id) {
+            const s = (stuData[stuClass] || {})[id];
+            if (!s) return;
+            document.getElementById('stu-id').value = id;
+            document.getElementById('stu-name').value = s.name || '';
+            document.getElementById('stu-roll').value = s.roll != null ? s.roll : '';
+            document.getElementById('stu-gender').value = s.gender || '';
+            document.getElementById('stu-group').value = s.group || '';
+            document.getElementById('stu-father').value = s.father || '';
+            document.getElementById('stu-mother').value = s.mother || '';
+            document.getElementById('stu-phone').value = s.phone || '';
+            document.getElementById('stu-address').value = s.address || '';
+            document.getElementById('stu-photo').value = s.photo || '';
+            previewStudentPhoto();
+            document.getElementById('stu-form-title').textContent = `এডিট করছেন: ${s.name}`;
+            document.getElementById('stu-cancel-btn').classList.remove('hidden');
+            document.getElementById('stu-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetStudentForm() {
+            ['stu-id','stu-name','stu-roll','stu-father','stu-mother','stu-phone','stu-address','stu-photo'].forEach(i => document.getElementById(i).value = '');
+            document.getElementById('stu-gender').value = '';
+            document.getElementById('stu-group').value = '';
+            previewStudentPhoto();
+            document.getElementById('stu-form-title').textContent = 'নতুন শিক্ষার্থী যোগ করুন';
+            document.getElementById('stu-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteStudent(id) {
+            const s = (stuData[stuClass] || {})[id];
+            if (!s || !stuRef) return;
+            if (!confirm(`"${s.name}" (রোল ${stuBn(stuEn(s.roll))}) কে তালিকা থেকে মুছে ফেলবেন?`)) return;
+            stuRef.child(stuClass).child(id).remove()
+                .then(() => showAdminToast('শিক্ষার্থী মুছে ফেলা হয়েছে।'))
+                .catch(() => showAdminToast('মোছা যায়নি! ইন্টারনেট/Rules চেক করুন।'));
+        }
+
+        // লগইন হলে লিসেনার চালু, লগআউটে বন্ধ
+        if (fbAuth) {
+            fbAuth.onAuthStateChanged(user => { if (user) startStudentsListener(); else stopStudentsListener(); });
+        }
+    </script>
+</body>
+</html>
