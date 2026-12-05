@@ -2216,6 +2216,8 @@
         let S = { exams: {}, subs: {}, meta: {}, set: DEF }, refs = [], RES = {}, cur = {}, tm = {}, edId = '', sbEd = '';
         const set = () => Object.assign({}, DEF, S.set);
         const clsL = k => (clsOf(k).label || k), exL = e => `${e.name} (${bn(e.year)}, ${clsL(e.classKey)}${e.section ? ' ' + e.section : ''})`;
+        const fail = e => { console.error(e); const m = String((e && (e.code || e.message)) || e); toast(/permission|PERMISSION/i.test(m) ? 'অনুমতি নেই — Firebase Rules-এ "rm" যোগ করে Publish করুন (উপরের লাল বক্স দেখুন)' : 'ব্যর্থ: ' + m); if (/permission|PERMISSION/i.test(m)) errBox(1); };
+        const errBox = on => document.querySelectorAll('.rm-err').forEach(b => b.classList.toggle('hidden', !on));
         const audit = (a, d) => db().ref('rm/audit').push({ a, d: d || '', by: uid(), at: Date.now() }).catch(() => {});
 
         // ============ কেন্দ্রীয় গণনা মডিউল (centralized calculation) ============
@@ -2296,7 +2298,7 @@
             KEYS.forEach(([k, l]) => {
                 const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-rm-' + k; b.className = $('nav-stu-add').className; b.textContent = l; b.onclick = () => { switchAdminTab('rm_' + k, b); onOpen(k); };
                 prev.after(b); prev = b;
-                const d = document.createElement('div'); d.id = 'admin-tab-rm_' + k; d.className = 'admin-tab-panel hidden space-y-4'; d.innerHTML = `<h3 class="font-serif-bn text-xl font-bold text-brand-900">${l}</h3>` + PANELS[k]; host.append(d);
+                const d = document.createElement('div'); d.id = 'admin-tab-rm_' + k; d.className = 'admin-tab-panel hidden space-y-4'; d.innerHTML = `<h3 class="font-serif-bn text-xl font-bold text-brand-900">${l}</h3><div class="rm-err hidden bg-red-50 border-2 border-red-400 rounded-2xl p-3 text-xs text-red-900"><b>সেভ হচ্ছে না — Firebase Rules-এ অনুমতি নেই।</b> Firebase Console → Realtime Database → Rules-এ, আপনার আগের <code>"students"</code> এর পাশে এই লাইনটি যোগ করে Publish দিন:<br><code>"rm": { ".read": "auth != null", ".write": "auth != null" },</code><br>তারপর পেজ রিফ্রেশ করুন।</div>` + PANELS[k]; host.append(d);
             });
             const pr = document.createElement('div'); pr.id = 'rm-print-root'; document.body.append(pr);
             window.addEventListener('afterprint', () => document.body.classList.remove('rm-printing'));
@@ -2306,7 +2308,7 @@
         const onOpen = k => { if (k === 'me' || k === 'entry') RM.pick('me'); if (k === 'edit') RM.pick('ed'); if (k === 'prev') RM.preview(); if (k === 'subj') RM.drawSub(); };
         function load() {
             if (refs.length || !uid()) return;
-            [['exams', 'exams'], ['subs', 'subjects'], ['meta', 'meta'], ['set', 'settings']].forEach(([k, p]) => { const r = db().ref('rm/' + p); r.on('value', s => { S[k] = s.val() || (k === 'set' ? DEF : {}); if (k === 'set') fillSet(); drawAll(); }, e => { console.error(p, e); toast('Firebase Rules-এ "rm" যোগ করুন'); }); refs.push(r); });
+            [['exams', 'exams'], ['subs', 'subjects'], ['meta', 'meta'], ['set', 'settings']].forEach(([k, p]) => { const r = db().ref('rm/' + p); r.on('value', s => { errBox(0); S[k] = s.val() || (k === 'set' ? DEF : {}); if (k === 'set') fillSet(); drawAll(); }, e => { console.error(p, e); errBox(1); toast('Firebase Rules-এ "rm" যোগ করুন'); }); refs.push(r); });
         }
         function unload() { refs.forEach(r => r.off()); refs = []; S = { exams: {}, subs: {}, meta: {}, set: DEF }; RES = {}; cur = {}; }
         const keep = (id, html) => { const e = $(id); if (!e) return; const v = e.value; e.innerHTML = html; e.value = v; if (e.value !== v && e.options.length) e.value = e.options[0].value; };
@@ -2400,7 +2402,7 @@
                     const ks = Object.keys(up); for (let i = 0; i < ks.length; i += 400) { const part = {}; ks.slice(i, i + 400).forEach(k => part[k] = up[k]); await db().ref().update(part); }
                     if (fin) { ids.forEach(i => c.D[i].dirty = 0); if (S.meta[c.eid]) await db().ref('rm/meta/' + c.eid + '/stale').set(true); audit(p === 'ed' ? 'marks_update' : 'marks_save', `${c.eid}/${c.sbid}: ${ids.length}`); toast(`${bn(ids.length)} জনের নম্বর সফলভাবে ${p === 'ed' ? 'আপডেট' : 'সংরক্ষিত'} হয়েছে`); RM.draw2(p); }
                     else $(p + '-st').textContent += ' ✓ খসড়া সংরক্ষিত';
-                } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ — ইন্টারনেট/Rules দেখুন'); } finally { b.disabled = false; }
+                } catch (e) { fail(e); } finally { b.disabled = false; }
             },
             // ---------- exams ----------
             resetEx() { edId = ''; ['ex-name', 'ex-year', 'ex-s', 'ex-e', 'ex-p'].forEach(i => $(i).value = ''); },
@@ -2453,7 +2455,7 @@
                     const prev = S.meta[eid] || {}, ps = c.res.filter(r => r.pass).length;
                     await db().ref('rm/meta/' + eid).set({ total: c.res.length, passed: ps, failed: c.res.length - ps, status: prev.status === 'published' ? 'published' : 'generated', at: Date.now(), by: uid(), stale: null, scale: c.s.scale, dec: c.s.dec, bonus: c.s.bonus, version: (prev.version || 0) + 1 });
                     delete RES[eid]; audit(old ? 'recalculate' : 'generate', eid); toast('রেজাল্ট তৈরি ও সংরক্ষিত হয়েছে'); o.innerHTML = `<p class="font-bold text-green-700">সফল: ${bn(c.res.length)} জন (পাস ${bn(ps)}, ফেল ${bn(c.res.length - ps)})। "প্রকাশিত ফলাফল" থেকে যাচাই করে প্রকাশ করুন।</p>`;
-                } catch (e) { console.error(e); toast('রেজাল্ট সংরক্ষণ ব্যর্থ'); } finally { b.disabled = false; }
+                } catch (e) { fail(e); } finally { b.disabled = false; }
             },
             regen(id) { RM.gen(id); },
             async publish(id) { if (!confirm('ফলাফল প্রকাশিত হিসেবে চিহ্নিত করবেন? (শুধু অ্যাডমিন দেখতে পাবে)')) return; await db().ref('rm/meta/' + id).update({ status: 'published', pubAt: Date.now() }); audit('publish', id); toast('প্রকাশিত'); },
@@ -2480,7 +2482,7 @@
             saveSet() {
                 const rows = [...$('st-scale').children].map(r => [...r.querySelectorAll('input')].map(i => i.value.trim())).filter(r => r[1]).map(r => [+en(r[0]), r[1], +en(r[2])]);
                 if (!rows.length || rows.some((r, i) => isNaN(r[0]) || isNaN(r[2]) || (i && r[0] >= rows[i - 1][0])) || rows[rows.length - 1][0] !== 0) return toast('স্কেল উচ্চ থেকে নিম্ন ক্রমে হতে হবে এবং শেষ সারি ০ হতে হবে');
-                db().ref('rm/settings').set({ scale: rows, dec: +$('st-dec').value, bonus: +en($('st-bonus').value) || 0, head: $('st-head').value.trim() || DEF.head }).then(() => { audit('settings', ''); toast('সেটিংস সংরক্ষিত — পুনর্গণনা করলে প্রযোজ্য হবে'); });
+                db().ref('rm/settings').set({ scale: rows, dec: +$('st-dec').value, bonus: +en($('st-bonus').value) || 0, head: $('st-head').value.trim() || DEF.head }).then(() => { audit('settings', ''); toast('সেটিংস সংরক্ষিত — পুনর্গণনা করলে প্রযোজ্য হবে'); }).catch(fail);
             }
         };
         function fillSet() {
@@ -2488,6 +2490,7 @@
             $('st-scale').innerHTML = Array.from({ length: 9 }, (_, i) => s.scale[i] || ['', '', '']).map(r => `<div class="grid grid-cols-3 gap-2"><input class="${I}" value="${esc(r[0])}" placeholder="সর্বনিম্ন %" inputmode="decimal"><input class="${I}" value="${esc(r[1])}" placeholder="গ্রেড"><input class="${I}" value="${esc(r[2])}" placeholder="GPA" inputmode="decimal"></div>`).join('');
             $('st-dec').value = s.dec; $('st-bonus').value = s.bonus; $('st-head').value = s.head;
         }
+        ['saveEx', 'archEx', 'delEx', 'saveSub', 'delSub', 'gen', 'publish', 'archRes', 'open', 'preview', 'mkEx', 'sheet', 'save'].forEach(n => { const f = RM[n]; RM[n] = function () { try { const r = f.apply(RM, arguments); if (r && r.catch) r.catch(fail); return r; } catch (e) { fail(e); } }; });
         inject();
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? load() : unload());
     })();
