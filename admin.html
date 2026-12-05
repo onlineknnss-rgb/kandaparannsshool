@@ -2228,9 +2228,10 @@
             subj(sb, mk, s) {            // null = অসম্পূর্ণ (ঘর ফাঁকা বা খসড়া); ফাঁকা ঘর কখনো ০ ধরা হয় না
                 if (!mk || mk.draft) return null;
                 if (mk.absent) return { abs: 1, obt: 0, g: 'F', gp: 0, pass: false };
+                if ((+sb.theory > 0 && mk.theory == null) || (+sb.mcq > 0 && mk.mcq == null)) return null;   // সৃজনশীল/MCQ ফাঁকা থাকলে অসম্পূর্ণ
                 if (mk.obt == null) return null;
                 const o = +mk.obt, pass = o >= +sb.pass, r = pass ? RC.grade(o / sb.full * 100, s) : { g: 'F', gp: 0 };
-                return { obt: o, g: r.g, gp: r.gp, pass };
+                return { obt: o, g: r.g, gp: r.gp, pass, cr: mk.theory ?? null, mc: mk.mcq ?? null, pr: mk.prac ?? null };
             },
             stu(subs, marks, st, s) {
                 const miss = [], rows = []; let tot = 0, gs = 0, nC = 0, bonus = 0, fail = false;
@@ -2273,7 +2274,7 @@
                 <label class="text-xs">শুরু<input type="date" id="ex-s" class="${I}"></label><label class="text-xs">শেষ<input type="date" id="ex-e" class="${I}"></label><label class="text-xs">ফল প্রকাশের তারিখ<input type="date" id="ex-p" class="${I}"></label>
                 <div class="sm:col-span-3 flex gap-2"><button type="button" class="${M}" onclick="RM.saveEx()">পরীক্ষা সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetEx()">নতুন ফর্ম</button></div></div><div id="ex-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             subj: `<p id="sb-hint" class="text-sm font-bold text-brand-900"></p><div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="sb-n" class="${I} col-span-2" placeholder="বিষয়ের নাম"><input id="sb-code" class="${I}" placeholder="কোড"><select id="sb-g" class="${I}"><option value="">সব বিভাগ</option>${GRP.slice(1).map(g => `<option>${g}</option>`).join('')}</select>
-                ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'তাত্ত্বিক (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
+                ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
                 <div class="col-span-2 sm:col-span-4 flex gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button></div></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             marks: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="me-sb" class="${I}" onchange="RM.open()"></select><input id="me-q" class="${I}" placeholder="নাম/রোল খুঁজুন" oninput="RM.q()"><button type="button" id="me-save" class="${M}" onclick="RM.save(1)">নম্বর সংরক্ষণ করুন</button></div><div id="me-st" class="text-xs font-bold text-amber-700"></div><div id="me-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div><div id="me-pg" class="flex gap-2 items-center text-xs"></div>`,
             res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
@@ -2329,17 +2330,18 @@
         const addr = () => ((typeof appState !== 'undefined' && appState.contact) || {}).address || 'কান্দাপাড়া, বাগেরহাট';
         const head = e => `<div style="text-align:center;margin-bottom:3mm">${logo() ? `<img src="${esc(logo())}" style="height:18mm;float:left" alt="">` : ''}<div style="font-family:'Noto Serif Bengali',serif;font-size:17pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10pt">${esc(addr())}</div><div style="font-weight:700;font-size:12pt">${esc(e.name)} — শিক্ষাবর্ষ ${bn(e.year)}</div><div style="clear:both"></div></div>`;
         const g2 = n => (+n).toFixed(set().dec);
+        const comp = s => s.abs ? '' : [['সৃ', s.cr], ['MCQ', s.mc], ['ব্য', s.pr]].filter(x => x[1] != null).map(x => `${x[0]}: ${bn(x[1])}`).join(' | ');
         function marksheet(r, e) {
-            const st = stuFind(e.classKey, r.sid) || {};
+            const st = stuFind(e.classKey, r.sid) || {}, hc = r.subjects.some(s => s.cr != null), hm = r.subjects.some(s => s.mc != null), hp = r.subjects.some(s => s.pr != null), cc = (on, v) => on ? `<td>${v != null ? bn(v) : '–'}</td>` : '';
             return `<div class="rm-sh" style="padding:6mm;border:1.5mm double #701705;min-height:250mm">${head(e)}<div style="text-align:center;font-weight:700;margin:2mm 0">একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট</div>
               <table style="margin-bottom:3mm"><tr><td class="l">নাম: ${esc(r.name)}</td><td class="l">আইডি: ${esc(bn(r.regNo || r.sid.slice(-6)))}</td></tr><tr><td class="l">শ্রেণি: ${clsL(e.classKey)}${r.section ? ' | শাখা: ' + esc(r.section) : ''}</td><td class="l">রোল: ${bn(r.roll)}</td></tr></table>
-              <table><thead><tr><th>বিষয়</th><th>পূর্ণমান</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড</th><th>GPA</th></tr></thead><tbody>${r.subjects.map(s => `<tr><td class="l">${esc(s.name)}${s.opt ? ' (ঐচ্ছিক)' : ''}</td><td>${bn(s.full)}</td><td>${s.abs ? 'অনুপস্থিত' : bn(s.obt)}</td><td>${s.g}</td><td>${bn(g2(s.gp))}</td></tr>`).join('')}</tbody></table>
+              <table><thead><tr><th>বিষয়</th><th>পূর্ণমান</th>${hc ? '<th>সৃজনশীল</th>' : ''}${hm ? '<th>MCQ</th>' : ''}${hp ? '<th>ব্যবহারিক</th>' : ''}<th>প্রাপ্ত নম্বর</th><th>গ্রেড</th><th>GPA</th></tr></thead><tbody>${r.subjects.map(s => `<tr><td class="l">${esc(s.name)}${s.opt ? ' (ঐচ্ছিক)' : ''}</td><td>${bn(s.full)}</td>${cc(hc, s.cr)}${cc(hm, s.mc)}${cc(hp, s.pr)}<td>${s.abs ? 'অনুপস্থিত' : bn(s.obt)}</td><td>${s.g}</td><td>${bn(g2(s.gp))}</td></tr>`).join('')}</tbody></table>
               <table style="margin-top:3mm"><tr><td>মোট নম্বর: <b>${bn(r.total)}</b></td><td>GPA: <b>${bn(g2(r.gpa))}</b></td><td>গ্রেড: <b>${r.grade}</b></td><td>ফলাফল: <b>${r.pass ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}</b></td><td>মেধাক্রম: <b>${r.pass ? bn(r.pos) : '–'}</b></td></tr></table>
               <div style="display:flex;justify-content:space-between;margin-top:30mm;font-size:11pt"><div>তারিখ: ${bn(e.pub || new Date().toLocaleDateString('en-GB'))}</div><div style="border-top:1px solid #000;padding:1mm 8mm;font-weight:700">${esc(set().head)}</div></div></div>`;
         }
         function table(list, e, mode) {
             const sid = []; list.forEach(r => r.subjects.forEach(s => { if (!sid.find(x => x.id === s.id)) sid.push({ id: s.id, name: s.name }); }));
-            const cell = (r, id) => { const s = r.subjects.find(x => x.id === id); return !s ? '–' : s.abs ? 'Ab' : (mode === 'tb' ? `${bn(s.obt)} (${s.g})` : bn(s.obt)); };
+            const cell = (r, id) => { const s = r.subjects.find(x => x.id === id); return !s ? '–' : s.abs ? 'Ab' : (mode === 'tb' ? `${bn(s.obt)} (${s.g})` : bn(s.obt)) + (comp(s) ? `<div style="font-size:7pt;font-weight:400">${comp(s)}</div>` : ''); };
             return `<div class="rm-sh" style="width:${mode === 'tb' ? 'auto' : '190mm'}">${head(e)}<div style="text-align:center;font-weight:700">${mode === 'tb' ? 'টেবুলেশন শিট' : 'শ্রেণি ফলাফল শিট'} — ${clsL(e.classKey)} ${esc(e.section || '')}</div><table><thead><tr><th>পজিশন</th><th>রোল</th><th>নাম</th>${sid.map(s => `<th>${esc(s.name)}</th>`).join('')}<th>মোট</th><th>GPA</th><th>গ্রেড</th><th>ফলাফল</th></tr></thead><tbody>${list.map(r => `<tr><td>${r.pass ? bn(r.pos) : '–'}</td><td>${bn(r.roll)}</td><td class="l">${esc(r.name)}</td>${sid.map(s => `<td>${cell(r, s.id)}</td>`).join('')}<td>${bn(r.total)}</td><td>${bn(g2(r.gpa))}</td><td>${r.grade}</td><td>${r.pass ? 'পাস' : 'ফেল'}</td></tr>`).join('')}</tbody></table></div>`;
         }
         function prn(html, land, title) {
@@ -2351,6 +2353,12 @@
         function bad(d, sb) {
             if (d.ab) return '';
             for (const [f, mx] of [['t', +sb.theory], ['m', +sb.mcq], ['p', +sb.prac], ['o', +sb.full]]) { if (d[f] === '') continue; const v = +d[f]; if (isNaN(v) || v < 0 || (mx && v > mx)) return f; }
+            return '';
+        }
+        function lack(d, sb) {   // সৃজনশীল ও MCQ বাধ্যতামূলক: বিষয়ে থাকলে ফাঁকা রাখা যাবে না
+            if (d.ab) return '';
+            if (+sb.theory > 0 && (d.t === '' || d.t == null)) return 't';
+            if (+sb.mcq > 0 && (d.m === '' || d.m == null)) return 'm';
             return '';
         }
         const RM = window.RM = {
@@ -2377,13 +2385,13 @@
             resetSub() { sbEd = ''; ['sb-n', 'sb-code', 'sb-full', 'sb-pass', 'sb-th', 'sb-mc', 'sb-pr'].forEach(i => $(i).value = ''); $('sb-opt').checked = false; },
             drawSub() {
                 const e = curEx(); $('sb-hint').textContent = e ? `${clsL(e.classKey)} এর বিষয়সমূহ (${e.name})` : 'আগে উপরে পরীক্ষা বাছাই করুন';
-                $('sb-list').innerHTML = !e ? '' : `<table class="w-full text-xs sm:text-sm" style="min-width:700px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'তাত্ত্বিক', 'MCQ', 'ব্যবহারিক', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + (subList(e.classKey).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${bn(s.theory || 0)}</td><td class="p-2">${bn(s.mcq || 0)}</td><td class="p-2">${bn(s.prac || 0)}</td><td class="p-2">${s.optional ? 'ঐচ্ছিক' : 'আবশ্যিক'}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button type="button" class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') || '<tr><td colspan="10" class="p-3 text-gray-500">এখনো বিষয় নেই — উপরের ফর্মে যোগ করুন</td></tr>') + '</tbody></table>';
+                $('sb-list').innerHTML = !e ? '' : `<table class="w-full text-xs sm:text-sm" style="min-width:700px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'সৃজনশীল', 'MCQ', 'ব্যবহারিক', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + (subList(e.classKey).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${bn(s.theory || 0)}</td><td class="p-2">${bn(s.mcq || 0)}</td><td class="p-2">${bn(s.prac || 0)}</td><td class="p-2">${s.optional ? 'ঐচ্ছিক' : 'আবশ্যিক'}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button type="button" class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') || '<tr><td colspan="10" class="p-3 text-gray-500">এখনো বিষয় নেই — উপরের ফর্মে যোগ করুন</td></tr>') + '</tbody></table>';
             },
             editSub(id) { const e = curEx(), s = S.subs[e.classKey][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; toast('ফর্মে তথ্য এসেছে — বদলে "বিষয় সংরক্ষণ" চাপুন'); },
             async saveSub() {
                 const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked };
                 if (!o.name || !o.code || !(o.full > 0) || isNaN(o.pass) || o.pass > o.full) return toast('নাম, কোড, পূর্ণমান ও সঠিক পাস মার্ক দিন');
-                const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('তাত্ত্বিক+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
+                const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('সৃজনশীল+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
                 if (Object.entries(S.subs[c] || {}).some(([id, s]) => id !== sbEd && s.code === o.code && (s.group || '') === o.group)) return toast('এই কোড আগেই আছে');
                 await db().ref(`rm/subjects/${c}/${sbEd || db().ref('rm/subjects').push().key}`).set(o); audit('subject_save', c + ' ' + o.name); toast('বিষয় সংরক্ষিত'); RM.resetSub();
             },
@@ -2404,8 +2412,8 @@
                 const c = cur.me; if (!c) return; const PS = 30;
                 if (!c.list.length) { $('me-out').innerHTML = '<p class="p-3 text-sm">এই শ্রেণি/শাখায় কোনো শিক্ষার্থী পাওয়া যায়নি।</p>'; return; }
                 const rows = c.list.filter(s => !c.q || [s.name, s.nameEn, s.roll].some(v => en(v).toLowerCase().includes(c.q))), pages = Math.max(1, Math.ceil(rows.length / PS)); c.page = Math.min(c.page, pages - 1);
-                const cols = [['t', 'তাত্ত্বিক', +c.sb.theory], ['m', 'MCQ', +c.sb.mcq], ['p', 'ব্যবহারিক', +c.sb.prac]].filter(x => x[2] > 0);
-                const inp = (s, f) => `<input class="rm-in" data-f="${f}" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.D[s.id][f])}" ${c.D[s.id].ab ? 'disabled' : ''} oninput="RM.inp(this)">`;
+                const cols = [['t', 'সৃজনশীল *', +c.sb.theory], ['m', 'MCQ *', +c.sb.mcq], ['p', 'ব্যবহারিক', +c.sb.prac]].filter(x => x[2] > 0);
+                const inp = (s, f) => `<input class="rm-in${c.flag && f === lack(c.D[s.id], c.sb) ? ' rm-bad' : ''}" data-f="${f}" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.D[s.id][f])}" ${c.D[s.id].ab ? 'disabled' : ''} oninput="RM.inp(this)">`;
                 $('me-out').innerHTML = `<table class="w-full text-xs sm:text-sm" style="min-width:560px"><thead class="bg-brand-50"><tr><th class="p-2 text-left">রোল</th><th class="p-2 text-left">নাম / আইডি</th>${cols.map(x => `<th class="p-2 text-left">${x[1]} (${bn(x[2])})</th>`).join('')}<th class="p-2 text-left">প্রাপ্ত (পূর্ণ ${bn(c.sb.full)})</th><th class="p-2 text-left">উপস্থিতি</th></tr></thead><tbody>` + rows.slice(c.page * PS, (c.page + 1) * PS).map(s => `<tr data-s="${s.id}" class="border-t ${c.D[s.id].dirty ? 'rm-dirty' : ''}"><td class="p-2">${bn(s.roll)}</td><td class="p-2">${esc(s.name)}<div class="text-[10px] text-gray-500">${esc(bn(s.regNo || ''))}</div></td>${cols.map(x => `<td class="p-2">${inp(s, x[0])}</td>`).join('')}<td class="p-2">${inp(s, 'o')}</td><td class="p-2"><select class="${I}" style="width:105px" onchange="RM.ab(this)"><option value="0">উপস্থিত</option><option value="1" ${c.D[s.id].ab ? 'selected' : ''}>অনুপস্থিত</option></select></td></tr>`).join('') + '</tbody></table>';
                 $('me-pg').innerHTML = `<button type="button" class="${B}" onclick="RM.pg(-1)">আগে</button> পৃষ্ঠা ${bn(c.page + 1)}/${bn(pages)} (${bn(rows.length)} জন) <button type="button" class="${B}" onclick="RM.pg(1)">পরে</button>`; RM.cnt();
             },
@@ -2420,11 +2428,12 @@
             ab(el) { const c = cur.me, d = c.D[el.closest('tr').dataset.s]; d.ab = el.value === '1'; d.dirty = 1; RM.draw2(); clearTimeout(tm.me); tm.me = setTimeout(() => RM.save(0), 1500); },
             async save(fin) {
                 const c = cur.me; if (!c) return fin && toast('আগে বিষয় বাছাই করুন'); if (!uid()) return;
-                if (c.e.status === 'archived') return fin && toast('আর্কাইভ করা পরীক্ষার নম্বর বদলানো যাবে না'); const up = {}, ids = []; let nb = 0;
+                if (c.e.status === 'archived') return fin && toast('আর্কাইভ করা পরীক্ষার নম্বর বদলানো যাবে না'); const up = {}, ids = []; let nb = 0, nm = 0;
                 Object.entries(c.D).forEach(([sid, d]) => {
-                    if (!d.dirty) return; if (bad(d, c.sb)) { nb++; return; } const path = `rm/marks/${c.eid}/${c.sbid}/${sid}`; ids.push(sid);
+                    if (!d.dirty) return; if (bad(d, c.sb)) { nb++; return; } if (lack(d, c.sb)) { nm++; return; } const path = `rm/marks/${c.eid}/${c.sbid}/${sid}`; ids.push(sid);
                     up[path] = d.ab ? { absent: true, at: Date.now(), by: uid(), draft: fin ? null : true } : d.o === '' ? null : { obt: +d.o, theory: d.t === '' ? null : +d.t, mcq: d.m === '' ? null : +d.m, prac: d.p === '' ? null : +d.p, at: Date.now(), by: uid(), draft: fin ? null : true };
                 });
+                if (fin && nm) { c.flag = 1; RM.draw2(); return toast(`${bn(nm)} জনের সৃজনশীল বা MCQ নম্বর বাকি (লাল ঘর) — দুটিই দিতে হবে, নইলে নম্বর সংরক্ষণ হবে না`); }
                 if (fin && nb) return toast(`${bn(nb)} জনের নম্বর অবৈধ (লাল ঘর) — আগে ঠিক করুন`);
                 if (!ids.length) return fin && toast('সংরক্ষণের মতো নতুন পরিবর্তন নেই');
                 const b = $('me-save'); if (fin) b.disabled = true;
@@ -2441,7 +2450,7 @@
                 const ps = c.res.filter(r => r.pass).length, hi = c.res.length ? Math.max(...c.res.map(r => r.gpa)) : 0, hm = c.res.length ? Math.max(...c.res.map(r => r.total)) : 0;
                 $('rs-out').innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${[['মোট শিক্ষার্থী', c.sts.length], ['নম্বর সম্পূর্ণ', c.res.length], ['অসম্পূর্ণ', c.miss.length], ['পাস', ps], ['ফেল', c.res.length - ps], ['সর্বোচ্চ GPA', g2(hi)], ['সর্বোচ্চ নম্বর', hm]].map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-xl font-bold text-brand-700">${bn(s[1])}</div><div class="text-xs">${s[0]}</div></div>`).join('')}</div>
                   ${c.miss.length ? `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs"><b>নম্বর বাকি আছে (এদের জন্য রেজাল্ট তৈরি হবে না):</b><br>${c.miss.slice(0, 60).map(m => `${esc(m.st.name)} (রোল ${bn(m.st.roll)}): ${esc(m.m.join(', '))}`).join('<br>')}</div>` : ''}
-                  <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm"><thead class="bg-brand-50"><tr>${['পজিশন', 'রোল', 'নাম', 'মোট', 'GPA', 'গ্রেড', 'ফলাফল'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>${c.res.map(r => `<tr class="border-t"><td class="p-2">${r.pass ? bn(r.pos) : '–'}</td><td class="p-2">${bn(r.roll)}</td><td class="p-2">${esc(r.name)}</td><td class="p-2">${bn(r.total)}</td><td class="p-2">${bn(g2(r.gpa))}</td><td class="p-2">${r.grade}</td><td class="p-2">${r.pass ? 'পাস' : 'ফেল'}</td></tr>`).join('')}</tbody></table></div>`;
+                  <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm"><thead class="bg-brand-50"><tr>${['পজিশন', 'রোল', 'নাম', 'মোট', 'GPA', 'গ্রেড', 'ফলাফল', 'বিষয়ভিত্তিক নম্বর'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>${c.res.map(r => `<tr class="border-t"><td class="p-2">${r.pass ? bn(r.pos) : '–'}</td><td class="p-2">${bn(r.roll)}</td><td class="p-2">${esc(r.name)}</td><td class="p-2">${bn(r.total)}</td><td class="p-2">${bn(g2(r.gpa))}</td><td class="p-2">${r.grade}</td><td class="p-2">${r.pass ? 'পাস' : 'ফেল'}</td><td class="p-2"><details><summary class="cursor-pointer text-brand-700">দেখুন</summary><div class="text-[11px] leading-5 whitespace-nowrap">${r.subjects.map(x => `${esc(x.name)}: ${x.abs ? 'অনুপস্থিত' : bn(x.obt) + (comp(x) ? ' (' + comp(x) + ')' : '')}`).join('<br>')}</div></details></td></tr>`).join('')}</tbody></table></div>`;
             },
             async gen() {
                 const eid = curId(), o = $('gn-out'); if (!need()) return; if (!uid()) return toast('লগইন প্রয়োজন');
