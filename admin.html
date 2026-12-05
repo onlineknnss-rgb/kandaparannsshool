@@ -474,6 +474,7 @@
    </div></div>
                                 <div class="sm:col-span-2">
                                     <button type="submit" id="sf-save" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">শিক্ষার্থী সংরক্ষণ করুন</button>
+                                    <button type="button" id="sf-delete" onclick="deleteStudent(sg('sf-oldclass').value, sg('sf-id').value)" class="hidden w-full sm:w-auto sm:ml-2 mt-2 sm:mt-0 px-8 py-3 rounded-xl border border-red-600 text-red-700 hover:bg-red-600 hover:text-white font-bold text-sm cursor-pointer">শিক্ষার্থী মুছুন</button>
                                 </div>
                             </form>
                         </div>
@@ -1680,6 +1681,7 @@
                             <button type="button" onclick="viewStudent('${r.classKey}','${r.id}')" class="${btn}">দেখুন</button>
                             <button type="button" onclick="editStudent('${r.classKey}','${r.id}')" class="${btn}">এডিট</button>
                             <button type="button" onclick="printStudent('${r.classKey}','${r.id}')" class="${btn}">প্রিন্ট</button>
+                            <button type="button" onclick="deleteStudent('${r.classKey}','${r.id}')" class="${btn} !border-red-600 !text-red-700">মুছুন</button>
                         </div>
                     </div>
                 </div>`;
@@ -1813,7 +1815,7 @@
             onFormClassChange();
             if (keepClass) sg('sf-section').value = sec;
             sg('sf-title').textContent = 'স্টুডেন্ট যোগ করুন';
-            sg('sf-cancel').classList.add('hidden');
+            sg('sf-cancel').classList.add('hidden'); sg('sf-delete').classList.add('hidden');
             previewStudentPhoto();
         }
         function cancelStudentEdit() { resetStudentForm(false); openStudents('list'); }
@@ -1879,7 +1881,7 @@
             sg('sf-class').value = k; onFormClassChange();
             Object.keys(SF_TEXT).forEach(i => { if (r[SF_TEXT[i]] != null) sg(i).value = r[SF_TEXT[i]]; });
             sg('sf-title').textContent = 'এডিট করছো: ' + r.name;
-            sg('sf-cancel').classList.remove('hidden');
+            sg('sf-cancel').classList.remove('hidden'); sg('sf-delete').classList.remove('hidden');
             previewStudentPhoto();
             sg('admin-tab-studentadd').scrollIntoView({ block: 'start' });
         }
@@ -1888,7 +1890,7 @@
             const r = stuFind(k, id); if (!r || !stuRef) return;
             if (!confirm(`"${r.name}" (রোল ${stuBn(r.roll)}) কে মুছে ফেলবে?`)) return;
             stuRef.child(k).child(id).remove()
-                .then(() => { closeStudentModal(); showAdminToast('শিক্ষার্থী মুছে ফেলা হয়েছে।'); })
+                .then(() => { closeStudentModal(); if (sg('sf-id').value === id) { resetStudentForm(false); openStudents('list'); } showAdminToast('শিক্ষার্থী মুছে ফেলা হয়েছে।'); })
                 .catch(() => showAdminToast('মোছা যায়নি! ইন্টারনেট/Rules চেক করো।'));
         }
 
@@ -1932,6 +1934,7 @@
             #adm-pv.open{display:flex}
             #adm-pv .box{background:#fff;border-radius:16px;width:100%;max-width:860px;padding:14px}
             .adm-sheet{width:190mm;max-width:none;background:#fff;color:#000;font-size:12pt;line-height:1.4}
+            .adm-bord{background-color:#FEEBE7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%23F54927' stroke-width='.8'/%3E%3C/svg%3E")}
             .adm-sheet table{border-collapse:collapse;width:100%}
                         @media print{
               @page{size:A4 portrait;margin:10mm}
@@ -1965,12 +1968,15 @@
               <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
                 <h4 class="font-bold text-brand-900">২. প্রবেশপত্র তৈরি</h4>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input id="ac-exam" class="${inp}" placeholder="পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা)">
-                  <input id="ac-session" class="${inp}" placeholder="শিক্ষাবর্ষ (যেমন: ২০২৬)">
-                  <select id="ac-gcls" class="${inp}" onchange="AC.fillStu()"></select>
-                  <select id="ac-gstu" class="${inp}"></select>
+                  <select id="ac-exam" class="${inp}"><option value="অর্ধবার্ষিক পরীক্ষা">অর্ধবার্ষিক পরীক্ষা</option><option value="বার্ষিক পরীক্ষা">বার্ষিক পরীক্ষা</option><option value="ক্লাস টেস্ট">ক্লাস টেস্ট</option></select>
+                  <select id="ac-session" class="${inp}">${[2026, 2027, 2028, 2029].map(y => `<option value="${y}" ${y === 2027 ? 'selected' : ''}>${stuBn(y)}</option>`).join('')}</select>
+                  <select id="ac-gcls" class="${inp}" onchange="AC.onCls()"></select>
+                  <input id="ac-roll" class="${inp}" placeholder="রোল নম্বর" inputmode="numeric">
+                  <select id="ac-gsec" class="${inp} hidden"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select>
                 </div>
+                <div class="flex flex-wrap gap-2">
                 <button type="button" class="${btnM}" onclick="AC.generate()">প্রবেশপত্র তৈরি করুন</button>
+                <button type="button" class="${btn}" onclick="AC.generate(true)">পুরো শ্রেণির প্রবেশপত্র তৈরি</button></div>
               </div>`;
             const p2 = document.createElement('div'); p2.id = 'admin-tab-admithist'; p2.className = 'admin-tab-panel hidden space-y-5';
             p2.innerHTML = `
@@ -1991,7 +1997,6 @@
             const pv = document.createElement('div'); pv.id = 'adm-pv'; pv.addEventListener('click', e => { if (e.target === pv) pv.classList.remove('open'); });
             const pr = document.createElement('div'); pr.id = 'adm-print-root';
             document.body.append(pv, pr);
-            $('ac-session').value = stuBn(new Date().getFullYear());
         }
 
         // ---------- data ----------
@@ -2012,7 +2017,7 @@
             const all = Object.values(cards), uq = f => [...new Set(all.map(c => c[f]))].map(x => ({ k: x, l: x }));
             keep('ah-exam', opt(uq('exam'), 'সব পরীক্ষা')); keep('ah-session', opt(uq('session'), 'সব শিক্ষাবর্ষ'));
             if (!$('ac-subcls').dataset.dirty) renderSubs();
-            AC.fillStu(true); renderHist();
+            onCls(); renderHist();
         }
 
         // ---------- subjects ----------
@@ -2040,12 +2045,7 @@
         function persistSubs(ck, list) { return db().ref('examConfig/' + ck + '/subjects').set(list).then(() => toast('বিষয় তালিকা সংরক্ষিত হয়েছে')); }
 
         // ---------- students / generate ----------
-        function fillStu(soft) {
-            const ck = $('ac-gcls').value, el = $('ac-gstu'), v = el.value;
-            const rows = ck ? stuList(ck).sort((a, b) => (Number(a.roll) || 0) - (Number(b.roll) || 0)) : [];
-            el.innerHTML = '<option value="">— শিক্ষার্থী বাছাই —</option>' + (rows.length ? '<option value="__all">সব শিক্ষার্থী (' + stuBn(rows.length) + ' জন)</option>' : '') + rows.map(r => `<option value="${esc(r.id)}">রোল ${esc(stuBn(r.roll))} — ${esc(r.name)}</option>`).join('');
-            if (soft) el.value = v;
-        }
+        function onCls() { const c = clsOf($('ac-gcls').value); $('ac-gsec').classList.toggle('hidden', !c.sec); if (!c.sec) $('ac-gsec').value = ''; }
         function buildCard(r, ex, se) {
             const ss = subs(r.classKey).map(s => ({ name: s.name, code: s.code, ar: !!s.ar }));
             return { studentId: r.id, classKey: r.classKey, studentName: r.name || '', section: r.section || '', roll: r.roll || '', group: r.group || '', exam: ex, session: se, subjects: ss };
@@ -2056,19 +2056,24 @@
                 ? Object.assign({}, old, c, { updatedAt: now, updatedBy: uid() })
                 : Object.assign({}, c, { printStatus: 'generated', printCount: 0, generatedAt: now, updatedAt: now, createdBy: uid() }), undefined, false).then(() => key);
         }
-        async function generate() {
+        async function generate(all) {
             if (!uid()) return toast('লগইন প্রয়োজন');
-            const ck = $('ac-gcls').value, sid = $('ac-gstu').value, ex = $('ac-exam').value.trim(), se = stuEn($('ac-session').value).trim();
-            if (!ck || !sid || !ex || !se) return toast('শ্রেণি, শিক্ষার্থী, পরীক্ষার নাম ও শিক্ষাবর্ষ দিন');
-            if (ex.length > 80 || se.length > 20) return toast('পরীক্ষা/শিক্ষাবর্ষ অতি দীর্ঘ');
+            const ck = $('ac-gcls').value, ex = $('ac-exam').value, se = $('ac-session').value, roll = stuEn($('ac-roll').value).trim(), sec = $('ac-gsec').value;
+            if (!ck) return toast('শ্রেণি বাছাই করুন');
+            if (!all && !roll) return toast('রোল নম্বর দিন');
+            if (!all && clsOf(ck).sec && !sec) return toast('শাখা বাছাই করুন');
             if (!subs(ck).length) return toast('আগে এই শ্রেণির বিষয় যোগ করুন');
             try {
-                if (sid === '__all') {
-                    for (const r of stuList(ck)) await saveCard(buildCard(r, ex, se));
-                    toast('সব প্রবেশপত্র তৈরি/হালনাগাদ হয়েছে'); switchAdminTab('admithist', $('nav-adm-hist'));
+                if (all) {
+                    let rows = stuList(ck); if (clsOf(ck).sec && sec) rows = rows.filter(r => r.section === sec);
+                    if (!rows.length) return toast('কোনো শিক্ষার্থী পাওয়া যায়নি');
+                    for (const r of rows) await saveCard(buildCard(r, ex, se));
+                    toast(stuBn(rows.length) + ' টি প্রবেশপত্র তৈরি/হালনাগাদ হয়েছে'); switchAdminTab('admithist', $('nav-adm-hist'));
                 } else {
-                    const r = stuFind(ck, sid); if (!r) return toast('শিক্ষার্থী পাওয়া যায়নি');
-                    const key = await saveCard(buildCard(r, ex, se)); toast('প্রবেশপত্র ডাটাবেসে সংরক্ষিত'); setTimeout(() => openCard(key), 400);
+                    const m = stuList(ck).filter(r => stuEn(r.roll).trim() === roll && (!clsOf(ck).sec || r.section === sec));
+                    if (!m.length) return toast('এই রোলের কোনো শিক্ষার্থী পাওয়া যায়নি');
+                    if (m.length > 1) return toast('এই রোলে একাধিক শিক্ষার্থী আছে, রেকর্ড যাচাই করুন');
+                    const key = await saveCard(buildCard(m[0], ex, se)); toast('প্রবেশপত্র ডাটাবেসে সংরক্ষিত'); setTimeout(() => openCard(key), 400);
                 }
             } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ — রুলস/ইন্টারনেট দেখুন'); }
         }
@@ -2078,35 +2083,41 @@
             const st = stuFind(c.classKey, c.studentId) || {}, photo = normalizePhotoUrl(st.photo);
             const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
             const ct = (typeof appState !== 'undefined' && appState.contact) || {};
-            const cl = clsOf(c.classKey), nameEn = st.nameEn || '';
-            const row = (l, v, i) => `<div style="display:flex;padding:1.6mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:#f1f1f1;'}"><div style="width:40mm;font-weight:700;font-family:'Noto Serif Bengali',serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
+            const cl = clsOf(c.classKey), nameEn = st.nameEn || '', RD = '#C82909', DK = '#701705', LT = '#FEEBE7';
+            const row = (l, v, i) => `<div style="display:flex;padding:1.5mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:' + LT + ';'}"><div style="width:40mm;font-weight:700;color:${DK};font-family:'Noto Serif Bengali',serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
             const rows = [['শিক্ষার্থীর নাম', c.studentName], nameEn ? ['Name (English)', nameEn] : null, ['শ্রেণি', cl.label], c.section ? ['শাখা', c.section] : null, cl.grp && c.group ? ['বিভাগ', c.group] : null,
                 ['রোল নম্বর', stuBn(c.roll)], st.regNo ? ['রেজি./আইডি নম্বর', stuBn(st.regNo)] : null, ['পিতার নাম', st.father], ['মাতার নাম', st.mother]].filter(Boolean);
-            const sub = (c.subjects || []).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 0;font-size:11.5pt;break-inside:avoid"><span style="width:7mm">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
+            const sub = (c.subjects || []).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 1.5mm;font-size:11.5pt;break-inside:avoid;border-bottom:1px dotted ${RD}"><span style="width:7mm;color:${RD};font-weight:700">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
             const ins = ['প্রবেশপত্রে কোনো ভুল থাকলে পরীক্ষার আগেই বিদ্যালয় অফিস থেকে সংশোধন করে নিতে হবে।', 'বিদ্যালয় নির্ধারিত দিন, তারিখ ও সময়সূচি অনুযায়ী পরীক্ষায় অংশগ্রহণ করতে হবে।', 'পরীক্ষা শুরুর আধা ঘণ্টা আগে পরীক্ষার্থীকে কক্ষে উপস্থিত থাকতে হবে।', 'প্রবেশপত্রে উল্লেখিত বিষয় কোড ও শিরোনাম ব্যতীত অন্য বিষয়ে পরীক্ষা দেওয়া যাবে না।', 'উত্তরপত্রে নির্দিষ্ট স্থানে প্রয়োজনীয় সব তথ্য নির্ভুলভাবে লিখতে হবে।', 'পরীক্ষার হলে মোবাইল ফোন বা কোনো ইলেকট্রনিক ডিভাইস আনা সম্পূর্ণ নিষিদ্ধ।', 'পরীক্ষার হলে প্রবেশপত্র ও প্রয়োজনীয় লেখার সামগ্রী ছাড়া অন্য কিছু রাখা যাবে না।', 'অসদুপায় অবলম্বন করলে তাৎক্ষণিক আইনানুগ ব্যবস্থা নেওয়া হবে।', 'প্রতিটি পরীক্ষায় মূল প্রবেশপত্র অবশ্যই সঙ্গে আনতে হবে।'];
-            const pill = t => `<span style="display:inline-block;border:1.5px solid #000;border-radius:6mm;padding:1mm 7mm;font-weight:700;font-size:13pt;background:#fff">${t}</span>`;
-            return `<div class="adm-sheet" style="font-family:'Hind Siliguri',sans-serif;border:1.2mm double #555;padding:0;height:275mm;box-sizing:border-box;position:relative;overflow:hidden">
-              <div style="background:#eef0f2;padding:4mm 5mm;display:flex;align-items:center;gap:4mm;text-align:center">
-                ${logo ? `<img src="${esc(logo)}" style="width:24mm;height:24mm;object-fit:contain" alt="">` : '<div style="width:24mm"></div>'}
-                <div style="flex:1"><div style="font-family:'Noto Serif Bengali',serif;font-size:19pt;font-weight:700;line-height:1.25">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
-                  <div style="font-size:11pt">${esc(ct.address || 'কান্দাপাড়া, বাগেরহাট')}</div>
-                  ${ct.phone || ct.email ? `<div style="font-size:11pt">${ct.phone ? 'মোবাইল: ' + esc(stuBn(ct.phone)) : ''}${ct.phone && ct.email ? ' | ' : ''}${ct.email ? 'ইমেইল: ' + esc(ct.email) : ''}</div>` : ''}</div>
-                <div style="width:24mm"></div></div>
-              <div style="text-align:center;font-weight:700;font-size:15pt;margin:3mm 0 2mm">${esc(c.exam)}</div>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 6mm;margin-bottom:3mm">
-                <div style="width:50mm"></div>${pill('প্রবেশপত্র <span style="font-weight:600;font-size:11pt">(Admit Card)</span>')}
-                <div style="width:50mm;border:1px solid #000;padding:1.2mm 3mm;font-size:12pt;font-weight:700;text-align:center">শিক্ষাবর্ষ: ${esc(stuBn(c.session))}</div></div>
-              <div style="display:flex;gap:4mm;padding:0 6mm;align-items:flex-start">
-                <div style="flex:1;border:1px solid #ddd">${rows.map((r, i) => row(r[0], r[1], i)).join('')}</div>
-                <div style="width:34mm;flex-shrink:0;text-align:center"><div style="width:34mm;height:42mm;border:1.5px solid #000;display:flex;align-items:center;justify-content:center;font-size:9pt;overflow:hidden">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div>
-                  <div style="font-weight:700;font-size:10pt;margin-top:1.5mm">ID: ${esc(stuBn(st.regNo || c.roll))}</div></div></div>
-              <div style="text-align:center;margin:4mm 0 2mm">${pill('বিষয় ও বিষয় কোড')}</div>
-              <div style="padding:0 8mm;columns:2;column-gap:10mm">${sub}</div>
-              <div style="text-align:center;margin:4mm 0 1.5mm">${pill('পরীক্ষার্থীদের জন্য নির্দেশাবলি')}</div>
-              <ol style="margin:0;padding:0 8mm 0 14mm;font-size:9.5pt;line-height:1.45">${ins.map(t => `<li>${t}</li>`).join('')}</ol>
-              <div style="position:absolute;left:8mm;right:8mm;bottom:5mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:11pt">
-                <div>প্রদানের তারিখ: ${fmt(c.generatedAt).split(',')[0] || stuBn(new Date().toLocaleDateString('en-GB'))}</div>
-                <div style="display:flex;gap:10mm"><div style="width:48mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">শ্রেণি শিক্ষক</div><div style="width:48mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">প্রধান শিক্ষক</div></div></div></div>`;
+            const pill = t => `<span style="display:inline-block;border:1.5px solid ${RD};color:${DK};border-radius:6mm;padding:1mm 7mm;font-weight:700;font-size:13pt;background:#fff">${t}</span>`;
+            const corner = p => `<div style="position:absolute;${p};width:7mm;height:7mm;background:${RD};border:1mm solid #fff;outline:.5mm solid ${DK};box-sizing:border-box"></div>`;
+            return `<div class="adm-sheet adm-bord" style="font-family:'Hind Siliguri',sans-serif;height:277mm;box-sizing:border-box;position:relative;padding:5mm;border:1.6mm solid ${RD};outline:.5mm solid ${DK};outline-offset:-3mm">
+              ${corner('top:0;left:0')}${corner('top:0;right:0')}${corner('bottom:0;left:0')}${corner('bottom:0;right:0')}
+              <div style="background:#fff;height:100%;box-sizing:border-box;border:.6mm solid ${DK};position:relative;overflow:hidden;display:flex;flex-direction:column">
+                ${logo ? `<img src="${esc(logo)}" style="position:absolute;left:50%;top:52%;width:110mm;height:110mm;margin:-55mm 0 0 -55mm;object-fit:contain;opacity:.06" alt="">` : ''}
+                <div style="background:linear-gradient(135deg,#440E03 0%,#701705 55%,${RD} 100%);color:#fff;padding:4mm 5mm;display:flex;align-items:center;gap:4mm;text-align:center;position:relative">
+                  ${logo ? `<div style="background:#fff;border-radius:50%;padding:1.2mm;width:23mm;height:23mm;box-sizing:border-box"><img src="${esc(logo)}" style="width:100%;height:100%;object-fit:contain" alt=""></div>` : '<div style="width:23mm"></div>'}
+                  <div style="flex:1"><div style="font-family:'Noto Serif Bengali',serif;font-size:19pt;font-weight:700;line-height:1.25">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
+                    <div style="font-size:10.5pt;opacity:.95">${esc(ct.address || 'কান্দাপাড়া, বাগেরহাট')}</div>
+                    ${ct.phone || ct.email ? `<div style="font-size:10.5pt;opacity:.95">${ct.phone ? 'মোবাইল: ' + esc(stuBn(ct.phone)) : ''}${ct.phone && ct.email ? ' | ' : ''}${ct.email ? 'ইমেইল: ' + esc(ct.email) : ''}</div>` : ''}</div>
+                  <div style="width:23mm"></div></div>
+                <div style="height:1.4mm;background:repeating-linear-gradient(90deg,${RD} 0 4mm,#fff 4mm 6mm)"></div>
+                <div style="text-align:center;font-weight:700;font-size:15pt;color:${DK};margin:3mm 0 2mm;position:relative">${esc(c.exam)}</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:0 6mm;margin-bottom:3mm;position:relative">
+                  <div style="width:48mm"></div>${pill('প্রবেশপত্র <span style="font-weight:600;font-size:11pt">(Admit Card)</span>')}
+                  <div style="width:48mm;border:1.2px solid ${RD};background:${LT};padding:1.2mm 3mm;font-size:12pt;font-weight:700;text-align:center">শিক্ষাবর্ষ: ${esc(stuBn(c.session))}</div></div>
+                <div style="display:flex;gap:4mm;padding:0 6mm;align-items:flex-start;position:relative">
+                  <div style="flex:1;border:1px solid ${RD}">${rows.map((r, i) => row(r[0], r[1], i)).join('')}</div>
+                  <div style="width:34mm;flex-shrink:0;text-align:center"><div style="width:34mm;height:42mm;border:1.5px solid ${RD};display:flex;align-items:center;justify-content:center;font-size:9pt;overflow:hidden;background:#fff">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div>
+                    <div style="font-weight:700;font-size:10pt;margin-top:1.5mm;color:${DK}">ID: ${esc(stuBn(st.regNo || c.roll))}</div></div></div>
+                <div style="text-align:center;margin:4mm 0 2mm;position:relative">${pill('বিষয় ও বিষয় কোড')}</div>
+                <div style="padding:0 8mm;columns:2;column-gap:10mm;position:relative">${sub}</div>
+                <div style="text-align:center;margin:4mm 0 1.5mm;position:relative">${pill('পরীক্ষার্থীদের জন্য নির্দেশাবলি')}</div>
+                <ol style="margin:0;padding:0 8mm 0 14mm;font-size:9.5pt;line-height:1.42;position:relative">${ins.map(t => `<li>${t}</li>`).join('')}</ol>
+                <div style="margin-top:auto;padding:0 8mm 5mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:11pt;position:relative">
+                  <div>প্রদানের তারিখ: ${fmt(c.generatedAt).split(',')[0] || stuBn(new Date().toLocaleDateString('en-GB'))}</div>
+                  <div style="display:flex;gap:10mm"><div style="width:46mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">শ্রেণি শিক্ষক</div><div style="width:46mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">প্রধান শিক্ষক</div></div></div>
+              </div></div>`;
         }
 
         // ---------- preview modal ----------
@@ -2176,7 +2187,7 @@
         }
 
         window.AC = {
-            closePv() { $('adm-pv').classList.remove('open'); }, fillStu, generate, print, saveChanges, refreshPv, view: openCard,
+            closePv() { $('adm-pv').classList.remove('open'); }, onCls, generate, print, saveChanges, refreshPv, view: openCard,
             resetF() { ['ah-exam', 'ah-session', 'ah-class', 'ah-roll', 'ah-status', 'ah-from', 'ah-to'].forEach(i => $(i).value = ''); renderHist(); },
             addSub(ar) {
                 const ck = $('ac-subcls').value; if (!ck) return toast('শ্রেণি বাছাই করুন');
