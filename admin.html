@@ -1902,5 +1902,283 @@
         renderStudentUI();
         if (fbAuth) fbAuth.onAuthStateChanged(user => { if (user) startStudentsListener(); else stopStudentsListener(); });
     </script>
+    <!-- ===== Admit Card module (added): subjects + Arabic, DB save, print tracking, history ===== -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+    (function () {
+        const $ = id => document.getElementById(id);
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const db = () => firebase.database();
+        const uid = () => (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : null;
+        const b64 = s => btoa(unescape(encodeURIComponent(String(s).trim()))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        const cardKey = (ck, sid, ex, se) => [ck, sid, b64(ex), b64(se)].join('~');
+        const ST = { generated: 'তৈরি হয়েছে (প্রিন্ট হয়নি)', print_initiated: 'প্রিন্ট শুরু হয়েছে', dialog_closed_unconfirmed: 'প্রিন্ট ডায়ালগ বন্ধ — নিশ্চিত নয়' };
+        const STC = { generated: 'bg-gray-100 text-gray-700', print_initiated: 'bg-amber-100 text-amber-800', dialog_closed_unconfirmed: 'bg-blue-100 text-blue-800' };
+        let cfg = {}, cards = {}, refs = [], cur = null, pending = null, oldTitle = '';
+        const inp = 'w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white';
+        const btn = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white';
+        const btnM = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+        const fmt = t => t ? stuBn(new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })) : '–';
+        const subs = ck => ((cfg[ck] || {}).subjects || []).filter(Boolean);
+        const toast = m => showAdminToast(m);
+
+        // ---------- UI injection ----------
+        function inject() {
+            const css = document.createElement('style');
+            css.textContent = `
+            #adm-print-root{display:none}
+            .ar{font-family:'Noto Naskh Arabic',serif}
+            #adm-pv{position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,.65);display:none;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
+            #adm-pv.open{display:flex}
+            #adm-pv .box{background:#fff;border-radius:16px;width:100%;max-width:860px;padding:14px}
+            .adm-sheet{width:190mm;max-width:none;background:#fff;color:#000;font-size:12pt;line-height:1.4}
+            .adm-sheet table{border-collapse:collapse;width:100%}
+            .adm-sheet td,.adm-sheet th{border:1px solid #444;padding:1.8mm 3mm;font-size:11.5pt;vertical-align:top;text-align:left}
+            .adm-sheet th,.adm-sheet td.l{background:#eee;font-weight:700}
+            @media print{
+              @page{size:A4 portrait;margin:10mm}
+              body.adm-printing > *:not(#adm-print-root){display:none!important}
+              body.adm-printing #adm-print-root{display:block!important}
+              body.adm-printing{background:#fff!important}
+              #adm-print-root,#adm-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+              #adm-print-root .adm-sheet{margin:0 auto;page-break-inside:avoid}
+            }`;
+            document.head.appendChild(css);
+            const nav = $('nav-stu-add');
+            const mk = (id, tab, label, icon) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = nav.className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = `<span>${icon}</span><span>${label}</span>`; b.onclick = () => { switchAdminTab(tab, b); render(); }; return b; };
+            const b1 = mk('nav-adm-gen', 'admitgen', 'প্রবেশপত্র তৈরি', '🪪'), b2 = mk('nav-adm-hist', 'admithist', 'প্রবেশপত্র প্রিন্টের তথ্য', '🖨️');
+            nav.after(b1); b1.after(b2);
+            const host = $('admin-tab-studentadd').parentNode;
+            const p1 = document.createElement('div'); p1.id = 'admin-tab-admitgen'; p1.className = 'admin-tab-panel hidden space-y-5';
+            p1.innerHTML = `
+              <h3 class="font-serif-bn text-xl font-bold text-brand-900">প্রবেশপত্র তৈরি</h3>
+              <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
+                <h4 class="font-bold text-brand-900">১. শ্রেণিভিত্তিক পরীক্ষার বিষয় ও কোড</h4>
+                <select id="ac-subcls" class="${inp}"></select>
+                <div id="ac-sublist" class="space-y-2"></div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <input id="ac-newname" class="${inp} col-span-2" placeholder="বিষয়ের নাম">
+                  <input id="ac-newcode" class="${inp}" placeholder="কোড" inputmode="numeric">
+                  <button type="button" class="${btn}" onclick="AC.addSub(false)">+ বিষয় যোগ</button>
+                </div>
+                <div class="flex flex-wrap gap-2"><button type="button" class="${btn}" onclick="AC.addSub(true)">+ আরবি (العربية) যোগ করুন</button><button type="button" class="${btnM}" onclick="AC.saveSubs()">বিষয় তালিকা সংরক্ষণ</button></div>
+                <p class="text-xs text-gray-600">আরবি শুধু সেই শ্রেণির প্রবেশপত্রে আসবে যেখানে এটি যোগ করা হয়েছে।</p>
+              </div>
+              <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
+                <h4 class="font-bold text-brand-900">২. প্রবেশপত্র তৈরি</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input id="ac-exam" class="${inp}" placeholder="পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা)">
+                  <input id="ac-session" class="${inp}" placeholder="শিক্ষাবর্ষ (যেমন: ২০২৬)">
+                  <select id="ac-gcls" class="${inp}" onchange="AC.fillStu()"></select>
+                  <select id="ac-gstu" class="${inp}"></select>
+                </div>
+                <button type="button" class="${btnM}" onclick="AC.generate()">প্রবেশপত্র তৈরি করুন</button>
+              </div>`;
+            const p2 = document.createElement('div'); p2.id = 'admin-tab-admithist'; p2.className = 'admin-tab-panel hidden space-y-5';
+            p2.innerHTML = `
+              <h3 class="font-serif-bn text-xl font-bold text-brand-900">Admit Card Print History (প্রবেশপত্র প্রিন্টের তথ্য)</h3>
+              <div id="ah-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                <select id="ah-exam" class="${inp}"></select><select id="ah-session" class="${inp}"></select>
+                <select id="ah-class" class="${inp}"></select><input id="ah-roll" class="${inp}" placeholder="রোল" inputmode="numeric">
+                <select id="ah-status" class="${inp}"><option value="">সব স্ট্যাটাস</option>${Object.keys(ST).map(k => `<option value="${k}">${ST[k]}</option>`).join('')}</select>
+                <input type="date" id="ah-from" class="${inp}"><input type="date" id="ah-to" class="${inp}">
+                <button type="button" class="${btn}" onclick="AC.resetF()">ফিল্টার রিসেট</button>
+              </div>
+              <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm" style="min-width:980px"><thead class="bg-brand-50 text-brand-900"><tr>
+                ${['ক্রম', 'শিক্ষার্থীর নাম', 'শ্রেণি', 'রোল', 'পরীক্ষা', 'শিক্ষাবর্ষ', 'তৈরির তারিখ', 'প্রিন্ট স্ট্যাটাস', 'সর্বশেষ প্রিন্ট', 'মোট প্রিন্ট', 'অ্যাকশন'].map(h => `<th class="p-2 text-left whitespace-nowrap">${h}</th>`).join('')}</tr></thead><tbody id="ah-body"></tbody></table></div>
+              <p class="text-xs text-gray-600">নোট: ব্রাউজার নিশ্চিত করতে পারে না যে কাগজে প্রকৃত প্রিন্ট হয়েছে। "প্রিন্ট ডায়ালগ বন্ধ" মানে শুধু ডায়ালগ বন্ধ হয়েছে।</p>`;
+            host.append(p1, p2);
+            ['ah-exam', 'ah-session', 'ah-class', 'ah-roll', 'ah-status', 'ah-from', 'ah-to'].forEach(i => $(i).addEventListener('input', renderHist));
+            const pv = document.createElement('div'); pv.id = 'adm-pv'; pv.addEventListener('click', e => { if (e.target === pv) pv.classList.remove('open'); });
+            const pr = document.createElement('div'); pr.id = 'adm-print-root';
+            document.body.append(pv, pr);
+            $('ac-session').value = stuBn(new Date().getFullYear());
+        }
+
+        // ---------- data ----------
+        function listen() {
+            if (refs.length || !uid()) return;
+            const on = (path, fn) => { const r = db().ref(path); r.on('value', s => { fn(s.val() || {}); render(); }, e => { console.error(path, e); toast('ডাটাবেস রুলস-এ ' + path + ' যোগ করুন'); }); refs.push(r); };
+            on('examConfig', v => cfg = v); on('admitCards', v => cards = v);
+        }
+        function unlisten() { refs.forEach(r => r.off()); refs = []; cfg = {}; cards = {}; }
+
+        function render() {
+            const opt = (arr, all) => `<option value="">${all}</option>` + arr.map(c => `<option value="${esc(c.k)}">${esc(c.l)}</option>`).join('');
+            const cl = STU_CLASSES.map(c => ({ k: c.key, l: c.label }));
+            const keep = (id, html) => { const e = $(id), v = e.value; e.innerHTML = html; e.value = v; if (e.value !== v) e.value = e.options[0].value; };
+            keep('ac-subcls', opt(cl, '— শ্রেণি বাছাই —').replace('<option value="">— শ্রেণি বাছাই —</option>', ''));
+            keep('ac-gcls', opt(cl, '— শ্রেণি বাছাই —'));
+            keep('ah-class', opt(cl, 'সব শ্রেণি'));
+            const all = Object.values(cards), uq = f => [...new Set(all.map(c => c[f]))].map(x => ({ k: x, l: x }));
+            keep('ah-exam', opt(uq('exam'), 'সব পরীক্ষা')); keep('ah-session', opt(uq('session'), 'সব শিক্ষাবর্ষ'));
+            if (!$('ac-subcls').dataset.dirty) renderSubs();
+            AC.fillStu(true); renderHist();
+        }
+
+        // ---------- subjects ----------
+        function renderSubs() {
+            const ck = $('ac-subcls').value; $('ac-sublist').innerHTML = !ck ? '' : (subs(ck).map((s, i) => `
+              <div class="flex gap-2 items-center" data-i="${i}">
+                <input class="${inp} sn" value="${esc(s.name)}" ${s.ar ? 'data-ar="1"' : ''}><input class="${inp} sc" style="max-width:110px" value="${esc(s.code)}" inputmode="numeric">
+                ${s.ar ? '<span class="ar text-sm">العربية</span>' : ''}<button type="button" class="${btn}" onclick="AC.delSub(${i})">✕</button></div>`).join('') || '<p class="text-xs text-gray-500">এই শ্রেণির জন্য কোনো বিষয় নেই।</p>');
+            $('ac-subcls').dataset.dirty = '';
+        }
+        function readSubs() {
+            const rows = [...$('ac-sublist').querySelectorAll('[data-i]')];
+            return rows.map(r => ({ name: r.querySelector('.sn').value.trim(), code: stuEn(r.querySelector('.sc').value).trim(), ar: !!r.querySelector('.sn').dataset.ar }));
+        }
+        function validSubs(list) {
+            const codes = new Set();
+            for (const s of list) {
+                if (!s.name || s.name.length > 60) { toast('বিষয়ের নাম সঠিক নয়'); return false; }
+                if (!/^[0-9A-Za-z\-]{1,10}$/.test(s.code)) { toast('"' + s.name + '" এর কোড সঠিক নয়'); return false; }
+                if (codes.has(s.code)) { toast('কোড ' + s.code + ' দুইবার আছে'); return false; }
+                codes.add(s.code);
+            }
+            return true;
+        }
+        function persistSubs(ck, list) { return db().ref('examConfig/' + ck + '/subjects').set(list).then(() => toast('বিষয় তালিকা সংরক্ষিত হয়েছে')); }
+
+        // ---------- students / generate ----------
+        function fillStu(soft) {
+            const ck = $('ac-gcls').value, el = $('ac-gstu'), v = el.value;
+            const rows = ck ? stuList(ck).sort((a, b) => (Number(a.roll) || 0) - (Number(b.roll) || 0)) : [];
+            el.innerHTML = '<option value="">— শিক্ষার্থী বাছাই —</option>' + (rows.length ? '<option value="__all">সব শিক্ষার্থী (' + stuBn(rows.length) + ' জন)</option>' : '') + rows.map(r => `<option value="${esc(r.id)}">রোল ${esc(stuBn(r.roll))} — ${esc(r.name)}</option>`).join('');
+            if (soft) el.value = v;
+        }
+        function buildCard(r, ex, se) {
+            const ss = subs(r.classKey).map(s => ({ name: s.name, code: s.code, ar: !!s.ar }));
+            return { studentId: r.id, classKey: r.classKey, studentName: r.name || '', section: r.section || '', roll: r.roll || '', group: r.group || '', exam: ex, session: se, subjects: ss };
+        }
+        function saveCard(c) {
+            const key = cardKey(c.classKey, c.studentId, c.exam, c.session), now = Date.now();
+            return db().ref('admitCards/' + key).transaction(old => old
+                ? Object.assign({}, old, c, { updatedAt: now, updatedBy: uid() })
+                : Object.assign({}, c, { printStatus: 'generated', printCount: 0, generatedAt: now, updatedAt: now, createdBy: uid() }), undefined, false).then(() => key);
+        }
+        async function generate() {
+            if (!uid()) return toast('লগইন প্রয়োজন');
+            const ck = $('ac-gcls').value, sid = $('ac-gstu').value, ex = $('ac-exam').value.trim(), se = stuEn($('ac-session').value).trim();
+            if (!ck || !sid || !ex || !se) return toast('শ্রেণি, শিক্ষার্থী, পরীক্ষার নাম ও শিক্ষাবর্ষ দিন');
+            if (ex.length > 80 || se.length > 20) return toast('পরীক্ষা/শিক্ষাবর্ষ অতি দীর্ঘ');
+            if (!subs(ck).length) return toast('আগে এই শ্রেণির বিষয় যোগ করুন');
+            try {
+                if (sid === '__all') {
+                    for (const r of stuList(ck)) await saveCard(buildCard(r, ex, se));
+                    toast('সব প্রবেশপত্র তৈরি/হালনাগাদ হয়েছে'); switchAdminTab('admithist', $('nav-adm-hist'));
+                } else {
+                    const r = stuFind(ck, sid); if (!r) return toast('শিক্ষার্থী পাওয়া যায়নি');
+                    const key = await saveCard(buildCard(r, ex, se)); toast('প্রবেশপত্র ডাটাবেসে সংরক্ষিত'); setTimeout(() => openCard(key), 400);
+                }
+            } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ — রুলস/ইন্টারনেট দেখুন'); }
+        }
+
+        // ---------- card HTML ----------
+        function sheet(c) {
+            const st = stuFind(c.classKey, c.studentId) || {}, photo = normalizePhotoUrl(st.photo);
+            const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
+            const row = (l, v) => `<tr><td class="l" style="width:42mm">${l}</td><td>${v ? esc(v) : '&nbsp;'}</td></tr>`;
+            return `<div class="adm-sheet" style="font-family:'Hind Siliguri',sans-serif">
+              <div style="display:flex;align-items:center;gap:5mm;border-bottom:2px solid #000;padding-bottom:3mm">
+                ${logo ? `<img src="${esc(logo)}" style="width:22mm;height:22mm;object-fit:contain" alt="">` : '<div style="width:22mm"></div>'}
+                <div style="flex:1;text-align:center"><div style="font-size:19pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:11pt">কান্দাপাড়া, বাগেরহাট</div></div><div style="width:22mm"></div></div>
+              <div style="text-align:center;margin:4mm 0"><span style="display:inline-block;border:1.5px solid #000;padding:1.5mm 8mm;font-size:15pt;font-weight:700">প্রবেশপত্র</span>
+                <div style="font-weight:700;margin-top:2mm">${esc(c.exam)} — ${esc(stuBn(c.session))}</div></div>
+              <div style="display:flex;gap:5mm;align-items:flex-start">
+                <table style="flex:1">${row('নাম', c.studentName)}${row('শ্রেণি', clsOf(c.classKey).label)}${row('শাখা', c.section)}${clsOf(c.classKey).grp ? row('বিভাগ', c.group) : ''}${row('রোল নম্বর', stuBn(c.roll))}${row('শিক্ষাবর্ষ', stuBn(c.session))}</table>
+                <div style="width:32mm;height:40mm;border:1.5px solid #000;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9pt;overflow:hidden">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div></div>
+              <table style="margin-top:6mm"><tr><th style="width:14mm">ক্রম</th><th>বিষয়</th><th style="width:30mm">বিষয় কোড</th></tr>
+                ${(c.subjects || []).map((s, i) => `<tr><td>${stuBn(i + 1)}</td><td>${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</td><td>${esc(stuBn(s.code))}</td></tr>`).join('')}</table>
+              <div style="display:flex;justify-content:space-between;margin-top:30mm;font-size:11pt;text-align:center">
+                <div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">শ্রেণি শিক্ষকের স্বাক্ষর</div><div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">প্রধান শিক্ষকের স্বাক্ষর</div></div></div>`;
+        }
+
+        // ---------- preview modal ----------
+        function openCard(key) {
+            const c = cards[key]; if (!c) return toast('রেকর্ড পাওয়া যায়নি');
+            cur = key; const pv = $('adm-pv');
+            pv.innerHTML = `<div class="box"><div class="flex flex-wrap gap-2 mb-3">
+              <button class="${btn}" onclick="AC.refreshPv()">প্রিভিউ</button><button class="${btnM}" onclick="AC.print('${key}',true)">প্রিন্ট</button>
+              <button class="${btn}" onclick="AC.print('${key}',false)">PDF ডাউনলোড</button><button class="${btnM}" onclick="AC.saveChanges()">পরিবর্তন সংরক্ষণ</button>
+              <button class="${btn}" onclick="AC.closePv()">বন্ধ</button></div>
+              <div class="text-xs mb-1 font-bold">বিষয় কোড সম্পাদনা</div><div id="pv-ed" class="space-y-1 mb-3">${(c.subjects || []).map((s, i) => `<div class="flex gap-2"><input class="${inp} sn" value="${esc(s.name)}" ${s.ar ? 'data-ar="1"' : ''}><input class="${inp} sc" style="max-width:110px" value="${esc(s.code)}"></div>`).join('')}</div>
+              <div style="overflow-x:auto;border:1px solid #ddd"><div id="pv-sheet" style="transform-origin:top left">${sheet(c)}</div></div>
+              <p class="text-xs text-gray-600 mt-2">PDF: প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন (বাংলা ও আরবি ফন্টসহ সঠিকভাবে আসে)।</p></div>`;
+            pv.classList.add('open');
+        }
+        function edited() {
+            const c = Object.assign({}, cards[cur]); const rows = [...$('pv-ed').children];
+            c.subjects = rows.map(r => ({ name: r.querySelector('.sn').value.trim(), code: stuEn(r.querySelector('.sc').value).trim(), ar: !!r.querySelector('.sn').dataset.ar }));
+            return c;
+        }
+        function refreshPv() { if (cur) $('pv-sheet').innerHTML = sheet(edited()); }
+        function saveChanges() {
+            const c = edited(); if (!validSubs(c.subjects)) return Promise.resolve(false);
+            return saveCard(c).then(() => { toast('পরিবর্তন সংরক্ষিত হয়েছে'); return true; }).catch(() => { toast('সংরক্ষণ ব্যর্থ'); return false; });
+        }
+
+        // ---------- printing (tracks print dialog lifecycle, not physical printing) ----------
+        async function print(key, count) {
+            if (!uid()) return toast('লগইন প্রয়োজন');
+            if ($('adm-pv').classList.contains('open') && cur === key) { if (!(await saveChanges())) return; }
+            const c = cards[key]; if (!c) return;
+            const ref = db().ref('admitCards/' + key), now = Date.now();
+            if (count) {
+                ref.transaction(o => o ? Object.assign(o, { printCount: (o.printCount || 0) + 1, printStatus: 'print_initiated', lastPrintInitiatedAt: now, lastPrintBy: uid() }) : o);
+                db().ref('admitCardPrints/' + key).push({ event: 'print_initiated', at: now, by: uid() });
+                pending = key;
+            } else pending = null;
+            const root = $('adm-print-root'); root.innerHTML = sheet(c);
+            const wait = Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+            await Promise.race([wait, new Promise(r => setTimeout(r, 2500))]);
+            if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+            oldTitle = document.title; document.title = 'AdmitCard_' + c.studentName + '_Roll' + c.roll;
+            document.body.classList.add('adm-printing');
+            window.print();
+        }
+        window.addEventListener('afterprint', () => {
+            if (!document.body.classList.contains('adm-printing')) return;
+            document.body.classList.remove('adm-printing'); if (oldTitle) document.title = oldTitle;
+            if (!pending) return; const key = pending, now = Date.now(); pending = null;
+            db().ref('admitCards/' + key).transaction(o => o ? Object.assign(o, { printStatus: 'dialog_closed_unconfirmed', lastPrintAt: now, lastPrintBy: uid() }) : o);
+            db().ref('admitCardPrints/' + key).push({ event: 'dialog_closed_unconfirmed', at: now, by: uid() });
+        });
+
+        // ---------- history ----------
+        function renderHist() {
+            const v = id => $(id).value, roll = stuEn(v('ah-roll')).trim();
+            const from = v('ah-from') ? new Date(v('ah-from') + 'T00:00:00').getTime() : 0, to = v('ah-to') ? new Date(v('ah-to') + 'T23:59:59').getTime() : Infinity;
+            const all = Object.keys(cards).map(k => Object.assign({ key: k }, cards[k]));
+            const rows = all.filter(c => (!v('ah-exam') || c.exam === v('ah-exam')) && (!v('ah-session') || c.session === v('ah-session')) && (!v('ah-class') || c.classKey === v('ah-class')) &&
+                (!roll || String(c.roll) === roll) && (!v('ah-status') || c.printStatus === v('ah-status')) && c.generatedAt >= from && c.generatedAt <= to)
+                .sort((a, b) => (b.generatedAt || 0) - (a.generatedAt || 0));
+            const stat = [['মোট তৈরি প্রবেশপত্র', all.length], ['প্রিন্ট ডায়ালগ শুরু হয়েছে', all.filter(c => c.printCount > 0).length], ['প্রিন্ট স্ট্যাটাস অনিশ্চিত', all.filter(c => c.printStatus === 'dialog_closed_unconfirmed').length], ['মোট প্রিন্ট প্রচেষ্টা', all.reduce((s, c) => s + (c.printCount || 0), 0)]];
+            $('ah-stats').innerHTML = stat.map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-2xl font-bold text-brand-700">${stuBn(s[1])}</div><div class="text-xs text-brand-900">${s[0]}</div></div>`).join('');
+            $('ah-body').innerHTML = rows.map((c, i) => `<tr class="border-t border-brand-100"><td class="p-2">${stuBn(i + 1)}</td><td class="p-2">${esc(c.studentName)}</td><td class="p-2 whitespace-nowrap">${esc(clsOf(c.classKey).label)}</td><td class="p-2">${esc(stuBn(c.roll))}</td><td class="p-2">${esc(c.exam)}</td><td class="p-2">${esc(stuBn(c.session))}</td><td class="p-2 whitespace-nowrap">${fmt(c.generatedAt)}</td>
+              <td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${STC[c.printStatus] || STC.generated}">${ST[c.printStatus] || ST.generated}</span></td><td class="p-2 whitespace-nowrap">${fmt(c.lastPrintAt)}</td><td class="p-2">${stuBn(c.printCount || 0)}</td>
+              <td class="p-2 whitespace-nowrap"><button class="${btn}" onclick="AC.view('${c.key}')">দেখুন</button> <button class="${btn}" onclick="AC.print('${c.key}',true)">রিপ্রিন্ট</button> <button class="${btn}" onclick="AC.print('${c.key}',false)">PDF</button></td></tr>`).join('') || '<tr><td colspan="11" class="p-4 text-center text-gray-500">কোনো রেকর্ড নেই</td></tr>';
+        }
+
+        window.AC = {
+            closePv() { $('adm-pv').classList.remove('open'); }, fillStu, generate, print, saveChanges, refreshPv, view: openCard,
+            resetF() { ['ah-exam', 'ah-session', 'ah-class', 'ah-roll', 'ah-status', 'ah-from', 'ah-to'].forEach(i => $(i).value = ''); renderHist(); },
+            addSub(ar) {
+                const ck = $('ac-subcls').value; if (!ck) return toast('শ্রেণি বাছাই করুন');
+                const list = readSubs(), name = ar ? 'আরবি' : $('ac-newname').value.trim(), code = stuEn($('ac-newcode').value).trim();
+                if (ar && list.some(s => s.ar)) return toast('আরবি আগে থেকেই আছে');
+                if (ar && !code) { $('ac-newcode').focus(); return toast('আরবির কোড লিখে আবার চাপুন'); }
+                list.push({ name, code, ar: !!ar }); if (!validSubs(list)) return;
+                persistSubs(ck, list); $('ac-newname').value = ''; $('ac-newcode').value = '';
+            },
+            delSub(i) { const ck = $('ac-subcls').value, l = readSubs(); l.splice(i, 1); persistSubs(ck, l); },
+            saveSubs() { const ck = $('ac-subcls').value; if (!ck) return; const l = readSubs(); if (validSubs(l)) persistSubs(ck, l); }
+        };
+        inject();
+        $('ac-subcls').addEventListener('change', () => { $('ac-subcls').dataset.dirty = ''; renderSubs(); });
+        if (fbAuth) fbAuth.onAuthStateChanged(u => u ? listen() : unlisten());
+    })();
+    </script>
 </body>
 </html>
