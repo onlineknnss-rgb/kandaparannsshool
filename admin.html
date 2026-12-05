@@ -2205,5 +2205,292 @@
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? listen() : unlisten());
     })();
     </script>
+    <!-- ===== Result Management module (added) : Realtime Database path rm/* ===== -->
+    <script>
+    (function () {
+        const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const db = () => firebase.database(), uid = () => (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : null, toast = m => showAdminToast(m), bn = stuBn, en = stuEn;
+        const I = 'w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white', B = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white', M = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+        const DEF = { scale: [[80, 'A+', 5], [70, 'A', 4], [60, 'A-', 3.5], [50, 'B', 3], [40, 'C', 2], [33, 'D', 1], [0, 'F', 0]], dec: 2, bonus: 2, head: 'প্রধান শিক্ষক' };
+        const TYPES = ['প্রথম সাময়িক', 'অর্ধবার্ষিক', 'বার্ষিক', 'টেস্ট পরীক্ষা', 'নির্বাচনী পরীক্ষা', 'কাস্টম'], GRP = ['', 'বিজ্ঞান', 'ব্যবসায় শিক্ষা', 'মানবিক'];
+        let S = { exams: {}, subs: {}, meta: {}, set: DEF }, refs = [], RES = {}, cur = {}, tm = {}, edId = '', sbEd = '';
+        const set = () => Object.assign({}, DEF, S.set);
+        const clsL = k => (clsOf(k).label || k), exL = e => `${e.name} (${bn(e.year)}, ${clsL(e.classKey)}${e.section ? ' ' + e.section : ''})`;
+        const audit = (a, d) => db().ref('rm/audit').push({ a, d: d || '', by: uid(), at: Date.now() }).catch(() => {});
+
+        // ============ কেন্দ্রীয় গণনা মডিউল (centralized calculation) ============
+        const RC = {
+            rnd: (x, s) => { const f = Math.pow(10, s.dec); return Math.round((x + 1e-9) * f) / f; },
+            grade(p, s) { for (const [m, g, gp] of s.scale) if (p >= +m) return { g, gp: +gp }; return { g: 'F', gp: 0 }; },
+            overall(gpa, s) { for (const [, g, gp] of s.scale) if (gpa >= +gp) return g; return 'F'; },
+            subj(sb, mk, s) {            // null = অসম্পূর্ণ (ঘর ফাঁকা বা খসড়া); ফাঁকা ঘর কখনো ০ ধরা হয় না
+                if (!mk || mk.draft) return null;
+                if (mk.absent) return { abs: 1, obt: 0, g: 'F', gp: 0, pass: false };
+                if (mk.obt == null) return null;
+                const o = +mk.obt, pass = o >= +sb.pass, r = pass ? RC.grade(o / sb.full * 100, s) : { g: 'F', gp: 0 };
+                return { obt: o, g: r.g, gp: r.gp, pass };
+            },
+            stu(subs, marks, st, s) {
+                const miss = [], rows = []; let tot = 0, gs = 0, nC = 0, bonus = 0, fail = false;
+                for (const [id, sb] of subs) {
+                    if (sb.group && st.group && sb.group !== st.group) continue;
+                    const r = RC.subj(sb, (marks[id] || {})[st.id], s);
+                    if (!r) { if (!sb.optional) miss.push(sb.name); continue; }
+                    rows.push(Object.assign({ id, name: sb.name, full: +sb.full, opt: !!sb.optional }, r)); tot += r.obt;
+                    if (sb.optional) bonus += Math.max(0, r.gp - s.bonus);
+                    else { nC++; gs += r.gp; if (!r.pass) fail = true; }
+                }
+                if (miss.length) return { miss };
+                const gpa = fail || !nC ? 0 : RC.rnd(Math.min(5, (gs + bonus) / nC), s);
+                return { sid: st.id, name: st.name, roll: +st.roll || 0, section: st.section || '', regNo: st.regNo || '', subjects: rows, total: tot, gpa, grade: fail ? 'F' : RC.overall(gpa, s), pass: !fail };
+            },
+            rank(list) {                 // পাস আগে, তারপর GPA, তারপর মোট নম্বর; সমান হলে একই পজিশন
+                list.sort((a, b) => (b.pass - a.pass) || (b.gpa - a.gpa) || (b.total - a.total) || (a.roll - b.roll));
+                list.forEach((r, i) => { const p = list[i - 1]; r.pos = p && p.pass === r.pass && p.gpa === r.gpa && p.total === r.total ? p.pos : i + 1; });
+                return list;
+            }
+        };
+        const subList = (ck) => Object.entries(S.subs[ck] || {}).sort((a, b) => (+a[1].code || 0) - (+b[1].code || 0));
+        const stuOf = e => stuList(e.classKey).filter(r => !e.section || r.section === e.section);
+        async function compute(eid) {
+            const e = S.exams[eid], s = set(), subs = subList(e.classKey), marks = (await db().ref('rm/marks/' + eid).once('value')).val() || {}, sts = stuOf(e);
+            const res = [], miss = [];
+            sts.forEach(st => { const r = RC.stu(subs, marks, st, s); if (r.miss) miss.push({ st, m: r.miss }); else res.push(r); });
+            return { e, s, sts, res: RC.rank(res), miss, subs };
+        }
+        async function getRes(eid) { if (!RES[eid]) RES[eid] = Object.values((await db().ref('rm/results/' + eid).once('value')).val() || {}); return RES[eid].slice().sort((a, b) => a.pos - b.pos || a.roll - b.roll); }
+
+        // ============ UI ============
+        const KEYS = [['dash', 'রেজাল্ট ড্যাশবোর্ড'], ['exam', 'পরীক্ষা ব্যবস্থাপনা'], ['subj', 'বিষয় ব্যবস্থাপনা'], ['entry', 'নম্বর এন্ট্রি'], ['edit', 'নম্বর সম্পাদনা'], ['prev', 'রেজাল্ট প্রিভিউ'], ['gen', 'রেজাল্ট তৈরি'], ['pub', 'প্রকাশিত ফলাফল'], ['mark', 'ব্যক্তিগত মার্কশিট'], ['cls', 'শ্রেণি ফলাফল শিট'], ['tab', 'টেবুলেশন শিট'], ['arch', 'রেজাল্ট আর্কাইভ'], ['set', 'রেজাল্ট সেটিংস']];
+        const exSel = (id, ch) => `<select id="${id}" class="${I}" ${ch ? `onchange="${ch}"` : ''}></select>`;
+        const clsSel = id => `<select id="${id}" class="${I}">${STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select>`;
+        const marksUI = p => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">${exSel(p + '-ex', `RM.pick('${p}')`)}<select id="${p}-sb" class="${I}" onchange="RM.open('${p}')"></select><input id="${p}-q" class="${I}" placeholder="নাম/রোল খুঁজুন" oninput="RM.q('${p}')"></div>
+            <div class="flex flex-wrap items-center gap-2"><button class="${M}" id="${p}-save" onclick="RM.save('${p}',1)">${p === 'ed' ? 'Update Marks (আপডেট)' : 'Save Marks (সংরক্ষণ)'}</button><span id="${p}-st" class="text-xs font-bold text-amber-700"></span></div>
+            <div id="${p}-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div><div id="${p}-pg" class="flex gap-2 items-center text-xs"></div>`;
+        const PANELS = {
+            dash: `<div id="rd-out" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>`,
+            exam: `<div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="ex-name" class="${I}" placeholder="পরীক্ষার নাম"><input id="ex-year" class="${I}" placeholder="শিক্ষাবর্ষ" inputmode="numeric"><select id="ex-type" class="${I}">${TYPES.map(t => `<option>${t}</option>`).join('')}</select>${clsSel('ex-cls')}<select id="ex-sec" class="${I}"><option value="">সব শাখা</option><option>ক</option><option>খ</option></select><select id="ex-stat" class="${I}"><option>চলমান</option><option>সমাপ্ত</option></select>
+                <label class="text-xs">শুরু<input type="date" id="ex-s" class="${I}"></label><label class="text-xs">শেষ<input type="date" id="ex-e" class="${I}"></label><label class="text-xs">ফল প্রকাশের তারিখ<input type="date" id="ex-p" class="${I}"></label>
+                <div class="sm:col-span-3 flex gap-2"><button class="${M}" onclick="RM.saveEx()">সংরক্ষণ</button><button class="${B}" onclick="RM.resetEx()">নতুন</button></div></div><div id="ex-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+            subj: `<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">${clsSel('sb-c').replace('<select', '<select onchange="RM.drawSub()"')}</div><div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="sb-n" class="${I} col-span-2" placeholder="বিষয়ের নাম"><input id="sb-code" class="${I}" placeholder="কোড"><select id="sb-g" class="${I}"><option value="">সব বিভাগ</option>${GRP.slice(1).map(g => `<option>${g}</option>`).join('')}</select>
+                ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'তাত্ত্বিক'], ['mc', 'MCQ'], ['pr', 'ব্যবহারিক']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
+                <div class="col-span-2 sm:col-span-4 flex gap-2"><button class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button class="${B}" onclick="RM.resetSub()">নতুন</button></div></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+            entry: marksUI('me'), edit: marksUI('ed'),
+            prev: `<div class="flex gap-2">${exSel('pv-ex', 'RM.preview()')}</div><div id="pv-out" class="space-y-3"></div>`,
+            gen: `<div class="grid sm:grid-cols-2 gap-2">${exSel('gn-ex')}<button class="${M}" id="gn-b" onclick="RM.gen()">Generate Result (রেজাল্ট তৈরি)</button></div><div id="gn-out" class="text-sm space-y-2"></div><p class="text-xs text-gray-600">তৈরি করলে ফলাফল স্বয়ংক্রিয়ভাবে প্রকাশ হয় না; "প্রকাশিত ফলাফল" থেকে নিজে প্রকাশ করতে হবে। পুরোনো ফলাফল পুনর্গণনার আগে ইতিহাসে রাখা হয়।</p>`,
+            pub: `<div id="pb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+            mark: `<div class="grid sm:grid-cols-3 gap-2">${exSel('mk-ex', 'RM.mkEx()')}<select id="mk-st" class="${I}" onchange="RM.mkDraw()"></select><div class="flex gap-2"><button class="${M}" onclick="RM.print('mk')">প্রিন্ট / PDF</button></div></div><div id="mk-out" class="overflow-x-auto"></div>`,
+            cls: `<div class="grid sm:grid-cols-3 gap-2">${exSel('cl-ex', "RM.sheet('cl')")}<button class="${M}" onclick="RM.print('cl')">প্রিন্ট / PDF ডাউনলোড</button></div><div id="cl-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
+            tab: `<div class="grid sm:grid-cols-3 gap-2">${exSel('tb-ex', "RM.sheet('tb')")}<button class="${M}" onclick="RM.print('tb')">প্রিন্ট / PDF ডাউনলোড</button></div><div id="tb-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
+            arch: `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="ar-y" class="${I}" placeholder="শিক্ষাবর্ষ" inputmode="numeric" oninput="RM.draw()"><select id="ar-t" class="${I}" onchange="RM.draw()"><option value="">সব পরীক্ষা</option>${TYPES.map(t => `<option>${t}</option>`).join('')}</select><select id="ar-c" class="${I}" onchange="RM.draw()"><option value="">সব শ্রেণি</option>${STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select></div><div id="ar-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+            set: `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold">গ্রেডিং স্কেল (সর্বনিম্ন নম্বর % · গ্রেড · GPA)</h4><div id="st-scale" class="space-y-2"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-xs">GPA দশমিক ঘর<select id="st-dec" class="${I}">${[0, 1, 2, 3].map(n => `<option>${n}</option>`).join('')}</select></label><label class="text-xs">ঐচ্ছিক বিষয়ের বোনাস: GPA এর ওপরে যত<input id="st-bonus" class="${I}" inputmode="decimal"></label><label class="text-xs">স্বাক্ষরকারীর পদবি<input id="st-head" class="${I}"></label></div><p class="text-xs text-gray-600">নিয়ম: যেকোনো আবশ্যিক বিষয়ে ফেল করলে ফলাফল Fail। ঐচ্ছিক বিষয়ের (GPA − বোনাস সীমা) যোগ হয়, সর্বোচ্চ GPA ৫। বিষয়ভিত্তিক পাস মার্ক "বিষয় ব্যবস্থাপনা"-য় সেট হয়।</p><button class="${M}" onclick="RM.saveSet()">সেটিংস সংরক্ষণ</button></div>`
+        };
+        function inject() {
+            const css = document.createElement('style');
+            css.textContent = `#rm-print-root{display:none}.rm-sh{width:190mm;font-size:11pt;color:#000;background:#fff;margin:0 auto}.rm-sh table{border-collapse:collapse;width:100%}.rm-sh td,.rm-sh th{border:1px solid #000;padding:1mm 1.5mm;font-size:10pt;text-align:center}.rm-sh td.l{text-align:left}.rm-in{width:70px;padding:4px;border:1px solid #fca5a5;border-radius:8px;font-size:14px}.rm-bad{border-color:#dc2626!important;background:#fee2e2}.rm-dirty{background:#fffbeb}
+            @media print{@page{size:A4 portrait;margin:10mm}@page rmland{size:A4 landscape;margin:8mm}body.rm-printing>*:not(#rm-print-root){display:none!important}body.rm-printing #rm-print-root{display:block!important}body.rm-printing{background:#fff!important}.rm-land{page:rmland}.rm-land .rm-sh{width:auto}.rm-sh tr{break-inside:avoid}.rm-sh thead{display:table-header-group}#rm-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+            document.head.appendChild(css);
+            const anchor = $('nav-adm-hist') || $('nav-stu-add'), host = $('admin-tab-studentadd').parentNode;
+            const hd = document.createElement('div'); hd.className = 'text-[11px] font-bold text-brand-300 px-3 pt-3 whitespace-nowrap'; hd.textContent = 'Result Management (ফলাফল)'; anchor.after(hd);
+            let prev = hd;
+            KEYS.forEach(([k, l]) => {
+                const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-rm-' + k; b.className = $('nav-stu-add').className; b.textContent = l; b.onclick = () => { switchAdminTab('rm_' + k, b); onOpen(k); };
+                prev.after(b); prev = b;
+                const d = document.createElement('div'); d.id = 'admin-tab-rm_' + k; d.className = 'admin-tab-panel hidden space-y-4'; d.innerHTML = `<h3 class="font-serif-bn text-xl font-bold text-brand-900">${l}</h3>` + PANELS[k]; host.append(d);
+            });
+            const pr = document.createElement('div'); pr.id = 'rm-print-root'; document.body.append(pr);
+            window.addEventListener('afterprint', () => document.body.classList.remove('rm-printing'));
+            window.addEventListener('beforeunload', e => { if (Object.values(cur).some(c => c && c.D && Object.values(c.D).some(d => d.dirty))) { e.preventDefault(); e.returnValue = ''; } });
+            fillSet();
+        }
+        const onOpen = k => { if (k === 'me' || k === 'entry') RM.pick('me'); if (k === 'edit') RM.pick('ed'); if (k === 'prev') RM.preview(); if (k === 'subj') RM.drawSub(); };
+        function load() {
+            if (refs.length || !uid()) return;
+            [['exams', 'exams'], ['subs', 'subjects'], ['meta', 'meta'], ['set', 'settings']].forEach(([k, p]) => { const r = db().ref('rm/' + p); r.on('value', s => { S[k] = s.val() || (k === 'set' ? DEF : {}); if (k === 'set') fillSet(); drawAll(); }, e => { console.error(p, e); toast('Firebase Rules-এ "rm" যোগ করুন'); }); refs.push(r); });
+        }
+        function unload() { refs.forEach(r => r.off()); refs = []; S = { exams: {}, subs: {}, meta: {}, set: DEF }; RES = {}; cur = {}; }
+        const keep = (id, html) => { const e = $(id); if (!e) return; const v = e.value; e.innerHTML = html; e.value = v; if (e.value !== v && e.options.length) e.value = e.options[0].value; };
+        const exOpts = f => Object.entries(S.exams).filter(([, e]) => !f || f(e, S.meta[e.id || ''])).sort((a, b) => (b[1].start || '').localeCompare(a[1].start || '')).map(([id, e]) => `<option value="${id}">${esc(exL(e))}</option>`).join('') || '<option value="">— পরীক্ষা নেই —</option>';
+        function drawAll() {
+            Object.keys(S.exams).forEach(k => S.exams[k].id = k);
+            const act = ([id, e]) => e.status !== 'archived';
+            const mk = f => Object.entries(S.exams).filter(([id, e]) => f(id, e)).sort((a, b) => (b[1].start || '').localeCompare(a[1].start || '')).map(([id, e]) => `<option value="${id}">${esc(exL(e))}</option>`).join('') || '<option value="">— পরীক্ষা নেই —</option>';
+            ['me-ex', 'ed-ex', 'pv-ex', 'gn-ex'].forEach(i => keep(i, mk((id, e) => e.status !== 'archived')));
+            ['mk-ex', 'cl-ex', 'tb-ex'].forEach(i => keep(i, mk(id => S.meta[id]))); 
+            const ms = Object.entries(S.meta), pubd = ms.filter(([, m]) => m.status === 'published').length;
+            $('rd-out').innerHTML = [['মোট পরীক্ষা', Object.keys(S.exams).length], ['ফলাফল তৈরি হয়েছে', ms.length], ['প্রকাশিত', pubd], ['শিক্ষার্থী (সব)', stuAll().length], ['আর্কাইভড', ms.filter(([, m]) => m.status === 'archived').length]].map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-2xl font-bold text-brand-700">${bn(s[1])}</div><div class="text-xs">${s[0]}</div></div>`).join('');
+            const th = h => `<table class="w-full text-xs sm:text-sm" style="min-width:760px"><thead class="bg-brand-50"><tr>${h.map(x => `<th class="p-2 text-left whitespace-nowrap">${x}</th>`).join('')}</tr></thead><tbody>`;
+            $('ex-list').innerHTML = th(['পরীক্ষা', 'শিক্ষাবর্ষ', 'ধরন', 'শ্রেণি', 'ফল প্রকাশ', 'স্ট্যাটাস', 'অ্যাকশন']) + Object.entries(S.exams).map(([id, e]) => `<tr class="border-t"><td class="p-2">${esc(e.name)}</td><td class="p-2">${bn(e.year)}</td><td class="p-2">${esc(e.type)}</td><td class="p-2">${clsL(e.classKey)} ${esc(e.section || '')}</td><td class="p-2">${esc(e.pub || '')}</td><td class="p-2">${esc(e.status)}</td><td class="p-2 whitespace-nowrap"><button class="${B}" onclick="RM.editEx('${id}')">এডিট</button> <button class="${B}" onclick="RM.archEx('${id}')">আর্কাইভ</button> <button class="${B}" onclick="RM.delEx('${id}')">মুছুন</button></td></tr>`).join('') + '</tbody></table>';
+            RM.drawSub(); RM.pubDraw(); RM.draw();
+        }
+        const stT = { generated: 'তৈরি (অপ্রকাশিত)', published: 'প্রকাশিত', archived: 'আর্কাইভড' };
+        function metaTable(filter, arch) {
+            const rows = Object.entries(S.meta).filter(([id, m]) => S.exams[id] && filter(S.exams[id], m)).sort((a, b) => (b[1].at || 0) - (a[1].at || 0));
+            return `<table class="w-full text-xs sm:text-sm" style="min-width:900px"><thead class="bg-brand-50"><tr>${['পরীক্ষা', 'বছর', 'শ্রেণি', 'মোট', 'পাস', 'ফেল', 'প্রকাশের তারিখ', 'স্ট্যাটাস', 'অ্যাকশন'].map(x => `<th class="p-2 text-left">${x}</th>`).join('')}</tr></thead><tbody>` + (rows.map(([id, m]) => { const e = S.exams[id]; return `<tr class="border-t"><td class="p-2">${esc(e.name)}</td><td class="p-2">${bn(e.year)}</td><td class="p-2">${clsL(e.classKey)} ${esc(e.section || '')}</td><td class="p-2">${bn(m.total)}</td><td class="p-2">${bn(m.passed)}</td><td class="p-2">${bn(m.failed)}</td><td class="p-2">${esc(e.pub || '')}</td><td class="p-2">${stT[m.status]}${m.stale ? ' <b class="text-red-700">(নম্বর বদলেছে — পুনর্গণনা করুন)</b>' : ''}</td><td class="p-2 flex flex-wrap gap-1">${arch
+                ? `<button class="${B}" onclick="RM.go('mark','${id}')">মার্কশিট</button><button class="${B}" onclick="RM.go('cls','${id}')">রেজাল্ট শিট</button><button class="${B}" onclick="RM.go('tab','${id}')">টেবুলেশন</button>`
+                : `<button class="${B}" onclick="RM.go('cls','${id}')">দেখুন/প্রিভিউ</button><button class="${B}" onclick="RM.go('cls','${id}',1)">প্রিন্ট/PDF</button><button class="${B}" onclick="RM.go('ed','${id}')">সংশোধন</button><button class="${B}" onclick="RM.regen('${id}')">পুনর্গণনা</button>${m.status !== 'published' ? `<button class="${M}" onclick="RM.publish('${id}')">প্রকাশ</button>` : ''}<button class="${B}" onclick="RM.archRes('${id}')">আর্কাইভ</button>`}</td></tr>`; }).join('') || '<tr><td colspan="9" class="p-3 text-gray-500">কিছু নেই</td></tr>') + '</tbody></table>';
+        }
+
+        // ---------- sheets ----------
+        const logo = () => (document.querySelector('[data-school-logo]') || {}).src || '';
+        const addr = () => ((typeof appState !== 'undefined' && appState.contact) || {}).address || 'কান্দাপাড়া, বাগেরহাট';
+        const head = e => `<div style="text-align:center;margin-bottom:3mm">${logo() ? `<img src="${esc(logo())}" style="height:18mm;float:left" alt="">` : ''}<div style="font-family:'Noto Serif Bengali',serif;font-size:17pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10pt">${esc(addr())}</div><div style="font-weight:700;font-size:12pt">${esc(e.name)} — শিক্ষাবর্ষ ${bn(e.year)}</div><div style="clear:both"></div></div>`;
+        const g2 = n => (+n).toFixed(set().dec);
+        function marksheet(r, e) {
+            const st = stuFind(e.classKey, r.sid) || {};
+            return `<div class="rm-sh" style="padding:6mm;border:1.5mm double #701705;min-height:250mm">${head(e)}<div style="text-align:center;font-weight:700;margin:2mm 0">একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট</div>
+              <table style="margin-bottom:3mm"><tr><td class="l">নাম: ${esc(r.name)}</td><td class="l">আইডি: ${esc(bn(r.regNo || r.sid.slice(-6)))}</td></tr><tr><td class="l">শ্রেণি: ${clsL(e.classKey)}${r.section ? ' | শাখা: ' + esc(r.section) : ''}</td><td class="l">রোল: ${bn(r.roll)}</td></tr></table>
+              <table><thead><tr><th>বিষয়</th><th>পূর্ণমান</th><th>প্রাপ্ত নম্বর</th><th>গ্রেড</th><th>GPA</th></tr></thead><tbody>${r.subjects.map(s => `<tr><td class="l">${esc(s.name)}${s.opt ? ' (ঐচ্ছিক)' : ''}</td><td>${bn(s.full)}</td><td>${s.abs ? 'অনুপস্থিত' : bn(s.obt)}</td><td>${s.g}</td><td>${bn(g2(s.gp))}</td></tr>`).join('')}</tbody></table>
+              <table style="margin-top:3mm"><tr><td>মোট নম্বর: <b>${bn(r.total)}</b></td><td>GPA: <b>${bn(g2(r.gpa))}</b></td><td>গ্রেড: <b>${r.grade}</b></td><td>ফলাফল: <b>${r.pass ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}</b></td><td>মেধাক্রম: <b>${r.pass ? bn(r.pos) : '–'}</b></td></tr></table>
+              <div style="display:flex;justify-content:space-between;margin-top:30mm;font-size:11pt"><div>তারিখ: ${bn(e.pub || new Date().toLocaleDateString('en-GB'))}</div><div style="border-top:1px solid #000;padding:1mm 8mm;font-weight:700">${esc(set().head)}</div></div></div>`;
+        }
+        function table(list, e, mode) {
+            const sid = []; list.forEach(r => r.subjects.forEach(s => { if (!sid.find(x => x.id === s.id)) sid.push({ id: s.id, name: s.name }); }));
+            const cell = (r, id) => { const s = r.subjects.find(x => x.id === id); return !s ? '–' : s.abs ? 'Ab' : (mode === 'tb' ? `${bn(s.obt)} (${s.g})` : bn(s.obt)); };
+            return `<div class="rm-sh" style="width:${mode === 'tb' ? 'auto' : '190mm'}">${head(e)}<div style="text-align:center;font-weight:700">${mode === 'tb' ? 'টেবুলেশন শিট' : 'শ্রেণি ফলাফল শিট'} — ${clsL(e.classKey)} ${esc(e.section || '')}</div><table><thead><tr><th>পজিশন</th><th>রোল</th><th>নাম</th>${sid.map(s => `<th>${esc(s.name)}</th>`).join('')}<th>মোট</th><th>GPA</th><th>গ্রেড</th><th>ফলাফল</th></tr></thead><tbody>${list.map(r => `<tr><td>${r.pass ? bn(r.pos) : '–'}</td><td>${bn(r.roll)}</td><td class="l">${esc(r.name)}</td>${sid.map(s => `<td>${cell(r, s.id)}</td>`).join('')}<td>${bn(r.total)}</td><td>${bn(g2(r.gpa))}</td><td>${r.grade}</td><td>${r.pass ? 'পাস' : 'ফেল'}</td></tr>`).join('')}</tbody></table></div>`;
+        }
+        function prn(html, land, title) {
+            const root = $('rm-print-root'); root.className = land ? 'rm-land' : ''; root.innerHTML = html; const old = document.title; document.title = title;
+            document.body.classList.add('rm-printing'); setTimeout(() => { window.print(); document.title = old; }, 250);
+        }
+
+        // ---------- marks entry ----------
+        const fld = (sb, f) => ({ t: +sb.theory, m: +sb.mcq, p: +sb.prac }[f]);
+        function bad(d, sb) {
+            if (d.ab) return '';
+            for (const [f, mx] of [['t', +sb.theory], ['m', +sb.mcq], ['p', +sb.prac], ['o', +sb.full]]) { if (d[f] === '') continue; const v = +d[f]; if (isNaN(v) || v < 0 || (mx && v > mx)) return f; }
+            return '';
+        }
+        const RM = window.RM = {
+            pick(p) { const e = S.exams[$(p + '-ex').value]; keep(p + '-sb', e ? subList(e.classKey).map(([id, s]) => `<option value="${id}">${esc(s.name)} (${bn(s.full)})</option>`).join('') : ''); RM.open(p); },
+            async open(p) {
+                const eid = $(p + '-ex').value, sbid = $(p + '-sb').value, e = S.exams[eid]; if (!e || !sbid) { $(p + '-out').innerHTML = '<p class="p-3 text-sm">আগে পরীক্ষা ও বিষয় বাছাই করুন (বিষয় না থাকলে "বিষয় ব্যবস্থাপনা" দেখুন)।</p>'; return; }
+                const sb = S.subs[e.classKey][sbid], mk = (await db().ref(`rm/marks/${eid}/${sbid}`).once('value')).val() || {}, D = {};
+                const list = stuOf(e).filter(r => !sb.group || !r.group || r.group === sb.group).sort((a, b) => (+a.roll || 0) - (+b.roll || 0));
+                list.forEach(s => { const m = mk[s.id] || {}; D[s.id] = { t: m.theory ?? '', m: m.mcq ?? '', p: m.prac ?? '', o: m.obt ?? '', ab: !!m.absent, dirty: 0 }; });
+                cur[p] = { eid, sbid, e, sb, D, list, page: 0, q: '' }; RM.draw2(p);
+            },
+            q(p) { if (cur[p]) { cur[p].q = en($(p + '-q').value).toLowerCase(); cur[p].page = 0; RM.draw2(p); } },
+            draw2(p) {
+                const c = cur[p]; if (!c) return; const PS = 30;
+                const rows = c.list.filter(s => !c.q || [s.name, s.nameEn, s.roll].some(v => en(v).toLowerCase().includes(c.q))), pages = Math.max(1, Math.ceil(rows.length / PS)); c.page = Math.min(c.page, pages - 1);
+                const inp = (s, f, mx) => `<input class="rm-in" data-f="${f}" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.D[s.id][f])}" ${(f !== 'o' && !mx) || c.D[s.id].ab ? 'disabled' : ''} oninput="RM.inp('${p}',this)">`;
+                $(p + '-out').innerHTML = `<table class="w-full text-xs sm:text-sm" style="min-width:880px"><thead class="bg-brand-50"><tr>${['আইডি', 'নাম', 'রোল', 'বিষয়', 'পূর্ণমান', 'প্রাপ্ত', 'তাত্ত্বিক', 'MCQ', 'ব্যবহারিক', 'উপস্থিতি'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + rows.slice(c.page * PS, (c.page + 1) * PS).map(s => `<tr data-s="${s.id}" class="border-t ${c.D[s.id].dirty ? 'rm-dirty' : ''}"><td class="p-2">${esc(bn(s.regNo || ''))}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.roll)}</td><td class="p-2">${esc(c.sb.name)}</td><td class="p-2">${bn(c.sb.full)}</td><td class="p-2">${inp(s, 'o', 1)}</td><td class="p-2">${inp(s, 't', +c.sb.theory)}</td><td class="p-2">${inp(s, 'm', +c.sb.mcq)}</td><td class="p-2">${inp(s, 'p', +c.sb.prac)}</td><td class="p-2"><select class="${I}" style="width:105px" onchange="RM.ab('${p}',this)"><option value="0">উপস্থিত</option><option value="1" ${c.D[s.id].ab ? 'selected' : ''}>অনুপস্থিত</option></select></td></tr>`).join('') + '</tbody></table>';
+                $(p + '-pg').innerHTML = `<button class="${B}" onclick="RM.pg('${p}',-1)">আগে</button> পৃষ্ঠা ${bn(c.page + 1)}/${bn(pages)} (${bn(rows.length)} জন) <button class="${B}" onclick="RM.pg('${p}',1)">পরে</button>`; RM.cnt(p);
+            },
+            pg(p, d) { cur[p].page = Math.max(0, cur[p].page + d); RM.draw2(p); },
+            cnt(p) { const c = cur[p], n = Object.values(c.D).filter(d => d.dirty).length; $(p + '-st').textContent = n ? `অসংরক্ষিত পরিবর্তন: ${bn(n)} (খসড়া স্বয়ংক্রিয় সেভ হচ্ছে)` : ''; },
+            inp(p, el) {
+                const c = cur[p], tr = el.closest('tr'), d = c.D[tr.dataset.s], f = el.dataset.f; d[f] = el.value;
+                if (f !== 'o' && (d.t !== '' || d.m !== '' || d.p !== '')) { d.o = ['t', 'm', 'p'].reduce((a, k) => a + (+d[k] || 0), 0); tr.querySelector('[data-f=o]').value = d.o; }
+                d.dirty = 1; tr.classList.add('rm-dirty'); const b = bad(d, c.sb); tr.querySelectorAll('.rm-in').forEach(i => i.classList.toggle('rm-bad', i.dataset.f === b)); if (b) toast('নম্বর সর্বোচ্চ মানের বেশি বা অবৈধ!');
+                RM.cnt(p); clearTimeout(tm[p]); tm[p] = setTimeout(() => RM.save(p, 0), 1500);
+            },
+            ab(p, el) { const c = cur[p], d = c.D[el.closest('tr').dataset.s]; d.ab = el.value === '1'; d.dirty = 1; RM.draw2(p); clearTimeout(tm[p]); tm[p] = setTimeout(() => RM.save(p, 0), 1500); },
+            async save(p, fin) {
+                const c = cur[p]; if (!c || !uid()) return; const up = {}, ids = []; let nb = 0;
+                Object.entries(c.D).forEach(([sid, d]) => {
+                    if (!d.dirty) return; if (bad(d, c.sb)) { nb++; return; } const path = `rm/marks/${c.eid}/${c.sbid}/${sid}`; ids.push(sid);
+                    up[path] = d.ab ? { absent: true, at: Date.now(), by: uid(), draft: fin ? null : true } : d.o === '' ? null : { obt: +d.o, theory: d.t === '' ? null : +d.t, mcq: d.m === '' ? null : +d.m, prac: d.p === '' ? null : +d.p, at: Date.now(), by: uid(), draft: fin ? null : true };
+                });
+                if (fin && nb) return toast(`${bn(nb)} জনের নম্বর অবৈধ — আগে ঠিক করুন`);
+                if (!ids.length) return fin && toast('সংরক্ষণের মতো নতুন পরিবর্তন নেই');
+                const b = $(p + '-save'); if (fin) b.disabled = true;
+                try {
+                    const ks = Object.keys(up); for (let i = 0; i < ks.length; i += 400) { const part = {}; ks.slice(i, i + 400).forEach(k => part[k] = up[k]); await db().ref().update(part); }
+                    if (fin) { ids.forEach(i => c.D[i].dirty = 0); if (S.meta[c.eid]) await db().ref('rm/meta/' + c.eid + '/stale').set(true); audit(p === 'ed' ? 'marks_update' : 'marks_save', `${c.eid}/${c.sbid}: ${ids.length}`); toast(`${bn(ids.length)} জনের নম্বর সফলভাবে ${p === 'ed' ? 'আপডেট' : 'সংরক্ষিত'} হয়েছে`); RM.draw2(p); }
+                    else $(p + '-st').textContent += ' ✓ খসড়া সংরক্ষিত';
+                } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ — ইন্টারনেট/Rules দেখুন'); } finally { b.disabled = false; }
+            },
+            // ---------- exams ----------
+            resetEx() { edId = ''; ['ex-name', 'ex-year', 'ex-s', 'ex-e', 'ex-p'].forEach(i => $(i).value = ''); },
+            editEx(id) { const e = S.exams[id]; edId = id; $('ex-name').value = e.name; $('ex-year').value = e.year; $('ex-type').value = e.type; $('ex-cls').value = e.classKey; $('ex-sec').value = e.section || ''; $('ex-stat').value = e.status === 'archived' ? 'সমাপ্ত' : e.status; $('ex-s').value = e.start || ''; $('ex-e').value = e.end || ''; $('ex-p').value = e.pub || ''; },
+            async saveEx() {
+                const o = { name: $('ex-name').value.trim(), year: en($('ex-year').value).trim(), type: $('ex-type').value, classKey: $('ex-cls').value, section: $('ex-sec').value, status: $('ex-stat').value, start: $('ex-s').value, end: $('ex-e').value, pub: $('ex-p').value };
+                if (!o.name || !/^\d{4}$/.test(o.year)) return toast('পরীক্ষার নাম ও ৪ সংখ্যার শিক্ষাবর্ষ দিন'); if (o.start && o.end && o.end < o.start) return toast('শেষ তারিখ শুরুর আগে হতে পারে না');
+                if (Object.entries(S.exams).some(([id, e]) => id !== edId && e.name === o.name && e.year === o.year && e.classKey === o.classKey && (e.section || '') === o.section)) return toast('এই পরীক্ষা আগেই আছে');
+                const id = edId || db().ref('rm/exams').push().key; await db().ref('rm/exams/' + id).set(o); audit(edId ? 'exam_edit' : 'exam_add', id); toast('পরীক্ষা সংরক্ষিত'); RM.resetEx();
+            },
+            async archEx(id) { if (!confirm('পরীক্ষাটি আর্কাইভ করবেন?')) return; await db().ref('rm/exams/' + id + '/status').set('archived'); audit('exam_archive', id); },
+            async delEx(id) {
+                const e = S.exams[id], has = (await db().ref('rm/marks/' + id).once('value')).exists() || S.meta[id];
+                if (has) { if (prompt(`এই পরীক্ষায় নম্বর/ফলাফল আছে। মুছতে হুবহু পরীক্ষার নাম লিখুন:\n${e.name}`) !== e.name) return toast('মোছা বাতিল'); } else if (!confirm('মুছে ফেলবেন?')) return;
+                const up = {}; ['exams', 'marks', 'results', 'meta'].forEach(k => up[`rm/${k}/${id}`] = null); await db().ref().update(up); delete RES[id]; audit('exam_delete', id + ' ' + e.name); toast('মুছে ফেলা হয়েছে');
+            },
+            // ---------- subjects ----------
+            resetSub() { sbEd = ''; ['sb-n', 'sb-code', 'sb-full', 'sb-pass', 'sb-th', 'sb-mc', 'sb-pr'].forEach(i => $(i).value = ''); $('sb-opt').checked = false; },
+            drawSub() {
+                const c = $('sb-c') && $('sb-c').value; if (!c) return;
+                $('sb-list').innerHTML = `<table class="w-full text-xs sm:text-sm" style="min-width:700px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'তাত্ত্বিক', 'MCQ', 'ব্যবহারিক', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + subList(c).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${bn(s.theory || 0)}</td><td class="p-2">${bn(s.mcq || 0)}</td><td class="p-2">${bn(s.prac || 0)}</td><td class="p-2">${s.optional ? 'ঐচ্ছিক' : 'আবশ্যিক'}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') + '</tbody></table>';
+            },
+            editSub(id) { const s = S.subs[$('sb-c').value][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; },
+            async saveSub() {
+                const c = $('sb-c').value, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked };
+                if (!o.name || !o.code || !(o.full > 0) || isNaN(o.pass) || o.pass > o.full) return toast('নাম, কোড, পূর্ণমান ও সঠিক পাস মার্ক দিন');
+                const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('তাত্ত্বিক+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
+                if (Object.entries(S.subs[c] || {}).some(([id, s]) => id !== sbEd && s.code === o.code && (s.group || '') === o.group)) return toast('এই কোড আগেই আছে');
+                await db().ref(`rm/subjects/${c}/${sbEd || db().ref().push().key}`).set(o); audit('subject_save', c + ' ' + o.name); toast('বিষয় সংরক্ষিত'); RM.resetSub();
+            },
+            async delSub(id) { if (!confirm('বিষয়টি মুছবেন? (আগের নম্বর অক্ষত থাকে)')) return; await db().ref(`rm/subjects/${$('sb-c').value}/${id}`).remove(); audit('subject_delete', id); },
+            // ---------- preview / generate ----------
+            async preview() {
+                const eid = $('pv-ex').value; if (!eid) return; $('pv-out').innerHTML = '<p class="text-sm">লোড হচ্ছে…</p>'; const c = await compute(eid);
+                const ps = c.res.filter(r => r.pass).length, hi = c.res.length ? Math.max(...c.res.map(r => r.gpa)) : 0, hm = c.res.length ? Math.max(...c.res.map(r => r.total)) : 0;
+                $('pv-out').innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${[['মোট শিক্ষার্থী', c.sts.length], ['নম্বর সম্পূর্ণ', c.res.length], ['অসম্পূর্ণ', c.miss.length], ['পাস', ps], ['ফেল', c.res.length - ps], ['সর্বোচ্চ GPA', g2(hi)], ['সর্বোচ্চ নম্বর', hm]].map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-xl font-bold text-brand-700">${bn(s[1])}</div><div class="text-xs">${s[0]}</div></div>`).join('')}</div>
+                  ${c.miss.length ? `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs"><b>অসম্পূর্ণ নম্বর:</b> ${c.miss.slice(0, 40).map(m => `${esc(m.st.name)} (রোল ${bn(m.st.roll)}: ${esc(m.m.join(', '))})`).join(' · ')}</div>` : ''}
+                  <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm"><thead class="bg-brand-50"><tr>${['পজিশন', 'রোল', 'নাম', 'মোট', 'GPA', 'গ্রেড', 'ফলাফল'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>${c.res.map(r => `<tr class="border-t"><td class="p-2">${r.pass ? bn(r.pos) : '–'}</td><td class="p-2">${bn(r.roll)}</td><td class="p-2">${esc(r.name)}</td><td class="p-2">${bn(r.total)}</td><td class="p-2">${bn(g2(r.gpa))}</td><td class="p-2">${r.grade}</td><td class="p-2">${r.pass ? 'পাস' : 'ফেল'}</td></tr>`).join('')}</tbody></table></div>`;
+            },
+            async gen(id) {
+                const eid = id || $('gn-ex').value, o = $('gn-out'); if (!eid) return toast('পরীক্ষা বাছাই করুন'); if (!uid()) return toast('লগইন প্রয়োজন');
+                const c = await compute(eid); if (!c.subs.length) return toast('এই শ্রেণির বিষয় যোগ করুন'); if (!c.sts.length) return toast('কোনো শিক্ষার্থী নেই');
+                if (c.miss.length) { RM.go('gen', eid); o.innerHTML = `<div class="bg-red-50 border border-red-300 rounded-2xl p-3 text-xs"><b>রেজাল্ট তৈরি হয়নি — ${bn(c.miss.length)} জনের নম্বর অসম্পূর্ণ/খসড়া:</b><br>${c.miss.map(m => `${esc(m.st.name)} (রোল ${bn(m.st.roll)}): ${esc(m.m.join(', '))}`).join('<br>')}</div>`; return toast('অসম্পূর্ণ নম্বর থাকায় তৈরি করা যায়নি'); }
+                if (!confirm(`${bn(c.res.length)} জনের রেজাল্ট তৈরি/পুনর্গণনা করবেন? (আগের ফলাফল ইতিহাসে রাখা হবে)`)) return;
+                const b = $('gn-b'); b.disabled = true;
+                try {
+                    const old = (await db().ref('rm/results/' + eid).once('value')).val(); if (old) await db().ref(`rm/resultHistory/${eid}/${Date.now()}`).set(old);
+                    const rs = {}; c.res.forEach(r => rs[r.sid] = r); await db().ref('rm/results/' + eid).remove(); const ks = Object.keys(rs);
+                    for (let i = 0; i < ks.length; i += 200) { const part = {}; ks.slice(i, i + 200).forEach(k => part['rm/results/' + eid + '/' + k] = rs[k]); await db().ref().update(part); }
+                    const prev = S.meta[eid] || {}, ps = c.res.filter(r => r.pass).length;
+                    await db().ref('rm/meta/' + eid).set({ total: c.res.length, passed: ps, failed: c.res.length - ps, status: prev.status === 'published' ? 'published' : 'generated', at: Date.now(), by: uid(), stale: null, scale: c.s.scale, dec: c.s.dec, bonus: c.s.bonus, version: (prev.version || 0) + 1 });
+                    delete RES[eid]; audit(old ? 'recalculate' : 'generate', eid); toast('রেজাল্ট তৈরি ও সংরক্ষিত হয়েছে'); o.innerHTML = `<p class="font-bold text-green-700">সফল: ${bn(c.res.length)} জন (পাস ${bn(ps)}, ফেল ${bn(c.res.length - ps)})। "প্রকাশিত ফলাফল" থেকে যাচাই করে প্রকাশ করুন।</p>`;
+                } catch (e) { console.error(e); toast('রেজাল্ট সংরক্ষণ ব্যর্থ'); } finally { b.disabled = false; }
+            },
+            regen(id) { RM.gen(id); },
+            async publish(id) { if (!confirm('ফলাফল প্রকাশিত হিসেবে চিহ্নিত করবেন? (শুধু অ্যাডমিন দেখতে পাবে)')) return; await db().ref('rm/meta/' + id).update({ status: 'published', pubAt: Date.now() }); audit('publish', id); toast('প্রকাশিত'); },
+            async archRes(id) { if (!confirm('আর্কাইভ করবেন? আর্কাইভে ফলাফল থেকে যাবে।')) return; await db().ref('rm/meta/' + id + '/status').set('archived'); audit('archive', id); },
+            // ---------- views ----------
+            pubDraw() { const e = $('pb-list'); if (e) e.innerHTML = metaTable((x, m) => m.status !== 'archived', 0); },
+            draw() {
+                const y = en($('ar-y').value).trim(), t = $('ar-t').value, c = $('ar-c').value;
+                $('ar-list').innerHTML = metaTable((e, m) => (!y || e.year === y) && (!t || e.type === t) && (!c || e.classKey === c), 1);
+            },
+            go(k, eid, doPrint) {
+                const idm = { mark: 'mk-ex', cls: 'cl-ex', tab: 'tb-ex', ed: 'ed-ex', gen: 'gn-ex' }, pk = k === 'ed' ? 'edit' : k; switchAdminTab('rm_' + pk, $('nav-rm-' + pk)); $(idm[k]).value = eid;
+                if (k === 'ed') RM.pick('ed'); else if (k === 'mark') RM.mkEx(); else if (k === 'cls' || k === 'tab') RM.sheet(k === 'cls' ? 'cl' : 'tb').then(() => doPrint && RM.print(k === 'cls' ? 'cl' : 'tb'));
+            },
+            async mkEx() { const eid = $('mk-ex').value; if (!eid) return; const l = await getRes(eid); cur.mk = { l, eid }; keep('mk-st', l.map(r => `<option value="${r.sid}">${bn(r.roll)} — ${esc(r.name)}</option>`).join('')); RM.mkDraw(); },
+            mkDraw() { const c = cur.mk; if (!c) return; const r = c.l.find(x => x.sid === $('mk-st').value); $('mk-out').innerHTML = r ? marksheet(r, S.exams[c.eid]) : '<p class="text-sm">ফলাফল নেই</p>'; },
+            async sheet(k) { const eid = $(k + '-ex').value; if (!eid) return; const l = await getRes(eid); cur[k] = { l, eid }; $(k + '-out').innerHTML = l.length ? table(l, S.exams[eid], k) : '<p class="p-3 text-sm">আগে রেজাল্ট তৈরি করুন</p>'; },
+            print(k) {
+                const c = cur[k]; if (!c || !c.l.length) return toast('প্রিন্ট করার মতো ফলাফল নেই'); const e = S.exams[c.eid];
+                if (k === 'mk') { const sel = c.l.find(x => x.sid === $('mk-st').value); const all = confirm('সম্পূর্ণ শ্রেণির সব মার্কশিট প্রিন্ট করবেন? (বাতিল = শুধু বাছাই করা শিক্ষার্থী)'); prn((all ? c.l.slice().sort((a, b) => a.roll - b.roll) : [sel]).map(r => `<div style="page-break-after:always">${marksheet(r, e)}</div>`).join(''), 0, 'Marksheet_' + e.name); }
+                else prn(table(c.l, e, k), k === 'tb', (k === 'tb' ? 'Tabulation_' : 'ClassResult_') + e.name);
+                audit('print_' + k, c.eid);
+            },
+            saveSet() {
+                const rows = [...$('st-scale').children].map(r => [...r.querySelectorAll('input')].map(i => i.value.trim())).filter(r => r[1]).map(r => [+en(r[0]), r[1], +en(r[2])]);
+                if (!rows.length || rows.some((r, i) => isNaN(r[0]) || isNaN(r[2]) || (i && r[0] >= rows[i - 1][0])) || rows[rows.length - 1][0] !== 0) return toast('স্কেল উচ্চ থেকে নিম্ন ক্রমে হতে হবে এবং শেষ সারি ০ হতে হবে');
+                db().ref('rm/settings').set({ scale: rows, dec: +$('st-dec').value, bonus: +en($('st-bonus').value) || 0, head: $('st-head').value.trim() || DEF.head }).then(() => { audit('settings', ''); toast('সেটিংস সংরক্ষিত — পুনর্গণনা করলে প্রযোজ্য হবে'); });
+            }
+        };
+        function fillSet() {
+            const s = set(); if (!$('st-scale')) return;
+            $('st-scale').innerHTML = Array.from({ length: 9 }, (_, i) => s.scale[i] || ['', '', '']).map(r => `<div class="grid grid-cols-3 gap-2"><input class="${I}" value="${esc(r[0])}" placeholder="সর্বনিম্ন %" inputmode="decimal"><input class="${I}" value="${esc(r[1])}" placeholder="গ্রেড"><input class="${I}" value="${esc(r[2])}" placeholder="GPA" inputmode="decimal"></div>`).join('');
+            $('st-dec').value = s.dec; $('st-bonus').value = s.bonus; $('st-head').value = s.head;
+        }
+        inject();
+        if (fbAuth) fbAuth.onAuthStateChanged(u => u ? load() : unload());
+    })();
+    </script>
 </body>
 </html>
