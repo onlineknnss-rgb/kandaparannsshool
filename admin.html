@@ -2508,5 +2508,199 @@
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? load() : unload());
     })();
     </script>
+    <!-- ===== Admission (ভর্তি) module (added) : Realtime Database path admissions/* ===== -->
+    <script>
+    (function () {
+        const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const db = () => firebase.database(), uid = () => (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : null, toast = m => showAdminToast(m);
+        const I = 'w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white';
+        const BTN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white', MAIN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+        const KEYS = ['roll', 'name', 'nameEn', 'gender', 'religion', 'dob', 'birthReg', 'blood', 'regNo', 'admitDate', 'prevSchool', 'father', 'mother', 'phone', 'presentAddr', 'permanentAddr', 'photo', 'group', 'section'];
+        let AD = {}, ref = null, editId = '', orig = null;
+
+        // ---------- ডাটাবেস ----------
+        function listen() {
+            if (ref || typeof firebase === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
+            ref = db().ref('admissions');
+            ref.on('value', s => { AD = s.val() || {}; err(0); renderList(); }, e => { console.error('admissions read', e); ref = null; err(1); });
+        }
+        function unlisten() { if (ref) ref.off(); ref = null; AD = {}; renderList(); }
+        const err = on => document.querySelectorAll('.adm2-err').forEach(b => b.classList.toggle('hidden', !on));
+        const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+        const locOf = id => { const k = STU_CLASSES.map(c => c.key).find(k => stuFind(k, id)); return k ? stuFind(k, id) : null; };
+        const nextRoll = (k, sec, excl) => { const rs = stuList(k).filter(s => (s.section || '') === (sec || '') && s.id !== excl).map(s => Number(s.roll) || 0); return (rs.length ? Math.max(...rs) : 0) + 1; };
+
+        // ---------- UI ----------
+        const inp = (k, l, o = {}) => `<div class="${o.span ? 'sm:col-span-2' : ''}"><label class="block text-xs font-bold text-brand-900 mb-1">${l}</label><input type="${o.type || 'text'}" id="ad-${k}" ${o.ph ? `placeholder="${o.ph}"` : ''} ${o.req ? 'required' : ''} ${o.mode ? `inputmode="${o.mode}"` : ''} class="${I}"></div>`;
+        const sel = (k, l, opts, o = {}) => `<div id="ad-${k}-wrap" class="${o.hid ? 'hidden' : ''}"><label class="block text-xs font-bold text-brand-900 mb-1">${l}</label><select id="ad-${k}" ${o.on ? `onchange="${o.on}"` : ''} class="${I}"><option value="">— বাছাই করুন —</option>${opts.map(x => `<option value="${x}">${x}</option>`).join('')}</select></div>`;
+        const H = t => `<h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">${t}</h5>`;
+
+        function inject() {
+            const nav = $('nav-stu-list'), host = $('admin-tab-studentadd').parentNode;
+            const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-admission'; b.className = nav.className; b.textContent = 'ভর্তি';
+            b.onclick = () => { switchAdminTab('admission', b); ADM.show('list'); }; nav.before(b);
+            const d = document.createElement('div'); d.id = 'admin-tab-admission'; d.className = 'admin-tab-panel hidden space-y-5';
+            const clsOpts = STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+            d.innerHTML = `
+              <div class="adm2-err hidden p-4 rounded-2xl bg-red-50 border-2 border-red-400 text-red-900 text-xs sm:text-sm font-bold leading-relaxed">সেভ/পড়া যাচ্ছে না — Firebase Rules-এ অনুমতি নেই। Realtime Database → Rules-এ এই লাইন যোগ করে Publish করো: <code>"admissions": { ".read": "auth != null", ".write": "auth != null" }</code></div>
+              <div class="stu-error-box hidden p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold"></div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="font-serif-bn text-xl font-bold text-brand-900">ভর্তি</h3>
+                <div class="flex gap-2"><button type="button" id="ad-b-list" class="${BTN}" onclick="ADM.show('list')">ভর্তি তালিকা</button><button type="button" id="ad-b-form" class="${MAIN}" onclick="ADM.show('form')">+ নতুন ভর্তি</button></div>
+              </div>
+              <div id="ad-view-list" class="space-y-4">
+                <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                  <h4 class="font-serif-bn text-lg font-bold text-brand-900">ভর্তি তালিকা</h4>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি</label><select id="ad-fc" onchange="ADM.draw()" class="${I}"></select></div>
+                    <div><label class="block text-xs font-bold text-brand-900 mb-1">নাম দিয়ে খুঁজুন</label><input type="text" id="ad-fq" oninput="ADM.draw()" placeholder="নাম / রোল / মোবাইল" class="${I}"></div>
+                  </div>
+                  <div id="ad-count" class="text-xs font-bold text-brand-700"></div>
+                </div>
+                <div id="ad-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+              </div>
+              <div id="ad-view-form" class="hidden bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                <div class="flex items-center justify-between gap-3"><h4 id="ad-title" class="font-serif-bn text-lg font-bold text-brand-900">নতুন ভর্তি</h4><button type="button" id="ad-cancel" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer" onclick="ADM.show('list')">বাতিল</button></div>
+                <p class="text-xs text-brand-700 leading-relaxed">সংরক্ষণ করলে তথ্য "ভর্তি তালিকা"-য় থাকবে এবং শিক্ষার্থী নিজে থেকেই বাছাই করা শ্রেণির স্টুডেন্ট লিস্টে যোগ হয়ে যাবে। রোল ফাঁকা রাখলে ওই শ্রেণি/শাখার পরের রোল নিজে থেকে বসবে।</p>
+                <form onsubmit="ADM.save(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  ${H('শ্রেণি সংক্রান্ত তথ্য')}
+                  <div><label class="block text-xs font-bold text-brand-900 mb-1">যে শ্রেণিতে ভর্তি *</label><select id="ad-class" onchange="ADM.cls()" class="${I}"><option value="">— শ্রেণি বাছাই করুন —</option>${clsOpts}</select></div>
+                  ${sel('section', 'শাখা *', ['ক', 'খ'], { hid: 1, on: 'ADM.sec()' })}
+                  ${inp('roll', 'রোল নম্বর (ফাঁকা = অটো)', { ph: 'নিজে থেকে বসবে', mode: 'numeric' })}
+                  ${sel('group', 'বিভাগ', ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'], { hid: 1 })}
+                  ${inp('regNo', 'রেজিস্ট্রেশন / আইডি নম্বর', { ph: 'যদি থাকে' })}
+                  ${inp('admitDate', 'ভর্তির তারিখ', { type: 'date' })}
+                  ${inp('prevSchool', 'পূর্ববর্তী বিদ্যালয়', { ph: 'যদি থাকে', span: 1 })}
+                  ${H('ব্যক্তিগত তথ্য')}
+                  ${inp('name', 'শিক্ষার্থীর নাম (বাংলা) *', { ph: 'পূর্ণ নাম', req: 1 })}
+                  ${inp('nameEn', 'Name (English)', { ph: 'FULL NAME IN CAPITAL LETTERS' })}
+                  ${sel('gender', 'লিঙ্গ', ['ছাত্র', 'ছাত্রী'])}
+                  ${sel('religion', 'ধর্ম', ['ইসলাম', 'হিন্দু', 'বৌদ্ধ', 'খ্রিস্টান', 'অন্যান্য'])}
+                  ${inp('dob', 'জন্ম তারিখ', { type: 'date' })}
+                  ${inp('birthReg', 'জন্মনিবন্ধন নম্বর', { mode: 'numeric' })}
+                  ${sel('blood', 'রক্তের গ্রুপ', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])}
+                  ${H('অভিভাবকের তথ্য')}
+                  ${inp('father', 'পিতার নাম')}
+                  ${inp('mother', 'মাতার নাম')}
+                  ${inp('phone', 'অভিভাবকের মোবাইল', { ph: '01XXXXXXXXX', mode: 'tel' })}
+                  ${H('ঠিকানা')}
+                  ${inp('presentAddr', 'বর্তমান ঠিকানা', { ph: 'গ্রাম/মহল্লা, ডাকঘর, উপজেলা, জেলা', span: 1 })}
+                  ${inp('permanentAddr', 'স্থায়ী ঠিকানা', { ph: 'বর্তমান ঠিকানার মতো হলে ফাঁকা রাখুন', span: 1 })}
+                  ${H('ছবি (লিংকের মাধ্যমে)')}
+                  <div class="sm:col-span-2 flex items-start gap-3">
+                    <img id="ad-photo-preview" alt="প্রিভিউ" class="hidden w-20 h-24 object-cover rounded-xl border border-brand-200 bg-brand-50 flex-shrink-0" referrerpolicy="no-referrer">
+                    <div class="flex-1"><label class="block text-xs font-bold text-brand-900 mb-1">ছবির লিংক (URL)</label><input type="text" id="ad-photo" oninput="ADM.prev()" placeholder="https://... (গুগল ড্রাইভের শেয়ার লিংকও চলবে)" class="${I}"></div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <button type="submit" id="ad-save" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">ভর্তি সংরক্ষণ করুন</button>
+                  </div>
+                </form>
+              </div>`;
+            host.append(d);
+        }
+
+        function show(v) {
+            $('ad-view-list').classList.toggle('hidden', v !== 'list'); $('ad-view-form').classList.toggle('hidden', v !== 'form');
+            if (v === 'list') { editId = ''; orig = null; renderList(); } else if (!editId) { reset(true); }
+            $('ad-b-list').className = v === 'list' ? MAIN : BTN; $('ad-b-form').className = v === 'form' ? MAIN : BTN;
+            $('ad-cancel').classList.toggle('hidden', !editId);
+        }
+        function cls() {
+            const k = $('ad-class').value, c = clsOf(k);
+            $('ad-section-wrap').classList.toggle('hidden', !c.sec); $('ad-group-wrap').classList.toggle('hidden', !c.grp);
+            if (!c.sec) $('ad-section').value = ''; if (!c.grp) $('ad-group').value = '';
+            moved();
+        }
+        function sec() { moved(); }
+        function moved() {            // এডিটে শ্রেণি/শাখা বদলালে রোল নতুন করে অটো বসবে
+            if (editId && orig && ($('ad-class').value !== orig.k || $('ad-section').value !== orig.s)) $('ad-roll').value = '';
+        }
+        function prev() {
+            const img = $('ad-photo-preview'), u = normalizePhotoUrl($('ad-photo').value);
+            if (u) { img.src = u; img.classList.remove('hidden'); } else { img.removeAttribute('src'); img.classList.add('hidden'); }
+        }
+        function reset(keep) {
+            const k = keep ? $('ad-class').value : '', s = keep ? $('ad-section').value : '';
+            editId = ''; orig = null; KEYS.forEach(x => $('ad-' + x).value = ''); $('ad-class').value = k; cls(); if (keep) $('ad-section').value = s;
+            $('ad-title').textContent = 'নতুন ভর্তি'; $('ad-cancel').classList.add('hidden'); prev();
+        }
+
+        function renderList() {
+            const box = $('ad-list'); if (!box) return;
+            const all = Object.keys(AD).map(id => Object.assign({ id }, AD[id])), fc = $('ad-fc'), cur = fc.value || 'all';
+            fc.innerHTML = `<option value="all">সব শ্রেণি (${stuBn(all.length)} জন)</option>` + STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (${stuBn(all.filter(r => r.classKey === c.key).length)} জন)</option>`).join(''); fc.value = cur;
+            const q = stuEn($('ad-fq').value).trim().toLowerCase();
+            let rows = all.filter(r => (cur === 'all' || r.classKey === cur) && (!q || [r.name, r.nameEn, r.roll, r.phone].some(v => stuEn(v).toLowerCase().includes(q))));
+            rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            $('ad-count').textContent = `মোট ${stuBn(rows.length)} জন ভর্তি`;
+            if (!rows.length) { box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 lg:col-span-2 bg-white rounded-2xl p-5 border border-brand-200">${all.length ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো ভর্তি নেই। "+ নতুন ভর্তি" চেপে যোগ করো।'}</p>`; return; }
+            box.innerHTML = rows.map(r => {
+                const p = normalizePhotoUrl(r.photo), ini = esc((r.name || '?').trim().charAt(0)), c = clsOf(r.classKey);
+                const av = p ? `<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-14 h-16 rounded-xl object-cover border border-brand-200 bg-brand-50 flex-shrink-0" onerror="this.outerHTML='<div class=&quot;w-14 h-16 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-lg flex-shrink-0&quot;>${ini}</div>'">` : `<div class="w-14 h-16 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-lg flex-shrink-0">${ini}</div>`;
+                return `<div class="bg-white border border-brand-200 rounded-2xl p-3 flex gap-3">${av}<div class="flex-1 min-w-0 text-xs sm:text-sm">
+                  <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${esc(r.name)}</div>
+                  <div class="text-brand-700">${esc(c.label || r.classKey)}${r.section ? ' | শাখা ' + esc(r.section) : ''}${r.group ? ' | ' + esc(r.group) : ''} | রোল ${stuBn(r.roll)}</div>
+                  <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
+                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'}</div>
+                  <div class="mt-1 text-[11px] font-bold ${stuFind(r.classKey, r.id) ? 'text-green-700' : 'text-amber-700'}">${stuFind(r.classKey, r.id) ? '✓ স্টুডেন্ট লিস্টে যুক্ত আছে' : '⚠ স্টুডেন্ট লিস্টে পাওয়া যায়নি — এডিট করে আবার সংরক্ষণ করুন'}</div>
+                  <div class="flex gap-2 mt-2"><button type="button" class="${BTN}" onclick="ADM.edit('${r.id}')">এডিট</button><button type="button" class="${BTN}" onclick="ADM.del('${r.id}')">মুছুন</button></div>
+                </div></div>`;
+            }).join('');
+        }
+
+        function edit(id) {
+            const a = AD[id]; if (!a) return;
+            const st = locOf(id), r = Object.assign({}, a, st || {});
+            show('form'); editId = id; orig = { k: r.classKey, s: r.section || '' };
+            $('ad-class').value = r.classKey; cls();
+            KEYS.forEach(k => { if (r[k] != null) $('ad-' + k).value = r[k]; });
+            $('ad-title').textContent = 'এডিট করছো: ' + r.name; $('ad-cancel').classList.remove('hidden'); prev();
+            $('ad-view-form').scrollIntoView({ block: 'start' });
+        }
+
+        function save(e) {
+            e.preventDefault();
+            if (!uid()) return toast('লগইন করা নেই।');
+            if (!ref) return toast('ভর্তির ডাটাবেসের সাথে সংযোগ নেই — Rules ঠিক করে পেজ রিফ্রেশ দাও।');
+            if (!stuListening || !stuRef) return toast('স্টুডেন্ট ডাটাবেসের সাথে সংযোগ নেই — Rules ঠিক করে পেজ রিফ্রেশ দাও।');
+            const v = k => $('ad-' + k).value.trim(), classKey = $('ad-class').value, c = clsOf(classKey);
+            if (!classKey) return toast('আগে শ্রেণি বাছাই করো।');
+            const section = c.sec ? v('section') : ''; if (c.sec && !section) return toast('শাখা (ক/খ) বাছাই করো।');
+            const name = v('name'); if (!name) return toast('শিক্ষার্থীর নাম দাও।');
+            const raw = v('photo'), photo = normalizePhotoUrl(raw); if (raw && !photo) return toast('ছবির লিংক https:// দিয়ে শুরু হতে হবে।');
+            const rs = stuEn(v('roll')).replace(/[^0-9]/g, ''), roll = rs ? Number(rs) : nextRoll(classKey, section, editId);
+            const dup = stuList(classKey).find(s => s.id !== editId && Number(s.roll) === roll && (s.section || '') === section);
+            if (dup) return toast(`এই শ্রেণি${section ? '/শাখায়' : 'তে'} রোল ${stuBn(roll)} আগেই আছে (${dup.name})।`);
+            const id = editId || db().ref('admissions').push().key, TS = firebase.database.ServerValue.TIMESTAMP;
+            const base = {
+                classKey, section, roll, name, nameEn: v('nameEn'), gender: v('gender'), religion: v('religion'), dob: v('dob'), birthReg: stuEn(v('birthReg')), blood: v('blood'),
+                regNo: stuEn(v('regNo')), admitDate: v('admitDate') || today(), prevSchool: v('prevSchool'), group: c.grp ? v('group') : '',
+                father: v('father'), mother: v('mother'), phone: stuEn(v('phone')), presentAddr: v('presentAddr'), permanentAddr: v('permanentAddr'), photo, updatedAt: TS
+            };
+            const up = {};
+            up['admissions/' + id] = Object.assign({}, base, { studentId: id, createdAt: (AD[id] && AD[id].createdAt) || TS });
+            up[`students/${classKey}/${id}`] = Object.assign({}, base, { fromAdmission: true });
+            const oldLoc = locOf(id); if (oldLoc && oldLoc.classKey !== classKey) up[`students/${oldLoc.classKey}/${id}`] = null;
+            const btn = $('ad-save'); btn.disabled = true;
+            db().ref().update(up).then(() => {
+                btn.disabled = false; const was = editId;
+                toast(was ? 'ভর্তির তথ্য আপডেট হয়েছে।' : `${name} ভর্তি হয়েছে — ${c.label}${section ? ' (' + section + ')' : ''}, রোল ${stuBn(roll)} — স্টুডেন্ট লিস্টে যুক্ত হয়েছে।`);
+                if (was) show('list'); else { reset(true); $('ad-name').focus(); }
+            }).catch(er => { console.error('admission save', er); btn.disabled = false; if (/permission/i.test(String(er && (er.code || er.message)))) err(1); toast('সেভ হয়নি! ইন্টারনেট/Rules চেক করো।'); });
+        }
+
+        function del(id) {
+            const a = AD[id]; if (!a || !ref) return;
+            if (!confirm(`"${a.name}"-এর ভর্তির তথ্য ভর্তি তালিকা থেকে মুছবে?`)) return;
+            const st = locOf(id), up = { ['admissions/' + id]: null };
+            if (st && confirm('স্টুডেন্ট লিস্ট থেকেও এই শিক্ষার্থীকে মুছবে?\n\nOK = হ্যাঁ, মুছবে\nCancel = না, স্টুডেন্ট লিস্টে থাকবে')) up[`students/${st.classKey}/${id}`] = null;
+            db().ref().update(up).then(() => toast('মুছে ফেলা হয়েছে।')).catch(er => { console.error(er); toast('মোছা যায়নি! ইন্টারনেট/Rules চেক করো।'); });
+        }
+
+        const ADM = window.ADM = { show, cls, sec, prev, save, edit, del, draw: renderList };
+        inject(); renderList();
+        if (fbAuth) fbAuth.onAuthStateChanged(u => u ? listen() : unlisten());
+    })();
+    </script>
 </body>
 </html>
