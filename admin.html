@@ -210,6 +210,12 @@
                     <button type="button" onclick="window.open('index.html', '_blank')" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
                         ওয়েবসাইট দেখুন
                     </button>
+                    <button type="button" onclick="openStudents('list')" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-500 text-white text-xs font-bold transition cursor-pointer">
+                        স্টুডেন্ট দেখুন
+                    </button>
+                    <button type="button" onclick="openStudents('add')" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-500 text-white text-xs font-bold transition cursor-pointer">
+                        স্টুডেন্ট যোগ করুন
+                    </button>
                 </div>
             </div>
 
@@ -232,8 +238,11 @@
                     <button type="button" onclick="switchAdminTab('teachers', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         শিক্ষকমণ্ডলী এডিট
                     </button>
-                    <button type="button" onclick="switchAdminTab('students', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
-                        শিক্ষার্থী তালিকা (শ্রেণি ভিত্তিক)
+                    <button type="button" id="nav-stu-list" onclick="switchAdminTab('studentlist', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        স্টুডেন্ট লিস্ট
+                    </button>
+                    <button type="button" id="nav-stu-add" onclick="switchAdminTab('studentadd', this); resetStudentForm(true)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        স্টুডেন্ট যোগ করুন
                     </button>
                     <button type="button" onclick="switchAdminTab('gallery', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         ফটো গ্যালারি
@@ -420,91 +429,53 @@
                         </div>
                     </div>
 
-                    <!-- TAB: STUDENTS (CLASS-WISE) -->
-                    <div id="admin-tab-students" class="admin-tab-panel hidden space-y-6">
-
-                        <div id="stu-error" class="hidden p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold leading-relaxed"></div>
-
-                        <!-- শ্রেণি বাছাই -->
+                    <!-- TAB: STUDENT LIST -->
+                    <div id="admin-tab-studentlist" class="admin-tab-panel hidden space-y-5">
+                        <div class="stu-error-box hidden p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold leading-relaxed"></div>
                         <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
-                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">শ্রেণি বাছাই করুন</h4>
-                            <div id="stu-class-tabs" class="flex flex-wrap gap-2"></div>
-                        </div>
-
-                        <!-- যোগ / এডিট ফর্ম -->
-                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
-                            <div class="flex items-center justify-between gap-3">
-                                <h4 id="stu-form-title" class="font-serif-bn text-lg font-bold text-brand-900">নতুন শিক্ষার্থী যোগ করুন</h4>
-                                <button type="button" id="stu-cancel-btn" onclick="resetStudentForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">বাতিল</button>
-                            </div>
-                            <form onsubmit="saveStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <input type="hidden" id="stu-id">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">স্টুডেন্ট লিস্ট</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
-                                    <label class="block text-xs font-bold text-brand-900 mb-1">শিক্ষার্থীর নাম *</label>
-                                    <input type="text" id="stu-name" required placeholder="পূর্ণ নাম লিখুন" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি</label>
+                                    <select id="sl-class" onchange="onListClassChange()" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></select>
                                 </div>
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label>
-                                        <input type="text" inputmode="numeric" id="stu-roll" required placeholder="যেমন: ১২" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-brand-900 mb-1">লিঙ্গ</label>
-                                        <select id="stu-gender" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
-                                            <option value="">— বাছাই —</option>
-                                            <option value="ছাত্র">ছাত্র</option>
-                                            <option value="ছাত্রী">ছাত্রী</option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-brand-900 mb-1">পিতার নাম</label>
-                                    <input type="text" id="stu-father" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-brand-900 mb-1">মাতার নাম</label>
-                                    <input type="text" id="stu-mother" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-brand-900 mb-1">অভিভাবকের মোবাইল</label>
-                                    <input type="text" inputmode="tel" id="stu-phone" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
-                                </div>
-                                <div id="stu-group-wrap" class="hidden">
-                                    <label class="block text-xs font-bold text-brand-900 mb-1">বিভাগ (৯ম–১০ম)</label>
-                                    <select id="stu-group" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
-                                        <option value="">— বাছাই —</option>
-                                        <option value="বিজ্ঞান">বিজ্ঞান</option>
-                                        <option value="মানবিক">মানবিক</option>
-                                        <option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option>
+                                <div id="sl-section-wrap" class="hidden">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">শাখা</label>
+                                    <select id="sl-section" onchange="renderStudentList()" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white">
+                                        <option value="all">সব শাখা</option><option value="ক">ক</option><option value="খ">খ</option>
                                     </select>
                                 </div>
-                                <div class="sm:col-span-2">
-                                    <label class="block text-xs font-bold text-brand-900 mb-1">ঠিকানা</label>
-                                    <input type="text" id="stu-address" placeholder="গ্রাম, ইউনিয়ন/ওয়ার্ড" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
+                                <div class="sm:col-span-1">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">নাম দিয়ে খুঁজুন</label>
+                                    <input type="text" id="sl-search" oninput="renderStudentList()" placeholder="শিক্ষার্থীর নাম লিখো" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white">
                                 </div>
-                                <div class="sm:col-span-2 flex items-start gap-3">
-                                    <img id="stu-photo-preview" alt="প্রিভিউ" class="hidden w-20 h-20 object-cover rounded-xl border border-brand-200 bg-brand-50 flex-shrink-0" referrerpolicy="no-referrer">
-                                    <div class="flex-1">
-                                        <label class="block text-xs font-bold text-brand-900 mb-1">ছবির লিংক (URL)</label>
-                                        <input type="text" id="stu-photo" oninput="previewStudentPhoto()" placeholder="https://... (গুগল ড্রাইভের শেয়ার লিংকও চলবে)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
-                                        <p class="text-[11px] text-brand-700 mt-1 leading-relaxed">গুগল ড্রাইভের ছবি হলে ফাইলটি "যে কেউ লিংকসহ দেখতে পারবে" করে শেয়ার লিংক পেস্ট করুন — নিজে থেকেই ছবির লিংকে রূপান্তর হবে।</p>
-                                    </div>
-                                </div>
+                            </div>
+                            <div id="sl-count" class="text-xs font-bold text-brand-700"></div>
+                        </div>
+                        <div id="sl-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- TAB: ADD STUDENT -->
+                    <div id="admin-tab-studentadd" class="admin-tab-panel hidden space-y-5">
+                        <div class="stu-error-box hidden p-4 rounded-2xl bg-red-50 border border-red-300 text-red-800 text-xs sm:text-sm font-bold leading-relaxed"></div>
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between gap-3">
+                                <h4 id="sf-title" class="font-serif-bn text-lg font-bold text-brand-900">স্টুডেন্ট যোগ করুন</h4>
+                                <button type="button" id="sf-cancel" onclick="cancelStudentEdit()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">বাতিল</button>
+                            </div>
+                            <form onsubmit="saveStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="hidden" id="sf-id"><input type="hidden" id="sf-oldclass">
+                                <h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">শ্রেণি সংক্রান্ত তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="sf-class" onchange="onFormClassChange()" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div><div id="sf-section-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="sf-section"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input type="text" id="sf-roll" placeholder="যেমন: ১২" required inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div id="sf-group-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">বিভাগ</label><select id="sf-group"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="বিজ্ঞান">বিজ্ঞান</option><option value="মানবিক">মানবিক</option><option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রেজিস্ট্রেশন / আইডি নম্বর</label><input type="text" id="sf-regno" placeholder="যদি থাকে"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির তারিখ</label><input type="date" id="sf-admit" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">পূর্ববর্তী বিদ্যালয়</label><input type="text" id="sf-prev" placeholder="যদি থাকে"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ব্যক্তিগত তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">শিক্ষার্থীর নাম (বাংলা) *</label><input type="text" id="sf-name" placeholder="পূর্ণ নাম" required  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">Name (English)</label><input type="text" id="sf-nameen" placeholder="FULL NAME IN CAPITAL LETTERS"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">লিঙ্গ</label><select id="sf-gender"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="ছাত্র">ছাত্র</option><option value="ছাত্রী">ছাত্রী</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">ধর্ম</label><select id="sf-religion"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="ইসলাম">ইসলাম</option><option value="হিন্দু">হিন্দু</option><option value="বৌদ্ধ">বৌদ্ধ</option><option value="খ্রিস্টান">খ্রিস্টান</option><option value="অন্যান্য">অন্যান্য</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">জন্ম তারিখ</label><input type="date" id="sf-dob" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">জন্মনিবন্ধন নম্বর</label><input type="text" id="sf-birthreg" placeholder=""  inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রক্তের গ্রুপ</label><select id="sf-blood"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">অভিভাবকের তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">পিতার নাম</label><input type="text" id="sf-father" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">মাতার নাম</label><input type="text" id="sf-mother" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">অভিভাবকের মোবাইল</label><input type="text" id="sf-phone" placeholder="01XXXXXXXXX"  inputmode="tel" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ঠিকানা</h5><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">বর্তমান ঠিকানা</label><input type="text" id="sf-present" placeholder="গ্রাম/মহল্লা, ডাকঘর, উপজেলা, জেলা"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">স্থায়ী ঠিকানা</label><input type="text" id="sf-permanent" placeholder="বর্তমান ঠিকানার মতো হলে ফাঁকা রাখুন"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ছবি (লিংকের মাধ্যমে)</h5><div class="sm:col-span-2 flex items-start gap-3">
+   <img id="sf-photo-preview" alt="প্রিভিউ" class="hidden w-20 h-24 object-cover rounded-xl border border-brand-200 bg-brand-50 flex-shrink-0" referrerpolicy="no-referrer">
+   <div class="flex-1">
+     <label class="block text-xs font-bold text-brand-900 mb-1">ছবির লিংক (URL)</label>
+     <input type="text" id="sf-photo" oninput="previewStudentPhoto()" placeholder="https://... (গুগল ড্রাইভের শেয়ার লিংকও চলবে)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white">
+     <p class="text-[11px] text-brand-700 mt-1 leading-relaxed">গুগল ড্রাইভের ছবি হলে "যে কেউ লিংকসহ দেখতে পারবে" করে শেয়ার লিংক পেস্ট করো — নিজে থেকেই ছবির লিংকে রূপান্তর হবে।</p>
+   </div></div>
                                 <div class="sm:col-span-2">
-                                    <button type="submit" id="stu-save-btn" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
-                                        শিক্ষার্থী সংরক্ষণ করুন
-                                    </button>
+                                    <button type="submit" id="sf-save" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">শিক্ষার্থী সংরক্ষণ করুন</button>
                                 </div>
                             </form>
-                        </div>
-
-                        <!-- শিক্ষার্থী তালিকা -->
-                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-3">
-                                <h4 id="stu-list-title" class="font-serif-bn text-lg font-bold text-brand-900">শিক্ষার্থী তালিকা</h4>
-                                <input type="text" id="stu-search" oninput="renderStudentList()" placeholder="নাম / রোল / মোবাইল দিয়ে খুঁজুন" class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none">
-                            </div>
-                            <div id="stu-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                         </div>
                     </div>
 
@@ -1563,48 +1534,86 @@
         bindSchoolLogos();
     
         // ===================================================================
-        // শিক্ষার্থী তালিকা (শ্রেণি ভিত্তিক) — আলাদা ডাটাবেস নোড: students/{শ্রেণি}/{id}
-        // এই তথ্য মূল ওয়েবসাইটে যায় না; শুধু লগইন করা অ্যাডমিন দেখতে ও লিখতে পারে।
+        // স্টুডেন্ট লিস্ট + স্টুডেন্ট যোগ করুন
+        // ডাটাবেস: students/{classKey}/{id}  (শুধু লগইন করা অ্যাডমিন পড়তে/লিখতে পারে)
+        // প্রতিটি রেকর্ডে classKey, section, roll, name, nameEn, photo ইত্যাদি থাকে —
+        // তাই পরে "শ্রেণি + পরীক্ষার ধরন + রোল" দিয়ে প্রবেশপত্র বানানো যাবে।
         // ===================================================================
         const STU_CLASSES = [
-            { key: 'c6',  label: '৬ষ্ঠ শ্রেণি' },
-            { key: 'c7',  label: '৭ম শ্রেণি' },
+            { key: 'c6',  label: '৬ষ্ঠ শ্রেণি',  sec: true },
+            { key: 'c7',  label: '৭ম শ্রেণি',   sec: true },
             { key: 'c8',  label: '৮ম শ্রেণি' },
-            { key: 'c9',  label: '৯ম শ্রেণি',  hasGroup: true },
-            { key: 'c10', label: '১০ম শ্রেণি', hasGroup: true }
+            { key: 'c9',  label: '৯ম শ্রেণি',   grp: true },
+            { key: 'c10', label: '১০ম শ্রেণি',  grp: true }
         ];
-        let stuData = {};            // { c6: { id: {...} }, ... }
-        let stuClass = 'c6';
-        let stuRef = null, stuListening = false;
+        let stuData = {}, stuRef = null, stuListening = false;
+        const sg = id => document.getElementById(id);
+        const clsOf = k => STU_CLASSES.find(c => c.key === k) || {};
+        const stuBn = n => String(n == null ? '' : n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        const stuEn = t => String(t == null ? '' : t).replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch));
+        const stuFmtDate = v => { const m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? stuBn(`${+m[3]}/${+m[2]}/${m[1]}`) : (v || ''); };
 
-        function stuBn(n) { return String(n).replace(/[0-9]/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
-        function stuEn(t) { return String(t || '').replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch)); }
-
-        // ছবির লিংক ঠিক করা: গুগল ড্রাইভ শেয়ার লিংক -> সরাসরি ছবির লিংক
         function normalizePhotoUrl(raw) {
-            let u = String(raw || '').trim();
+            const u = String(raw || '').trim();
             if (!u) return '';
-            let m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) ||
-                    u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*?\bid=([\w-]+)/);
-            if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400';
-            if (!/^https?:\/\//i.test(u)) return '';
-            return u;
+            const m = u.match(/drive\.google\.com\/file\/d\/([\w-]+)/) ||
+                      u.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*?\bid=([\w-]+)/);
+            if (m) return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w600';
+            return /^https?:\/\//i.test(u) ? u : '';
         }
-
         function previewStudentPhoto() {
-            const img = document.getElementById('stu-photo-preview');
-            const url = normalizePhotoUrl(document.getElementById('stu-photo').value);
+            const img = sg('sf-photo-preview'), url = normalizePhotoUrl(sg('sf-photo').value);
             if (url) { img.src = url; img.classList.remove('hidden'); }
             else { img.removeAttribute('src'); img.classList.add('hidden'); }
         }
-
         function showStuError(msg) {
-            const box = document.getElementById('stu-error');
-            if (!msg) { box.classList.add('hidden'); box.textContent = ''; return; }
-            box.textContent = msg;
-            box.classList.remove('hidden');
+            document.querySelectorAll('.stu-error-box').forEach(b => { b.textContent = msg || ''; b.classList.toggle('hidden', !msg); });
         }
 
+        // ---------- একবারের জন্য: স্টাইল, পপআপ, প্রিন্ট এলাকা ----------
+        function injectStuUI() {
+            const st = document.createElement('style');
+            st.textContent = `
+            #stu-modal{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:12px}
+            #stu-modal.open{display:flex}
+            .stu-card{background:#fff;color:#222;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+            .stu-card .sc-head{background:var(--color-950,#3b0a0a);color:#fff;padding:18px;display:flex;gap:14px;align-items:center;border-radius:20px 20px 0 0}
+            .stu-card .sc-photo{width:84px;height:104px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:#ddd;flex-shrink:0}
+            .stu-card .sc-ph{width:84px;height:104px;border-radius:12px;border:2px dashed rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+            .stu-card .sc-name{font-size:19px;font-weight:700;line-height:1.3}
+            .stu-card .sc-sub{font-size:12px;opacity:.85;margin-top:2px}
+            .stu-card .sc-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+            .stu-card .sc-badge{background:rgba(255,255,255,.18);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+            .stu-card .sc-body{padding:14px 18px}
+            .stu-card .sc-sec{font-weight:700;font-size:14px;color:var(--color-700,#7f1d1d);border-bottom:1px solid #e5e5e5;padding-bottom:3px;margin:12px 0 6px}
+            .stu-card .sc-row{display:flex;gap:10px;padding:4px 0;font-size:13px;line-height:1.5}
+            .stu-card .sc-row b{width:122px;flex-shrink:0;color:#555;font-weight:600}
+            .stu-card .sc-row span{flex:1;word-break:break-word}
+            .stu-card .sc-actions{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 18px}
+            .stu-card .sc-btn{flex:1;min-width:84px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:13px;border:1px solid var(--color-500,#b91c1c);color:var(--color-700,#7f1d1d);background:#fff;cursor:pointer}
+            .stu-card .sc-btn.main{background:var(--color-500,#b91c1c);color:#fff}
+            .stu-card .sc-btn.del{border-color:#b91c1c;color:#b91c1c}
+            #stu-print-root{display:none}
+            @media print{
+              @page{size:A4 portrait;margin:10mm}
+              body.stu-printing > *:not(#stu-print-root){display:none!important}
+              body.stu-printing #stu-print-root{display:block!important}
+              body.stu-printing{background:#fff!important}
+              #stu-print-root,#stu-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+            }`;
+            document.head.appendChild(st);
+            const modal = document.createElement('div');
+            modal.id = 'stu-modal';
+            modal.addEventListener('click', e => { if (e.target === modal) closeStudentModal(); });
+            document.body.appendChild(modal);
+            const pr = document.createElement('div');
+            pr.id = 'stu-print-root';
+            document.body.appendChild(pr);
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeStudentModal(); });
+            window.addEventListener('afterprint', () => document.body.classList.remove('stu-printing'));
+        }
+
+        // ---------- ডাটাবেস ----------
         function startStudentsListener() {
             if (stuListening || typeof firebase === 'undefined' || !fbAuth || !fbAuth.currentUser) return;
             stuListening = true;
@@ -1615,174 +1624,283 @@
                 renderStudentUI();
             }, err => {
                 console.error('Students read error:', err);
-                stuListening = false;
-                showStuError('শিক্ষার্থীর তথ্য পড়া যায়নি। Firebase Realtime Database → Rules-এ "students" নোডের অনুমতি যোগ করুন (লগইন করা অ্যাডমিন পড়তে ও লিখতে পারবে)।');
+                stuRef = null; stuListening = false;
+                showStuError('শিক্ষার্থীর তথ্য পড়া যায়নি। Firebase → Realtime Database → Rules-এ "students" যোগ করে Publish করো।');
+                renderStudentUI();
             });
         }
+        function stopStudentsListener() { if (stuRef) stuRef.off(); stuRef = null; stuListening = false; stuData = {}; }
+        function stuList(k) { const o = stuData[k] || {}; return Object.keys(o).map(id => Object.assign({ id, classKey: k }, o[id])); }
+        function stuAll() { return STU_CLASSES.reduce((a, c) => a.concat(stuList(c.key)), []); }
+        function stuFind(k, id) { const r = (stuData[k] || {})[id]; return r ? Object.assign({ id, classKey: k }, r) : null; }
 
-        function stopStudentsListener() {
-            if (stuRef) stuRef.off();
-            stuRef = null; stuListening = false; stuData = {};
-        }
-
-        function stuList(classKey) {
-            const obj = stuData[classKey] || {};
-            return Object.keys(obj).map(id => Object.assign({ id }, obj[id]));
-        }
-
-        function stuTotal() {
-            return STU_CLASSES.reduce((n, c) => n + stuList(c.key).length, 0);
-        }
-
-        function selectStudentClass(key) {
-            stuClass = key;
-            resetStudentForm();
-            document.getElementById('stu-search').value = '';
-            renderStudentUI();
-        }
-
+        // ---------- স্টুডেন্ট লিস্ট ----------
         function renderStudentUI() {
-            // শ্রেণি ট্যাব
-            document.getElementById('stu-class-tabs').innerHTML = STU_CLASSES.map(c => {
-                const active = c.key === stuClass;
-                return `<button type="button" onclick="selectStudentClass('${c.key}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border ${active ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-brand-900 border-brand-200 hover:bg-brand-50'}">${c.label} <span class="ml-1 px-1.5 py-0.5 rounded-full text-[10px] ${active ? 'bg-white/25' : 'bg-brand-100 text-brand-800'}">${stuBn(stuList(c.key).length)}</span></button>`;
-            }).join('');
-
-            // বিভাগ ঘর শুধু ৯ম–১০ম এ
-            const cls = STU_CLASSES.find(c => c.key === stuClass);
-            document.getElementById('stu-group-wrap').classList.toggle('hidden', !cls.hasGroup);
-
-            // ড্যাশবোর্ডের মোট সংখ্যা
-            const st = document.getElementById('adm-stat-students');
-            if (st) st.textContent = stuListening ? stuBn(stuTotal()) : '–';
-
+            const sel = sg('sl-class'), cur = sel.value || 'all';
+            sel.innerHTML = `<option value="all">সব শ্রেণি (${stuBn(stuAll().length)} জন)</option>` +
+                STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (${stuBn(stuList(c.key).length)} জন)</option>`).join('');
+            sel.value = cur;
+            sg('sl-section-wrap').classList.toggle('hidden', !clsOf(sel.value).sec);
+            const st = sg('adm-stat-students');
+            if (st) st.textContent = stuListening ? stuBn(stuAll().length) : '–';
             renderStudentList();
         }
+        function onListClassChange() { sg('sl-section').value = 'all'; renderStudentUI(); }
 
         function renderStudentList() {
-            const cls = STU_CLASSES.find(c => c.key === stuClass);
-            const q = stuEn(document.getElementById('stu-search').value).trim().toLowerCase();
-            let rows = stuList(stuClass);
-            const total = rows.length;
-            if (q) rows = rows.filter(r => [r.name, r.roll, r.phone, r.father, r.mother].some(v => stuEn(v).toLowerCase().includes(q)));
-            rows.sort((a, b) => (parseInt(stuEn(a.roll), 10) || 0) - (parseInt(stuEn(b.roll), 10) || 0));
-
-            document.getElementById('stu-list-title').textContent = `${cls.label} — মোট ${stuBn(total)} জন` + (q ? ` (${stuBn(rows.length)} জন পাওয়া গেছে)` : '');
-
-            const box = document.getElementById('stu-list');
+            const k = sg('sl-class').value || 'all';
+            const secF = sg('sl-section').value || 'all';
+            const q = stuEn(sg('sl-search').value).trim().toLowerCase();
+            let rows = k === 'all' ? stuAll() : stuList(k);
+            if (clsOf(k).sec && secF !== 'all') rows = rows.filter(r => r.section === secF);
+            if (q) rows = rows.filter(r => [r.name, r.nameEn, r.roll].some(v => stuEn(v).toLowerCase().includes(q)));
+            const ord = x => STU_CLASSES.findIndex(c => c.key === x);
+            rows.sort((a, b) => ord(a.classKey) - ord(b.classKey) || String(a.section || '').localeCompare(String(b.section || '')) || (Number(a.roll) || 0) - (Number(b.roll) || 0));
+            sg('sl-count').textContent = `মোট ${stuBn(rows.length)} জন শিক্ষার্থী`;
+            const box = sg('sl-list');
             if (!rows.length) {
-                box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 md:col-span-2">${total ? 'কাউকে পাওয়া যায়নি।' : 'এই শ্রেণিতে এখনো কোনো শিক্ষার্থী যোগ করা হয়নি।'}</p>`;
+                box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 lg:col-span-2 bg-white rounded-2xl p-5 border border-brand-200">${stuAll().length ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো শিক্ষার্থী যোগ করা হয়নি। "স্টুডেন্ট যোগ করুন" সেকশনে গিয়ে যোগ করো।'}</p>`;
                 return;
             }
             box.innerHTML = rows.map(r => {
                 const photo = normalizePhotoUrl(r.photo);
+                const ini = menuEsc((r.name || '?').trim().charAt(0));
                 const avatar = photo
-                    ? `<img src="${menuEsc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-14 h-14 rounded-xl object-cover border border-brand-200 bg-brand-50 flex-shrink-0" onerror="this.outerHTML='<div class=&quot;w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0&quot;>ছবি নেই</div>'">`
-                    : `<div class="w-14 h-14 rounded-xl bg-brand-100 text-brand-700 flex items-center justify-center text-[10px] font-bold flex-shrink-0">ছবি নেই</div>`;
-                const meta = [r.gender, r.group].filter(Boolean).map(menuEsc).join(' • ');
+                    ? `<img src="${menuEsc(photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-14 h-16 rounded-xl object-cover border border-brand-200 bg-brand-50 flex-shrink-0" onerror="this.outerHTML='<div class=&quot;w-14 h-16 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-lg flex-shrink-0&quot;>${ini}</div>'">`
+                    : `<div class="w-14 h-16 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-lg flex-shrink-0">${ini}</div>`;
+                const secBadge = r.section ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-brand-500 text-white text-[11px] font-bold whitespace-nowrap">শাখা ${menuEsc(r.section)}</span>` : '';
+                const btn = 'px-3 py-1.5 rounded-lg border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer';
                 return `
-                <div class="p-3 rounded-xl border border-brand-200 bg-brand-50/50 flex items-start gap-3">
+                <div class="p-3 rounded-2xl border border-brand-200 bg-white shadow-xs flex items-center gap-3">
                     ${avatar}
-                    <div class="flex-1 min-w-0 text-xs sm:text-sm">
-                        <div class="font-bold text-brand-900 break-words"><span class="px-1.5 py-0.5 mr-1 rounded bg-brand-500 text-white text-[11px]">রোল ${menuEsc(stuBn(stuEn(r.roll)))}</span>${menuEsc(r.name)}</div>
-                        ${meta ? `<div class="text-brand-700 mt-0.5">${meta}</div>` : ''}
-                        ${r.father ? `<div class="text-brand-800">পিতা: ${menuEsc(r.father)}</div>` : ''}
-                        ${r.mother ? `<div class="text-brand-800">মাতা: ${menuEsc(r.mother)}</div>` : ''}
-                        ${r.phone ? `<div class="text-brand-800">মোবাইল: ${menuEsc(r.phone)}</div>` : ''}
-                        ${r.address ? `<div class="text-brand-700">${menuEsc(r.address)}</div>` : ''}
-                        <div class="flex gap-3 mt-2">
-                            <button type="button" onclick="editStudent('${r.id}')" class="text-xs font-bold text-brand-600 underline cursor-pointer">এডিট</button>
-                            <button type="button" onclick="deleteStudent('${r.id}')" class="text-xs font-bold text-red-700 underline cursor-pointer">মুছুন</button>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${menuEsc(r.name)}${secBadge}</div>
+                        <div class="text-xs text-brand-700 mt-0.5">${menuEsc(clsOf(r.classKey).label)} • রোল ${menuEsc(stuBn(r.roll))}</div>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <button type="button" onclick="viewStudent('${r.classKey}','${r.id}')" class="${btn}">দেখুন</button>
+                            <button type="button" onclick="editStudent('${r.classKey}','${r.id}')" class="${btn}">এডিট</button>
+                            <button type="button" onclick="printStudent('${r.classKey}','${r.id}')" class="${btn}">প্রিন্ট</button>
                         </div>
                     </div>
                 </div>`;
             }).join('');
         }
 
-        function saveStudent(e) {
-            e.preventDefault();
-            if (!stuListening || !stuRef) { showAdminToast('ডাটাবেসের সাথে সংযোগ নেই — Rules/লগইন দেখুন।'); return; }
-            const idVal = document.getElementById('stu-id').value;
-            const roll = stuEn(document.getElementById('stu-roll').value).replace(/[^0-9]/g, '');
-            const name = document.getElementById('stu-name').value.trim();
-            if (!name || !roll) { showAdminToast('নাম ও রোল নম্বর দিন।'); return; }
+        // ---------- দেখুন (পপআপ কার্ড) ----------
+        function viewStudent(k, id) {
+            const r = stuFind(k, id); if (!r) return;
+            const e = menuEsc, photo = normalizePhotoUrl(r.photo);
+            const row = (l, v) => `<div class="sc-row"><b>${l}</b><span>${v ? e(v) : '—'}</span></div>`;
+            const clsTxt = clsOf(k).label + (r.section ? ' — শাখা ' + r.section : '');
+            sg('stu-modal').innerHTML = `
+            <div class="stu-card" role="dialog" aria-modal="true">
+                <div class="sc-head">
+                    ${photo ? `<img class="sc-photo" src="${e(photo)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;sc-ph&quot;>ছবি নেই</div>'">` : '<div class="sc-ph">ছবি নেই</div>'}
+                    <div style="min-width:0">
+                        <div class="sc-name">${e(r.name)}</div>
+                        ${r.nameEn ? `<div class="sc-sub">${e(r.nameEn)}</div>` : ''}
+                        <div class="sc-badges"><span class="sc-badge">${e(clsTxt)}</span><span class="sc-badge">রোল ${e(stuBn(r.roll))}</span></div>
+                    </div>
+                </div>
+                <div class="sc-body">
+                    <div class="sc-sec">শ্রেণি সংক্রান্ত</div>
+                    ${row('শ্রেণি', clsOf(k).label)}${r.section ? row('শাখা', r.section) : ''}${row('রোল নম্বর', stuBn(r.roll))}
+                    ${clsOf(k).grp ? row('বিভাগ', r.group) : ''}${row('রেজিস্ট্রেশন/আইডি', stuBn(r.regNo))}
+                    ${row('ভর্তির তারিখ', stuFmtDate(r.admitDate))}${row('পূর্ববর্তী বিদ্যালয়', r.prevSchool)}
+                    <div class="sc-sec">ব্যক্তিগত তথ্য</div>
+                    ${row('লিঙ্গ', r.gender)}${row('ধর্ম', r.religion)}${row('জন্ম তারিখ', stuFmtDate(r.dob))}
+                    ${row('জন্মনিবন্ধন নং', stuBn(r.birthReg))}${row('রক্তের গ্রুপ', r.blood)}
+                    <div class="sc-sec">অভিভাবক</div>
+                    ${row('পিতার নাম', r.father)}${row('মাতার নাম', r.mother)}${row('মোবাইল', stuBn(r.phone))}
+                    <div class="sc-sec">ঠিকানা</div>
+                    ${row('বর্তমান', r.presentAddr)}${row('স্থায়ী', r.permanentAddr)}
+                </div>
+                <div class="sc-actions">
+                    <button class="sc-btn main" onclick="printStudent('${k}','${id}')">প্রিন্ট</button>
+                    <button class="sc-btn" onclick="closeStudentModal();editStudent('${k}','${id}')">এডিট</button>
+                    <button class="sc-btn del" onclick="deleteStudent('${k}','${id}')">মুছুন</button>
+                    <button class="sc-btn" onclick="closeStudentModal()">বন্ধ</button>
+                </div>
+            </div>`;
+            sg('stu-modal').classList.add('open');
+        }
+        function closeStudentModal() { const m = sg('stu-modal'); if (m) m.classList.remove('open'); }
 
-            // একই শ্রেণিতে একই রোল ঠেকানো
-            const dup = stuList(stuClass).find(s => s.id !== idVal && stuEn(s.roll) === roll);
-            if (dup) { showAdminToast(`রোল ${stuBn(roll)} আগেই আছে (${dup.name})। অন্য রোল দিন।`); return; }
-
-            const rawPhoto = document.getElementById('stu-photo').value.trim();
-            const photo = normalizePhotoUrl(rawPhoto);
-            if (rawPhoto && !photo) { showAdminToast('ছবির লিংক https:// দিয়ে শুরু হতে হবে।'); return; }
-
-            const cls = STU_CLASSES.find(c => c.key === stuClass);
-            const payload = {
-                name, roll: Number(roll),
-                gender: document.getElementById('stu-gender').value,
-                group: cls.hasGroup ? document.getElementById('stu-group').value : '',
-                father: document.getElementById('stu-father').value.trim(),
-                mother: document.getElementById('stu-mother').value.trim(),
-                phone: document.getElementById('stu-phone').value.trim(),
-                address: document.getElementById('stu-address').value.trim(),
-                photo,
-                updatedAt: firebase.database.ServerValue.TIMESTAMP
-            };
-            const id = idVal || stuRef.child(stuClass).push().key;
-            const btn = document.getElementById('stu-save-btn');
-            btn.disabled = true;
-            stuRef.child(stuClass).child(id).set(payload).then(() => {
-                btn.disabled = false;
-                showAdminToast(idVal ? 'শিক্ষার্থীর তথ্য আপডেট হয়েছে!' : 'নতুন শিক্ষার্থী যোগ হয়েছে!');
-                resetStudentForm();
-                document.getElementById('stu-roll').focus();
-            }).catch(err => {
-                console.error('Student save error:', err);
-                btn.disabled = false;
-                showAdminToast('সেভ হয়নি! ইন্টারনেট/Rules চেক করুন।');
+        // ---------- প্রিন্ট (A4, একটি পাতা) ----------
+        function stuPrintHTML(r) {
+            const e = menuEsc, k = r.classKey;
+            const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
+            const photo = normalizePhotoUrl(r.photo);
+            const clsTxt = clsOf(k).label + (r.section ? ' — শাখা ' + r.section : '');
+            const row = (l, v) => `<tr><td class="l">${l}</td><td class="v">${v ? e(v) : '&nbsp;'}</td></tr>`;
+            const today = stuBn(new Date().toLocaleDateString('en-GB'));
+            return `
+            <style>
+              #stu-print-root{font-family:inherit;color:#000;font-size:12pt;line-height:1.35}
+              #stu-print-root .pg{width:190mm;margin:0 auto}
+              #stu-print-root table{border-collapse:collapse;width:100%}
+              #stu-print-root td{border:1px solid #444;padding:2mm 3mm;vertical-align:top;font-size:11.5pt}
+              #stu-print-root td.l{width:44mm;background:#eee;font-weight:700}
+              #stu-print-root h3{margin:5mm 0 1.5mm;font-size:13pt;border-bottom:1.5px solid #000;padding-bottom:1mm}
+            </style>
+            <div class="pg">
+              <div style="display:flex;align-items:center;gap:5mm;border-bottom:2px solid #000;padding-bottom:3mm">
+                ${logo ? `<img src="${e(logo)}" style="width:22mm;height:22mm;object-fit:contain" alt="">` : '<div style="width:22mm"></div>'}
+                <div style="flex:1;text-align:center">
+                  <div style="font-size:19pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
+                  <div style="font-size:11pt">কান্দাপাড়া, বাগেরহাট</div>
+                </div>
+                <div style="width:22mm"></div>
+              </div>
+              <div style="text-align:center;margin:4mm 0 3mm"><span style="display:inline-block;border:1.5px solid #000;padding:1.5mm 8mm;font-size:14pt;font-weight:700">শিক্ষার্থীর তথ্য পত্র</span></div>
+              <div style="display:flex;gap:5mm;align-items:flex-start">
+                <table style="flex:1">
+                  ${row('নাম (বাংলা)', r.name)}${row('Name (English)', r.nameEn)}
+                  ${row('শ্রেণি', clsOf(k).label)}${row('শাখা', r.section)}
+                  ${row('রোল নম্বর', stuBn(r.roll))}${row('রেজিস্ট্রেশন/আইডি', stuBn(r.regNo))}
+                </table>
+                <div style="width:34mm;height:42mm;border:1.5px solid #000;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9pt;text-align:center;overflow:hidden">
+                  ${photo ? `<img id="stu-print-photo" src="${e(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}
+                </div>
+              </div>
+              <h3>ব্যক্তিগত তথ্য</h3>
+              <table>
+                ${row('লিঙ্গ', r.gender)}${row('ধর্ম', r.religion)}${row('জন্ম তারিখ', stuFmtDate(r.dob))}
+                ${row('জন্মনিবন্ধন নম্বর', stuBn(r.birthReg))}${row('রক্তের গ্রুপ', r.blood)}
+                ${clsOf(k).grp ? row('বিভাগ', r.group) : ''}${row('ভর্তির তারিখ', stuFmtDate(r.admitDate))}${row('পূর্ববর্তী বিদ্যালয়', r.prevSchool)}
+              </table>
+              <h3>অভিভাবকের তথ্য</h3>
+              <table>${row('পিতার নাম', r.father)}${row('মাতার নাম', r.mother)}${row('অভিভাবকের মোবাইল', stuBn(r.phone))}</table>
+              <h3>ঠিকানা</h3>
+              <table>${row('বর্তমান ঠিকানা', r.presentAddr)}${row('স্থায়ী ঠিকানা', r.permanentAddr)}</table>
+              <div style="display:flex;justify-content:space-between;margin-top:26mm;font-size:11pt;text-align:center">
+                <div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">অভিভাবকের স্বাক্ষর</div>
+                <div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">শ্রেণি শিক্ষকের স্বাক্ষর</div>
+                <div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">প্রধান শিক্ষকের স্বাক্ষর</div>
+              </div>
+              <div style="margin-top:6mm;font-size:9pt;text-align:right">প্রিন্টের তারিখ: ${today}</div>
+            </div>`;
+        }
+        function printStudent(k, id) {
+            const r = stuFind(k, id); if (!r) return;
+            closeStudentModal();
+            const root = sg('stu-print-root');
+            root.innerHTML = stuPrintHTML(r);
+            const imgs = Array.from(root.querySelectorAll('img'));
+            const wait = Promise.all(imgs.map(im => im.complete ? 0 : new Promise(res => { im.onload = im.onerror = res; })));
+            Promise.race([wait, new Promise(res => setTimeout(res, 2500))]).then(() => {
+                document.body.classList.add('stu-printing');
+                window.print();
+                setTimeout(() => document.body.classList.remove('stu-printing'), 1500);
             });
         }
 
-        function editStudent(id) {
-            const s = (stuData[stuClass] || {})[id];
-            if (!s) return;
-            document.getElementById('stu-id').value = id;
-            document.getElementById('stu-name').value = s.name || '';
-            document.getElementById('stu-roll').value = s.roll != null ? s.roll : '';
-            document.getElementById('stu-gender').value = s.gender || '';
-            document.getElementById('stu-group').value = s.group || '';
-            document.getElementById('stu-father').value = s.father || '';
-            document.getElementById('stu-mother').value = s.mother || '';
-            document.getElementById('stu-phone').value = s.phone || '';
-            document.getElementById('stu-address').value = s.address || '';
-            document.getElementById('stu-photo').value = s.photo || '';
+        // ---------- স্টুডেন্ট যোগ / এডিট ----------
+        function onFormClassChange() {
+            const c = clsOf(sg('sf-class').value);
+            sg('sf-section-wrap').classList.toggle('hidden', !c.sec);
+            sg('sf-group-wrap').classList.toggle('hidden', !c.grp);
+            if (!c.sec) sg('sf-section').value = '';
+            if (!c.grp) sg('sf-group').value = '';
+        }
+        const SF_TEXT = { 'sf-roll':'roll','sf-name':'name','sf-nameen':'nameEn','sf-gender':'gender','sf-religion':'religion','sf-dob':'dob','sf-birthreg':'birthReg','sf-blood':'blood','sf-regno':'regNo','sf-admit':'admitDate','sf-prev':'prevSchool','sf-father':'father','sf-mother':'mother','sf-phone':'phone','sf-present':'presentAddr','sf-permanent':'permanentAddr','sf-photo':'photo','sf-group':'group','sf-section':'section' };
+
+        function resetStudentForm(keepClass) {
+            const cls = sg('sf-class').value, sec = sg('sf-section').value;
+            sg('sf-id').value = ''; sg('sf-oldclass').value = '';
+            Object.keys(SF_TEXT).forEach(i => sg(i).value = '');
+            sg('sf-class').value = keepClass ? cls : '';
+            onFormClassChange();
+            if (keepClass) sg('sf-section').value = sec;
+            sg('sf-title').textContent = 'স্টুডেন্ট যোগ করুন';
+            sg('sf-cancel').classList.add('hidden');
             previewStudentPhoto();
-            document.getElementById('stu-form-title').textContent = `এডিট করছেন: ${s.name}`;
-            document.getElementById('stu-cancel-btn').classList.remove('hidden');
-            document.getElementById('stu-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function cancelStudentEdit() { resetStudentForm(false); openStudents('list'); }
+
+        function saveStudent(e) {
+            e.preventDefault();
+            if (!stuListening || !stuRef) { showAdminToast('ডাটাবেসের সাথে সংযোগ নেই — Rules ঠিক করে পেজ রিফ্রেশ দাও।'); return; }
+            const classKey = sg('sf-class').value, c = clsOf(classKey);
+            if (!classKey) { showAdminToast('আগে শ্রেণি বাছাই করো।'); return; }
+            const section = c.sec ? sg('sf-section').value : '';
+            if (c.sec && !section) { showAdminToast('শাখা (ক/খ) বাছাই করো।'); return; }
+            const roll = stuEn(sg('sf-roll').value).replace(/[^0-9]/g, '');
+            const name = sg('sf-name').value.trim();
+            if (!name || !roll) { showAdminToast('নাম ও রোল নম্বর দাও।'); return; }
+            const idVal = sg('sf-id').value, oldClass = sg('sf-oldclass').value;
+
+            const dup = stuList(classKey).find(s => s.id !== idVal && Number(s.roll) === Number(roll) && (s.section || '') === section);
+            if (dup) { showAdminToast(`এই শ্রেণি${section ? '/শাখায়' : 'তে'} রোল ${stuBn(roll)} আগেই আছে (${dup.name})।`); return; }
+
+            const rawPhoto = sg('sf-photo').value.trim(), photo = normalizePhotoUrl(rawPhoto);
+            if (rawPhoto && !photo) { showAdminToast('ছবির লিংক https:// দিয়ে শুরু হতে হবে।'); return; }
+
+            const v = i => sg(i).value.trim();
+            const payload = {
+                classKey, section, roll: Number(roll), name,
+                nameEn: v('sf-nameen'), gender: v('sf-gender'), religion: v('sf-religion'),
+                dob: v('sf-dob'), birthReg: stuEn(v('sf-birthreg')), blood: v('sf-blood'),
+                regNo: stuEn(v('sf-regno')), admitDate: v('sf-admit'), prevSchool: v('sf-prev'),
+                group: c.grp ? v('sf-group') : '',
+                father: v('sf-father'), mother: v('sf-mother'), phone: stuEn(v('sf-phone')),
+                presentAddr: v('sf-present'), permanentAddr: v('sf-permanent'),
+                photo, updatedAt: firebase.database.ServerValue.TIMESTAMP
+            };
+            const id = idVal || stuRef.child(classKey).push().key;
+            const updates = {};
+            updates[`${classKey}/${id}`] = payload;
+            if (idVal && oldClass && oldClass !== classKey) updates[`${oldClass}/${id}`] = null; // শ্রেণি বদলালে পুরনোটা সরানো
+            const btn = sg('sf-save'); btn.disabled = true;
+            stuRef.update(updates).then(() => {
+                btn.disabled = false;
+                if (idVal) {
+                    showAdminToast('শিক্ষার্থীর তথ্য আপডেট হয়েছে!');
+                    resetStudentForm(false); openStudents('list');
+                } else {
+                    showAdminToast(`${name} যোগ হয়েছে — স্টুডেন্ট লিস্টে দেখা যাবে।`);
+                    const keepClass = classKey, keepSec = section;
+                    resetStudentForm(false);
+                    sg('sf-class').value = keepClass; onFormClassChange(); sg('sf-section').value = keepSec;
+                    sg('sf-roll').focus();
+                }
+            }).catch(err => {
+                console.error('Student save error:', err);
+                btn.disabled = false;
+                showAdminToast('সেভ হয়নি! ইন্টারনেট/Rules চেক করো।');
+            });
         }
 
-        function resetStudentForm() {
-            ['stu-id','stu-name','stu-roll','stu-father','stu-mother','stu-phone','stu-address','stu-photo'].forEach(i => document.getElementById(i).value = '');
-            document.getElementById('stu-gender').value = '';
-            document.getElementById('stu-group').value = '';
+        function editStudent(k, id) {
+            const r = stuFind(k, id); if (!r) return;
+            switchAdminTab('studentadd', sg('nav-stu-add'));
+            resetStudentForm(false);
+            sg('sf-id').value = id; sg('sf-oldclass').value = k;
+            sg('sf-class').value = k; onFormClassChange();
+            Object.keys(SF_TEXT).forEach(i => { if (r[SF_TEXT[i]] != null) sg(i).value = r[SF_TEXT[i]]; });
+            sg('sf-title').textContent = 'এডিট করছো: ' + r.name;
+            sg('sf-cancel').classList.remove('hidden');
             previewStudentPhoto();
-            document.getElementById('stu-form-title').textContent = 'নতুন শিক্ষার্থী যোগ করুন';
-            document.getElementById('stu-cancel-btn').classList.add('hidden');
+            sg('admin-tab-studentadd').scrollIntoView({ block: 'start' });
         }
 
-        function deleteStudent(id) {
-            const s = (stuData[stuClass] || {})[id];
-            if (!s || !stuRef) return;
-            if (!confirm(`"${s.name}" (রোল ${stuBn(stuEn(s.roll))}) কে তালিকা থেকে মুছে ফেলবেন?`)) return;
-            stuRef.child(stuClass).child(id).remove()
-                .then(() => showAdminToast('শিক্ষার্থী মুছে ফেলা হয়েছে।'))
-                .catch(() => showAdminToast('মোছা যায়নি! ইন্টারনেট/Rules চেক করুন।'));
+        function deleteStudent(k, id) {
+            const r = stuFind(k, id); if (!r || !stuRef) return;
+            if (!confirm(`"${r.name}" (রোল ${stuBn(r.roll)}) কে মুছে ফেলবে?`)) return;
+            stuRef.child(k).child(id).remove()
+                .then(() => { closeStudentModal(); showAdminToast('শিক্ষার্থী মুছে ফেলা হয়েছে।'); })
+                .catch(() => showAdminToast('মোছা যায়নি! ইন্টারনেট/Rules চেক করো।'));
         }
 
-        // লগইন হলে লিসেনার চালু, লগআউটে বন্ধ
-        if (fbAuth) {
-            fbAuth.onAuthStateChanged(user => { if (user) startStudentsListener(); else stopStudentsListener(); });
+        // হেডারের শর্টকাট বাটন
+        function openStudents(mode) {
+            if (mode === 'add') { switchAdminTab('studentadd', sg('nav-stu-add')); resetStudentForm(true); }
+            else switchAdminTab('studentlist', sg('nav-stu-list'));
         }
+
+        injectStuUI();
+        renderStudentUI();
+        if (fbAuth) fbAuth.onAuthStateChanged(user => { if (user) startStudentsListener(); else stopStudentsListener(); });
     </script>
 </body>
 </html>
