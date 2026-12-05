@@ -1933,9 +1933,7 @@
             #adm-pv .box{background:#fff;border-radius:16px;width:100%;max-width:860px;padding:14px}
             .adm-sheet{width:190mm;max-width:none;background:#fff;color:#000;font-size:12pt;line-height:1.4}
             .adm-sheet table{border-collapse:collapse;width:100%}
-            .adm-sheet td,.adm-sheet th{border:1px solid #444;padding:1.8mm 3mm;font-size:11.5pt;vertical-align:top;text-align:left}
-            .adm-sheet th,.adm-sheet td.l{background:#eee;font-weight:700}
-            @media print{
+                        @media print{
               @page{size:A4 portrait;margin:10mm}
               body.adm-printing > *:not(#adm-print-root){display:none!important}
               body.adm-printing #adm-print-root{display:block!important}
@@ -2079,20 +2077,36 @@
         function sheet(c) {
             const st = stuFind(c.classKey, c.studentId) || {}, photo = normalizePhotoUrl(st.photo);
             const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
-            const row = (l, v) => `<tr><td class="l" style="width:42mm">${l}</td><td>${v ? esc(v) : '&nbsp;'}</td></tr>`;
-            return `<div class="adm-sheet" style="font-family:'Hind Siliguri',sans-serif">
-              <div style="display:flex;align-items:center;gap:5mm;border-bottom:2px solid #000;padding-bottom:3mm">
-                ${logo ? `<img src="${esc(logo)}" style="width:22mm;height:22mm;object-fit:contain" alt="">` : '<div style="width:22mm"></div>'}
-                <div style="flex:1;text-align:center"><div style="font-size:19pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:11pt">কান্দাপাড়া, বাগেরহাট</div></div><div style="width:22mm"></div></div>
-              <div style="text-align:center;margin:4mm 0"><span style="display:inline-block;border:1.5px solid #000;padding:1.5mm 8mm;font-size:15pt;font-weight:700">প্রবেশপত্র</span>
-                <div style="font-weight:700;margin-top:2mm">${esc(c.exam)} — ${esc(stuBn(c.session))}</div></div>
-              <div style="display:flex;gap:5mm;align-items:flex-start">
-                <table style="flex:1">${row('নাম', c.studentName)}${row('শ্রেণি', clsOf(c.classKey).label)}${row('শাখা', c.section)}${clsOf(c.classKey).grp ? row('বিভাগ', c.group) : ''}${row('রোল নম্বর', stuBn(c.roll))}${row('শিক্ষাবর্ষ', stuBn(c.session))}</table>
-                <div style="width:32mm;height:40mm;border:1.5px solid #000;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9pt;overflow:hidden">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div></div>
-              <table style="margin-top:6mm"><tr><th style="width:14mm">ক্রম</th><th>বিষয়</th><th style="width:30mm">বিষয় কোড</th></tr>
-                ${(c.subjects || []).map((s, i) => `<tr><td>${stuBn(i + 1)}</td><td>${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</td><td>${esc(stuBn(s.code))}</td></tr>`).join('')}</table>
-              <div style="display:flex;justify-content:space-between;margin-top:30mm;font-size:11pt;text-align:center">
-                <div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">শ্রেণি শিক্ষকের স্বাক্ষর</div><div style="width:55mm;border-top:1px solid #000;padding-top:1.5mm">প্রধান শিক্ষকের স্বাক্ষর</div></div></div>`;
+            const ct = (typeof appState !== 'undefined' && appState.contact) || {};
+            const cl = clsOf(c.classKey), nameEn = st.nameEn || '';
+            const row = (l, v, i) => `<div style="display:flex;padding:1.6mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:#f1f1f1;'}"><div style="width:40mm;font-weight:700;font-family:'Noto Serif Bengali',serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
+            const rows = [['শিক্ষার্থীর নাম', c.studentName], nameEn ? ['Name (English)', nameEn] : null, ['শ্রেণি', cl.label], c.section ? ['শাখা', c.section] : null, cl.grp && c.group ? ['বিভাগ', c.group] : null,
+                ['রোল নম্বর', stuBn(c.roll)], st.regNo ? ['রেজি./আইডি নম্বর', stuBn(st.regNo)] : null, ['পিতার নাম', st.father], ['মাতার নাম', st.mother]].filter(Boolean);
+            const sub = (c.subjects || []).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 0;font-size:11.5pt;break-inside:avoid"><span style="width:7mm">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
+            const ins = ['প্রবেশপত্রে কোনো ভুল থাকলে পরীক্ষার আগেই বিদ্যালয় অফিস থেকে সংশোধন করে নিতে হবে।', 'বিদ্যালয় নির্ধারিত দিন, তারিখ ও সময়সূচি অনুযায়ী পরীক্ষায় অংশগ্রহণ করতে হবে।', 'পরীক্ষা শুরুর আধা ঘণ্টা আগে পরীক্ষার্থীকে কক্ষে উপস্থিত থাকতে হবে।', 'প্রবেশপত্রে উল্লেখিত বিষয় কোড ও শিরোনাম ব্যতীত অন্য বিষয়ে পরীক্ষা দেওয়া যাবে না।', 'উত্তরপত্রে নির্দিষ্ট স্থানে প্রয়োজনীয় সব তথ্য নির্ভুলভাবে লিখতে হবে।', 'পরীক্ষার হলে মোবাইল ফোন বা কোনো ইলেকট্রনিক ডিভাইস আনা সম্পূর্ণ নিষিদ্ধ।', 'পরীক্ষার হলে প্রবেশপত্র ও প্রয়োজনীয় লেখার সামগ্রী ছাড়া অন্য কিছু রাখা যাবে না।', 'অসদুপায় অবলম্বন করলে তাৎক্ষণিক আইনানুগ ব্যবস্থা নেওয়া হবে।', 'প্রতিটি পরীক্ষায় মূল প্রবেশপত্র অবশ্যই সঙ্গে আনতে হবে।'];
+            const pill = t => `<span style="display:inline-block;border:1.5px solid #000;border-radius:6mm;padding:1mm 7mm;font-weight:700;font-size:13pt;background:#fff">${t}</span>`;
+            return `<div class="adm-sheet" style="font-family:'Hind Siliguri',sans-serif;border:1.2mm double #555;padding:0;height:275mm;box-sizing:border-box;position:relative;overflow:hidden">
+              <div style="background:#eef0f2;padding:4mm 5mm;display:flex;align-items:center;gap:4mm;text-align:center">
+                ${logo ? `<img src="${esc(logo)}" style="width:24mm;height:24mm;object-fit:contain" alt="">` : '<div style="width:24mm"></div>'}
+                <div style="flex:1"><div style="font-family:'Noto Serif Bengali',serif;font-size:19pt;font-weight:700;line-height:1.25">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
+                  <div style="font-size:11pt">${esc(ct.address || 'কান্দাপাড়া, বাগেরহাট')}</div>
+                  ${ct.phone || ct.email ? `<div style="font-size:11pt">${ct.phone ? 'মোবাইল: ' + esc(stuBn(ct.phone)) : ''}${ct.phone && ct.email ? ' | ' : ''}${ct.email ? 'ইমেইল: ' + esc(ct.email) : ''}</div>` : ''}</div>
+                <div style="width:24mm"></div></div>
+              <div style="text-align:center;font-weight:700;font-size:15pt;margin:3mm 0 2mm">${esc(c.exam)}</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:0 6mm;margin-bottom:3mm">
+                <div style="width:50mm"></div>${pill('প্রবেশপত্র <span style="font-weight:600;font-size:11pt">(Admit Card)</span>')}
+                <div style="width:50mm;border:1px solid #000;padding:1.2mm 3mm;font-size:12pt;font-weight:700;text-align:center">শিক্ষাবর্ষ: ${esc(stuBn(c.session))}</div></div>
+              <div style="display:flex;gap:4mm;padding:0 6mm;align-items:flex-start">
+                <div style="flex:1;border:1px solid #ddd">${rows.map((r, i) => row(r[0], r[1], i)).join('')}</div>
+                <div style="width:34mm;flex-shrink:0;text-align:center"><div style="width:34mm;height:42mm;border:1.5px solid #000;display:flex;align-items:center;justify-content:center;font-size:9pt;overflow:hidden">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div>
+                  <div style="font-weight:700;font-size:10pt;margin-top:1.5mm">ID: ${esc(stuBn(st.regNo || c.roll))}</div></div></div>
+              <div style="text-align:center;margin:4mm 0 2mm">${pill('বিষয় ও বিষয় কোড')}</div>
+              <div style="padding:0 8mm;columns:2;column-gap:10mm">${sub}</div>
+              <div style="text-align:center;margin:4mm 0 1.5mm">${pill('পরীক্ষার্থীদের জন্য নির্দেশাবলি')}</div>
+              <ol style="margin:0;padding:0 8mm 0 14mm;font-size:9.5pt;line-height:1.45">${ins.map(t => `<li>${t}</li>`).join('')}</ol>
+              <div style="position:absolute;left:8mm;right:8mm;bottom:5mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:11pt">
+                <div>প্রদানের তারিখ: ${fmt(c.generatedAt).split(',')[0] || stuBn(new Date().toLocaleDateString('en-GB'))}</div>
+                <div style="display:flex;gap:10mm"><div style="width:48mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">শ্রেণি শিক্ষক</div><div style="width:48mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">প্রধান শিক্ষক</div></div></div></div>`;
         }
 
         // ---------- preview modal ----------
