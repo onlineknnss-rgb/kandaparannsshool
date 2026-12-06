@@ -2515,7 +2515,7 @@
         const db = () => firebase.database(), uid = () => (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : null, toast = m => showAdminToast(m);
         const I = 'w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white';
         const BTN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white', MAIN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
-        const KEYS = ['roll', 'name', 'nameEn', 'gender', 'religion', 'dob', 'birthReg', 'blood', 'regNo', 'admitDate', 'prevSchool', 'father', 'mother', 'phone', 'presentAddr', 'permanentAddr', 'photo', 'group', 'section'];
+        const KEYS = ['roll', 'name', 'nameEn', 'gender', 'religion', 'dob', 'birthReg', 'blood', 'regNo', 'admitDate', 'prevSchool', 'father', 'mother', 'phone', 'presentAddr', 'permanentAddr', 'photo', 'group', 'section', 'fee'];
         let AD = {}, ref = null, editId = '', orig = null, cur = null;
 
         // ---------- ডাটাবেস ----------
@@ -2545,7 +2545,7 @@
             .adm2-act{display:flex;gap:8px;padding:12px 14px 16px;position:sticky;bottom:0;background:#fff}
             .adm2-b{flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px;border:1px solid #701705;color:#701705;background:#fff;cursor:pointer}.adm2-b.main{background:#701705;color:#fff}
             #adm2-print-root{display:none}
-            @media print{@page{size:A4 portrait;margin:10mm}body.adm2-printing>*:not(#adm2-print-root){display:none!important}body.adm2-printing #adm2-print-root{display:block!important}body.adm2-printing{background:#fff!important}#adm2-print-root,#adm2-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+            @media print{@page{size:A4 portrait;margin:0}body.adm2-printing>*:not(#adm2-print-root){display:none!important}body.adm2-printing #adm2-print-root{display:block!important}body.adm2-printing{background:#fff!important}#adm2-print-root,#adm2-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
             document.head.appendChild(css);
             const nav = $('nav-stu-list'), host = $('admin-tab-studentadd').parentNode;
             const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-admission'; b.className = nav.className; b.textContent = 'ভর্তি';
@@ -2581,6 +2581,7 @@
                   ${sel('group', 'বিভাগ', ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'], { hid: 1 })}
                   ${inp('regNo', 'রেজিস্ট্রেশন / আইডি নম্বর', { ph: 'যদি থাকে' })}
                   ${inp('admitDate', 'ভর্তির তারিখ', { type: 'date' })}
+                  ${inp('fee', 'ভর্তি ফি (টাকা)', { ph: 'যেমন ৫০০ — রশিদে বসবে', mode: 'numeric' })}
                   ${inp('prevSchool', 'পূর্ববর্তী বিদ্যালয়', { ph: 'যদি থাকে', span: 1 })}
                   ${H('ব্যক্তিগত তথ্য')}
                   ${inp('name', 'শিক্ষার্থীর নাম (বাংলা) *', { ph: 'পূর্ণ নাম', req: 1 })}
@@ -2652,7 +2653,7 @@
                   <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${esc(r.name)}</div>
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.section ? ' | শাখা ' + esc(r.section) : ''}${r.group ? ' | ' + esc(r.group) : ''} | রোল ${stuBn(r.roll)}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
-                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'}</div>
+                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'}${r.fee != null ? ' · ভর্তি ফি: ৳' + stuBn(r.fee) : ''}</div>
                   <div class="mt-1 text-[11px] font-bold ${stuFind(r.classKey, r.id) ? 'text-green-700' : 'text-amber-700'}">${stuFind(r.classKey, r.id) ? '✓ স্টুডেন্ট লিস্টে যুক্ত আছে' : '⚠ স্টুডেন্ট লিস্টে পাওয়া যায়নি — এডিট করে আবার সংরক্ষণ করুন'}</div>
                   <div class="flex gap-2 mt-2"><button type="button" class="${MAIN}" onclick="ADM.view('${r.id}')">ফরম / প্রিন্ট</button><button type="button" class="${BTN}" onclick="ADM.edit('${r.id}')">এডিট</button><button type="button" class="${BTN}" onclick="ADM.del('${r.id}')">মুছুন</button></div>
                 </div></div>`;
@@ -2682,6 +2683,7 @@
             const rs = stuEn(v('roll')).replace(/[^0-9]/g, ''), roll = rs ? Number(rs) : nextRoll(classKey, section, editId);
             const dup = stuList(classKey).find(s => s.id !== editId && Number(s.roll) === roll && (s.section || '') === section);
             if (dup) return toast(`এই শ্রেণি${section ? '/শাখায়' : 'তে'} রোল ${stuBn(roll)} আগেই আছে (${dup.name})।`);
+            const fs = stuEn(v('fee')).replace(/[^0-9]/g, ''), fee = fs ? Number(fs) : null; if (fee > 9999999) return toast('ভর্তি ফি অনেক বেশি হয়ে গেছে।');
             const id = editId || db().ref('admissions').push().key, TS = firebase.database.ServerValue.TIMESTAMP;
             const base = {
                 classKey, section, roll, name, nameEn: v('nameEn'), gender: v('gender'), religion: v('religion'), dob: v('dob'), birthReg: stuEn(v('birthReg')), blood: v('blood'),
@@ -2689,14 +2691,14 @@
                 father: v('father'), mother: v('mother'), phone: stuEn(v('phone')), presentAddr: v('presentAddr'), permanentAddr: v('permanentAddr'), photo, updatedAt: TS
             };
             const up = {};
-            up['admissions/' + id] = Object.assign({}, base, { studentId: id, createdAt: (AD[id] && AD[id].createdAt) || TS });
+            up['admissions/' + id] = Object.assign({}, base, { studentId: id, fee, createdAt: (AD[id] && AD[id].createdAt) || TS });
             up[`students/${classKey}/${id}`] = Object.assign({}, base, { fromAdmission: true });
             const oldLoc = locOf(id); if (oldLoc && oldLoc.classKey !== classKey) up[`students/${oldLoc.classKey}/${id}`] = null;
             const btn = $('ad-save'); btn.disabled = true;
             db().ref().update(up).then(() => {
                 btn.disabled = false; const was = editId;
                 toast(was ? 'ভর্তির তথ্য আপডেট হয়েছে।' : `${name} ভর্তি হয়েছে — ${c.label}${section ? ' (' + section + ')' : ''}, রোল ${stuBn(roll)} — স্টুডেন্ট লিস্টে যুক্ত হয়েছে।`);
-                if (was) show('list'); else { const rec = Object.assign({ id }, base); reset(true); popup(rec, true); }
+                if (was) show('list'); else { const rec = Object.assign({ id }, base, { fee }); reset(true); popup(rec, true); }
             }).catch(er => { console.error('admission save', er); btn.disabled = false; if (/permission/i.test(String(er && (er.code || er.message)))) err(1); toast('সেভ হয়নি! ইন্টারনেট/Rules চেক করো।'); });
         }
 
@@ -2709,40 +2711,92 @@
         }
 
         // ---------- ভর্তি ফরম (A4) : পপআপে প্রিভিউ + প্রিন্ট ----------
-        function formHTML(r) {
-            const e = esc, k = r.classKey, c = clsOf(k), logo = (document.querySelector('[data-school-logo]') || {}).src || '', photo = normalizePhotoUrl(r.photo);
-            const yr = (String(r.admitDate || '').match(/^(\d{4})/) || [])[1] || String(new Date().getFullYear());
-            const row = (bn, en, v) => `<tr><td style="width:56mm;background:#f1ece6;border:1px solid #555;padding:1.6mm 2.4mm;font-size:10pt;font-weight:700;vertical-align:top">${bn}<span style="display:block;font-size:8pt;font-weight:400;color:#444">${en}</span></td><td style="border:1px solid #555;padding:1.6mm 2.4mm;font-size:11pt;vertical-align:top">${v ? e(v) : '&nbsp;'}</td></tr>`;
-            const h = (bn, en) => `<div style="margin:3.5mm 0 1.2mm;font-size:11.5pt;font-weight:700;border-bottom:1.5px solid #701705;color:#701705;padding-bottom:.6mm">${bn} <span style="font-weight:400;font-size:9pt">/ ${en}</span></div>`;
-            const T = 'width:100%;border-collapse:collapse';
-            return `<div style="width:190mm;min-height:277mm;box-sizing:border-box;padding:6mm 7mm;border:1.6mm double #701705;background:#fff;color:#000;font-family:'Noto Serif Bengali',serif;line-height:1.3;position:relative">
-              <div style="display:flex;align-items:center;gap:4mm;border-bottom:2px solid #701705;padding-bottom:2.5mm">
-                ${logo ? `<img src="${e(logo)}" style="width:22mm;height:22mm;object-fit:contain" alt="">` : '<div style="width:22mm"></div>'}
-                <div style="flex:1;text-align:center"><div style="font-size:19pt;font-weight:700;color:#701705">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:11pt;font-weight:700;letter-spacing:.3px">KANDAPARA NURUNNESA SECONDARY SCHOOL</div><div style="font-size:9.5pt">কান্দাপাড়া, বাগেরহাট &nbsp;|&nbsp; Kandapara, Bagerhat</div></div>
-                <div style="width:22mm"></div></div>
-              <div style="text-align:center;margin:3.5mm 0 2mm"><span style="display:inline-block;border:1.5px solid #701705;background:#701705;color:#fff;padding:1.3mm 9mm;font-size:14pt;font-weight:700">ভর্তি ফরম &nbsp;/&nbsp; ADMISSION FORM</span><div style="font-size:10pt;margin-top:1.2mm">শিক্ষাবর্ষ / Session: <b>${stuBn(yr)}</b></div></div>
-              <div style="display:flex;gap:5mm;align-items:flex-start">
-                <table style="${T};flex:1">${row('ভর্তি নং', 'Admission No.', (r.id || '').slice(-6).toUpperCase())}${row('ভর্তির তারিখ', 'Date of Admission', stuFmtDate(r.admitDate))}${row('ভর্তির শ্রেণি', 'Class', c.label)}${c.sec ? row('শাখা', 'Section', r.section) : ''}${c.grp ? row('বিভাগ', 'Group', r.group) : ''}${row('রোল নম্বর', 'Roll No.', stuBn(r.roll))}</table>
-                <div style="width:34mm;height:42mm;border:1.5px solid #555;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9pt;text-align:center;overflow:hidden">${photo ? `<img src="${e(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি<br>Photo'}</div>
-              </div>
-              ${h('শিক্ষার্থীর তথ্য', 'Student Information')}
-              <table style="${T}">${row('নাম (বাংলা)', 'Name in Bangla', r.name)}${row('Name (English)', 'In capital letters', r.nameEn)}${row('লিঙ্গ', 'Gender', r.gender)}${row('ধর্ম', 'Religion', r.religion)}${row('জন্ম তারিখ', 'Date of Birth', stuFmtDate(r.dob))}${row('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', stuBn(r.birthReg))}${row('রক্তের গ্রুপ', 'Blood Group', r.blood)}${row('রেজিস্ট্রেশন / আইডি নম্বর', 'Registration / ID No.', stuBn(r.regNo))}${row('পূর্ববর্তী বিদ্যালয়', 'Previous School', r.prevSchool)}</table>
-              ${h('অভিভাবকের তথ্য', 'Guardian Information')}
-              <table style="${T}">${row('পিতার নাম', "Father's Name", r.father)}${row('মাতার নাম', "Mother's Name", r.mother)}${row('অভিভাবকের মোবাইল', 'Guardian Mobile', stuBn(r.phone))}</table>
-              ${h('ঠিকানা', 'Address')}
-              <table style="${T}">${row('বর্তমান ঠিকানা', 'Present Address', r.presentAddr)}${row('স্থায়ী ঠিকানা', 'Permanent Address', r.permanentAddr)}</table>
-              <div style="margin-top:4mm;font-size:9.5pt;border:1px dashed #701705;padding:2mm 3mm;line-height:1.5">আমি এই মর্মে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও সঠিক এবং আমার সন্তান বিদ্যালয়ের সকল নিয়মকানুন মেনে চলবে।<br><span style="font-size:8.5pt">I hereby declare that the information given above is true and correct, and my ward will abide by the rules and regulations of the school.</span></div>
-              <div style="display:flex;justify-content:space-between;margin-top:20mm;font-size:10pt;text-align:center">
-                <div style="width:48mm;border-top:1px solid #000;padding-top:1.3mm">অভিভাবকের স্বাক্ষর<br><span style="font-size:8pt">Guardian's Signature</span></div>
-                <div style="width:48mm;border-top:1px solid #000;padding-top:1.3mm">শ্রেণি শিক্ষকের স্বাক্ষর<br><span style="font-size:8pt">Class Teacher</span></div>
-                <div style="width:48mm;border-top:1px solid #000;padding-top:1.3mm">প্রধান শিক্ষকের স্বাক্ষর<br><span style="font-size:8pt">Head Teacher</span></div></div>
-            </div>`;
+        const BNW = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোল','সতেরো','আঠারো','উনিশ','বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
+        function bnWords(n) {
+            n = Math.floor(+n) || 0; if (!n) return 'শূন্য';
+            const lk = Math.floor(n / 100000); n %= 100000; const hz = Math.floor(n / 1000); n %= 1000; const sh = Math.floor(n / 100); n %= 100, p = [];
+            if (lk) p.push(BNW[lk] + ' লক্ষ'); if (hz) p.push(BNW[hz] + ' হাজার'); if (sh) p.push(BNW[sh] + ' শত'); if (n) p.push(BNW[n]);
+            return p.join(' ');
         }
+        const BR = 'var(--color-800,#701705)', BR2 = 'var(--color-600,#b45309)', TINT = 'var(--color-50,#fdf6ee)', LINE = 'var(--color-300,#c9b8a6)', DARK = 'var(--color-900,#431407)';
+        const PG = 'width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;position:relative;font-family:\'Noto Serif Bengali\',serif;color:#000;line-height:1.3';
+        const frame = (inner, wm) => `<div style="height:100%;box-sizing:border-box;border:1.3mm double ${BR};padding:1mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:4.5mm 6mm;position:relative;overflow:hidden">${wm}${inner}</div></div>`;
+        const wmark = logo => logo ? `<img src="${esc(logo)}" alt="" style="position:absolute;left:50%;top:52%;width:105mm;height:105mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.06;pointer-events:none">` : '';
+        function head(logo, tag) {
+            return `<div style="display:flex;align-items:center;gap:4mm;background:linear-gradient(${TINT},#fff);border-bottom:.7mm solid ${BR};padding:0 0 2mm;position:relative">
+              ${logo ? `<img src="${esc(logo)}" style="width:20mm;height:20mm;object-fit:contain" alt="">` : '<div style="width:20mm"></div>'}
+              <div style="flex:1;text-align:center"><div style="font-size:18pt;font-weight:700;color:${BR};line-height:1.2">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10.5pt;font-weight:700;letter-spacing:.4px;color:${DARK}">KANDAPARA NURUNNESA SECONDARY SCHOOL</div><div style="font-size:9pt">কান্দাপাড়া, বাগেরহাট &nbsp;|&nbsp; Kandapara, Bagerhat</div></div>
+              <div style="width:20mm;text-align:right">${tag || ''}</div></div>`;
+        }
+        const title = (bn, en, extra) => `<div style="text-align:center;margin:2.5mm 0 2mm;position:relative"><span style="display:inline-block;background:${BR};color:#fff;padding:1.1mm 9mm;border-radius:1.5mm;font-size:13pt;font-weight:700;letter-spacing:.2px">${bn} &nbsp;/&nbsp; ${en}</span>${extra || ''}</div>`;
+        const sect = (bn, en) => `<div style="margin:2.6mm 0 1.2mm;border-left:1.6mm solid ${BR2};background:${TINT};padding:.7mm 2.5mm;font-size:10.5pt;font-weight:700;color:${DARK}">${bn} <span style="font-weight:400;font-size:8.5pt">/ ${en}</span></div>`;
+        const lab = (bn, en) => `<td style="width:38mm;background:${TINT};border:.25mm solid ${LINE};padding:1.1mm 2mm;font-size:9pt;font-weight:700;vertical-align:middle">${bn}<span style="font-weight:400;font-size:7.5pt;color:#444"> / ${en}</span></td>`;
+        const val = (v, span) => `<td ${span ? `colspan="${span}"` : ''} style="border:.25mm solid ${LINE};padding:1.1mm 2.2mm;font-size:10.5pt;vertical-align:middle">${v ? esc(v) : '&nbsp;'}</td>`;
+        const T = 'width:100%;border-collapse:collapse;table-layout:fixed';
+
+        function page1(r) {
+            const k = r.classKey, c = clsOf(k), logo = (document.querySelector('[data-school-logo]') || {}).src || '', photo = normalizePhotoUrl(r.photo);
+            const yr = (String(r.admitDate || '').match(/^(\d{4})/) || [])[1] || String(new Date().getFullYear());
+            const L = (bn, en, v) => `<tr>${lab(bn, en)}${val(v)}</tr>`, L4 = (a, b) => `<tr>${lab(a[0], a[1])}${val(a[2])}${lab(b[0], b[1])}${val(b[2])}</tr>`, L3 = (bn, en, v) => `<tr>${lab(bn, en)}${val(v, 3)}</tr>`;
+            const top = [L('ভর্তি নং', 'Admission No.', (r.id || '').slice(-6).toUpperCase()), L('ভর্তির তারিখ', 'Date of Admission', stuFmtDate(r.admitDate)), L('ভর্তির শ্রেণি', 'Class', c.label)];
+            if (c.sec) top.push(L('শাখা', 'Section', r.section)); if (c.grp) top.push(L('বিভাগ', 'Group', r.group)); top.push(L('রোল নম্বর', 'Roll No.', stuBn(r.roll)));
+            const inner = `${head(logo)}
+              ${title('ভর্তি ফরম', 'ADMISSION FORM', `<div style="font-size:9.5pt;margin-top:1mm;color:${DARK}">শিক্ষাবর্ষ / Session: <b>${stuBn(yr)}</b></div>`)}
+              <div style="display:flex;gap:5mm;align-items:flex-start;margin-top:3mm">
+                <table style="${T};flex:1"><colgroup><col style="width:42mm"><col></colgroup>${top.join('')}</table>
+                <div style="width:35mm;height:43mm;border:.5mm solid ${BR};outline:.3mm solid ${BR2};outline-offset:.7mm;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9pt;text-align:center;overflow:hidden;background:#fff;color:#555">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি<br>Photo'}</div>
+              </div>
+              ${sect('শিক্ষার্থীর তথ্য', 'Student Information')}
+              <table style="${T}"><colgroup><col style="width:38mm"><col><col style="width:38mm"><col></colgroup>
+                ${L3('নাম (বাংলা)', 'Name in Bangla', r.name)}${L3('Name (English)', 'Capital letters', r.nameEn)}
+                ${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', 'DOB', stuFmtDate(r.dob)], ['জন্মনিবন্ধন', 'Birth Reg.', stuBn(r.birthReg)])}
+                ${L4(['রক্তের গ্রুপ', 'Blood Group', r.blood], ['রেজি./আইডি', 'Reg./ID', stuBn(r.regNo)])}${L3('পূর্ববর্তী বিদ্যালয়', 'Previous School', r.prevSchool)}</table>
+              ${sect('অভিভাবকের তথ্য', 'Guardian Information')}
+              <table style="${T}"><colgroup><col style="width:38mm"><col><col style="width:38mm"><col></colgroup>${L3('পিতার নাম', "Father's Name", r.father)}${L3('মাতার নাম', "Mother's Name", r.mother)}${L3('মোবাইল নম্বর', 'Mobile No.', stuBn(r.phone))}</table>
+              ${sect('ঠিকানা', 'Address')}
+              <table style="${T}"><colgroup><col style="width:38mm"><col></colgroup>${L('বর্তমান ঠিকানা', 'Present', r.presentAddr)}${L('স্থায়ী ঠিকানা', 'Permanent', r.permanentAddr)}</table>
+              <div style="margin-top:3.2mm;font-size:9pt;border:.3mm dashed ${BR2};background:${TINT};padding:1.8mm 3mm;line-height:1.45;border-radius:1.2mm">আমি এই মর্মে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও সঠিক এবং আমার সন্তান বিদ্যালয়ের সকল নিয়মকানুন মেনে চলবে।<br><span style="font-size:8pt;color:#333">I hereby declare that the information given above is true and correct, and my ward will abide by the rules and regulations of the school.</span></div>
+              <div style="position:absolute;left:6mm;right:6mm;bottom:5mm;display:flex;justify-content:space-between;font-size:9.5pt;text-align:center">
+                ${[['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['শ্রেণি শিক্ষকের স্বাক্ষর', 'Class Teacher'], ['প্রধান শিক্ষকের স্বাক্ষর', 'Head Teacher']].map(x => `<div style="width:48mm;border-top:.3mm solid #000;padding-top:1mm;font-weight:700">${x[0]}<br><span style="font-size:7.5pt;font-weight:400">${x[1]}</span></div>`).join('')}</div>`;
+            return `<div style="${PG}">${frame(inner, wmark(logo))}</div>`;
+        }
+
+        function receipt(r, who, whoEn) {
+            const logo = (document.querySelector('[data-school-logo]') || {}).src || '', c = clsOf(r.classKey), has = r.fee != null && r.fee !== '' && !isNaN(+r.fee);
+            const amt = has ? stuBn(Number(r.fee).toLocaleString('en-US')) + '/-' : '', rno = (r.id || '').slice(-6).toUpperCase();
+            const tag = `<div style="display:inline-block;border:.4mm solid ${BR};color:${BR};padding:.8mm 2mm;font-size:8.5pt;font-weight:700;text-align:center;line-height:1.25;border-radius:1mm;white-space:nowrap">${who}<br><span style="font-size:7pt;font-weight:400">${whoEn}</span></div>`;
+            const D = (a, b) => `<tr>${lab(a[0], a[1])}${val(a[2])}${lab(b[0], b[1])}${val(b[2])}</tr>`;
+            return `<div style="height:136mm;box-sizing:border-box;border:1mm double ${BR};padding:.8mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:3mm 5mm;position:relative;overflow:hidden">${wmark(logo).replace('105mm', '70mm').replace('105mm', '70mm')}
+              <div style="display:flex;align-items:center;gap:3mm;border-bottom:.6mm solid ${BR};padding-bottom:1.5mm;position:relative">
+                ${logo ? `<img src="${esc(logo)}" style="width:15mm;height:15mm;object-fit:contain" alt="">` : '<div style="width:15mm"></div>'}
+                <div style="flex:1;text-align:center"><div style="font-size:15pt;font-weight:700;color:${BR};line-height:1.2">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:9pt;font-weight:700;color:${DARK}">KANDAPARA NURUNNESA SECONDARY SCHOOL</div><div style="font-size:8pt">কান্দাপাড়া, বাগেরহাট | Kandapara, Bagerhat</div></div>
+                <div style="min-width:24mm;text-align:right">${tag}</div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:2mm 0 1.6mm;position:relative"><span style="background:${BR};color:#fff;padding:.8mm 6mm;border-radius:1.2mm;font-size:11pt;font-weight:700">ভর্তি ফি রশিদ / ADMISSION FEE RECEIPT</span><span style="font-size:9pt">রশিদ নং: <b>${rno}</b> &nbsp; তারিখ: <b>${esc(stuFmtDate(r.admitDate)) || '…………'}</b></span></div>
+              <table style="${T};position:relative"><colgroup><col style="width:34mm"><col><col style="width:30mm"><col style="width:42mm"></colgroup>
+                ${D(['শিক্ষার্থীর নাম', 'Student', r.name], ['শ্রেণি', 'Class', c.label + (r.section ? ' (' + r.section + ')' : '')])}
+                ${D(['পিতার নাম', "Father's Name", r.father], ['রোল নম্বর', 'Roll No.', stuBn(r.roll)])}
+                ${D(['মোবাইল', 'Mobile', stuBn(r.phone)], ['ভর্তি নং', 'Adm. No.', rno])}</table>
+              <table style="${T};margin-top:2.2mm;position:relative"><colgroup><col style="width:14mm"><col><col style="width:42mm"></colgroup>
+                <tr style="background:${TINT}"><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700;text-align:center">ক্রম</td><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700">বিবরণ / Description</td><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700;text-align:right">টাকা / Amount</td></tr>
+                <tr><td style="border:.25mm solid ${LINE};padding:1.6mm 2mm;text-align:center;font-size:10pt">${stuBn(1)}</td><td style="border:.25mm solid ${LINE};padding:1.6mm 2mm;font-size:10.5pt">ভর্তি ফি <span style="font-size:8pt">/ Admission Fee</span></td><td style="border:.25mm solid ${LINE};padding:1.6mm 2.4mm;text-align:right;font-size:11pt">${amt || '&nbsp;'}</td></tr>
+                <tr style="background:${TINT}"><td colspan="2" style="border:.25mm solid ${LINE};padding:1.2mm 2mm;text-align:right;font-size:10pt;font-weight:700">মোট / Total</td><td style="border:.25mm solid ${LINE};padding:1.2mm 2.4mm;text-align:right;font-size:11.5pt;font-weight:700">${amt || '&nbsp;'}</td></tr></table>
+              <div style="margin-top:2.2mm;font-size:9.5pt;position:relative">কথায়: <b style="border-bottom:.3mm dotted #000;display:inline-block;min-width:140mm;padding:0 1mm">${has && +r.fee > 0 ? bnWords(r.fee) + ' টাকা মাত্র' : '&nbsp;'}</b></div>
+              <div style="position:absolute;left:5mm;right:5mm;bottom:3mm;display:flex;justify-content:space-between;font-size:9pt;text-align:center">
+                ${[['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['গ্রহণকারীর স্বাক্ষর ও সিল', 'Received By']].map(x => `<div style="width:52mm;border-top:.3mm solid #000;padding-top:1mm;font-weight:700">${x[0]}<br><span style="font-size:7.5pt;font-weight:400">${x[1]}</span></div>`).join('')}</div>
+            </div></div>`;
+        }
+        function page2(r) {
+            return `<div style="${PG}"><div style="display:flex;flex-direction:column;height:100%">${receipt(r, 'অফিস কপি', 'OFFICE COPY')}
+              <div style="height:14mm;display:flex;align-items:center;gap:3mm;color:#555;font-size:9pt"><span style="font-size:14pt">✂</span><span style="flex:1;border-top:.4mm dashed #777"></span><span>এখান থেকে কাটুন / Cut Here</span><span style="flex:1;border-top:.4mm dashed #777"></span></div>
+              ${receipt(r, 'স্টুডেন্ট কপি', 'STUDENT COPY')}</div></div>`;
+        }
+        const pages = (r, gap) => gap ? `<div style="display:flex;flex-direction:column;gap:6mm;width:210mm">${page1(r)}${page2(r)}</div>` : `<div style="break-after:page;page-break-after:always">${page1(r)}</div><div>${page2(r)}</div>`;
+        const formHTML = r => pages(r, true);
         function popup(r, ok) {
             let m = $('adm2-modal'); if (!m) { m = document.createElement('div'); m.id = 'adm2-modal'; m.addEventListener('click', ev => { if (ev.target === m) closePop(); }); document.body.appendChild(m); }
-            m.innerHTML = `<div class="adm2-card"><div class="adm2-head">${ok ? `<div style="font-size:34px;line-height:1">✅</div><div style="font-size:17px;font-weight:700;margin-top:4px">ভর্তি সফল হয়েছে!</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)} — ${esc(clsOf(r.classKey).label || '')}${r.section ? ' (' + esc(r.section) + ')' : ''}, রোল ${stuBn(r.roll)}</div>` : `<div style="font-size:17px;font-weight:700">ভর্তি ফরম</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)}</div>`}</div>
-              <div class="adm2-sub">${ok ? 'ভর্তি ফরম প্রিন্ট করুন — নিচে ফরমের প্রিভিউ:' : 'ফরমের প্রিভিউ:'}</div>
-              <div id="adm2-prev" class="adm2-prev"><div id="adm2-prev-in" style="transform-origin:top left;width:190mm">${formHTML(r)}</div></div>
+            m.innerHTML = `<div class="adm2-card"><div class="adm2-head">${ok ? `<div style="font-size:34px;line-height:1">✅</div><div style="font-size:17px;font-weight:700;margin-top:4px">ভর্তি সফল হয়েছে!</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)} — ${esc(clsOf(r.classKey).label || '')}${r.section ? ' (' + esc(r.section) + ')' : ''}, রোল ${stuBn(r.roll)}</div>` : `<div style="font-size:17px;font-weight:700">ভর্তি ফরম ও ফি রশিদ</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)}</div>`}</div>
+              <div class="adm2-sub">${ok ? 'ভর্তি ফরম ও ফি রশিদ (২ পৃষ্ঠা) প্রিন্ট করুন — নিচে প্রিভিউ:' : 'ফরম ও রশিদের প্রিভিউ:'}</div>
+              <div id="adm2-prev" class="adm2-prev"><div id="adm2-prev-in" style="transform-origin:top left;width:210mm">${formHTML(r)}</div></div>
               <div class="adm2-act"><button type="button" class="adm2-b main" onclick="ADM.print()">🖨️ প্রিন্ট করুন</button><button type="button" class="adm2-b" onclick="ADM.close()">বন্ধ করুন</button></div></div>`;
             m.classList.add('open'); cur = r; fit(); setTimeout(fit, 60);
         }
@@ -2755,7 +2809,7 @@
         function doPrint() {
             if (!cur) return;
             let root = $('adm2-print-root'); if (!root) { root = document.createElement('div'); root.id = 'adm2-print-root'; document.body.appendChild(root); }
-            root.innerHTML = formHTML(cur);
+            root.innerHTML = pages(cur, false);
             const imgs = [...root.querySelectorAll('img')].filter(i => !i.complete);
             const go = () => { document.body.classList.add('adm2-printing'); setTimeout(() => window.print(), 150); };
             if (!imgs.length) return go();
