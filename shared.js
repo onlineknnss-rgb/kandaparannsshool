@@ -388,3 +388,22 @@ try {
             if (/^\s*(javascript|data):/i.test(u)) u = '#';
             return u;
         }
+
+
+// ---------- আবেদন / ভর্তি নম্বর (সংখ্যা ভিত্তিক) : KNNSS-বছরমাসদিন-ঘণ্টামিনিটসেকেন্ড ----------
+// Firebase push-key-এর প্রথম ৮ অক্ষরে জমার সময় লুকানো থাকে; সেখান থেকেই নম্বর বানানো হয়।
+// তাই নতুন কোনো ফিল্ড/Rules লাগে না, আর ওয়েবসাইট ও অ্যাডমিন — সব জায়গায় একই নম্বর আসে।
+function knnssNo(key) {
+    const CH = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+    key = String(key || '');
+    let ms = 0;
+    for (let i = 0; i < 8; i++) {
+        const n = CH.indexOf(key.charAt(i));
+        if (n < 0) return 'KNNSS-000000-000000';
+        ms = ms * 64 + n;
+    }
+    if (ms < 1.5e12 || ms > 4.1e12) return 'KNNSS-000000-000000';
+    const d = new Date(ms + 6 * 3600000);              // বাংলাদেশ সময় (UTC+6)
+    const p = n => String(n).padStart(2, '0');
+    return 'KNNSS-' + String(d.getUTCFullYear()).slice(2) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + '-' + p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds());
+}

@@ -2555,7 +2555,7 @@
                   <h4 class="font-serif-bn text-lg font-bold text-brand-900">ভর্তি তালিকা</h4>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি</label><select id="ad-fc" onchange="ADM.draw()" class="${I}"></select></div>
-                    <div><label class="block text-xs font-bold text-brand-900 mb-1">নাম দিয়ে খুঁজুন</label><input type="text" id="ad-fq" oninput="ADM.draw()" placeholder="নাম / রোল / মোবাইল" class="${I}"></div>
+                    <div><label class="block text-xs font-bold text-brand-900 mb-1">নাম দিয়ে খুঁজুন</label><input type="text" id="ad-fq" oninput="ADM.draw()" placeholder="নাম / রোল / মোবাইল / KNNSS নম্বর" class="${I}"></div>
                   </div>
                   <div id="ad-count" class="text-xs font-bold text-brand-700"></div>
                 </div>
@@ -2633,7 +2633,7 @@
             const all = Object.keys(AD).map(id => Object.assign({ id }, AD[id])), fc = $('ad-fc'), cur = fc.value || 'all';
             fc.innerHTML = `<option value="all">সব শ্রেণি (${stuBn(all.length)} জন)</option>` + STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (${stuBn(all.filter(r => r.classKey === c.key).length)} জন)</option>`).join(''); fc.value = cur;
             const q = stuEn($('ad-fq').value).trim().toLowerCase();
-            let rows = all.filter(r => (cur === 'all' || r.classKey === cur) && (!q || [r.name, r.nameEn, r.roll, r.phone].some(v => stuEn(v).toLowerCase().includes(q))));
+            let rows = all.filter(r => (cur === 'all' || r.classKey === cur) && (!q || [r.name, r.nameEn, r.roll, r.phone, knnssNo(r.id)].some(v => stuEn(v).toLowerCase().includes(q))));
             rows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             $('ad-count').textContent = `মোট ${stuBn(rows.length)} জন ভর্তি`;
             if (!rows.length) { box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 lg:col-span-2 bg-white rounded-2xl p-5 border border-brand-200">${all.length ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো ভর্তি নেই। "+ নতুন ভর্তি" চেপে যোগ করো।'}</p>`; return; }
@@ -2644,7 +2644,7 @@
                   <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${esc(r.name)}</div>
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.section ? ' | শাখা ' + esc(r.section) : ''}${r.group ? ' | ' + esc(r.group) : ''}${r.roll != null ? ' | রোল ' + stuBn(r.roll) : ''}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
-                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'}</div>
+                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · ভর্তি নং: <b>${esc(knnssNo(r.id))}</b></div>
                   <div class="mt-1 text-[11px] font-bold ${stuFind(r.classKey, r.id) ? 'text-green-700' : 'text-amber-700'}">${stuFind(r.classKey, r.id) ? '✓ স্টুডেন্ট লিস্টে যুক্ত আছে' : '⚠ স্টুডেন্ট লিস্টে পাওয়া যায়নি — এডিট করে আবার সংরক্ষণ করুন'}</div>
                   <div class="flex gap-2 mt-2"><button type="button" class="${MAIN}" onclick="ADM.view('${r.id}')">ফরম / প্রিন্ট</button><button type="button" class="${BTN}" onclick="ADM.edit('${r.id}')">এডিট</button><button type="button" class="${BTN}" onclick="ADM.del('${r.id}')">মুছুন</button></div>
                 </div></div>`;
@@ -2732,7 +2732,7 @@
 
         function page1(r) {
             const c = clsOf(r.classKey), logo = (document.querySelector('[data-school-logo]') || {}).src || '', photo = '';   // ছবি বিদ্যালয় কর্তৃপক্ষ পিন আপ করবে — ঘর ফাঁকা
-            const yr = (String(r.admitDate || '').match(/^(\d{4})/) || [])[1] || String(new Date().getFullYear()), rno = (r.id || '').slice(-6).toUpperCase();
+            const yr = (String(r.admitDate || '').match(/^(\d{4})/) || [])[1] || String(new Date().getFullYear()), rno = knnssNo(r.id);
             const legacy = (a, b) => (a || b) ? a : '', leg = k => !['Dist', 'Upa', 'Po', 'Vil'].some(x => r[k + x]);
             const pr = { d: r.prDist, u: r.prUpa, o: r.prPo, v: leg('pr') ? r.presentAddr : r.prVil }, pm = { d: r.pmDist, u: r.pmUpa, o: r.pmPo, v: leg('pm') ? r.permanentAddr : r.pmVil };
             const L3 = (bn, en, v) => `<tr>${lab(bn, en, 48)}${val(v, 3)}</tr>`, L4 = (a, b) => `<tr>${lab(a[0], a[1], 48)}${val(a[2])}${lab(b[0], b[1], 42)}${val(b[2])}</tr>`;
@@ -2774,7 +2774,7 @@
 
         function receipt(r, who, whoEn) {
             const logo = (document.querySelector('[data-school-logo]') || {}).src || '', c = clsOf(r.classKey), has = false;   // টাকার ঘর ফাঁকা — বিদ্যালয় হাতে পূরণ করবে
-            const amt = has ? stuBn(Number(r.fee).toLocaleString('en-US')) + '/-' : '', rno = (r.id || '').slice(-6).toUpperCase();
+            const amt = has ? stuBn(Number(r.fee).toLocaleString('en-US')) + '/-' : '', rno = knnssNo(r.id);
             const tag = `<div style="display:inline-block;border:.4mm solid ${BR};color:${BR};padding:.8mm 2mm;font-size:8.5pt;font-weight:700;text-align:center;line-height:1.25;border-radius:1mm;white-space:nowrap">${who}<br><span style="font-size:7pt;font-weight:400">${whoEn}</span></div>`;
             const D = (a, b) => `<tr>${lab(a[0], a[1])}${val(a[2])}${lab(b[0], b[1])}${val(b[2])}</tr>`;
             return `<div style="height:136mm;box-sizing:border-box;border:1mm double ${BR};padding:.8mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:3mm 5mm;position:relative;overflow:hidden">${wmark(logo).replace('105mm', '70mm').replace('105mm', '70mm')}
@@ -2805,11 +2805,19 @@
         const formHTML = r => pages(r, true);
         function popup(r, ok) {
             let m = $('adm2-modal'); if (!m) { m = document.createElement('div'); m.id = 'adm2-modal'; m.addEventListener('click', ev => { if (ev.target === m) closePop(); }); document.body.appendChild(m); }
-            m.innerHTML = `<div class="adm2-card"><div class="adm2-head">${ok ? `<div style="font-size:34px;line-height:1">✅</div><div style="font-size:17px;font-weight:700;margin-top:4px">ভর্তি সফল হয়েছে!</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)} — ${esc(clsOf(r.classKey).label || '')}${r.section ? ' (' + esc(r.section) + ')' : ''}</div>` : `<div style="font-size:17px;font-weight:700">ভর্তি ফরম ও ফি রশিদ</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)}</div>`}</div>
-              <div class="adm2-sub">${ok ? 'ভর্তি ফরম ও ফি রশিদ (২ পৃষ্ঠা) প্রিন্ট করুন — নিচে প্রিভিউ:' : 'ফরম ও রশিদের প্রিভিউ:'}</div>
-              <div id="adm2-prev" class="adm2-prev"><div id="adm2-prev-in" style="transform-origin:top left;width:210mm">${formHTML(r)}</div></div>
-              <div class="adm2-act"><button type="button" class="adm2-b main" onclick="ADM.print()">🖨️ প্রিন্ট করুন</button><button type="button" class="adm2-b" onclick="ADM.close()">বন্ধ করুন</button></div></div>`;
-            m.classList.add('open'); cur = r; fit(); setTimeout(fit, 60);
+            const no = esc(knnssNo(r.id));
+            m.innerHTML = `<div class="adm2-card"><div class="adm2-head">${ok ? `<div style="font-size:34px;line-height:1">✅</div><div style="font-size:17px;font-weight:700;margin-top:4px">ভর্তি সফল হয়েছে!</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)} — ${esc(clsOf(r.classKey).label || '')}${r.section ? ' (' + esc(r.section) + ')' : ''}</div><div style="font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.5px">আবেদন/ভর্তি নং: ${no}</div>` : `<div style="font-size:17px;font-weight:700">ভর্তি ফরম ও ফি রশিদ</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)}</div><div style="font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.5px">নং: ${no}</div>`}</div>
+              <div class="adm2-sub">${ok ? 'আবেদন ফরম ও ফি রশিদ (২ পৃষ্ঠা) দেখতে বা প্রিন্ট করতে নিচের বোতাম ব্যবহার করুন:' : 'ফরম ও রশিদের প্রিভিউ:'}</div>
+              <div id="adm2-prev" class="adm2-prev" style="${ok ? 'display:none' : ''}"><div id="adm2-prev-in" style="transform-origin:top left;width:210mm">${formHTML(r)}</div></div>
+              <div class="adm2-act">${ok ? '<button type="button" id="adm2-btn-view" class="adm2-b" onclick="ADM.showForm()">📄 আবেদন ফরম দেখুন</button>' : ''}<button type="button" class="adm2-b main" onclick="ADM.print()">🖨️ প্রিন্ট করুন</button><button type="button" class="adm2-b" onclick="ADM.close()">বন্ধ করুন</button></div></div>`;
+            m.classList.add('open'); cur = r; if (!ok) { fit(); setTimeout(fit, 60); }
+        }
+        function showForm() {
+            const box = $('adm2-prev'), b = $('adm2-btn-view'); if (!box) return;
+            const open = box.style.display === 'none';
+            box.style.display = open ? '' : 'none';
+            if (b) b.textContent = open ? '🙈 ফরম লুকান' : '📄 আবেদন ফরম দেখুন';
+            if (open) { fit(); setTimeout(fit, 60); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         }
         function fit() {
             const box = $('adm2-prev'), inn = $('adm2-prev-in'); if (!box || !inn) return;
@@ -2864,7 +2872,7 @@
               <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি</label><select id="ap-fc" onchange="ADM.apDraw()" class="${I}"></select></div>
-                  <div><label class="block text-xs font-bold text-brand-900 mb-1">নাম দিয়ে খুঁজুন</label><input type="text" id="ap-fq" oninput="ADM.apDraw()" placeholder="নাম / মোবাইল" class="${I}"></div>
+                  <div><label class="block text-xs font-bold text-brand-900 mb-1">নাম দিয়ে খুঁজুন</label><input type="text" id="ap-fq" oninput="ADM.apDraw()" placeholder="নাম / মোবাইল / KNNSS নম্বর" class="${I}"></div>
                 </div>
                 <div id="ap-count" class="text-xs font-bold text-brand-700"></div>
               </div>
@@ -2878,17 +2886,17 @@
             const nb = $('nav-adm-apps'); if (nb) nb.textContent = 'জমাকৃত ভর্তি আবেদন দেখুন' + (all.length ? ' (' + stuBn(all.length) + ')' : '');
             fc.innerHTML = `<option value="all">সব শ্রেণি (${stuBn(all.length)} টি)</option>` + STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (${stuBn(all.filter(r => r.classKey === c.key).length)} টি)</option>`).join(''); fc.value = cur;
             const q = stuEn($('ap-fq').value).trim().toLowerCase();
-            const rows = all.filter(r => (cur === 'all' || r.classKey === cur) && (!q || [r.name, r.nameEn, r.phone, r.father].some(v => stuEn(v).toLowerCase().includes(q))));
+            const rows = all.filter(r => (cur === 'all' || r.classKey === cur) && (!q || [r.name, r.nameEn, r.phone, r.father, knnssNo(r.id)].some(v => stuEn(v).toLowerCase().includes(q))));
             rows.sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
             $('ap-count').textContent = `মোট ${stuBn(rows.length)} টি আবেদন অপেক্ষমাণ`;
             if (!rows.length) { box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 lg:col-span-2 bg-white rounded-2xl p-5 border border-brand-200">${all.length ? 'কোনো আবেদন পাওয়া যায়নি।' : 'ওয়েবসাইট থেকে এখনো কোনো ভর্তি আবেদন জমা পড়েনি।'}</p>`; return; }
             box.innerHTML = rows.map(r => {
-                const c = clsOf(r.classKey), ini = esc((r.name || '?').trim().charAt(0)), no = esc((r.id || '').slice(-6).toUpperCase());
+                const c = clsOf(r.classKey), ini = esc((r.name || '?').trim().charAt(0)), no = esc(knnssNo(r.id));
                 return `<div class="bg-white border border-brand-200 rounded-2xl p-3 flex gap-3"><div class="w-14 h-16 rounded-xl bg-brand-100 text-brand-800 flex items-center justify-center font-bold text-lg flex-shrink-0">${ini}</div><div class="flex-1 min-w-0 text-xs sm:text-sm">
                   <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${esc(r.name)}</div>
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.group ? ' | ' + esc(r.group) : ''}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
-                  <div class="text-gray-500">আবেদনের তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · আবেদন নং: ${stuBn(no)}</div>
+                  <div class="text-gray-500">আবেদনের তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · আবেদন নং: <b>${no}</b></div>
                   <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="${MAIN}" onclick="ADM.approve('${r.id}')">অ্যাপ্রুভ করুন</button><button type="button" class="${DANGER}" onclick="ADM.reject('${r.id}')">আবেদন বাতিল করুন</button><button type="button" class="${BTN}" onclick="ADM.apView('${r.id}')">দেখুন</button><button type="button" class="${BTN}" onclick="ADM.apPrint('${r.id}')">প্রিন্ট করুন</button></div>
                 </div></div>`;
             }).join('');
@@ -2922,7 +2930,7 @@
         function apView(id) { const a = APPS[id]; if (a) popup(Object.assign({ id }, a), false); }
         function apPrint(id) { const a = APPS[id]; if (a) { cur = Object.assign({ id }, a); doPrint(); } }
 
-        const ADM = window.ADM = { show, cls, sync, same, save, edit, del, draw: renderList, view, print: doPrint, close: closePop, apDraw: renderApps, approve, reject, apView, apPrint };
+        const ADM = window.ADM = { show, cls, sync, same, save, edit, del, draw: renderList, view, print: doPrint, showForm, close: closePop, apDraw: renderApps, approve, reject, apView, apPrint };
         inject(); renderList(); injectApps(); renderApps();
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? (listen(), apListen()) : (unlisten(), apUnlisten()));
     })();

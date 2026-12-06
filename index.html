@@ -821,8 +821,16 @@
                 </div>
                 <div id="oa-done-view" class="hidden text-center space-y-4 py-4">
                     <h3 class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">আবেদন সফলভাবে জমা হয়েছে</h3>
-                    <p class="text-sm text-brand-900/80 leading-relaxed bg-brand-50 p-4 rounded-2xl border border-brand-200">শিক্ষার্থী: <b id="oa-done-name"></b><br>আবেদন নম্বর: <b id="oa-done-no"></b><br>বিদ্যালয় কর্তৃপক্ষ আবেদন যাচাই করে অনুমোদন দিলে ভর্তি সম্পন্ন হবে। প্রয়োজনে বিদ্যালয় অফিসে যোগাযোগ করুন।</p>
-                    <button type="button" onclick="closeOnlineAdmission()" class="py-2.5 px-8 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">ঠিক আছে</button>
+                    <p class="text-sm text-brand-900/80 leading-relaxed bg-brand-50 p-4 rounded-2xl border border-brand-200">শিক্ষার্থী: <b id="oa-done-name"></b><br>আবেদন নম্বর: <b id="oa-done-no" class="tracking-wide"></b><br>নম্বরটি সংরক্ষণ করে রাখুন। বিদ্যালয় কর্তৃপক্ষ আবেদন যাচাই করে অনুমোদন দিলে ভর্তি সম্পন্ন হবে। প্রয়োজনে বিদ্যালয় অফিসে যোগাযোগ করুন।</p>
+                    <div id="oa-done-actions" class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" id="oa-btn-view" onclick="oaViewForm()" class="py-2.5 px-5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">📄 আবেদন ফরম দেখুন</button>
+                        <button type="button" id="oa-btn-print" onclick="oaPrintForm()" class="py-2.5 px-5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">🖨️ প্রিন্ট করুন</button>
+                        <button type="button" onclick="closeOnlineAdmission()" class="py-2.5 px-5 rounded-xl border border-brand-500 text-brand-800 bg-white hover:bg-brand-50 font-bold text-sm transition cursor-pointer">ঠিক আছে</button>
+                    </div>
+                    <div id="oa-preview-wrap" class="hidden text-left">
+                        <p class="text-xs font-bold text-brand-800 mb-1.5">আবেদন ফরমের প্রিভিউ:</p>
+                        <div id="oa-prev" class="border border-brand-200 bg-gray-100 rounded-xl overflow-hidden"><div id="oa-prev-in" style="transform-origin:top left;width:210mm"></div></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -906,7 +914,7 @@
         window.openOnlineAdmission = function (ev) {
             if (ev && ev.preventDefault) ev.preventDefault();
             build();
-            $('oa-form-view').classList.remove('hidden'); $('oa-done-view').classList.add('hidden'); msg('');
+            $('oa-form-view').classList.remove('hidden'); $('oa-done-view').classList.add('hidden'); $('oa-preview-wrap').classList.add('hidden'); msg('');
             $('oa-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
             $('oa-body').scrollTop = 0;
         };
@@ -915,7 +923,7 @@
 
         window.submitOnlineAdmission = function (e) {
             e.preventDefault(); if (busy) return; msg('');
-            if (val('hp')) { finish('000000', 'শিক্ষার্থী'); return; }           // স্প্যাম-বট ফাঁদ
+            if (val('hp')) { finish(knnssNo(''), 'শিক্ষার্থী', null); return; }           // স্প্যাম-বট ফাঁদ
             const classKey = val('class'), c = OA_CLASSES.find(x => x.key === classKey);
             if (!c) return msg('শ্রেণি বাছাই করুন।');
             if (c.grp && !val('group')) return msg('বিভাগ বাছাই করুন।');
@@ -943,17 +951,97 @@
             busy = true; const btn = $('oa-submit'); btn.disabled = true; btn.textContent = 'জমা হচ্ছে...';
             ref.set(rec).then(() => {
                 try { localStorage.setItem('oa_last', String(Date.now())); } catch (er) {}
-                finish(ref.key.slice(-6).toUpperCase(), rec.name);
+                finish(knnssNo(ref.key), rec.name, Object.assign({ id: ref.key, no: knnssNo(ref.key) }, rec));
             }).catch(er => {
                 console.error('admission apply', er);
                 msg('আবেদন জমা হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন, অথবা বিদ্যালয় অফিসে যোগাযোগ করুন।');
             }).finally(() => { busy = false; btn.disabled = false; btn.textContent = 'আবেদন জমা দিন'; });
         };
-        function finish(no, name) {
-            $('oa-done-name').textContent = name; $('oa-done-no').textContent = bn(no);
+        let lastRec = null;
+        function finish(no, name, rec) {
+            lastRec = rec || null;
+            $('oa-done-name').textContent = name; $('oa-done-no').textContent = no;
+            $('oa-done-actions').querySelectorAll('#oa-btn-view,#oa-btn-print').forEach(b => b.classList.toggle('hidden', !lastRec));
+            $('oa-preview-wrap').classList.add('hidden');
             $('oa-form-view').classList.add('hidden'); $('oa-done-view').classList.remove('hidden');
             $('oa-form').reset(); oaClass(); oaSame(); $('oa-body').scrollTop = 0;
         }
+
+        // ---------- আবেদন ফরম (A4) : প্রিভিউ + প্রিন্ট ----------
+        const BR = '#701705', BR2 = '#b45309', TINT = '#fdf6ee', LINE = '#c9b8a6', DARK = '#431407';
+        const fmtD = d => d ? bn(String(d).split('-').reverse().join('/')) : '';
+        const logoSrc = () => (typeof appState !== 'undefined' && appState.logo) ? appState.logo : SCHOOL_EMBLEM_DATA_URI;
+        function formHTML(r) {
+            const c = OA_CLASSES.find(x => x.key === r.classKey) || {}, logo = logoSrc();
+            const T = 'width:100%;border-collapse:collapse;table-layout:fixed';
+            const lab = (b, e, w) => `<td style="width:${w}mm;background:${TINT};border:.25mm solid ${LINE};padding:.9mm 2mm;font-size:9pt;font-weight:700;vertical-align:middle">${b}<span style="font-weight:400;font-size:7.5pt;color:#444"> / ${e}</span></td>`;
+            const vl = (v, span) => `<td ${span ? `colspan="${span}"` : ''} style="border:.25mm solid ${LINE};padding:.9mm 2.2mm;font-size:10pt;vertical-align:middle;word-break:break-word">${v ? esc(v) : '&nbsp;'}</td>`;
+            const L3 = (b, e, v) => `<tr>${lab(b, e, 48)}${vl(v, 3)}</tr>`;
+            const L4 = (a, b) => `<tr>${lab(a[0], a[1], 48)}${vl(a[2])}${lab(b[0], b[1], 42)}${vl(b[2])}</tr>`;
+            const sect = (b, e) => `<div style="margin:2.2mm 0 1mm;border-left:1.6mm solid ${BR2};background:${TINT};padding:.8mm 2.5mm;font-size:10.5pt;font-weight:700;color:${DARK}">${b} <span style="font-weight:400;font-size:8.5pt">/ ${e}</span></div>`;
+            const cols = '<colgroup><col style="width:48mm"><col><col style="width:42mm"><col></colgroup>';
+            const addr = (t, e, p) => `<table style="${T};flex:1"><colgroup><col style="width:27mm"><col></colgroup><tr><td colspan="2" style="border:.25mm solid ${LINE};background:${TINT};padding:.8mm 2mm;font-size:9pt;font-weight:700;text-align:center;color:${DARK}">${t} <span style="font-weight:400;font-size:7.5pt">/ ${e}</span></td></tr>${[['জেলা', 'District', p[0]], ['উপজেলা', 'Upazila', p[1]], ['ডাকঘর', 'P.O.', p[2]], ['গ্রাম', 'Village', p[3]]].map(x => `<tr>${lab(x[0], x[1], 27)}${vl(x[2])}</tr>`).join('')}</table>`;
+            const inc = r.income != null && r.income !== '' ? bn(Number(r.income).toLocaleString('en-US')) + ' টাকা' : '';
+            const docs = ['সর্বশেষ অধ্যয়নরত প্রতিষ্ঠান প্রধান কর্তৃক প্রদত্ত চারিত্রিক সনদপত্র।', 'সর্বশেষ পরীক্ষার প্রবেশপত্র ও রেজিস্ট্রেশন কার্ডের ফটোকপি।', 'সর্বশেষ পরীক্ষার ফলাফলের প্রমাণপত্র/সনদপত্র/ছাড়পত্র।', 'পিতা ও মাতার জাতীয় পরিচয় পত্রের ফটোকপি।', 'পাসপোর্ট সাইজের তিন কপি ছবি।'];
+            const inner = `<div style="display:flex;flex-direction:column;height:100%">
+              <div style="display:flex;align-items:center;gap:4mm;background:linear-gradient(${TINT},#fff);border-bottom:.7mm solid ${BR};padding:0 0 2mm">
+                <img src="${esc(logo)}" style="width:17mm;height:17mm;object-fit:contain" alt="">
+                <div style="flex:1;text-align:center"><div style="font-size:18pt;font-weight:700;color:${BR};line-height:1.2">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10.5pt;font-weight:700;letter-spacing:.4px;color:${DARK}">KANDAPARA NURUNNESA SECONDARY SCHOOL</div><div style="font-size:9pt">কান্দাপাড়া, বাগেরহাট &nbsp;|&nbsp; Kandapara, Bagerhat</div></div><div style="width:17mm"></div></div>
+              <div style="text-align:center;margin:2.5mm 0 1.5mm"><span style="display:inline-block;background:${BR};color:#fff;padding:1.1mm 9mm;border-radius:1.5mm;font-size:13pt;font-weight:700">আবেদন ফরম &nbsp;/&nbsp; ADMISSION APPLICATION</span></div>
+              <div style="display:flex;gap:4mm;align-items:flex-start;margin-top:1.5mm">
+                <table style="${T};flex:1"><colgroup><col style="width:30mm"><col><col style="width:28mm"><col></colgroup>
+                  <tr>${lab('আবেদন নং', 'Application No.', 30)}${vl(r.no, 3)}</tr>
+                  <tr>${lab('আবেদনের তারিখ', 'Date', 30)}${vl(fmtD(r.admitDate))}${lab('শ্রেণি', 'Class', 28)}${vl(c.label)}</tr>
+                  <tr>${lab('বিভাগ', 'Group', 30)}${vl(c.grp ? r.group : '', 3)}</tr></table>
+                <div style="width:28mm;height:34mm;border:.5mm solid ${BR};outline:.3mm solid ${BR2};outline-offset:.7mm;margin:.7mm .7mm 0 0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8.5pt;text-align:center;background:#fff;color:#555">ছবি<br>Photo</div>
+              </div>
+              ${sect('শিক্ষার্থীর তথ্য', 'Student Information')}
+              <table style="${T}">${cols}${L3('নাম (বাংলা)', 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', 'As per PSC/JSC', fmtD(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', bn(r.birthReg))}</table>
+              ${sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
+              <table style="${T}">${cols}${L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
+              ${sect('অভিভাবকের তথ্য', 'Guardian Information')}
+              <table style="${T}">${cols}${L3('পিতার নাম', 'As per NID', r.father)}${L3('মাতার নাম', 'As per NID', r.mother)}${L3('অভিভাবকের নাম', 'If father deceased', r.guardian)}${L4(['বার্ষিক আয়', 'Annual Income', inc], ['মোবাইল নম্বর', 'Mobile No.', bn(r.phone)])}</table>
+              ${sect('ঠিকানা', 'Address')}
+              <div style="display:flex;gap:4mm;align-items:flex-start">${addr('বর্তমান ঠিকানা', 'Present Address', [r.prDist, r.prUpa, r.prPo, r.prVil])}${addr('স্থায়ী ঠিকানা', 'Permanent Address', [r.pmDist, r.pmUpa, r.pmPo, r.pmVil])}</div>
+              <div style="margin-top:2.5mm;font-size:8.2pt;border:.3mm dashed ${BR2};background:${TINT};padding:1.2mm 2.5mm;line-height:1.35;border-radius:1.2mm">আমি এই মর্মে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও সঠিক এবং আমার সন্তান বিদ্যালয়ের সকল নিয়মকানুন মেনে চলবে।</div>
+              <div style="margin-top:auto;padding-top:2mm">
+                <div style="display:flex;justify-content:space-between;font-size:9pt;text-align:center;padding-top:9mm">
+                  ${[['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['গ্রহণকারীর স্বাক্ষর', 'Received By'], ['প্রধান শিক্ষকের স্বাক্ষর', 'Head Teacher']].map(x => `<div style="width:48mm;border-top:.3mm solid #000;padding-top:.8mm;font-weight:700">${x[0]}<br><span style="font-size:7pt;font-weight:400">${x[1]}</span></div>`).join('')}</div>
+                <div style="margin-top:2mm;border:.3mm solid ${BR2};padding:1mm 3mm;font-size:7.8pt;line-height:1.32"><div style="font-weight:700;color:${BR};font-size:8.4pt">ভর্তি আবেদনপত্রের সাথে নিম্নলিখিত প্রয়োজনীয় কাগজপত্র দাখিল করতে হবে</div>${docs.map((d, i) => `<div>(${bn(i + 1)}) ${d}</div>`).join('')}</div>
+              </div></div>`;
+            return `<div style="width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;position:relative;font-family:'Noto Serif Bengali','Hind Siliguri',serif;color:#000;line-height:1.3"><div style="height:100%;box-sizing:border-box;border:1.3mm double ${BR};padding:1mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:3.5mm 6mm 3mm;position:relative;overflow:hidden"><img src="${esc(logo)}" alt="" style="position:absolute;left:50%;top:52%;width:105mm;height:105mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.06;pointer-events:none">${inner}</div></div></div>`;
+        }
+        function fit() {
+            const box = $('oa-prev'), inn = $('oa-prev-in'); if (!box || !inn || !box.clientWidth) return;
+            const w = inn.offsetWidth || 794, sc = Math.min(1, (box.clientWidth - 2) / w);
+            inn.style.transform = `scale(${sc})`; box.style.height = (inn.offsetHeight * sc + 2) + 'px';
+        }
+        window.oaViewForm = function () {
+            if (!lastRec) return;
+            const wrap = $('oa-preview-wrap');
+            if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); $('oa-btn-view').textContent = '📄 আবেদন ফরম দেখুন'; return; }
+            $('oa-prev-in').innerHTML = formHTML(lastRec);
+            wrap.classList.remove('hidden'); $('oa-btn-view').textContent = '🙈 ফরম লুকান';
+            fit(); setTimeout(fit, 60);
+            wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        window.oaPrintForm = function () {
+            if (!lastRec) return;
+            let root = $('oa-print-root'); if (!root) { root = document.createElement('div'); root.id = 'oa-print-root'; document.body.appendChild(root); }
+            root.innerHTML = formHTML(lastRec);
+            const imgs = [...root.querySelectorAll('img')].filter(i => !i.complete);
+            const go = () => { document.body.classList.add('oa-printing'); setTimeout(() => window.print(), 150); };
+            if (!imgs.length) return go();
+            let n = imgs.length, fired = 0; const one = () => { if (!fired && --n <= 0) { fired = 1; go(); } };
+            imgs.forEach(i => { i.onload = one; i.onerror = one; }); setTimeout(() => { if (!fired) { fired = 1; go(); } }, 3000);
+        };
+        window.addEventListener('afterprint', () => document.body.classList.remove('oa-printing'));
+        window.addEventListener('resize', fit);
+        (function () {
+            const st = document.createElement('style');
+            st.textContent = '#oa-print-root{display:none}@media print{@page{size:A4 portrait;margin:0}body.oa-printing>*:not(#oa-print-root){display:none!important}body.oa-printing #oa-print-root{display:block!important}body.oa-printing{background:#fff!important;overflow:visible!important}#oa-print-root,#oa-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+            document.head.appendChild(st);
+        })();
     })();
     </script>
 
