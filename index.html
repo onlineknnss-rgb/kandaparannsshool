@@ -887,6 +887,7 @@
               ${inp('pscReg', 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', { mode: 'numeric', max: 20 })}
               ${inp('gpa', 'জিপিএ', { ph: 'যেমন ৪.৮৩', mode: 'decimal', max: 6 })}
               ${sel('grade', 'গ্রেড', ['A+', 'A', 'A-', 'B', 'C', 'D'])}
+              <div id="oa-class5Marks-wrap" class="hidden"><label class="${LB}">পঞ্চম শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর (Total Marks Obtained) *</label><input type="number" id="oa-class5Marks" min="0" max="10000" step="any" inputmode="decimal" placeholder="মোট নম্বর লিখুন" autocomplete="off" class="${I}"></div>
               ${inp('prevSchool', 'পূর্ববর্তী বিদ্যালয়', { ph: 'যে বিদ্যালয় থেকে এসেছে', span: 1 })}
               ${H('অভিভাবকের তথ্য')}
               ${inp('father', 'পিতার নাম (জাতীয় পরিচয় পত্র অনুযায়ী)')}
@@ -911,6 +912,15 @@
             const c = OA_CLASSES.find(x => x.key === $('oa-class').value) || {};
             $('oa-group-wrap').classList.toggle('hidden', !c.grp); $('oa-group').required = !!c.grp;
             if (!c.grp) $('oa-group').value = '';
+            // ষষ্ঠ শ্রেণি: জিপিএ/গ্রেড ঐচ্ছিক, পঞ্চম শ্রেণির মোট প্রাপ্ত নম্বর বাধ্যতামূলক
+            const six = c.key === 'c6';
+            $('oa-class5Marks-wrap').classList.toggle('hidden', !six); $('oa-class5Marks').required = six;
+            if (!six) $('oa-class5Marks').value = '';
+            const G6 = ['A+ (অতি উত্তম)', 'A (উত্তম)', 'A− (ভালো)', 'B (মধ্যম)', 'C (সন্তোষজনক)', 'D (উন্নতির প্রয়োজন)'], G_ALL = ['A+', 'A', 'A-', 'B', 'C', 'D'];
+            const gp = $('oa-gpa'); gp.required = !six; gp.previousElementSibling.textContent = six ? 'জিপিএ (ঐচ্ছিক)' : 'জিপিএ *';
+            const gr = $('oa-grade'); gr.required = true; gr.previousElementSibling.textContent = 'গ্রেড *';
+            const want = six ? G6 : G_ALL, cv = gr.value;
+            if (gr.dataset.six !== (six ? '1' : '0')) { gr.dataset.six = six ? '1' : '0'; gr.innerHTML = '<option value="">— বাছাই করুন —</option>' + want.map(x => `<option value="${x}">${x}</option>`).join(''); gr.value = want.includes(cv) ? cv : ''; }
         };
         window.oaSync = function () { if ($('oa-same').checked) AP.forEach(x => { $('oa-pm' + x).value = $('oa-pr' + x).value; }); };
         window.oaSame = function () {
@@ -939,7 +949,9 @@
             const pscReg = digits('pscReg', 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', 1, 20); if (pscReg === null) return;
             const income = digits('income', 'বার্ষিক আয়', 1, 10); if (income === null) return;
             const phone = en(val('phone')).replace(/[\s-]/g, ''); if (!/^01[0-9]{9}$/.test(phone)) return msg('অভিভাবকের মোবাইল নম্বর ১১ সংখ্যার হতে হবে (যেমন 01XXXXXXXXX)।');
-            const gpa = en(val('gpa')); if (!/^[0-9](\.[0-9]{1,2})?$/.test(gpa) || +gpa > 5) return msg('জিপিএ সঠিকভাবে লিখুন (যেমন ৪.৮৩)।');
+            const gpa = en(val('gpa')); if (!(classKey === 'c6' && gpa === '') && (!/^[0-9](\.[0-9]{1,2})?$/.test(gpa) || +gpa > 5)) return msg('জিপিএ সঠিকভাবে লিখুন (যেমন ৪.৮৩)।');
+            let class5Marks = null;
+            if (classKey === 'c6') { const m = en(val('class5Marks')); if (m === '' || !isFinite(+m) || +m < 0 || +m > 10000) return msg('পঞ্চম শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর সঠিকভাবে লিখুন।'); class5Marks = Number(m); }
             const dob = val('dob'); if (dob > today()) return msg('জন্ম তারিখ সঠিক নয়।');
             if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return msg('সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট চেক করে পেজ রিফ্রেশ দিন।');
             try { const last = +localStorage.getItem('oa_last') || 0; if (Date.now() - last < 20000) return msg('অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।'); } catch (er) {}
@@ -953,6 +965,7 @@
                 presentAddr: adr(pr.prDist, pr.prUpa, pr.prPo, pr.prVil), permanentAddr: adr(pm.pmDist, pm.pmUpa, pm.pmPo, pm.pmVil),
                 submittedAt: firebase.database.ServerValue.TIMESTAMP
             }, pr, pm);
+            if (class5Marks !== null) rec.class5Marks = class5Marks;
             const ref = firebase.database().ref('admissionApplications').push();
             busy = true; const btn = $('oa-submit'); btn.disabled = true; btn.textContent = 'জমা হচ্ছে...';
             ref.set(rec).then(() => {
@@ -988,6 +1001,7 @@
             const cols = '<colgroup><col style="width:48mm"><col><col style="width:42mm"><col></colgroup>';
             const addr = (t, e, p) => `<table style="${T};flex:1"><colgroup><col style="width:27mm"><col></colgroup><tr><td colspan="2" style="border:.25mm solid ${LINE};background:${TINT};padding:.8mm 2mm;font-size:9pt;font-weight:700;text-align:center;color:${DARK}">${t} <span style="font-weight:400;font-size:7.5pt">/ ${e}</span></td></tr>${[['জেলা', 'District', p[0]], ['উপজেলা', 'Upazila', p[1]], ['ডাকঘর', 'P.O.', p[2]], ['গ্রাম', 'Village', p[3]]].map(x => `<tr>${lab(x[0], x[1], 27)}${vl(x[2])}</tr>`).join('')}</table>`;
             const inc = r.income != null && r.income !== '' ? bn(Number(r.income).toLocaleString('en-US')) + ' টাকা' : '';
+            const c5row = `<tr>${lab('পঞ্চম শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর', 'Total Marks Obtained (Class V)', 48).replace('<td ', '<td colspan="2" ')}${vl(bn(r.class5Marks), 2)}</tr>`;
             const docs = ['সর্বশেষ অধ্যয়নরত প্রতিষ্ঠান প্রধান কর্তৃক প্রদত্ত চারিত্রিক সনদপত্র।', 'সর্বশেষ পরীক্ষার প্রবেশপত্র ও রেজিস্ট্রেশন কার্ডের ফটোকপি।', 'সর্বশেষ পরীক্ষার ফলাফলের প্রমাণপত্র/সনদপত্র/ছাড়পত্র।', 'পিতা ও মাতার জাতীয় পরিচয় পত্রের ফটোকপি।', 'পাসপোর্ট সাইজের তিন কপি ছবি।'];
             const inner = `<div style="display:flex;flex-direction:column;height:100%">
               <div style="display:flex;align-items:center;gap:4mm;background:linear-gradient(${TINT},#fff);border-bottom:.7mm solid ${BR};padding:0 0 2mm">
@@ -1004,14 +1018,14 @@
               ${sect('শিক্ষার্থীর তথ্য', 'Student Information')}
               <table style="${T}">${cols}${L3('নাম (বাংলা)', 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', 'As per PSC/JSC', fmtD(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', bn(r.birthReg))}</table>
               ${sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
-              <table style="${T}">${cols}${L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
+              <table style="${T}">${cols}${L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${r.classKey === 'c6' ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
               ${sect('অভিভাবকের তথ্য', 'Guardian Information')}
               <table style="${T}">${cols}${L3('পিতার নাম', 'As per NID', r.father)}${L3('মাতার নাম', 'As per NID', r.mother)}${L3('অভিভাবকের নাম', 'If father deceased', r.guardian)}${L4(['বার্ষিক আয়', 'Annual Income', inc], ['মোবাইল নম্বর', 'Mobile No.', bn(r.phone)])}</table>
               ${sect('ঠিকানা', 'Address')}
               <div style="display:flex;gap:4mm;align-items:flex-start">${addr('বর্তমান ঠিকানা', 'Present Address', [r.prDist, r.prUpa, r.prPo, r.prVil])}${addr('স্থায়ী ঠিকানা', 'Permanent Address', [r.pmDist, r.pmUpa, r.pmPo, r.pmVil])}</div>
               <div style="margin-top:2.5mm;font-size:8.2pt;border:.3mm dashed ${BR2};background:${TINT};padding:1.2mm 2.5mm;line-height:1.35;border-radius:1.2mm">আমি এই মর্মে ঘোষণা করছি যে, উপরে প্রদত্ত সকল তথ্য সত্য ও সঠিক এবং আমার সন্তান বিদ্যালয়ের সকল নিয়মকানুন মেনে চলবে।</div>
               <div style="margin-top:auto;padding-top:2mm">
-                <div style="display:flex;justify-content:space-between;font-size:9pt;text-align:center;padding-top:9mm">
+                <div style="display:flex;justify-content:space-between;font-size:9pt;text-align:center;padding-top:${r.classKey === 'c6' ? 5 : 9}mm">
                   ${[['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['গ্রহণকারীর স্বাক্ষর', 'Received By'], ['প্রধান শিক্ষকের স্বাক্ষর', 'Head Teacher']].map(x => `<div style="width:48mm;border-top:.3mm solid #000;padding-top:.8mm;font-weight:700">${x[0]}<br><span style="font-size:7pt;font-weight:400">${x[1]}</span></div>`).join('')}</div>
                 <div style="margin-top:2mm;border:.3mm solid ${BR2};padding:1mm 3mm;font-size:7.8pt;line-height:1.32"><div style="font-weight:700;color:${BR};font-size:8.4pt">ভর্তি আবেদনপত্রের সাথে নিম্নলিখিত প্রয়োজনীয় কাগজপত্র দাখিল করতে হবে</div>${docs.map((d, i) => `<div>(${bn(i + 1)}) ${d}</div>`).join('')}</div>
               </div></div>`;
