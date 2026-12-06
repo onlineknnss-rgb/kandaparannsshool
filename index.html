@@ -823,7 +823,7 @@
                     <h3 class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">আবেদন সফলভাবে জমা হয়েছে</h3>
                     <p class="text-sm text-brand-900/80 leading-relaxed bg-brand-50 p-4 rounded-2xl border border-brand-200">শিক্ষার্থী: <b id="oa-done-name"></b><br>আবেদন নম্বর: <b id="oa-done-no" class="tracking-wide"></b><br>নম্বরটি সংরক্ষণ করে রাখুন। বিদ্যালয় কর্তৃপক্ষ আবেদন যাচাই করে অনুমোদন দিলে ভর্তি সম্পন্ন হবে। প্রয়োজনে বিদ্যালয় অফিসে যোগাযোগ করুন।</p>
                     <div id="oa-done-actions" class="flex flex-wrap items-center justify-center gap-2">
-                        <button type="button" id="oa-btn-view" onclick="oaViewForm()" class="py-2.5 px-5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">📄 আবেদন ফরম দেখুন</button>
+                        <button type="button" id="oa-btn-view" onclick="oaViewForm()" class="py-2.5 px-5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">📄 আবেদন ফরম ও রশিদ দেখুন</button>
                         <button type="button" id="oa-btn-print" onclick="oaPrintForm()" class="py-2.5 px-5 rounded-xl bg-brand-900 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">🖨️ প্রিন্ট করুন</button>
                         <button type="button" onclick="closeOnlineAdmission()" class="py-2.5 px-5 rounded-xl border border-brand-500 text-brand-800 bg-white hover:bg-brand-50 font-bold text-sm transition cursor-pointer">ঠিক আছে</button>
                     </div>
@@ -971,7 +971,7 @@
         const BR = '#701705', BR2 = '#b45309', TINT = '#fdf6ee', LINE = '#c9b8a6', DARK = '#431407';
         const fmtD = d => d ? bn(String(d).split('-').reverse().join('/')) : '';
         const logoSrc = () => (typeof appState !== 'undefined' && appState.logo) ? appState.logo : SCHOOL_EMBLEM_DATA_URI;
-        function formHTML(r) {
+        function page1(r) {
             const c = OA_CLASSES.find(x => x.key === r.classKey) || {}, logo = logoSrc();
             const T = 'width:100%;border-collapse:collapse;table-layout:fixed';
             const lab = (b, e, w) => `<td style="width:${w}mm;background:${TINT};border:.25mm solid ${LINE};padding:.9mm 2mm;font-size:9pt;font-weight:700;vertical-align:middle">${b}<span style="font-weight:400;font-size:7.5pt;color:#444"> / ${e}</span></td>`;
@@ -1011,6 +1011,47 @@
               </div></div>`;
             return `<div style="width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;position:relative;font-family:'Noto Serif Bengali','Hind Siliguri',serif;color:#000;line-height:1.3"><div style="height:100%;box-sizing:border-box;border:1.3mm double ${BR};padding:1mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:3.5mm 6mm 3mm;position:relative;overflow:hidden"><img src="${esc(logo)}" alt="" style="position:absolute;left:50%;top:52%;width:105mm;height:105mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.06;pointer-events:none">${inner}</div></div></div>`;
         }
+        // ---------- ফি রশিদ (পৃষ্ঠা ২) — টাকার ঘর ফাঁকা, বিদ্যালয় হাতে পূরণ করবে ----------
+        const PGS = "width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;position:relative;font-family:'Noto Serif Bengali','Hind Siliguri',serif;color:#000;line-height:1.3";
+        function receipt(r, who, whoEn) {
+            const c = OA_CLASSES.find(x => x.key === r.classKey) || {}, logo = logoSrc();
+            const T = 'width:100%;border-collapse:collapse;table-layout:fixed';
+            const lab = (b, e) => `<td style="background:${TINT};border:.25mm solid ${LINE};padding:.7mm 2mm;font-size:9pt;font-weight:700;vertical-align:middle">${b}<span style="font-weight:400;font-size:7.5pt;color:#444"> / ${e}</span></td>`;
+            const vl = v => `<td style="border:.25mm solid ${LINE};padding:.7mm 2.2mm;font-size:10pt;vertical-align:middle;word-break:break-word">${v ? esc(v) : '&nbsp;'}</td>`;
+            const D = (a, b) => `<tr>${lab(a[0], a[1])}${vl(a[2])}${lab(b[0], b[1])}${vl(b[2])}</tr>`;
+            const tag = `<div style="display:inline-block;border:.4mm solid ${BR};color:${BR};padding:.8mm 2mm;font-size:8.5pt;font-weight:700;text-align:center;line-height:1.25;border-radius:1mm;white-space:nowrap">${who}<br><span style="font-size:7pt;font-weight:400">${whoEn}</span></div>`;
+            const cell = 'border:.25mm solid ' + LINE + ';padding:1.6mm 2mm;';
+            return `<div style="height:136mm;box-sizing:border-box;border:1mm double ${BR};padding:.8mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:3mm 5mm;position:relative;overflow:hidden">
+              <img src="${esc(logo)}" alt="" style="position:absolute;left:50%;top:52%;width:70mm;height:70mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.06;pointer-events:none">
+              <div style="display:flex;align-items:center;gap:3mm;border-bottom:.6mm solid ${BR};padding-bottom:1.5mm;position:relative">
+                <img src="${esc(logo)}" style="width:15mm;height:15mm;object-fit:contain" alt="">
+                <div style="flex:1;text-align:center"><div style="font-size:15pt;font-weight:700;color:${BR};line-height:1.2">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:9pt;font-weight:700;color:${DARK}">KANDAPARA NURUNNESA SECONDARY SCHOOL</div><div style="font-size:8pt">কান্দাপাড়া, বাগেরহাট | Kandapara, Bagerhat</div></div>
+                <div style="min-width:24mm;text-align:right">${tag}</div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin:2mm 0 1.6mm;position:relative"><span style="background:${BR};color:#fff;padding:.8mm 6mm;border-radius:1.2mm;font-size:11pt;font-weight:700">ভর্তি ফি রশিদ / ADMISSION FEE RECEIPT</span><span style="font-size:9pt">আবেদন নং: <b>${esc(r.no || '')}</b> &nbsp; তারিখ: <b>${esc(fmtD(r.admitDate)) || '…………'}</b></span></div>
+              <table style="${T};position:relative"><colgroup><col style="width:34mm"><col><col style="width:30mm"><col style="width:42mm"></colgroup>
+                ${D(['শিক্ষার্থীর নাম', 'Student', r.name], ['শ্রেণি', 'Class', c.label])}
+                ${D(['পিতার নাম', "Father's Name", r.father], ['শাখা', 'Section', ''])}
+                ${D(['মোবাইল', 'Mobile', bn(r.phone)], ['রোল নম্বর', 'Roll No.', ''])}</table>
+              <table style="${T};margin-top:2.2mm;position:relative"><colgroup><col style="width:14mm"><col><col style="width:42mm"></colgroup>
+                <tr style="background:${TINT}"><td style="${cell}font-size:9pt;font-weight:700;text-align:center">ক্রম</td><td style="${cell}font-size:9pt;font-weight:700">বিবরণ / Description</td><td style="${cell}font-size:9pt;font-weight:700;text-align:right">পরিশোধিত টাকা / Amount Paid</td></tr>
+                <tr><td style="${cell}text-align:center;font-size:10pt">${bn(1)}</td><td style="${cell}font-size:10.5pt">ভর্তি ফি <span style="font-size:8pt">/ Admission Fee</span></td><td style="${cell}text-align:right;font-size:11pt">&nbsp;</td></tr>
+                <tr style="background:${TINT}"><td colspan="2" style="${cell}text-align:right;font-size:10pt;font-weight:700">মোট পরিশোধিত / Total Paid</td><td style="${cell}text-align:right;font-size:11.5pt;font-weight:700">&nbsp;</td></tr></table>
+              <div style="margin-top:2.2mm;font-size:9.5pt;position:relative">কথায়: <b style="border-bottom:.3mm dotted #000;display:inline-block;min-width:140mm;padding:0 1mm">&nbsp;</b></div>
+              <div style="position:absolute;left:5mm;right:5mm;bottom:3mm;display:flex;justify-content:space-between;font-size:9pt;text-align:center">
+                ${[['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['গ্রহণকারীর স্বাক্ষর ও সিল', 'Received By']].map(x => `<div style="width:52mm;border-top:.3mm solid #000;padding-top:1mm;font-weight:700">${x[0]}<br><span style="font-size:7.5pt;font-weight:400">${x[1]}</span></div>`).join('')}</div>
+            </div></div>`;
+        }
+        function page2(r) {
+            return `<div style="${PGS}"><div style="display:flex;flex-direction:column;height:100%">${receipt(r, 'অফিস কপি', 'OFFICE COPY')}
+              <div style="height:14mm;display:flex;align-items:center;gap:3mm;color:#555;font-size:9pt"><span style="font-size:14pt">✂</span><span style="flex:1;border-top:.4mm dashed #777"></span><span>এখান থেকে কাটুন / Cut Here</span><span style="flex:1;border-top:.4mm dashed #777"></span></div>
+              ${receipt(r, 'স্টুডেন্ট কপি', 'STUDENT COPY')}</div></div>`;
+        }
+        // প্রিভিউ: দুই পৃষ্ঠা উপর-নিচে | প্রিন্ট: প্রতি পৃষ্ঠা আলাদা A4 শিট
+        function formHTML(r, forPrint) {
+            return forPrint
+                ? `<div style="break-after:page;page-break-after:always">${page1(r)}</div><div>${page2(r)}</div>`
+                : `<div style="display:flex;flex-direction:column;gap:6mm;width:210mm">${page1(r)}${page2(r)}</div>`;
+        }
         function fit() {
             const box = $('oa-prev'), inn = $('oa-prev-in'); if (!box || !inn || !box.clientWidth) return;
             const w = inn.offsetWidth || 794, sc = Math.min(1, (box.clientWidth - 2) / w);
@@ -1019,7 +1060,7 @@
         window.oaViewForm = function () {
             if (!lastRec) return;
             const wrap = $('oa-preview-wrap');
-            if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); $('oa-btn-view').textContent = '📄 আবেদন ফরম দেখুন'; return; }
+            if (!wrap.classList.contains('hidden')) { wrap.classList.add('hidden'); $('oa-btn-view').textContent = '📄 আবেদন ফরম ও রশিদ দেখুন'; return; }
             $('oa-prev-in').innerHTML = formHTML(lastRec);
             wrap.classList.remove('hidden'); $('oa-btn-view').textContent = '🙈 ফরম লুকান';
             fit(); setTimeout(fit, 60);
@@ -1028,7 +1069,7 @@
         window.oaPrintForm = function () {
             if (!lastRec) return;
             let root = $('oa-print-root'); if (!root) { root = document.createElement('div'); root.id = 'oa-print-root'; document.body.appendChild(root); }
-            root.innerHTML = formHTML(lastRec);
+            root.innerHTML = formHTML(lastRec, true);
             const imgs = [...root.querySelectorAll('img')].filter(i => !i.complete);
             const go = () => { document.body.classList.add('oa-printing'); setTimeout(() => window.print(), 150); };
             if (!imgs.length) return go();
