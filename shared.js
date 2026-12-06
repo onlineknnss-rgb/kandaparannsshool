@@ -347,7 +347,6 @@ try {
                 officeHours: 'রবিবার – বৃহস্পতিবার (সকাল ১০:০০ – বিকাল ৪:০০)'
             },
             menuLinks: {
-                admissionUrl: 'https://adknnss.netlify.app',
                 testimonialUrl: 'https://knnss.netlify.app',
                 admitCardStatus: 'disabled',
                 admitCardUrl: ''
@@ -383,7 +382,7 @@ try {
 
         function menuItemUrl(it) {
             let u;
-            if (it.key === 'admission') u = appState.menuLinks.admissionUrl || 'https://adknnss.netlify.app';
+            if (it.key === 'admission') u = '#admission-apply';   // অনলাইন ভর্তি আবেদন এখন ওয়েবসাইটের ভেতরেই (বাইরের লিংক নেই)
             else if (it.key === 'testimonial') u = appState.menuLinks.testimonialUrl || 'https://knnss.netlify.app';
             else u = (it.url || '').trim() || '#';
             if (/^\s*(javascript|data):/i.test(u)) u = '#';

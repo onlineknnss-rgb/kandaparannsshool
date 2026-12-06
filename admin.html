@@ -290,7 +290,7 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
                                 <div class="p-4 rounded-xl bg-brand-50 border border-brand-200">
                                     <div class="font-bold text-brand-800 mb-1">ভর্তি আবেদন পোর্টাল:</div>
-                                    <a id="adm-overview-admission-url" href="https://adknnss.netlify.app" target="_blank" rel="noopener noreferrer" class="text-brand-600 font-bold underline break-all">https://adknnss.netlify.app</a>
+                                    <span class="text-brand-700 font-bold">মেইন ওয়েবসাইটের ভেতরেই (আলাদা লিংক নেই) — জমা পড়া আবেদন "জমাকৃত ভর্তি আবেদন দেখুন" অংশে আসে</span>
                                 </div>
                                 <div class="p-4 rounded-xl bg-brand-50 border border-brand-200">
                                     <div class="font-bold text-brand-800 mb-1">টেস্টিমোনিয়াল ডাউনলোড পোর্টাল:</div>
@@ -663,10 +663,7 @@
                             <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
                                 <h4 class="font-serif-bn text-lg font-bold text-brand-900">মেনুবার ও ফুটার সেবা লিংক নিয়ন্ত্রণ</h4>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div class="sm:col-span-2">
-                                        <label class="block text-xs font-bold text-brand-900 mb-1">ভর্তি আবেদন রিডাইরেক্ট লিংক (URL)</label>
-                                        <input type="url" id="adm-set-admission-url" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
-                                    </div>
+                                    <p class="sm:col-span-2 text-xs text-brand-700 leading-relaxed bg-brand-50 border border-brand-200 rounded-xl p-3">ভর্তি আবেদন বাটনগুলো এখন মেইন ওয়েবসাইটের ভেতরেই আবেদন ফর্ম খোলে, তাই আলাদা রিডাইরেক্ট লিংক লাগে না।</p>
                                     <div class="sm:col-span-2">
                                         <label class="block text-xs font-bold text-brand-900 mb-1">টেস্টিমোনিয়াল ডাউনলোড রিডাইরেক্ট লিংক (URL)</label>
                                         <input type="url" id="adm-set-testimonial-url" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
@@ -1124,11 +1121,6 @@
             document.getElementById('adm-stat-teachers').textContent = appState.teachers.length;
             document.getElementById('adm-stat-gallery').textContent = appState.gallery.length;
 
-            const admUrl = appState.menuLinks.admissionUrl || 'https://adknnss.netlify.app';
-            const ovAdm = document.getElementById('adm-overview-admission-url');
-            ovAdm.textContent = admUrl;
-            ovAdm.href = admUrl;
-
             const tUrl = appState.menuLinks.testimonialUrl || 'https://knnss.netlify.app';
             const ovTest = document.getElementById('adm-overview-testimonial-url');
             ovTest.textContent = tUrl;
@@ -1235,7 +1227,6 @@
             document.getElementById('adm-set-copyright').value = appState.footer.copyright;
             document.getElementById('adm-set-board').value = appState.footer.board;
 
-            document.getElementById('adm-set-admission-url').value = appState.menuLinks.admissionUrl || 'https://adknnss.netlify.app';
             document.getElementById('adm-set-testimonial-url').value = appState.menuLinks.testimonialUrl;
             document.getElementById('adm-set-admit-status').value = appState.menuLinks.admitCardStatus;
             document.getElementById('adm-set-admit-url').value = appState.menuLinks.admitCardUrl || '';
@@ -1472,7 +1463,6 @@
             appState.footer.copyright = document.getElementById('adm-set-copyright').value.trim() || DEFAULT_STATE.footer.copyright;
             appState.footer.board = document.getElementById('adm-set-board').value.trim();
 
-            appState.menuLinks.admissionUrl = document.getElementById('adm-set-admission-url').value.trim() || 'https://adknnss.netlify.app';
             appState.menuLinks.testimonialUrl = document.getElementById('adm-set-testimonial-url').value.trim();
             appState.menuLinks.admitCardStatus = document.getElementById('adm-set-admit-status').value;
             appState.menuLinks.admitCardUrl = document.getElementById('adm-set-admit-url').value.trim();
