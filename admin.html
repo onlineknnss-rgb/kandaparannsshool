@@ -2581,7 +2581,6 @@
                   ${sel('group', 'বিভাগ', ['বিজ্ঞান', 'মানবিক', 'ব্যবসায় শিক্ষা'], { hid: 1 })}
                   ${inp('regNo', 'রেজিস্ট্রেশন / আইডি নম্বর', { ph: 'যদি থাকে' })}
                   ${inp('admitDate', 'ভর্তির তারিখ', { type: 'date' })}
-                  ${inp('fee', 'ভর্তি ফি (টাকা)', { ph: 'যেমন ৫০০ — রশিদে বসবে', mode: 'numeric' })}
                   ${inp('prevSchool', 'পূর্ববর্তী বিদ্যালয়', { ph: 'যদি থাকে', span: 1 })}
                   ${H('ব্যক্তিগত তথ্য')}
                   ${inp('name', 'শিক্ষার্থীর নাম (বাংলা) *', { ph: 'পূর্ণ নাম', req: 1 })}
@@ -2598,6 +2597,12 @@
                   ${H('ঠিকানা')}
                   ${inp('presentAddr', 'বর্তমান ঠিকানা', { ph: 'গ্রাম/মহল্লা, ডাকঘর, উপজেলা, জেলা', span: 1 })}
                   ${inp('permanentAddr', 'স্থায়ী ঠিকানা', { ph: 'বর্তমান ঠিকানার মতো হলে ফাঁকা রাখুন', span: 1 })}
+                  ${H('ভর্তি ফি পরিশোধ')}
+                  <div class="sm:col-span-2 rounded-2xl border-2 border-brand-400 bg-brand-50 p-4">
+                    <label class="block text-sm font-bold text-brand-900 mb-1">পরিশোধিত টাকার পরিমাণ (৳)</label>
+                    <input type="text" id="ad-fee" inputmode="numeric" placeholder="যেমন ১২৫০" class="${I} text-lg font-bold">
+                    <p class="text-[11px] text-brand-700 mt-1">এই অঙ্কই ২য় পৃষ্ঠার পেমেন্ট রশিদে (অফিস কপি ও স্টুডেন্ট কপি) সংখ্যায় ও কথায় বসবে।</p>
+                  </div>
                   ${H('ছবি (লিংকের মাধ্যমে)')}
                   <div class="sm:col-span-2 flex items-start gap-3">
                     <img id="ad-photo-preview" alt="প্রিভিউ" class="hidden w-20 h-24 object-cover rounded-xl border border-brand-200 bg-brand-50 flex-shrink-0" referrerpolicy="no-referrer">
@@ -2653,7 +2658,7 @@
                   <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${esc(r.name)}</div>
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.section ? ' | শাখা ' + esc(r.section) : ''}${r.group ? ' | ' + esc(r.group) : ''} | রোল ${stuBn(r.roll)}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
-                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'}${r.fee != null ? ' · ভর্তি ফি: ৳' + stuBn(r.fee) : ''}</div>
+                  <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'}${r.fee != null ? ' · পরিশোধিত: ৳' + stuBn(r.fee) : ''}</div>
                   <div class="mt-1 text-[11px] font-bold ${stuFind(r.classKey, r.id) ? 'text-green-700' : 'text-amber-700'}">${stuFind(r.classKey, r.id) ? '✓ স্টুডেন্ট লিস্টে যুক্ত আছে' : '⚠ স্টুডেন্ট লিস্টে পাওয়া যায়নি — এডিট করে আবার সংরক্ষণ করুন'}</div>
                   <div class="flex gap-2 mt-2"><button type="button" class="${MAIN}" onclick="ADM.view('${r.id}')">ফরম / প্রিন্ট</button><button type="button" class="${BTN}" onclick="ADM.edit('${r.id}')">এডিট</button><button type="button" class="${BTN}" onclick="ADM.del('${r.id}')">মুছুন</button></div>
                 </div></div>`;
@@ -2683,7 +2688,7 @@
             const rs = stuEn(v('roll')).replace(/[^0-9]/g, ''), roll = rs ? Number(rs) : nextRoll(classKey, section, editId);
             const dup = stuList(classKey).find(s => s.id !== editId && Number(s.roll) === roll && (s.section || '') === section);
             if (dup) return toast(`এই শ্রেণি${section ? '/শাখায়' : 'তে'} রোল ${stuBn(roll)} আগেই আছে (${dup.name})।`);
-            const fs = stuEn(v('fee')).replace(/[^0-9]/g, ''), fee = fs ? Number(fs) : null; if (fee > 9999999) return toast('ভর্তি ফি অনেক বেশি হয়ে গেছে।');
+            const fs = stuEn(v('fee')).replace(/[^0-9]/g, ''), fee = fs ? Number(fs) : null; if (fee > 9999999) return toast('পরিশোধিত টাকার পরিমাণ অনেক বেশি হয়ে গেছে।');
             const id = editId || db().ref('admissions').push().key, TS = firebase.database.ServerValue.TIMESTAMP;
             const base = {
                 classKey, section, roll, name, nameEn: v('nameEn'), gender: v('gender'), religion: v('religion'), dob: v('dob'), birthReg: stuEn(v('birthReg')), blood: v('blood'),
@@ -2777,9 +2782,9 @@
                 ${D(['পিতার নাম', "Father's Name", r.father], ['রোল নম্বর', 'Roll No.', stuBn(r.roll)])}
                 ${D(['মোবাইল', 'Mobile', stuBn(r.phone)], ['ভর্তি নং', 'Adm. No.', rno])}</table>
               <table style="${T};margin-top:2.2mm;position:relative"><colgroup><col style="width:14mm"><col><col style="width:42mm"></colgroup>
-                <tr style="background:${TINT}"><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700;text-align:center">ক্রম</td><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700">বিবরণ / Description</td><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700;text-align:right">টাকা / Amount</td></tr>
+                <tr style="background:${TINT}"><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700;text-align:center">ক্রম</td><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700">বিবরণ / Description</td><td style="border:.25mm solid ${LINE};padding:1mm 2mm;font-size:9pt;font-weight:700;text-align:right">পরিশোধিত টাকা / Amount Paid</td></tr>
                 <tr><td style="border:.25mm solid ${LINE};padding:1.6mm 2mm;text-align:center;font-size:10pt">${stuBn(1)}</td><td style="border:.25mm solid ${LINE};padding:1.6mm 2mm;font-size:10.5pt">ভর্তি ফি <span style="font-size:8pt">/ Admission Fee</span></td><td style="border:.25mm solid ${LINE};padding:1.6mm 2.4mm;text-align:right;font-size:11pt">${amt || '&nbsp;'}</td></tr>
-                <tr style="background:${TINT}"><td colspan="2" style="border:.25mm solid ${LINE};padding:1.2mm 2mm;text-align:right;font-size:10pt;font-weight:700">মোট / Total</td><td style="border:.25mm solid ${LINE};padding:1.2mm 2.4mm;text-align:right;font-size:11.5pt;font-weight:700">${amt || '&nbsp;'}</td></tr></table>
+                <tr style="background:${TINT}"><td colspan="2" style="border:.25mm solid ${LINE};padding:1.2mm 2mm;text-align:right;font-size:10pt;font-weight:700">মোট পরিশোধিত / Total Paid</td><td style="border:.25mm solid ${LINE};padding:1.2mm 2.4mm;text-align:right;font-size:11.5pt;font-weight:700">${amt || '&nbsp;'}</td></tr></table>
               <div style="margin-top:2.2mm;font-size:9.5pt;position:relative">কথায়: <b style="border-bottom:.3mm dotted #000;display:inline-block;min-width:140mm;padding:0 1mm">${has && +r.fee > 0 ? bnWords(r.fee) + ' টাকা মাত্র' : '&nbsp;'}</b></div>
               <div style="position:absolute;left:5mm;right:5mm;bottom:3mm;display:flex;justify-content:space-between;font-size:9pt;text-align:center">
                 ${[['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['গ্রহণকারীর স্বাক্ষর ও সিল', 'Received By']].map(x => `<div style="width:52mm;border-top:.3mm solid #000;padding-top:1mm;font-weight:700">${x[0]}<br><span style="font-size:7.5pt;font-weight:400">${x[1]}</span></div>`).join('')}</div>
