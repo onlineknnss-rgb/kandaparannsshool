@@ -2577,7 +2577,7 @@
                   ${inp('dob', 'জন্ম তারিখ (পিএসসি/জেএসসি সনদ অনুযায়ী)', { type: 'date' })}
                   ${inp('birthReg', 'জন্মনিবন্ধন নম্বর', { mode: 'numeric' })}
                   ${sel('blood', 'রক্তের গ্রুপ', ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'])}
-                  ${H('পিএসসি / জেএসসি পরীক্ষার তথ্য')}
+                  ${H('পিএসসি / জেএসসি পরীক্ষার তথ্য').replace('<h5 ', '<h5 id="ad-examH" ')}
                   ${inp('pscRoll', 'পিএসসি/জেএসসি রোল নং', { mode: 'numeric' })}
                   ${inp('pscReg', 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', { mode: 'numeric' })}
                   ${inp('gpa', 'জিপিএ', { ph: 'যেমন ৪.৮৩', mode: 'decimal' })}
@@ -2622,6 +2622,9 @@
             if (!six) $('ad-class5Marks').value = '';
             const G6 = ['A+ (অতি উত্তম)', 'A (উত্তম)', 'A− (ভালো)', 'B (মধ্যম)', 'C (সন্তোষজনক)', 'D (উন্নতির প্রয়োজন)'], G_ALL = ['A+', 'A', 'A-', 'B', 'C', 'D'];
             const gp = $('ad-gpa'); gp.required = !six; gp.previousElementSibling.textContent = six ? 'জিপিএ (ঐচ্ছিক)' : 'জিপিএ *';
+            $('ad-examH').textContent = six ? 'পঞ্চম শ্রেণির পরীক্ষার তথ্য' : 'পিএসসি / জেএসসি পরীক্ষার তথ্য';
+            $('ad-pscRoll').previousElementSibling.textContent = six ? 'পঞ্চম শ্রেণির রোল নং *' : 'পিএসসি/জেএসসি রোল নং *';
+            $('ad-pscReg').previousElementSibling.textContent = six ? 'পঞ্চম শ্রেণির রেজিস্ট্রেশন নং *' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং *';
             const gr = $('ad-grade'); gr.required = true; gr.previousElementSibling.textContent = 'গ্রেড *';
             const want = six ? G6 : G_ALL, cv = gr.value;
             if (gr.dataset.six !== (six ? '1' : '0')) { gr.dataset.six = six ? '1' : '0'; gr.innerHTML = '<option value="">— বাছাই করুন —</option>' + want.map(x => `<option value="${x}">${x}</option>`).join(''); gr.value = want.includes(cv) ? cv : ''; }
@@ -2768,9 +2771,9 @@
               <table style="${T}"><colgroup><col style="width:48mm"><col><col style="width:42mm"><col></colgroup>
                 ${L3('নাম (বাংলা)', 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}
                 ${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', 'As per PSC/JSC', stuFmtDate(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', stuBn(r.birthReg))}</table>
-              ${sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
+              ${r.classKey === 'c6' ? sect('পঞ্চম শ্রেণির পরীক্ষার তথ্য', 'Class V Exam Information') : sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
               <table style="${T}"><colgroup><col style="width:48mm"><col><col style="width:42mm"><col></colgroup>
-                ${L4(['রোল নং', 'Roll No.', stuBn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', stuBn(r.pscReg)])}${L4(['জিপিএ', 'GPA', stuBn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${r.classKey === 'c6' ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
+                ${r.classKey === 'c6' ? L4(['পঞ্চম শ্রেণির রোল নং', 'Roll No.', stuBn(r.pscRoll)], ['পঞ্চম শ্রেণির রেজিস্ট্রেশন নং', 'Reg.', stuBn(r.pscReg)]) : L4(['রোল নং', 'Roll No.', stuBn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', stuBn(r.pscReg)])}${L4(['জিপিএ', 'GPA', stuBn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${r.classKey === 'c6' ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
               ${sect('অভিভাবকের তথ্য', 'Guardian Information')}
               <table style="${T}"><colgroup><col style="width:48mm"><col><col style="width:42mm"><col></colgroup>
                 ${L3('পিতার নাম', 'As per NID', r.father)}${L3('মাতার নাম', 'As per NID', r.mother)}${L3('অভিভাবকের নাম', 'If father deceased', r.guardian)}${L4(['বার্ষিক আয়', 'Annual Income', inc], ['মোবাইল নম্বর', 'Mobile No.', stuBn(r.phone)])}</table>
