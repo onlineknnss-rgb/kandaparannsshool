@@ -821,9 +821,9 @@
                 <button type="button" onclick="closeOnlineAdmission()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
             </div>
             <div id="oa-body" class="p-4 sm:p-6 overflow-y-auto">
-                <div id="oa-form-view">
+                <div id="oa-form-view"><div id="oa-step1"></div><div id="oa-step2" class="hidden"><button type="button" onclick="oaBack()" class="mb-3 text-xs font-bold text-brand-600 underline cursor-pointer">← শ্রেণি পরিবর্তন করুন</button>
                     <p class="text-xs sm:text-sm text-brand-900/80 leading-relaxed bg-brand-50 p-3 rounded-2xl border border-brand-200 mb-4">নিচের ফর্মটি সঠিকভাবে পূরণ করে আবেদন জমা দিন। <b>*</b> চিহ্নিত সব ঘর পূরণ করা বাধ্যতামূলক। আবেদন জমা দেওয়ার পর বিদ্যালয় কর্তৃপক্ষ যাচাই করে অনুমোদন দিলে ভর্তি সম্পন্ন হবে। ছবি বিদ্যালয়ে জমা দিতে হবে (পাসপোর্ট সাইজ)।</p>
-                    <form id="oa-form" onsubmit="submitOnlineAdmission(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></form>
+                    <form id="oa-form" onsubmit="submitOnlineAdmission(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></form></div>
                 </div>
                 <div id="oa-done-view" class="hidden text-center space-y-4 py-4">
                     <h3 class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-900">আবেদন সফলভাবে জমা হয়েছে</h3>
@@ -870,6 +870,7 @@
 
         function build() {
             if (built) return; built = true;
+            $('oa-step1').innerHTML = `<div class="max-w-md mx-auto py-4 space-y-4 text-center"><h3 class="font-serif-bn text-lg sm:text-xl font-bold text-brand-900">কোন শ্রেণিতে ভর্তি হতে চান?</h3><p class="text-xs sm:text-sm text-brand-900/80 leading-relaxed">প্রথমে শ্রেণি বাছাই করুন, তারপর "পরবর্তী" বোতামে চাপ দিলে আবেদন ফরম খুলবে।</p><div class="text-left"><label class="${LB}">যে শ্রেণিতে ভর্তি *</label><select id="oa-pick" class="${I}"><option value="">— শ্রেণি বাছাই করুন —</option>${OA_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select></div><p id="oa-pick-err" class="hidden text-xs font-bold text-red-600">অনুগ্রহ করে একটি শ্রেণি বাছাই করুন।</p><button type="button" onclick="oaNext()" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow transition cursor-pointer">পরবর্তী →</button></div>`;
             $('oa-form').innerHTML = `
               ${H('শ্রেণি সংক্রান্ত তথ্য')}
               <div><label class="${LB}">যে শ্রেণিতে ভর্তি *</label><select id="oa-class" required onchange="oaClass()" class="${I}"><option value="">— শ্রেণি বাছাই করুন —</option>${OA_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select></div>
@@ -896,10 +897,10 @@
               ${inp('income', 'অভিভাবকের বার্ষিক আয় (টাকা)', { mode: 'numeric', max: 10 })}
               ${inp('phone', 'অভিভাবকের মোবাইল', { ph: '01XXXXXXXXX', mode: 'tel', max: 14 })}
               ${H('বর্তমান ঠিকানা')}
-              ${inp('prDist', 'জেলা', { oi: 'oaSync()' })}${inp('prUpa', 'উপজেলা', { oi: 'oaSync()' })}${inp('prPo', 'ডাকঘর', { oi: 'oaSync()' })}${inp('prVil', 'গ্রাম', { oi: 'oaSync()' })}
+              ${sel('prDist', 'জেলা', [], { on: 'oaSync()' })}${sel('prUpa', 'উপজেলা', [], { on: 'oaSync()' })}${inp('prPo', 'ডাকঘর', { oi: 'oaSync()' })}${inp('prVil', 'গ্রাম', { oi: 'oaSync()' })}
               <label class="sm:col-span-2 flex items-center gap-2 text-sm font-bold text-brand-900 bg-brand-50 border border-brand-200 rounded-xl px-3 py-2.5 cursor-pointer"><input type="checkbox" id="oa-same" onchange="oaSame()" class="w-5 h-5 accent-brand-600"> বর্তমান ও স্থায়ী ঠিকানা একই (টিক দিলে স্থায়ী ঠিকানায় একই বসবে)</label>
               ${H('স্থায়ী ঠিকানা')}
-              ${inp('pmDist', 'জেলা')}${inp('pmUpa', 'উপজেলা')}${inp('pmPo', 'ডাকঘর')}${inp('pmVil', 'গ্রাম')}
+              ${sel('pmDist', 'জেলা', [])}${sel('pmUpa', 'উপজেলা', [])}${inp('pmPo', 'ডাকঘর')}${inp('pmVil', 'গ্রাম')}
               <div style="position:absolute;left:-9999px;top:-9999px;height:0;overflow:hidden" aria-hidden="true"><label>Website<input type="text" id="oa-hp" tabindex="-1" autocomplete="off"></label></div>
               <div id="oa-msg" class="hidden sm:col-span-2 p-3 rounded-xl bg-red-50 border border-red-300 text-red-800 text-sm font-bold"></div>
               <div class="sm:col-span-2"><button type="submit" id="oa-submit" class="w-full sm:w-auto px-8 py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer disabled:opacity-60">আবেদন জমা দিন</button></div>`;
@@ -918,11 +919,12 @@
             if (!six) $('oa-class5Marks').value = '';
             const G6 = ['A+ (অতি উত্তম)', 'A (উত্তম)', 'A− (ভালো)', 'B (মধ্যম)', 'C (সন্তোষজনক)', 'D (উন্নতির প্রয়োজন)'], G_ALL = ['A+', 'A', 'A-', 'B', 'C', 'D'];
             const gp = $('oa-gpa'); gp.required = !six; gp.previousElementSibling.textContent = six ? 'জিপিএ (ঐচ্ছিক)' : 'জিপিএ *';
-            $('oa-examH').textContent = six ? 'পঞ্চম শ্রেণির পরীক্ষার তথ্য' : 'পিএসসি / জেএসসি পরীক্ষার তথ্য';
-            $('oa-name').previousElementSibling.textContent = six ? 'শিক্ষার্থীর নাম (বাংলা) — পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী *' : 'শিক্ষার্থীর নাম (বাংলা) — পিএসসি/জেএসসি সনদ অনুযায়ী *';
-            $('oa-dob').previousElementSibling.textContent = six ? 'জন্ম তারিখ (পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী) *' : 'জন্ম তারিখ (পিএসসি/জেএসসি সনদ অনুযায়ী) *';
-            $('oa-pscRoll').previousElementSibling.textContent = six ? 'পঞ্চম শ্রেণির রোল নং *' : 'পিএসসি/জেএসসি রোল নং *';
-            $('oa-pscReg').previousElementSibling.textContent = six ? 'পঞ্চম শ্রেণির রেজিস্ট্রেশন নং *' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং *';
+            const five = ['c6', 'c7', 'c8'].includes(c.key);
+            $('oa-examH').textContent = six ? 'পঞ্চম শ্রেণির পরীক্ষার তথ্য' : five ? 'পঞ্চম শ্রেণীর তথ্য' : 'পিএসসি / জেএসসি পরীক্ষার তথ্য';
+            $('oa-name').previousElementSibling.textContent = six ? 'শিক্ষার্থীর নাম (বাংলা) — পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী *' : five ? 'শিক্ষার্থীর নাম (বাংলা) — পঞ্চম শ্রেণীর সনদ/প্রশংসাপত্র অনুযায়ী *' : 'শিক্ষার্থীর নাম (বাংলা) — পিএসসি/জেএসসি সনদ অনুযায়ী *';
+            $('oa-dob').previousElementSibling.textContent = six ? 'জন্ম তারিখ (পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী) *' : five ? 'জন্ম তারিখ (পঞ্চম শ্রেণীর সনদ/প্রশংসাপত্র অনুযায়ী) *' : 'জন্ম তারিখ (পিএসসি/জেএসসি সনদ অনুযায়ী) *';
+            $('oa-pscRoll').previousElementSibling.textContent = six ? 'পঞ্চম শ্রেণির রোল নং *' : five ? 'পঞ্চম শ্রেণীর রোল নং *' : 'পিএসসি/জেএসসি রোল নং *';
+            $('oa-pscReg').previousElementSibling.textContent = six ? 'পঞ্চম শ্রেণির রেজিস্ট্রেশন নং *' : five ? 'পঞ্চম শ্রেণীর রেজিস্ট্রেশন নং *' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং *';
             const gr = $('oa-grade'); gr.required = true; gr.previousElementSibling.textContent = 'গ্রেড *';
             const want = six ? G6 : G_ALL, cv = gr.value;
             if (gr.dataset.six !== (six ? '1' : '0')) { gr.dataset.six = six ? '1' : '0'; gr.innerHTML = '<option value="">— বাছাই করুন —</option>' + want.map(x => `<option value="${x}">${x}</option>`).join(''); gr.value = want.includes(cv) ? cv : ''; }
@@ -930,14 +932,27 @@
         window.oaSync = function () { if ($('oa-same').checked) AP.forEach(x => { $('oa-pm' + x).value = $('oa-pr' + x).value; }); };
         window.oaSame = function () {
             const on = $('oa-same').checked;
-            AP.forEach(x => { const e = $('oa-pm' + x); e.readOnly = on; e.classList.toggle('opacity-60', on); }); oaSync();
+            AP.forEach(x => { const e = $('oa-pm' + x); e.readOnly = on; e.classList.toggle('opacity-60', on); if (e.tagName === 'SELECT') e.disabled = on; }); oaSync();
         };
         window.openOnlineAdmission = function (ev) {
             if (ev && ev.preventDefault) ev.preventDefault();
             build();
+            $('oa-step1').classList.remove('hidden'); $('oa-step2').classList.add('hidden');
+            $('oa-pick').value = $('oa-class').value; $('oa-pick-err').classList.add('hidden');
             $('oa-form-view').classList.remove('hidden'); $('oa-done-view').classList.add('hidden'); $('oa-preview-wrap').classList.add('hidden'); msg('');
             $('oa-modal').classList.remove('hidden'); document.body.style.overflow = 'hidden';
             $('oa-body').scrollTop = 0;
+        };
+        window.oaNext = function () {
+            const v = $('oa-pick').value;
+            if (!v) { $('oa-pick-err').classList.remove('hidden'); return; }
+            $('oa-pick-err').classList.add('hidden');
+            if ($('oa-class').value !== v) { $('oa-class').value = v; oaClass(); }
+            $('oa-step1').classList.add('hidden'); $('oa-step2').classList.remove('hidden'); $('oa-body').scrollTop = 0;
+        };
+        window.oaBack = function () {
+            $('oa-pick').value = $('oa-class').value; $('oa-pick-err').classList.add('hidden');
+            $('oa-step2').classList.add('hidden'); $('oa-step1').classList.remove('hidden'); $('oa-body').scrollTop = 0;
         };
         window.closeOnlineAdmission = function () { $('oa-modal').classList.add('hidden'); document.body.style.overflow = ''; };
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('oa-modal').classList.contains('hidden')) closeOnlineAdmission(); });
@@ -950,8 +965,8 @@
             if (c.grp && !val('group')) return msg('বিভাগ বাছাই করুন।');
             const digits = (k, label, min, max) => { const d = en(val(k)).replace(/[\s-]/g, ''); if (!new RegExp('^[0-9]{' + min + ',' + max + '}$').test(d)) { msg(label + ' শুধু ইংরেজি/বাংলা সংখ্যায় সঠিকভাবে লিখুন।'); return null; } return d; };
             const birthReg = digits('birthReg', 'জন্মনিবন্ধন নম্বর', 5, 25); if (birthReg === null) return;
-            const pscRoll = digits('pscRoll', classKey === 'c6' ? 'পঞ্চম শ্রেণির রোল নং' : 'পিএসসি/জেএসসি রোল নং', 1, 20); if (pscRoll === null) return;
-            const pscReg = digits('pscReg', classKey === 'c6' ? 'পঞ্চম শ্রেণির রেজিস্ট্রেশন নং' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', 1, 20); if (pscReg === null) return;
+            const pscRoll = digits('pscRoll', ['c6', 'c7', 'c8'].includes(classKey) ? 'পঞ্চম শ্রেণীর রোল নং' : 'পিএসসি/জেএসসি রোল নং', 1, 20); if (pscRoll === null) return;
+            const pscReg = digits('pscReg', ['c6', 'c7', 'c8'].includes(classKey) ? 'পঞ্চম শ্রেণীর রেজিস্ট্রেশন নং' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', 1, 20); if (pscReg === null) return;
             const income = digits('income', 'বার্ষিক আয়', 1, 10); if (income === null) return;
             const phone = en(val('phone')).replace(/[\s-]/g, ''); if (!/^01[0-9]{9}$/.test(phone)) return msg('অভিভাবকের মোবাইল নম্বর ১১ সংখ্যার হতে হবে (যেমন 01XXXXXXXXX)।');
             const gpa = en(val('gpa')); if (!(classKey === 'c6' && gpa === '') && (!/^[0-9](\.[0-9]{1,2})?$/.test(gpa) || +gpa > 5)) return msg('জিপিএ সঠিকভাবে লিখুন (যেমন ৪.৮৩)।');
@@ -1021,9 +1036,9 @@
                 <div style="width:28mm;height:34mm;border:.5mm solid ${BR};outline:.3mm solid ${BR2};outline-offset:.7mm;margin:.7mm .7mm 0 0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8.5pt;text-align:center;background:#fff;color:#555">ছবি<br>Photo</div>
               </div>
               ${sect('শিক্ষার্থীর তথ্য', 'Student Information')}
-              <table style="${T}">${cols}${L3('নাম (বাংলা)', r.classKey === 'c6' ? 'As per Class V cert.' : 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', r.classKey === 'c6' ? 'As per Class V' : 'As per PSC/JSC', fmtD(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', bn(r.birthReg))}</table>
-              ${r.classKey === 'c6' ? sect('পঞ্চম শ্রেণির পরীক্ষার তথ্য', 'Class V Exam Information') : sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
-              <table style="${T}">${cols}${r.classKey === 'c6' ? L4(['পঞ্চম শ্রেণির রোল নং', 'Roll No.', bn(r.pscRoll)], ['পঞ্চম শ্রেণির রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${r.classKey === 'c6' ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
+              <table style="${T}">${cols}${L3('নাম (বাংলা)', ['c6', 'c7', 'c8'].includes(r.classKey) ? 'As per Class V cert.' : 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', ['c6', 'c7', 'c8'].includes(r.classKey) ? 'As per Class V' : 'As per PSC/JSC', fmtD(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', bn(r.birthReg))}</table>
+              ${r.classKey === 'c6' ? sect('পঞ্চম শ্রেণির পরীক্ষার তথ্য', 'Class V Exam Information') : ['c7', 'c8'].includes(r.classKey) ? sect('পঞ্চম শ্রেণীর তথ্য', 'Class V Information') : sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
+              <table style="${T}">${cols}${r.classKey === 'c6' ? L4(['পঞ্চম শ্রেণির রোল নং', 'Roll No.', bn(r.pscRoll)], ['পঞ্চম শ্রেণির রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : ['c7', 'c8'].includes(r.classKey) ? L4(['পঞ্চম শ্রেণীর রোল নং', 'Roll No.', bn(r.pscRoll)], ['পঞ্চম শ্রেণীর রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${r.classKey === 'c6' ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
               ${sect('অভিভাবকের তথ্য', 'Guardian Information')}
               <table style="${T}">${cols}${L3('পিতার নাম', 'As per NID', r.father)}${L3('মাতার নাম', 'As per NID', r.mother)}${L3('অভিভাবকের নাম', 'If father deceased', r.guardian)}${L4(['বার্ষিক আয়', 'Annual Income', inc], ['মোবাইল নম্বর', 'Mobile No.', bn(r.phone)])}</table>
               ${sect('ঠিকানা', 'Address')}
@@ -1587,5 +1602,312 @@
             renderAllPublicSections();
         });
     </script>
+<!-- ===== সুন্দর ড্রপডাউন (সব <select> স্বয়ংক্রিয়ভাবে) ===== -->
+<style id="ns-style">
+select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1px!important;min-height:0!important;opacity:0!important;pointer-events:none!important;border:0!important;padding:0!important;margin:0!important}
+.ns-btn{display:flex;align-items:center;justify-content:space-between;gap:.5rem;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background-color .15s}
+.ns-btn:hover{border-color:var(--color-400,#9ca3af)}
+.ns-btn:focus-visible,.ns-btn.ns-open{outline:none;border-color:var(--color-500,#16a34a);box-shadow:0 0 0 3px var(--color-100,#dcfce7)}
+.ns-btn.ns-invalid{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+.ns-btn:disabled{opacity:.55;cursor:not-allowed}
+.ns-txt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-ph .ns-txt{color:#6b7280}
+.ns-chev{flex:none;width:16px;height:16px;color:var(--color-600,#16a34a);transition:transform .2s}
+.ns-open .ns-chev{transform:rotate(180deg)}
+.ns-pop{position:fixed;z-index:2147483000;background:#fff;border:1px solid var(--color-200,#bbf7d0);border-radius:14px;box-shadow:0 14px 36px rgba(0,0,0,.2);padding:6px;overflow-y:auto;overscroll-behavior:contain;font-size:14px;color:#1f2937;animation:nsIn .13s ease-out}
+.ns-pop .ns-q{width:100%;box-sizing:border-box;margin:0 0 6px;padding:8px 10px;border:1px solid var(--color-200,#bbf7d0);border-radius:10px;font-size:14px;outline:none}
+.ns-pop .ns-q:focus{border-color:var(--color-500,#16a34a)}
+.ns-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;line-height:1.35;user-select:none}
+.ns-opt.ns-act{background:var(--color-50,#f0fdf4)}
+.ns-opt.ns-sel{background:var(--color-100,#dcfce7);color:var(--color-900,#14532d);font-weight:700}
+.ns-opt.ns-mute{color:#6b7280}
+.ns-opt.ns-dis{opacity:.45;cursor:not-allowed}
+.ns-ck{flex:none;width:16px;height:16px;color:var(--color-600,#16a34a)}
+.ns-grp{padding:8px 12px 4px;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--color-700,#15803d)}
+.ns-none{padding:10px 12px;color:#6b7280}
+.ns-back{position:fixed;inset:0;z-index:2147482999;background:rgba(0,0,0,.4);animation:nsFade .15s ease-out}
+.ns-pop.ns-sheet{left:0!important;right:0;top:auto!important;bottom:0;width:100%!important;min-width:0!important;max-width:none!important;border-radius:20px 20px 0 0;border:0;padding:8px 10px calc(14px + env(safe-area-inset-bottom,0px));max-height:65vh!important;animation:nsUp .2s ease-out}
+.ns-sheet::before{content:"";display:block;width:42px;height:4px;border-radius:4px;background:#d1d5db;margin:2px auto 10px}
+.ns-sheet .ns-opt{padding:13px 14px;font-size:15px}
+@keyframes nsIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes nsUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes nsFade{from{opacity:0}to{opacity:1}}
+</style>
+<script id="ns-script">
+(function () {
+    if (window.__nsInit) return; window.__nsInit = 1;
+    var CH = '<svg class="ns-chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5l5 5 5-5"/></svg>';
+    var CK = '<svg class="ns-ck" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5l4 4 8-9"/></svg>';
+    var pop = null, back = null, cur = null, items = [], act = -1, typed = '', typedAt = 0;
+    var isMobile = function () { return window.matchMedia('(max-width:639px)').matches; };
+
+    function refresh(s) {
+        var b = s && s._nsb; if (!b) return;
+        var o = s.options[s.selectedIndex];
+        b.querySelector('.ns-txt').textContent = (o && o.text) || '\u00a0';
+        b.classList.toggle('ns-ph', !s.value);
+        if (s.value) b.classList.remove('ns-invalid');
+        b.disabled = s.disabled;
+        b.style.display = s.classList.contains('hidden') ? 'none' : '';
+    }
+    function enhance(s) {
+        if (s._nsb || s.multiple || s.size > 1 || (s.closest && s.closest('.ns-pop'))) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = (s.className.replace(/(^|\s)hidden(?=\s|$)/g, ' ') + ' ns-btn').trim();
+        b.innerHTML = '<span class="ns-txt"></span>' + CH;
+        b.setAttribute('aria-haspopup', 'listbox');
+        s._nsb = b; s.classList.add('ns-native'); s.tabIndex = -1;
+        var p = s.parentElement;
+        if (p && getComputedStyle(p).position === 'static') p.style.position = 'relative';
+        s.after(b);
+        b.addEventListener('click', function () { cur === s ? close() : open(s); });
+        b.addEventListener('keydown', function (e) {
+            if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) > -1) { e.preventDefault(); open(s); }
+        });
+        refresh(s);
+    }
+    function close(focusBtn) {
+        if (!pop) return;
+        var s = cur;
+        pop.remove(); if (back) back.remove(); pop = back = cur = null; items = []; act = -1;
+        if (s && s._nsb) { s._nsb.classList.remove('ns-open'); if (focusBtn) s._nsb.focus({ preventScroll: true }); }
+    }
+    function choose(s, i) {
+        var o = s.options[i]; if (!o || o.disabled) return;
+        var changed = s.selectedIndex !== i;
+        s.selectedIndex = i;
+        close(true);
+        if (changed) {
+            s.dispatchEvent(new Event('input', { bubbles: true }));
+            s.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+    function setAct(n, scroll) {
+        if (!items.length) return;
+        if (act > -1 && items[act]) items[act].el.classList.remove('ns-act');
+        act = n; var it = items[act]; it.el.classList.add('ns-act');
+        if (scroll !== false) it.el.scrollIntoView({ block: 'nearest' });
+    }
+    function move(d) {
+        var n = act, k = items.length;
+        for (var c = 0; c < k; c++) { n = (n + d + k) % k; if (!items[n].dis && items[n].el.style.display !== 'none') return setAct(n); }
+    }
+    function place() {
+        if (!pop || !cur) return;
+        var b = cur._nsb, r = b.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+        if (r.bottom < 0 || r.top > vh) return close();
+        pop.style.minWidth = Math.max(r.width, 150) + 'px'; pop.style.maxWidth = (vw - 16) + 'px';
+        var below = vh - r.bottom - 14, above = r.top - 14, up = below < 220 && above > below, room = Math.max(120, up ? above : below);
+        pop.style.maxHeight = Math.min(300, room) + 'px';
+        var ph = pop.offsetHeight, pw = pop.offsetWidth;
+        pop.style.top = (up ? Math.max(8, r.top - 6 - ph) : r.bottom + 6) + 'px';
+        pop.style.left = Math.min(Math.max(8, r.left), Math.max(8, vw - pw - 8)) + 'px';
+    }
+    function open(s) {
+        close(); cur = s; var b = s._nsb;
+        b.classList.add('ns-open');
+        pop = document.createElement('div'); pop.className = 'ns-pop'; pop.setAttribute('role', 'listbox');
+        var all = Array.prototype.slice.call(s.options), q = null;
+        if (all.length > 12) {
+            q = document.createElement('input'); q.type = 'text'; q.className = 'ns-q'; q.placeholder = 'খুঁজুন…'; q.setAttribute('autocomplete', 'off');
+            pop.appendChild(q);
+        }
+        var list = document.createElement('div'); pop.appendChild(list);
+        items = []; var lastGrp = null;
+        all.forEach(function (o, i) {
+            if (o.parentElement && o.parentElement.tagName === 'OPTGROUP' && o.parentElement !== lastGrp) {
+                lastGrp = o.parentElement; var g = document.createElement('div'); g.className = 'ns-grp'; g.textContent = lastGrp.label; list.appendChild(g);
+            }
+            var el = document.createElement('div');
+            el.className = 'ns-opt' + (o.selected && o.value ? ' ns-sel' : '') + (o.disabled ? ' ns-dis' : '') + (!o.value ? ' ns-mute' : '');
+            el.setAttribute('role', 'option');
+            el.innerHTML = '<span></span>' + (o.selected && o.value ? CK : '');
+            el.firstChild.textContent = o.text;
+            el.addEventListener('mousemove', function () { var n = items.findIndex(function (x) { return x.el === el; }); if (n !== act && !o.disabled) setAct(n, false); });
+            el.addEventListener('click', function (e) { e.stopPropagation(); choose(s, i); });
+            list.appendChild(el); items.push({ el: el, i: i, dis: o.disabled, t: o.text });
+        });
+        var none = document.createElement('div'); none.className = 'ns-none'; none.textContent = 'কিছু পাওয়া যায়নি'; none.style.display = 'none'; list.appendChild(none);
+        if (q) q.addEventListener('input', function () {
+            var v = q.value.trim().toLowerCase(), shown = 0;
+            items.forEach(function (it) { var ok = !v || it.t.toLowerCase().indexOf(v) > -1; it.el.style.display = ok ? '' : 'none'; if (ok) shown++; });
+            none.style.display = shown ? 'none' : '';
+            var f = items.findIndex(function (it) { return it.el.style.display !== 'none' && !it.dis; }); if (f > -1) setAct(f);
+        });
+        if (isMobile()) {
+            back = document.createElement('div'); back.className = 'ns-back'; back.addEventListener('click', function () { close(true); });
+            document.body.appendChild(back); pop.classList.add('ns-sheet'); document.body.appendChild(pop);
+        } else {
+            pop.style.visibility = 'hidden'; document.body.appendChild(pop);
+            place(); pop.style.visibility = '';
+        }
+        var sel = items.findIndex(function (it) { return s.options[it.i].selected; });
+        var first = items.findIndex(function (it) { return !it.dis; });
+        setAct(sel > -1 ? sel : Math.max(first, 0));
+        if (q && !isMobile()) q.focus({ preventScroll: true });
+    }
+    document.addEventListener('mousedown', function (e) {
+        if (pop && !pop.contains(e.target) && !(cur && cur._nsb.contains(e.target))) close();
+    }, true);
+    document.addEventListener('scroll', function (e) { if (pop && !isMobile() && !pop.contains(e.target)) place(); }, true);
+    window.addEventListener('resize', function () { if (pop && !isMobile()) place(); });
+    document.addEventListener('keydown', function (e) {
+        if (!pop) return;
+        var k = e.key;
+        if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
+        else if (k === 'ArrowDown') { e.preventDefault(); e.stopPropagation(); move(1); }
+        else if (k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); move(-1); }
+        else if (k === 'Enter') { if (e.target && e.target.classList && e.target.classList.contains('ns-q') && act < 0) return; e.preventDefault(); e.stopPropagation(); if (act > -1 && items[act]) choose(cur, items[act].i); }
+        else if (k === 'Tab') { close(); }
+        else if (k.length === 1 && !pop.querySelector('.ns-q') && !e.ctrlKey && !e.metaKey) {
+            var now = Date.now(); typed = (now - typedAt > 700 ? '' : typed) + k.toLowerCase(); typedAt = now;
+            var n = items.findIndex(function (it, ix) { return !it.dis && ix >= (typed.length > 1 ? act : act + 1) && it.t.toLowerCase().indexOf(typed) === 0; });
+            if (n < 0) n = items.findIndex(function (it) { return !it.dis && it.t.toLowerCase().indexOf(typed) === 0; });
+            if (n > -1) setAct(n);
+        }
+    }, true);
+    document.addEventListener('invalid', function (e) {
+        var s = e.target; if (s && s.tagName === 'SELECT' && s._nsb) { s._nsb.classList.add('ns-invalid'); try { s._nsb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { } }
+    }, true);
+    document.addEventListener('reset', function (e) {
+        setTimeout(function () { (e.target.querySelectorAll ? e.target.querySelectorAll('select') : []).forEach(refresh); }, 0);
+    }, true);
+    ['value', 'selectedIndex'].forEach(function (p) {
+        var d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, p);
+        if (!d || !d.set) return;
+        Object.defineProperty(HTMLSelectElement.prototype, p, { configurable: true, enumerable: d.enumerable, get: d.get, set: function (v) { d.set.call(this, v); refresh(this); } });
+    });
+    var mo = new MutationObserver(function (ms) {
+        var add = new Set(), ref = new Set();
+        ms.forEach(function (m) {
+            if (m.type === 'childList') {
+                m.addedNodes.forEach(function (n) {
+                    if (n.nodeType !== 1) return;
+                    if (n.tagName === 'SELECT') add.add(n);
+                    if (n.querySelectorAll) n.querySelectorAll('select').forEach(function (x) { add.add(x); });
+                });
+                var t = m.target, s = t.tagName === 'SELECT' ? t : (t.closest ? t.closest('select') : null);
+                if (s) ref.add(s);
+            } else if (m.target.tagName === 'SELECT') {
+                if (m.target._nsb && !m.target.classList.contains('ns-native')) m.target.classList.add('ns-native');
+                ref.add(m.target);
+            }
+        });
+        add.forEach(enhance); ref.forEach(refresh);
+    });
+    function init() {
+        document.querySelectorAll('select').forEach(enhance);
+        mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'disabled'] });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
+<!-- ===== জেলা/উপজেলা: API থেকে সিলেক্ট (ব্যর্থ হলে সাধারণ লেখার ঘর) ===== -->
+<script id="geo-script">
+(function () {
+    if (window.__geoInit) return; window.__geoInit = 1;
+    var RX = /^(oa|ad)-(pr|pm)(Dist|Upa)$/;
+    var SRC = ['https://cdn.jsdelivr.net/gh/ifahimreza/bangladesh-geojson@master/src/data/', 'https://raw.githubusercontent.com/ifahimreza/bangladesh-geojson/master/src/data/'];
+    var KEY = 'bdGeo_v1', GEO = null, failed = false;
+    var D = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+
+    function arr(j) { if (Array.isArray(j)) return j; if (j && typeof j === 'object') { for (var k in j) if (Array.isArray(j[k])) return j[k]; } return []; }
+    function bn(x) { return String(x.bn_name || x.name_bn || x.bn || x.nameBn || x.name || '').trim(); }
+    function cmp(a, b) { return a.localeCompare(b, 'bn'); }
+    function build(ds, us) {
+        var d = arr(ds).map(function (x) { return { id: String(x.id), bn: bn(x) }; }).filter(function (x) { return x.bn; });
+        var u = {}, n = 0;
+        arr(us).forEach(function (x) { var k = String(x.district_id), v = bn(x); if (!v) return; (u[k] = u[k] || []).push(v); n++; });
+        if (d.length < 60 || n < 400) return null;
+        d.sort(function (a, b) { return cmp(a.bn, b.bn); });
+        Object.keys(u).forEach(function (k) { u[k].sort(cmp); });
+        return { d: d, u: u };
+    }
+    function getJSON(url) {
+        return new Promise(function (res, rej) {
+            var c = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (c) c.abort(); rej(new Error('timeout')); }, 7000);
+            fetch(url, c ? { signal: c.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(function (j) { clearTimeout(t); res(j); }, function (e) { clearTimeout(t); rej(e); });
+        });
+    }
+    function fromSrc(i) {
+        if (i >= SRC.length) return Promise.reject(new Error('no source'));
+        return Promise.all([getJSON(SRC[i] + 'bd-districts.json'), getJSON(SRC[i] + 'bd-upazilas.json')])
+            .then(function (r) { var g = build(r[0], r[1]); if (!g) throw new Error('bad data'); return g; })
+            .catch(function () { return fromSrc(i + 1); });
+    }
+    function cache(g) { try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), g: g })); } catch (e) { } }
+    function cached() { try { var o = JSON.parse(localStorage.getItem(KEY)); return o && o.g && o.g.d && o.g.d.length ? o : null; } catch (e) { return null; } }
+
+    var all = function () { return Array.prototype.filter.call(document.querySelectorAll('select'), function (s) { return RX.test(s.id || ''); }); };
+    var pairOf = function (s) { return document.getElementById(s.id.replace('Dist', 'Upa')); };
+    function setRaw(s, v) { D.set.call(s, v); }
+    function hasOpt(s, v) { return Array.prototype.some.call(s.options, function (o) { return o.value === v; }); }
+    function addOpt(s, v) { var o = document.createElement('option'); o.value = v; o.textContent = v; s.appendChild(o); }
+    function fill(s, ph, list, keep) {
+        s.innerHTML = '';
+        var o = document.createElement('option'); o.value = ''; o.textContent = ph; s.appendChild(o);
+        list.forEach(function (n) { addOpt(s, n); });
+        if (keep && !hasOpt(s, keep)) addOpt(s, keep);
+        setRaw(s, keep || '');
+    }
+    function fillDist(s) { fill(s, '— জেলা বাছাই করুন —', GEO.d.map(function (x) { return x.bn; }), s.value); }
+    function fillUpa(u, dist, keep) {
+        if (!u) return;
+        var d = GEO && dist ? GEO.d.filter(function (x) { return x.bn === dist; })[0] : null;
+        fill(u, dist ? '— উপজেলা বাছাই করুন —' : '— আগে জেলা বাছাই করুন —', d && GEO.u[d.id] ? GEO.u[d.id] : [], keep || '');
+    }
+    function populate(s) {
+        if (failed) return toInput(s);
+        if (!GEO) { if (s.options.length < 2) { s.innerHTML = '<option value="">লোড হচ্ছে…</option>'; } return; }
+        if (/Dist$/.test(s.id)) { fillDist(s); }
+        else { var d = document.getElementById(s.id.replace('Upa', 'Dist')); if (!s.value || s.options.length < 3) fillUpa(s, d ? d.value : '', s.value); }
+    }
+    function toInput(s) {
+        if (!s.parentNode) return;
+        var i = document.createElement('input');
+        i.type = 'text'; i.id = s.id; i.maxLength = 120; i.autocomplete = 'off'; i.required = s.required;
+        i.className = s.className.replace(/(^|\s)ns-native(?=\s|$)/g, ' ').trim();
+        var oc = s.getAttribute('onchange'); if (oc) i.setAttribute('oninput', oc);
+        i.value = s.value; i.readOnly = s.disabled;
+        if (s._nsb) s._nsb.remove();
+        s.replaceWith(i);
+    }
+    function all2() { all().forEach(populate); }
+
+    Object.defineProperty(HTMLSelectElement.prototype, 'value', {
+        configurable: true, enumerable: D.enumerable, get: D.get,
+        set: function (v) {
+            if (!RX.test(this.id || '')) return D.set.call(this, v);
+            v = v == null ? '' : String(v);
+            if (v && !hasOpt(this, v)) addOpt(this, v);
+            D.set.call(this, v);
+            if (GEO && /Dist$/.test(this.id)) fillUpa(pairOf(this), v, '');
+        }
+    });
+    document.addEventListener('change', function (e) {
+        var s = e.target;
+        if (s && s.tagName === 'SELECT' && /^(oa|ad)-(pr|pm)Dist$/.test(s.id || '') && GEO) fillUpa(pairOf(s), s.value, '');
+    }, true);
+    document.addEventListener('reset', function () { setTimeout(function () { if (GEO) all().forEach(function (s) { if (/Dist$/.test(s.id)) fillUpa(pairOf(s), s.value, ''); }); }, 0); }, true);
+
+    new MutationObserver(function (ms) {
+        var hit = false;
+        ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (RX.test(n.id || '') || (n.querySelector && n.querySelector('select[id$="Dist"],select[id$="Upa"]')))) hit = true; }); });
+        if (hit) setTimeout(all2, 0);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    function start() {
+        all2();
+        var c = cached();
+        if (c) { GEO = c.g; all2(); if (Date.now() - c.t < 7 * 864e5) return; }
+        fromSrc(0).then(function (g) { GEO = g; cache(g); all2(); }, function () { if (!GEO) { failed = true; all2(); } });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
+
 </body>
 </html>
