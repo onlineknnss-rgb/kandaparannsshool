@@ -913,21 +913,20 @@
             const c = OA_CLASSES.find(x => x.key === $('oa-class').value) || {};
             $('oa-group-wrap').classList.toggle('hidden', !c.grp); $('oa-group').required = !!c.grp;
             if (!c.grp) $('oa-group').value = '';
-            // ষষ্ঠ শ্রেণি: জিপিএ ঐচ্ছিক। ষষ্ঠ ও সপ্তম শ্রেণি: গ্রেড, পঞ্চম শ্রেণির মোট প্রাপ্ত নম্বর, রোল নং ও রেজিস্ট্রেশন নং ঐচ্ছিক
-            const six = c.key === 'c6', opt67 = ['c6', 'c7'].includes(c.key);
-            $('oa-class5Marks-wrap').classList.toggle('hidden', !opt67); $('oa-class5Marks').required = false;
-            if (!opt67) $('oa-class5Marks').value = '';
+            // আগের শ্রেণির তথ্য: ৬ষ্ঠ→পঞ্চম, ৭ম→ষষ্ঠ, ৮ম→সপ্তম। ৬ষ্ঠ-৮ম: জিপিএ/গ্রেড/রেজিস্ট্রেশন/মোট নম্বর ঐচ্ছিক; রোল ৭ম-৮মে বাধ্যতামূলক, ৬ষ্ঠে ঐচ্ছিক
+            const six = c.key === 'c6', low = ['c6', 'c7', 'c8'].includes(c.key), pv = { c6: 'পঞ্চম', c7: 'ষষ্ঠ', c8: 'সপ্তম' }[c.key] || '', rollOpt = c.key === 'c6';
+            $('oa-class5Marks-wrap').classList.toggle('hidden', !low); $('oa-class5Marks').required = false;
+            if (!low) $('oa-class5Marks').value = '';
             const G6 = ['A+ (অতি উত্তম)', 'A (উত্তম)', 'A− (ভালো)', 'B (মধ্যম)', 'C (সন্তোষজনক)', 'D (উন্নতির প্রয়োজন)'], G_ALL = ['A+', 'A', 'A-', 'B', 'C', 'D'];
-            const gp = $('oa-gpa'); gp.required = !six; gp.previousElementSibling.textContent = six ? 'জিপিএ (ঐচ্ছিক)' : 'জিপিএ *';
-            const five = ['c6', 'c7', 'c8'].includes(c.key);
-            $('oa-examH').textContent = six ? 'পঞ্চম শ্রেণির পরীক্ষার তথ্য' : five ? 'পঞ্চম শ্রেণীর তথ্য' : 'পিএসসি / জেএসসি পরীক্ষার তথ্য';
-            $('oa-name').previousElementSibling.textContent = six ? 'শিক্ষার্থীর নাম (বাংলা) — পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী *' : five ? 'শিক্ষার্থীর নাম (বাংলা) — পঞ্চম শ্রেণীর সনদ/প্রশংসাপত্র অনুযায়ী *' : 'শিক্ষার্থীর নাম (বাংলা) — পিএসসি/জেএসসি সনদ অনুযায়ী *';
-            $('oa-dob').previousElementSibling.textContent = six ? 'জন্ম তারিখ (পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী) *' : five ? 'জন্ম তারিখ (পঞ্চম শ্রেণীর সনদ/প্রশংসাপত্র অনুযায়ী) *' : 'জন্ম তারিখ (পিএসসি/জেএসসি সনদ অনুযায়ী) *';
-            $('oa-pscRoll').required = !opt67; $('oa-pscReg').required = !opt67;
-            $('oa-pscRoll').previousElementSibling.textContent = (six ? 'পঞ্চম শ্রেণির রোল নং' : five ? 'পঞ্চম শ্রেণীর রোল নং' : 'পিএসসি/জেএসসি রোল নং') + (opt67 ? ' (ঐচ্ছিক)' : ' *');
-            $('oa-pscReg').previousElementSibling.textContent = (six ? 'পঞ্চম শ্রেণির রেজিস্ট্রেশন নং' : five ? 'পঞ্চম শ্রেণীর রেজিস্ট্রেশন নং' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং') + (opt67 ? ' (ঐচ্ছিক)' : ' *');
-            $('oa-class5Marks').previousElementSibling.textContent = 'পঞ্চম শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর (Total Marks Obtained) (ঐচ্ছিক)';
-            const gr = $('oa-grade'); gr.required = !opt67; gr.previousElementSibling.textContent = opt67 ? 'গ্রেড (ঐচ্ছিক)' : 'গ্রেড *';
+            const gp = $('oa-gpa'); gp.required = !low; gp.previousElementSibling.textContent = low ? 'জিপিএ (ঐচ্ছিক)' : 'জিপিএ *';
+            $('oa-examH').textContent = six ? 'পঞ্চম শ্রেণির পরীক্ষার তথ্য' : low ? pv + ' শ্রেণির তথ্য' : 'পিএসসি / জেএসসি পরীক্ষার তথ্য';
+            $('oa-name').previousElementSibling.textContent = six ? 'শিক্ষার্থীর নাম (বাংলা) — পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী *' : low ? 'শিক্ষার্থীর নাম (বাংলা) — ' + pv + ' শ্রেণীর সনদ/প্রশংসাপত্র অনুযায়ী *' : 'শিক্ষার্থীর নাম (বাংলা) — পিএসসি/জেএসসি সনদ অনুযায়ী *';
+            $('oa-dob').previousElementSibling.textContent = six ? 'জন্ম তারিখ (পঞ্চম শ্রেণীর সনদ অনুযায়ী/প্রশংসাপত্র অনুযায়ী) *' : low ? 'জন্ম তারিখ (' + pv + ' শ্রেণীর সনদ/প্রশংসাপত্র অনুযায়ী) *' : 'জন্ম তারিখ (পিএসসি/জেএসসি সনদ অনুযায়ী) *';
+            $('oa-pscRoll').required = !rollOpt; $('oa-pscReg').required = !low;
+            $('oa-pscRoll').previousElementSibling.textContent = (six ? 'পঞ্চম শ্রেণির রোল নং' : low ? pv + ' শ্রেণীর রোল নং' : 'পিএসসি/জেএসসি রোল নং') + (rollOpt ? ' (ঐচ্ছিক)' : ' *');
+            $('oa-pscReg').previousElementSibling.textContent = (six ? 'পঞ্চম শ্রেণির রেজিস্ট্রেশন নং' : low ? pv + ' শ্রেণীর রেজিস্ট্রেশন নং' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং') + (low ? ' (ঐচ্ছিক)' : ' *');
+            $('oa-class5Marks').previousElementSibling.textContent = (pv || 'পঞ্চম') + ' শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর (Total Marks Obtained) (ঐচ্ছিক)';
+            const gr = $('oa-grade'); gr.required = !low; gr.previousElementSibling.textContent = low ? 'গ্রেড (ঐচ্ছিক)' : 'গ্রেড *';
             const want = six ? G6 : G_ALL, cv = gr.value;
             if (gr.dataset.six !== (six ? '1' : '0')) { gr.dataset.six = six ? '1' : '0'; gr.innerHTML = '<option value="">— বাছাই করুন —</option>' + want.map(x => `<option value="${x}">${x}</option>`).join(''); gr.value = want.includes(cv) ? cv : ''; }
         };
@@ -965,16 +964,16 @@
             const classKey = val('class'), c = OA_CLASSES.find(x => x.key === classKey);
             if (!c) return msg('শ্রেণি বাছাই করুন।');
             if (c.grp && !val('group')) return msg('বিভাগ বাছাই করুন।');
-            const opt67 = ['c6', 'c7'].includes(classKey);
+            const low = ['c6', 'c7', 'c8'].includes(classKey), pv = { c6: 'পঞ্চম', c7: 'ষষ্ঠ', c8: 'সপ্তম' }[classKey] || '';
             const digits = (k, label, min, max, opt) => { const d = en(val(k)).replace(/[\s-]/g, ''); if (opt && d === '') return ''; if (!new RegExp('^[0-9]{' + min + ',' + max + '}$').test(d)) { msg(label + ' শুধু ইংরেজি/বাংলা সংখ্যায় সঠিকভাবে লিখুন।'); return null; } return d; };
             const birthReg = digits('birthReg', 'জন্মনিবন্ধন নম্বর', 5, 25); if (birthReg === null) return;
-            const pscRoll = digits('pscRoll', ['c6', 'c7', 'c8'].includes(classKey) ? 'পঞ্চম শ্রেণীর রোল নং' : 'পিএসসি/জেএসসি রোল নং', 1, 20, opt67); if (pscRoll === null) return;
-            const pscReg = digits('pscReg', ['c6', 'c7', 'c8'].includes(classKey) ? 'পঞ্চম শ্রেণীর রেজিস্ট্রেশন নং' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', 1, 20, opt67); if (pscReg === null) return;
+            const pscRoll = digits('pscRoll', low ? pv + ' শ্রেণীর রোল নং' : 'পিএসসি/জেএসসি রোল নং', 1, 20, classKey === 'c6'); if (pscRoll === null) return;
+            const pscReg = digits('pscReg', low ? pv + ' শ্রেণীর রেজিস্ট্রেশন নং' : 'পিএসসি/জেএসসি রেজিস্ট্রেশন নং', 1, 20, low); if (pscReg === null) return;
             const income = digits('income', 'বার্ষিক আয়', 1, 10); if (income === null) return;
             const phone = en(val('phone')).replace(/[\s-]/g, ''); if (!/^01[0-9]{9}$/.test(phone)) return msg('অভিভাবকের মোবাইল নম্বর ১১ সংখ্যার হতে হবে (যেমন 01XXXXXXXXX)।');
-            const gpa = en(val('gpa')); if (!(classKey === 'c6' && gpa === '') && (!/^[0-9](\.[0-9]{1,2})?$/.test(gpa) || +gpa > 5)) return msg('জিপিএ সঠিকভাবে লিখুন (যেমন ৪.৮৩)।');
+            const gpa = en(val('gpa')); if (!(low && gpa === '') && (!/^[0-9](\.[0-9]{1,2})?$/.test(gpa) || +gpa > 5)) return msg('জিপিএ সঠিকভাবে লিখুন (যেমন ৪.৮৩)।');
             let class5Marks = null;
-            if (opt67) { const m = en(val('class5Marks')); if (m !== '') { if (!isFinite(+m) || +m < 0 || +m > 10000) return msg('পঞ্চম শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর সঠিকভাবে লিখুন।'); class5Marks = Number(m); } }
+            if (low) { const m = en(val('class5Marks')); if (m !== '') { if (!isFinite(+m) || +m < 0 || +m > 10000) return msg('' + pv + ' শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর সঠিকভাবে লিখুন।'); class5Marks = Number(m); } }
             const dob = val('dob'); if (dob > today()) return msg('জন্ম তারিখ সঠিক নয়।');
             if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return msg('সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট চেক করে পেজ রিফ্রেশ দিন।');
             try { const last = +localStorage.getItem('oa_last') || 0; if (Date.now() - last < 20000) return msg('অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।'); } catch (er) {}
@@ -1024,7 +1023,8 @@
             const cols = '<colgroup><col style="width:48mm"><col><col style="width:42mm"><col></colgroup>';
             const addr = (t, e, p) => `<table style="${T};flex:1"><colgroup><col style="width:27mm"><col></colgroup><tr><td colspan="2" style="border:.25mm solid ${LINE};background:${TINT};padding:.8mm 2mm;font-size:9pt;font-weight:700;text-align:center;color:${DARK}">${t} <span style="font-weight:400;font-size:7.5pt">/ ${e}</span></td></tr>${[['জেলা', 'District', p[0]], ['উপজেলা', 'Upazila', p[1]], ['ডাকঘর', 'P.O.', p[2]], ['গ্রাম', 'Village', p[3]]].map(x => `<tr>${lab(x[0], x[1], 27)}${vl(x[2])}</tr>`).join('')}</table>`;
             const inc = r.income != null && r.income !== '' ? bn(Number(r.income).toLocaleString('en-US')) + ' টাকা' : '';
-            const c5row = `<tr>${lab('পঞ্চম শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর', 'Total Marks Obtained (Class V)', 48).replace('<td ', '<td colspan="2" ')}${vl(bn(r.class5Marks), 2)}</tr>`;
+            const PVm = { c6: 'পঞ্চম', c7: 'ষষ্ঠ', c8: 'সপ্তম' }[r.classKey] || '', RVm = { c6: 'V', c7: 'VI', c8: 'VII' }[r.classKey] || '', low = !!PVm;
+            const c5row = `<tr>${lab(PVm + ' শ্রেণির মোট প্রাপ্ত মূল্যায়ন নম্বর', 'Total Marks Obtained (Class ' + RVm + ')', 48).replace('<td ', '<td colspan="2" ')}${vl(bn(r.class5Marks), 2)}</tr>`;
             const docs = ['সর্বশেষ অধ্যয়নরত প্রতিষ্ঠান প্রধান কর্তৃক প্রদত্ত চারিত্রিক সনদপত্র।', 'সর্বশেষ পরীক্ষার প্রবেশপত্র ও রেজিস্ট্রেশন কার্ডের ফটোকপি।', 'সর্বশেষ পরীক্ষার ফলাফলের প্রমাণপত্র/সনদপত্র/ছাড়পত্র।', 'পিতা ও মাতার জাতীয় পরিচয় পত্রের ফটোকপি।', 'পাসপোর্ট সাইজের তিন কপি ছবি।'];
             const inner = `<div style="display:flex;flex-direction:column;height:100%">
               <div style="display:flex;align-items:center;gap:4mm;background:linear-gradient(${TINT},#fff);border-bottom:.7mm solid ${BR};padding:0 0 2mm">
@@ -1039,9 +1039,9 @@
                 <div style="width:28mm;height:34mm;border:.5mm solid ${BR};outline:.3mm solid ${BR2};outline-offset:.7mm;margin:.7mm .7mm 0 0;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8.5pt;text-align:center;background:#fff;color:#555">ছবি<br>Photo</div>
               </div>
               ${sect('শিক্ষার্থীর তথ্য', 'Student Information')}
-              <table style="${T}">${cols}${L3('নাম (বাংলা)', ['c6', 'c7', 'c8'].includes(r.classKey) ? 'As per Class V cert.' : 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', ['c6', 'c7', 'c8'].includes(r.classKey) ? 'As per Class V' : 'As per PSC/JSC', fmtD(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', bn(r.birthReg))}</table>
-              ${r.classKey === 'c6' ? sect('পঞ্চম শ্রেণির পরীক্ষার তথ্য', 'Class V Exam Information') : ['c7', 'c8'].includes(r.classKey) ? sect('পঞ্চম শ্রেণীর তথ্য', 'Class V Information') : sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
-              <table style="${T}">${cols}${r.classKey === 'c6' ? L4(['পঞ্চম শ্রেণির রোল নং', 'Roll No.', bn(r.pscRoll)], ['পঞ্চম শ্রেণির রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : ['c7', 'c8'].includes(r.classKey) ? L4(['পঞ্চম শ্রেণীর রোল নং', 'Roll No.', bn(r.pscRoll)], ['পঞ্চম শ্রেণীর রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${['c6', 'c7'].includes(r.classKey) ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
+              <table style="${T}">${cols}${L3('নাম (বাংলা)', low ? 'As per Class ' + RVm + ' cert.' : 'As per PSC/JSC cert.', r.name)}${L3('Name (English)', 'As per cert.', r.nameEn)}${L4(['লিঙ্গ', 'Gender', r.gender], ['ধর্ম', 'Religion', r.religion])}${L4(['জন্ম তারিখ', low ? 'As per Class ' + RVm : 'As per PSC/JSC', fmtD(r.dob)], ['রক্তের গ্রুপ', 'Blood', r.blood])}${L3('জন্মনিবন্ধন নম্বর', 'Birth Reg. No.', bn(r.birthReg))}</table>
+              ${r.classKey === 'c6' ? sect('পঞ্চম শ্রেণির পরীক্ষার তথ্য', 'Class V Exam Information') : low ? sect(PVm + ' শ্রেণির তথ্য', 'Class ' + RVm + ' Information') : sect('পিএসসি / জেএসসি পরীক্ষার তথ্য', 'PSC / JSC Exam Information')}
+              <table style="${T}">${cols}${r.classKey === 'c6' ? L4(['পঞ্চম শ্রেণির রোল নং', 'Roll No.', bn(r.pscRoll)], ['পঞ্চম শ্রেণির রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : low ? L4([PVm + ' শ্রেণীর রোল নং', 'Roll No.', bn(r.pscRoll)], [PVm + ' শ্রেণীর রেজিস্ট্রেশন নং', 'Reg.', bn(r.pscReg)]) : L4(['রোল নং', 'Roll No.', bn(r.pscRoll)], ['রেজিস্ট্রেশন নং', 'Reg. No.', bn(r.pscReg)])}${L4(['জিপিএ', 'GPA', bn(r.gpa)], ['গ্রেড', 'Grade', r.grade])}${low ? c5row : ''}${L3('পূর্ববর্তী বিদ্যালয়', 'Prev. School', r.prevSchool)}</table>
               ${sect('অভিভাবকের তথ্য', 'Guardian Information')}
               <table style="${T}">${cols}${L3('পিতার নাম', 'As per NID', r.father)}${L3('মাতার নাম', 'As per NID', r.mother)}${L3('অভিভাবকের নাম', 'If father deceased', r.guardian)}${L4(['বার্ষিক আয়', 'Annual Income', inc], ['মোবাইল নম্বর', 'Mobile No.', bn(r.phone)])}</table>
               ${sect('ঠিকানা', 'Address')}
