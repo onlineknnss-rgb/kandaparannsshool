@@ -238,6 +238,9 @@
                     <button type="button" onclick="switchAdminTab('teachers', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         শিক্ষকমণ্ডলী এডিট
                     </button>
+                    <button type="button" onclick="switchAdminTab('employees', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        কর্মচারী তালিকা এডিট
+                    </button>
                     <button type="button" id="nav-stu-list" onclick="switchAdminTab('studentlist', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         স্টুডেন্ট লিস্ট
                     </button>
@@ -426,6 +429,64 @@
                             <div id="admin-teachers-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <!-- Rendered via JS -->
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: EMPLOYEES MANAGEMENT (কর্মচারীদের তালিকা) -->
+                    <div id="admin-tab-employees" class="admin-tab-panel hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 id="adm-emp-form-title" class="font-serif-bn text-lg font-bold text-brand-900">নতুন কর্মচারী যোগ করুন / তথ্য পরিবর্তন</h4>
+                                <button type="button" id="adm-emp-cancel-btn" onclick="resetEmployeeForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">ফর্ম রিসেট করুন</button>
+                            </div>
+                            <p class="text-xs text-brand-800">এখানে যা সংরক্ষণ করবেন, তা ওয়েবসাইটের মেনুর "কর্মচারীদের তালিকা" পাতায় সাথে সাথে দেখা যাবে।</p>
+                            <form onsubmit="saveAdminEmployee(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <input type="hidden" id="adm-emp-id">
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">কর্মচারীর নাম *</label>
+                                    <input type="text" id="adm-emp-name" required placeholder="পূর্ণ নাম" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">পদবি *</label>
+                                    <input type="text" id="adm-emp-desig" required placeholder="যেমন: অফিস সহকারী / নিরাপত্তা প্রহরী" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">মোবাইল নম্বর (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-emp-phone" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ঠিকানা (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-emp-address" placeholder="গ্রাম, উপজেলা, জেলা" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">যোগদানের তারিখ (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-emp-join" placeholder="যেমন: ০১ জানুয়ারি, ২০১৫" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ছবি আপলোড (ঐচ্ছিক)</label>
+                                    <input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'adm-emp-photo', 500); setTimeout(updateEmployeePhotoPreview, 600)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                    <input type="hidden" id="adm-emp-photo">
+                                    <div id="adm-emp-photo-box" class="hidden mt-2 flex items-center gap-3">
+                                        <img id="adm-emp-photo-preview" alt="ছবির প্রিভিউ" class="w-14 h-14 rounded-full object-cover border border-brand-200">
+                                        <button type="button" onclick="clearEmployeePhoto()" class="text-xs font-bold text-red-700 underline cursor-pointer">ছবি মুছে ফেলুন</button>
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-2 lg:col-span-3">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">সংক্ষিপ্ত পরিচিতি / দায়িত্ব (ঐচ্ছিক)</label>
+                                    <textarea id="adm-emp-note" rows="2" placeholder="যেমন: বিদ্যালয়ের অফিসের দাপ্তরিক কাজ ও নথি সংরক্ষণ..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
+                                </div>
+                                <div class="sm:col-span-2 lg:col-span-3">
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
+                                        কর্মচারীর তথ্য সংরক্ষণ করুন
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">সকল কর্মচারীর তালিকা <span id="adm-emp-count" class="text-brand-600 text-base"></span></h4>
+                            <p class="text-xs text-brand-800">"উপরে" / "নিচে" বাটনে ওয়েবসাইটে দেখানোর ক্রম বদলানো যায়।</p>
+                            <div id="admin-employees-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
                         </div>
                     </div>
 
@@ -625,7 +686,7 @@
                         </div>
                         <datalist id="menu-url-suggest">
                             <option value="#home"></option><option value="#notices"></option><option value="#about"></option>
-                            <option value="#academics"></option><option value="#teachers"></option><option value="#gallery"></option><option value="#contact"></option>
+                            <option value="#academics"></option><option value="#teachers"></option><option value="#employees"></option><option value="#gallery"></option><option value="#contact"></option>
                         </datalist>
                         <div id="adm-menu-list" class="space-y-3"></div>
                         <div class="flex flex-wrap gap-3">
@@ -1020,7 +1081,7 @@
             btn.classList.add('bg-brand-500', 'text-white');
         }
 
-        function handleImageFileUpload(event, targetInputId) {
+        function handleImageFileUpload(event, targetInputId, maxSize) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -1028,7 +1089,7 @@
                 // Shrink the photo so the website stays fast and free
                 const img = new Image();
                 img.onload = function() {
-                    const MAX = 900;
+                    const MAX = maxSize || 900;
                     let w = img.width, h = img.height;
                     if (Math.max(w, h) > MAX) { const r = MAX / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
                     const c = document.createElement('canvas');
@@ -1156,6 +1217,9 @@
                     </div>
                 </div>
             `).join('');
+
+            // Employees List
+            renderAdminEmployees();
 
             // Gallery List
             document.getElementById('admin-gallery-list').innerHTML = appState.gallery.map(g => `
@@ -1359,6 +1423,130 @@
             saveAppState();
             refreshAdminDashboard();
             showAdminToast('শিক্ষকের তথ্য মুছে ফেলা হয়েছে।');
+        }
+
+        // --- Employees CRUD (কর্মচারীদের তালিকা) ---
+        function empList() {
+            if (!Array.isArray(appState.employees)) appState.employees = [];
+            return appState.employees;
+        }
+
+        function updateEmployeePhotoPreview() {
+            const v = document.getElementById('adm-emp-photo').value;
+            const box = document.getElementById('adm-emp-photo-box');
+            if (v) { document.getElementById('adm-emp-photo-preview').src = v; box.classList.remove('hidden'); }
+            else { box.classList.add('hidden'); }
+        }
+
+        function clearEmployeePhoto() {
+            document.getElementById('adm-emp-photo').value = '';
+            updateEmployeePhotoPreview();
+            showAdminToast('ছবি সরানো হয়েছে! এখন সংরক্ষণ বাটনে ক্লিক করুন।');
+        }
+
+        function renderAdminEmployees() {
+            const box = document.getElementById('admin-employees-list');
+            if (!box) return;
+            const list = empList();
+            const cnt = document.getElementById('adm-emp-count');
+            if (cnt) cnt.textContent = list.length ? '(' + list.length + ' জন)' : '';
+            if (!list.length) {
+                box.innerHTML = '<p class="text-xs text-brand-700 py-4 md:col-span-2 text-center">এখনো কোনো কর্মচারী যোগ করা হয়নি। উপরের ফর্ম থেকে যোগ করুন।</p>';
+                return;
+            }
+            box.innerHTML = list.map((e, i) => `
+                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        ${/^(data:image\/|https?:\/\/)/i.test(e.photo || '')
+                            ? `<img src="${menuEsc(e.photo)}" alt="" class="w-11 h-11 rounded-full object-cover border border-brand-200 flex-shrink-0">`
+                            : `<div class="w-11 h-11 rounded-full bg-brand-950 text-brand-50 flex items-center justify-center font-bold flex-shrink-0">${menuEsc(String(e.name || '').charAt(0))}</div>`}
+                        <div class="min-w-0">
+                            <div class="font-bold text-sm text-brand-950 break-words">${menuEsc(e.name)}</div>
+                            <div class="text-xs text-brand-600 font-semibold break-words">${menuEsc(e.designation)}${e.phone ? ' • ' + menuEsc(e.phone) : ''}</div>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-1.5 flex-shrink-0">
+                        <button type="button" onclick="moveAdminEmployee(${e.id}, -1)" ${i === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-brand-100 hover:bg-brand-200 text-brand-900 text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">উপরে</button>
+                        <button type="button" onclick="moveAdminEmployee(${e.id}, 1)" ${i === list.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-brand-100 hover:bg-brand-200 text-brand-900 text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">নিচে</button>
+                        <button type="button" onclick="editAdminEmployee(${e.id})" class="px-3 py-1.5 rounded-lg bg-brand-900 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">এডিট</button>
+                        <button type="button" onclick="deleteAdminEmployee(${e.id})" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveAdminEmployee(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('adm-emp-id').value;
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                name: document.getElementById('adm-emp-name').value.trim(),
+                designation: document.getElementById('adm-emp-desig').value.trim(),
+                phone: document.getElementById('adm-emp-phone').value.trim(),
+                address: document.getElementById('adm-emp-address').value.trim(),
+                joinDate: document.getElementById('adm-emp-join').value.trim(),
+                note: document.getElementById('adm-emp-note').value.trim(),
+                photo: document.getElementById('adm-emp-photo').value.trim()
+            };
+            if (!payload.name || !payload.designation) { showAdminToast('নাম ও পদবি দিন।'); return; }
+
+            const list = empList();
+            if (idVal) {
+                const idx = list.findIndex(x => x.id === Number(idVal));
+                if (idx > -1) list[idx] = payload; else list.push(payload);
+            } else {
+                list.push(payload);
+            }
+
+            saveAppState();
+            resetEmployeeForm();
+            renderAdminEmployees();
+            showAdminToast('কর্মচারীর তথ্য সফলভাবে সংরক্ষিত হয়েছে!');
+        }
+
+        function editAdminEmployee(id) {
+            const x = empList().find(item => item.id === id);
+            if (!x) return;
+            document.getElementById('adm-emp-id').value = x.id;
+            document.getElementById('adm-emp-name').value = x.name || '';
+            document.getElementById('adm-emp-desig').value = x.designation || '';
+            document.getElementById('adm-emp-phone').value = x.phone || '';
+            document.getElementById('adm-emp-address').value = x.address || '';
+            document.getElementById('adm-emp-join').value = x.joinDate || '';
+            document.getElementById('adm-emp-note').value = x.note || '';
+            document.getElementById('adm-emp-photo').value = x.photo || '';
+            updateEmployeePhotoPreview();
+            document.getElementById('adm-emp-form-title').textContent = `এডিট করছেন: ${x.name}`;
+            document.getElementById('adm-emp-cancel-btn').classList.remove('hidden');
+            document.getElementById('adm-emp-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetEmployeeForm() {
+            ['id', 'name', 'desig', 'phone', 'address', 'join', 'note', 'photo'].forEach(k => { document.getElementById('adm-emp-' + k).value = ''; });
+            updateEmployeePhotoPreview();
+            document.getElementById('adm-emp-form-title').textContent = 'নতুন কর্মচারী যোগ করুন / তথ্য পরিবর্তন';
+            document.getElementById('adm-emp-cancel-btn').classList.add('hidden');
+        }
+
+        function deleteAdminEmployee(id) {
+            const x = empList().find(item => item.id === id);
+            if (!x) return;
+            if (!confirm('"' + x.name + '" এর তথ্য মুছে ফেলবেন?')) return;
+            appState.employees = empList().filter(item => item.id !== id);
+            if (document.getElementById('adm-emp-id').value === String(id)) resetEmployeeForm();
+            saveAppState();
+            renderAdminEmployees();
+            showAdminToast('কর্মচারীর তথ্য মুছে ফেলা হয়েছে।');
+        }
+
+        function moveAdminEmployee(id, dir) {
+            const list = empList();
+            const i = list.findIndex(item => item.id === id);
+            const j = i + dir;
+            if (i < 0 || j < 0 || j >= list.length) return;
+            [list[i], list[j]] = [list[j], list[i]];
+            saveAppState();
+            renderAdminEmployees();
         }
 
         // --- Gallery CRUD ---

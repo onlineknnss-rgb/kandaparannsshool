@@ -43,6 +43,7 @@ try {
             { id: 'm_about', key: 'about', label: 'পরিচিতি', url: '#about', style: 'link', newTab: false, visible: true },
             { id: 'm_academics', key: 'academics', label: 'একাডেমিক', url: '#academics', style: 'link', newTab: false, visible: true },
             { id: 'm_teachers', key: 'teachers', label: 'শিক্ষকমণ্ডলী', url: '#teachers', style: 'link', newTab: false, visible: true },
+            { id: 'm_employees', key: 'employees', label: 'কর্মচারীদের তালিকা', url: '#employees', style: 'link', newTab: false, visible: true },
             { id: 'm_gallery', key: 'gallery', label: 'গ্যালারি', url: '#gallery', style: 'link', newTab: false, visible: true },
             { id: 'm_testimonial', key: 'testimonial', label: 'টেস্টিমোনিয়াল ডাউনলোড', url: '', style: 'link', newTab: true, visible: true },
             { id: 'm_admit', key: 'admit', label: 'প্রবেশপত্র ডাউনলোড', url: '', style: 'link', newTab: false, visible: true },
@@ -51,6 +52,8 @@ try {
 
         const DEFAULT_STATE = {
             logo: '',
+            menuVer: 2,
+            employees: [],   // কর্মচারীদের তালিকা (অ্যাডমিন থেকে যোগ/এডিট হয়)
             menu: JSON.parse(JSON.stringify(DEFAULT_MENU)),
             footer: {
                 copyright: '© ২০২৬ কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১), কান্দাপাড়া, বাগেরহাট। সর্বস্বত্ব সংরক্ষিত।',
@@ -358,6 +361,15 @@ try {
             merged.menuLinks = Object.assign({}, DEFAULT_STATE.menuLinks, parsed.menuLinks || {});
             merged.footer = Object.assign({}, DEFAULT_STATE.footer, parsed.footer || {});
             merged.menu = Array.isArray(parsed.menu) ? parsed.menu : JSON.parse(JSON.stringify(DEFAULT_MENU));
+            merged.employees = Array.isArray(parsed.employees) ? parsed.employees : [];
+            // আগে সংরক্ষিত মেনুতে "কর্মচারীদের তালিকা" নেই — একবারই শিক্ষকমণ্ডলীর পরে যোগ হবে।
+            // (পরে অ্যাডমিন মেনু মুছে ফেললে আর ফিরে আসবে না, কারণ menuVer তখন ২ হয়ে যায়)
+            if (Array.isArray(parsed.menu) && (parsed.menuVer || 0) < 2 && !merged.menu.some(it => it.key === 'employees')) {
+                const tIdx = merged.menu.findIndex(it => it.key === 'teachers');
+                const empItem = JSON.parse(JSON.stringify(DEFAULT_MENU.find(it => it.key === 'employees')));
+                merged.menu.splice(tIdx >= 0 ? tIdx + 1 : merged.menu.length, 0, empItem);
+            }
+            merged.menuVer = 2;
             delete merged.adminAuth;
             return merged;
         }

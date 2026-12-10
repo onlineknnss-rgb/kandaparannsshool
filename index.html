@@ -125,6 +125,10 @@
         @media (min-width: 1024px) { .school-logo-box { width: 64px; height: 64px; } .school-title { font-size: 1.65rem; } }
         @media (min-width: 1280px) { .school-logo-box { width: 68px; height: 68px; } .school-title { font-size: 1.85rem; white-space: nowrap; } }
         @media print { header { display: none !important; } }
+        /* কর্মচারীদের তালিকা: আলাদা পাতার মতো খোলে (হোম পেজে দেখায় না) */
+        #employees { display: none; }
+        body.emp-open #employees { display: block; }
+        body.emp-open .main-block { display: none !important; }
     </style>
 
     <script>
@@ -198,7 +202,7 @@
     <!-- =====================================================================
          2. HERO SECTION
     ====================================================================== -->
-    <section id="home" class="hero-bg text-white overflow-hidden">
+    <section id="home" class="main-block hero-bg text-white overflow-hidden">
         <div class="hero-pattern py-12 sm:py-16 lg:py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
@@ -270,7 +274,7 @@
     <!-- =====================================================================
          3. SCROLLING NOTICE TICKER
     ====================================================================== -->
-    <div class="bg-brand-800 text-white border-b border-brand-600 overflow-hidden shadow-sm">
+    <div class="main-block bg-brand-800 text-white border-b border-brand-600 overflow-hidden shadow-sm">
         <div class="max-w-7xl mx-auto flex items-center">
             <div class="bg-brand-500 text-white font-bold px-3 sm:px-5 py-2.5 text-xs sm:text-sm flex items-center gap-2 z-10 shadow-md flex-shrink-0">
                 <span class="relative flex h-2.5 w-2.5">
@@ -290,7 +294,7 @@
     <!-- =====================================================================
          4. NOTICE BOARD SECTION
     ====================================================================== -->
-    <section id="notices" class="py-14 sm:py-20 bg-brand-50/70 border-b border-brand-200">
+    <section id="notices" class="main-block py-14 sm:py-20 bg-brand-50/70 border-b border-brand-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-brand-200">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-brand-100">
@@ -330,7 +334,7 @@
     <!-- =====================================================================
          5. ABOUT, HISTORY & HEAD TEACHER'S MESSAGE
     ====================================================================== -->
-    <section id="about" class="py-14 sm:py-20 bg-white">
+    <section id="about" class="main-block py-14 sm:py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-12">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
@@ -402,7 +406,7 @@
     <!-- =====================================================================
          6. ACADEMIC INFORMATION SECTION (3 Dynamic Interactive Tabs)
     ====================================================================== -->
-    <section id="academics" class="py-14 sm:py-20 bg-brand-50/70 border-t border-b border-brand-200">
+    <section id="academics" class="main-block py-14 sm:py-20 bg-brand-50/70 border-t border-b border-brand-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-10">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-white text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
@@ -428,7 +432,7 @@
     <!-- =====================================================================
          7. TEACHERS DIRECTORY SECTION (শিক্ষকমণ্ডলী)
     ====================================================================== -->
-    <section id="teachers" class="py-14 sm:py-20 bg-white">
+    <section id="teachers" class="main-block py-14 sm:py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-10">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
@@ -486,9 +490,45 @@
     </section>
 
     <!-- =====================================================================
+         7B. EMPLOYEES LIST (কর্মচারীদের তালিকা) — শুধু মেনু থেকে (#employees) খোলে
+    ====================================================================== -->
+    <section id="employees" class="py-14 sm:py-20 bg-white min-h-[60vh]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
+                    বিদ্যালয়ের সহযোগী কর্মীবৃন্দ
+                </span>
+                <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">
+                    আমাদের <span class="text-brand-500">কর্মচারীদের তালিকা</span>
+                </h2>
+                <p class="text-sm sm:text-base text-brand-900/80 mt-2">
+                    কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়ের কর্মচারীদের নাম, পদবি ও যোগাযোগ তথ্য।
+                </p>
+                <a href="#home" class="inline-block mt-4 px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 font-bold text-xs sm:text-sm transition">মূলপাতায় ফিরে যান</a>
+            </div>
+
+            <div id="employee-toolbar" class="bg-brand-50/90 border border-brand-200 rounded-3xl p-4 sm:p-6 mb-8 space-y-4">
+                <div class="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
+                    <div class="relative flex-1 max-w-md">
+                        <input type="text" id="employee-search" oninput="renderEmployees()" placeholder="নাম, পদবি বা ঠিকানা দিয়ে খুঁজুন..." class="w-full pl-4 pr-4 py-2.5 rounded-xl bg-white border border-brand-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm">
+                    </div>
+                    <div class="text-xs sm:text-sm font-bold text-brand-800 bg-white px-4 py-2.5 rounded-xl border border-brand-200 text-center">
+                        মোট প্রদর্শিত কর্মচারী: <span id="employee-count" class="text-brand-600 text-base">০</span> জন
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2" id="employee-desig-filters"></div>
+            </div>
+
+            <div id="employees-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
          8. PHOTO GALLERY SECTION
     ====================================================================== -->
-    <section id="gallery" class="py-14 sm:py-20 bg-brand-50/70 border-t border-b border-brand-200">
+    <section id="gallery" class="main-block py-14 sm:py-20 bg-brand-50/70 border-t border-b border-brand-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
                 <div>
@@ -524,7 +564,7 @@
     <!-- =====================================================================
          9. CONTACT SECTION & FOOTER
     ====================================================================== -->
-    <section id="contact" class="py-14 sm:py-20 bg-white">
+    <section id="contact" class="main-block py-14 sm:py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-3xl mx-auto mb-12">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">
@@ -1190,6 +1230,9 @@
             // Teachers
             applyTeacherFilters();
 
+            // Employees (কর্মচারীদের তালিকা)
+            renderEmployees();
+
             // Gallery
             renderGallery(activeGalleryCategory);
 
@@ -1537,7 +1580,7 @@
             let d = '', m = '';
             items.forEach(it => {
                 const label = menuEsc(it.label);
-                const badge = it.key === 'teachers' ? appState.teachers.length : null;
+                const badge = it.key === 'teachers' ? appState.teachers.length : (it.key === 'employees' && Array.isArray(appState.employees) && appState.employees.length ? appState.employees.length : null);
                 if (it.key === 'admit') {
                     d += `<button type="button" onclick="handleAdmitCardClick()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
                     m += `<button type="button" onclick="closeMobileMenu(); handleAdmitCardClick();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer"> ${label}</button>`;
@@ -1569,6 +1612,105 @@
             desk.innerHTML = d;
             mob.innerHTML = m;
         }
+
+        // -------------------------------------------------------------------
+        // EMPLOYEES LIST (কর্মচারীদের তালিকা) — মেনু থেকে #employees খুললে দেখায়
+        // -------------------------------------------------------------------
+        let currentEmployeeDesig = 'all';
+        let employeeDesigList = [];
+
+        function bnNum(n) { return String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
+
+        function filterEmployeesByDesig(i) {
+            currentEmployeeDesig = i < 0 ? 'all' : (employeeDesigList[i] || 'all');
+            renderEmployees();
+        }
+
+        function renderEmployees() {
+            const grid = document.getElementById('employees-grid');
+            if (!grid) return;
+            const list = Array.isArray(appState.employees) ? appState.employees : [];
+            const toolbar = document.getElementById('employee-toolbar');
+            const countEl = document.getElementById('employee-count');
+            const chips = document.getElementById('employee-desig-filters');
+
+            if (!list.length) {
+                if (toolbar) toolbar.classList.add('hidden');
+                grid.innerHTML = `<div class="col-span-full bg-brand-50 border border-brand-200 rounded-3xl p-8 text-center">
+                    <p class="font-bold text-brand-900">কর্মচারীদের তালিকা শীঘ্রই যুক্ত করা হবে।</p></div>`;
+                return;
+            }
+            if (toolbar) toolbar.classList.remove('hidden');
+
+            // পদবি ফিল্টার বাটন (তালিকা থেকে নিজে নিজে তৈরি হয়)
+            employeeDesigList = [...new Set(list.map(e => String(e.designation || '').trim()).filter(Boolean))];
+            if (currentEmployeeDesig !== 'all' && !employeeDesigList.includes(currentEmployeeDesig)) currentEmployeeDesig = 'all';
+            const on = 'bg-brand-500 text-white shadow-sm';
+            const off = 'bg-white text-brand-900 hover:bg-brand-100 border border-brand-200';
+            chips.innerHTML = employeeDesigList.length > 1
+                ? `<button type="button" onclick="filterEmployeesByDesig(-1)" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${currentEmployeeDesig === 'all' ? on : off}">সকল কর্মচারী</button>` +
+                  employeeDesigList.map((d, i) => `<button type="button" onclick="filterEmployeesByDesig(${i})" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${currentEmployeeDesig === d ? on : off}">${menuEsc(d)}</button>`).join('')
+                : '';
+
+            const q = (document.getElementById('employee-search')?.value || '').trim().toLowerCase();
+            const filtered = list.filter(e => {
+                const okDesig = currentEmployeeDesig === 'all' || String(e.designation || '').trim() === currentEmployeeDesig;
+                const hay = [e.name, e.designation, e.address, e.phone, e.note].map(x => String(x || '').toLowerCase()).join(' ');
+                return okDesig && (!q || hay.includes(q));
+            });
+            if (countEl) countEl.textContent = bnNum(filtered.length);
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full bg-brand-50 border border-brand-200 rounded-3xl p-8 text-center">
+                    <p class="font-bold text-brand-900">দুঃখিত, আপনার অনুসন্ধানের সাথে মিলে এমন কোনো কর্মচারী পাওয়া যায়নি।</p></div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(e => {
+                const name = menuEsc(e.name);
+                const photo = String(e.photo || '');
+                const safePhoto = /^(data:image\/|https?:\/\/)/i.test(photo) ? menuEsc(photo) : '';
+                const avatar = safePhoto
+                    ? `<img loading="lazy" decoding="async" src="${safePhoto}" alt="${name}" class="w-full h-full object-cover rounded-full bg-white">`
+                    : `<div class="w-full h-full rounded-full bg-brand-950 text-brand-50 flex items-center justify-center font-serif-bn text-2xl font-bold">${menuEsc(String(e.name || '').charAt(0))}</div>`;
+                const tel = String(e.phone || '').replace(/[^\d+]/g, '');
+                return `
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition border border-brand-200 flex flex-col justify-between group">
+                    <div>
+                        <div class="w-20 h-20 mx-auto rounded-full p-1 bg-gradient-to-tr from-brand-800 via-brand-500 to-brand-300 mb-3.5 shadow">${avatar}</div>
+                        <div class="text-center">
+                            <span class="inline-block px-3 py-0.5 rounded-full bg-brand-500 text-white text-[11px] font-bold mb-2">${menuEsc(e.designation)}</span>
+                            <h3 class="font-serif-bn text-lg font-bold text-brand-900 group-hover:text-brand-600 transition">${name}</h3>
+                        </div>
+                        ${(e.note || e.address || e.joinDate) ? `
+                        <div class="mt-4 pt-3 border-t border-brand-100 space-y-1.5 text-xs text-brand-900/85">
+                            ${e.note ? `<p class="leading-relaxed">${menuEsc(e.note)}</p>` : ''}
+                            ${e.joinDate ? `<p class="font-medium text-brand-800">যোগদান: ${menuEsc(e.joinDate)}</p>` : ''}
+                            ${e.address ? `<p class="font-medium text-brand-800">${menuEsc(e.address)}</p>` : ''}
+                        </div>` : ''}
+                    </div>
+                    ${tel ? `<div class="mt-4 pt-3 border-t border-brand-100">
+                        <a href="tel:${menuEsc(tel)}" class="w-full py-2 px-3 rounded-xl bg-brand-50 hover:bg-brand-500 text-brand-900 hover:text-white border border-brand-200 hover:border-brand-500 font-bold text-xs transition flex items-center justify-center">${menuEsc(e.phone)}</a>
+                    </div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        // মেনু থেকে #employees খুললে আলাদা পাতার মতো দেখায়; অন্য মেনুতে চাপলে আবার মূল পাতা
+        function applyRoute() {
+            const isEmp = location.hash === '#employees';
+            const was = document.body.classList.contains('emp-open');
+            document.body.classList.toggle('emp-open', isEmp);
+            if (isEmp) {
+                renderEmployees();
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            } else if (was) {
+                const id = decodeURIComponent((location.hash || '').slice(1));
+                const el = id ? document.getElementById(id) : null;
+                requestAnimationFrame(() => { if (el) el.scrollIntoView(); else window.scrollTo({ top: 0, behavior: 'auto' }); });
+            }
+        }
+        window.addEventListener('hashchange', applyRoute);
 
         // -------------------------------------------------------------------
         // 5. MOBILE MENU & MODAL BACKDROP LISTENERS
@@ -1604,6 +1746,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             bindSchoolLogos();
             renderAllPublicSections();
+            applyRoute();
         });
     </script>
 <!-- ===== সুন্দর ড্রপডাউন (সব <select> স্বয়ংক্রিয়ভাবে) ===== -->
