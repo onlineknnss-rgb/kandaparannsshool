@@ -733,11 +733,11 @@
                                         <label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র ডাউনলোড সেবা অবস্থা</label>
                                         <select id="adm-set-admit-status" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm bg-white">
                                             <option value="disabled">বন্ধ (ক্লিক করলে "সেবাটি এখনো চালু হয়নি" দেখাবে)</option>
-                                            <option value="enabled">চালু (নির্ধারিত লিংকে রিডাইরেক্ট করবে)</option>
+                                            <option value="enabled">চালু (হোমপেজে প্রবেশপত্র অনুসন্ধান ফর্ম খুলবে)</option>
                                         </select>
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র লিংক (যদি চালু করা হয়)</label>
+                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র লিংক (এখন আর ব্যবহার হয় না — ফাঁকা রাখতে পারেন)</label>
                                         <input type="text" id="adm-set-admit-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
                                     </div>
                                 </div>
@@ -2169,6 +2169,7 @@
               </div>
               <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm" style="min-width:980px"><thead class="bg-brand-50 text-brand-900"><tr>
                 ${['ক্রম', 'শিক্ষার্থীর নাম', 'শ্রেণি', 'রোল', 'পরীক্ষা', 'শিক্ষাবর্ষ', 'তৈরির তারিখ', 'প্রিন্ট স্ট্যাটাস', 'সর্বশেষ প্রিন্ট', 'মোট প্রিন্ট', 'অ্যাকশন'].map(h => `<th class="p-2 text-left whitespace-nowrap">${h}</th>`).join('')}</tr></thead><tbody id="ah-body"></tbody></table></div>
+              <p class="text-xs text-gray-600">"অনলাইনে নেই" মানে হোমপেজ থেকে এটি পাওয়া যাবে না — শিক্ষার্থীর মোবাইল নম্বর ঠিক করে প্রবেশপত্রটি আবার তৈরি করুন।</p>
               <p class="text-xs text-gray-600">নোট: ব্রাউজার নিশ্চিত করতে পারে না যে কাগজে প্রকৃত প্রিন্ট হয়েছে। "প্রিন্ট ডায়ালগ বন্ধ" মানে শুধু ডায়ালগ বন্ধ হয়েছে।</p>`;
             host.append(p1, p2);
             ['ah-exam', 'ah-session', 'ah-class', 'ah-roll', 'ah-status', 'ah-from', 'ah-to'].forEach(i => $(i).addEventListener('input', renderHist));
@@ -2377,7 +2378,7 @@
             const stat = [['মোট তৈরি প্রবেশপত্র', all.length], ['প্রিন্ট ডায়ালগ শুরু হয়েছে', all.filter(c => c.printCount > 0).length], ['প্রিন্ট স্ট্যাটাস অনিশ্চিত', all.filter(c => c.printStatus === 'dialog_closed_unconfirmed').length], ['মোট প্রিন্ট প্রচেষ্টা', all.reduce((s, c) => s + (c.printCount || 0), 0)]];
             $('ah-stats').innerHTML = stat.map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-2xl font-bold text-brand-700">${stuBn(s[1])}</div><div class="text-xs text-brand-900">${s[0]}</div></div>`).join('');
             $('ah-body').innerHTML = rows.map((c, i) => `<tr class="border-t border-brand-100"><td class="p-2">${stuBn(i + 1)}</td><td class="p-2">${esc(c.studentName)}</td><td class="p-2 whitespace-nowrap">${esc(clsOf(c.classKey).label)}</td><td class="p-2">${esc(stuBn(c.roll))}</td><td class="p-2">${esc(c.exam)}</td><td class="p-2">${esc(stuBn(c.session))}</td><td class="p-2 whitespace-nowrap">${fmt(c.generatedAt)}</td>
-              <td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${STC[c.printStatus] || STC.generated}">${ST[c.printStatus] || ST.generated}</span></td><td class="p-2 whitespace-nowrap">${fmt(c.lastPrintAt)}</td><td class="p-2">${stuBn(c.printCount || 0)}</td>
+              <td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${STC[c.printStatus] || STC.generated}">${ST[c.printStatus] || ST.generated}</span> <span class="px-2 py-0.5 rounded-full text-xs font-bold ${c.pubKey ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${c.pubKey ? 'অনলাইনে আছে' : 'অনলাইনে নেই'}</span></td><td class="p-2 whitespace-nowrap">${fmt(c.lastPrintAt)}</td><td class="p-2">${stuBn(c.printCount || 0)}</td>
               <td class="p-2 whitespace-nowrap"><button class="${btn}" onclick="AC.view('${c.key}')">দেখুন</button> <button class="${btn}" onclick="AC.print('${c.key}',true)">রিপ্রিন্ট</button> <button class="${btn}" onclick="AC.print('${c.key}',false)">PDF</button></td></tr>`).join('') || '<tr><td colspan="11" class="p-4 text-center text-gray-500">কোনো রেকর্ড নেই</td></tr>';
         }
 
