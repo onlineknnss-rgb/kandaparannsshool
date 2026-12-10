@@ -3286,5 +3286,195 @@ select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1
 })();
 </script>
 
+<style id="kd-dp-css">
+.kd-date{cursor:pointer;caret-color:transparent;padding-right:2.5rem!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857a77' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='3'/%3E%3Cpath d='M3 10h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;background-size:1.15rem}
+.kd-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(24,5,1,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:kdf .15s ease-out;font-family:'Hind Siliguri',sans-serif;overscroll-behavior:contain}
+.kd-box{width:100%;max-width:332px;max-height:96vh;overflow:auto;background:#fff;color:var(--color-950);border-radius:22px;box-shadow:0 28px 70px -14px rgba(0,0,0,.5);animation:kdp .18s ease-out;outline:none}
+.kd-head{background:linear-gradient(135deg,var(--color-900),var(--color-700));color:#fff;padding:15px 20px 17px}
+.kd-cap{font-size:12px;opacity:.8;letter-spacing:.2px}
+.kd-big{font-family:'Noto Serif Bengali',serif;font-size:23px;font-weight:700;line-height:1.35;margin-top:3px}
+.kd-nav{display:flex;align-items:center;gap:6px;padding:12px 12px 4px}
+.kd-nb{width:38px;height:38px;flex:none;border:0;border-radius:12px;background:var(--color-50);color:var(--color-800);font-size:20px;line-height:1;cursor:pointer;transition:background .15s}
+.kd-nb:hover{background:var(--color-100)}
+.kd-ttl{flex:1;display:flex;justify-content:center;gap:2px}
+.kd-tb{border:0;background:transparent;font:inherit;font-weight:700;font-size:15.5px;padding:6px 9px;border-radius:10px;color:var(--color-900);cursor:pointer}
+.kd-tb:hover{background:var(--color-50)}
+.kd-tb:after{content:' ▾';font-size:10px;color:var(--color-500)}
+.kd-tb.nc:after{content:''}
+.kd-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:4px 12px 8px}
+.kd-wd{text-align:center;font-size:12px;font-weight:700;color:var(--color-600);padding:6px 0}
+.kd-d{height:39px;border:0;border-radius:50%;background:transparent;font:inherit;font-size:14.5px;color:var(--color-950);cursor:pointer;transition:background .12s}
+.kd-d:hover{background:var(--color-100)}
+.kd-d.fri{color:var(--color-600)}
+.kd-d.tod{box-shadow:inset 0 0 0 1.6px var(--color-400);font-weight:700}
+.kd-d.sel,.kd-d.sel:hover{background:var(--color-600);color:#fff;font-weight:700;box-shadow:0 6px 12px -4px rgba(0,0,0,.4)}
+.kd-d.dis{opacity:.28;pointer-events:none}
+.kd-g3{grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 12px}
+.kd-g3 .kd-d{height:46px;border-radius:14px;font-size:15px}
+.kd-foot{display:flex;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--color-100)}
+.kd-fb{flex:1;height:40px;border:0;border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;background:var(--color-50);color:var(--color-800)}
+.kd-fb:hover{background:var(--color-100)}
+.kd-fb.pri{background:var(--color-600);color:#fff}
+.kd-fb.pri:hover{background:var(--color-700)}
+@keyframes kdf{from{opacity:0}to{opacity:1}}
+@keyframes kdp{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+</style>
+<script id="kd-dp-js">
+(function () {
+    'use strict';
+    var BN = '০১২৩৪৫৬৭৮৯',
+        MON = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'],
+        WD = ['র', 'সো', 'ম', 'বু', 'বৃ', 'শু', 'শ'],
+        WDF = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'],
+        YMIN = 1900, YMAX = 2100;
+    var nd = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    var bn = function (n) { return String(n).replace(/\d/g, function (d) { return BN.charAt(d); }); };
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var iso = function (y, m, d) { return ('000' + y).slice(-4) + '-' + pad(m + 1) + '-' + pad(d); };
+    var parse = function (s) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null;
+        var y = +m[1], mo = +m[2] - 1, d = +m[3], dt = new Date(y, mo, d);
+        return (dt.getFullYear() === y && dt.getMonth() === mo && dt.getDate() === d) ? { y: y, m: mo, d: d } : null;
+    };
+    var now = function () { var n = new Date(); return { y: n.getFullYear(), m: n.getMonth(), d: n.getDate() }; };
+    var fmt = function (o) { return bn(o.d) + ' ' + MON[o.m] + ' ' + bn(o.y); };
+    var clampY = function (y) { return Math.max(YMIN, Math.min(YMAX - 11, y)); };
+
+    function fire(el) {
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function enhance(el) {
+        if (el._kd) return; el._kd = 1;
+        var cur = nd.get.call(el), mn = parse(el.getAttribute('min')), mx = parse(el.getAttribute('max'));
+        el._kdMin = mn ? iso(mn.y, mn.m, mn.d) : ''; el._kdMax = mx ? iso(mx.y, mx.m, mx.d) : '';
+        el.type = 'text';
+        el.setAttribute('inputmode', 'none'); el.setAttribute('autocomplete', 'off');
+        if (!el.getAttribute('placeholder')) el.setAttribute('placeholder', 'তারিখ বাছাই করুন');
+        el.classList.add('kd-date');
+        var v = '';
+        Object.defineProperty(el, 'value', {
+            configurable: true,
+            get: function () { return nd.get.call(this) ? v : ''; },
+            set: function (x) {
+                var p = parse(String(x == null ? '' : x).slice(0, 10));
+                if (p) { v = iso(p.y, p.m, p.d); nd.set.call(this, fmt(p)); } else { v = ''; nd.set.call(this, ''); }
+            }
+        });
+        el.value = cur;
+        el.addEventListener('click', function () { open(el); });
+        el.addEventListener('beforeinput', function (e) { e.preventDefault(); });
+        el.addEventListener('keydown', function (e) {
+            if (e.key === 'Tab' || e.ctrlKey || e.metaKey) return;
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); open(el); return; }
+            if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); if (el.value) { el.value = ''; fire(el); } return; }
+            if (e.key.length === 1) e.preventDefault();
+        });
+    }
+
+    function scan(n) {
+        if (n.nodeType !== 1) return;
+        if (n.matches && n.matches('input[type="date"]')) enhance(n);
+        if (n.querySelectorAll) { var l = n.querySelectorAll('input[type="date"]'); for (var i = 0; i < l.length; i++) enhance(l[i]); }
+    }
+    scan(document.documentElement);
+    new MutationObserver(function (ms) {
+        ms.forEach(function (m) { for (var i = 0; i < m.addedNodes.length; i++) scan(m.addedNodes[i]); });
+    }).observe(document.documentElement, { childList: true, subtree: true });
+
+    /* ---------- পপআপ ---------- */
+    var S = null, root = null;
+
+    function out(k) { return (S.el._kdMin && k < S.el._kdMin) || (S.el._kdMax && k > S.el._kdMax); }
+
+    function labelOf(el) {
+        var l = el.previousElementSibling, t = '';
+        if (l && l.tagName === 'LABEL') t = l.textContent.replace(/\*/g, '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim();
+        return t || 'তারিখ বাছাই করুন';
+    }
+
+    function render() {
+        var s = S, sel = parse(s.el.value), t = now(), h = '';
+        h += '<div class="kd-head"><div class="kd-cap">' + labelOf(s.el) + (sel ? ' · ' + WDF[new Date(sel.y, sel.m, sel.d).getDay()] : '') + '</div><div class="kd-big">' + (sel ? fmt(sel) : 'তারিখ বাছাই করুন') + '</div></div>';
+        var ttl;
+        if (s.view === 'days') ttl = '<button type="button" class="kd-tb" data-a="vm">' + MON[s.m] + '</button><button type="button" class="kd-tb" data-a="vy">' + bn(s.y) + '</button>';
+        else if (s.view === 'months') ttl = '<button type="button" class="kd-tb" data-a="vy">' + bn(s.y) + '</button>';
+        else ttl = '<span class="kd-tb nc" style="cursor:default">' + bn(s.ys) + ' – ' + bn(s.ys + 11) + '</span>';
+        h += '<div class="kd-nav"><button type="button" class="kd-nb" data-a="prev" aria-label="আগে">‹</button><div class="kd-ttl">' + ttl + '</div><button type="button" class="kd-nb" data-a="next" aria-label="পরে">›</button></div>';
+        var i;
+        if (s.view === 'days') {
+            h += '<div class="kd-grid">';
+            for (i = 0; i < 7; i++) h += '<div class="kd-wd">' + WD[i] + '</div>';
+            var first = new Date(s.y, s.m, 1).getDay(), dim = new Date(s.y, s.m + 1, 0).getDate();
+            for (i = 0; i < first; i++) h += '<span></span>';
+            for (i = 1; i <= dim; i++) {
+                var c = 'kd-d' + ((first + i - 1) % 7 === 5 ? ' fri' : '') + (t.y === s.y && t.m === s.m && t.d === i ? ' tod' : '') + (sel && sel.y === s.y && sel.m === s.m && sel.d === i ? ' sel' : '') + (out(iso(s.y, s.m, i)) ? ' dis' : '');
+                h += '<button type="button" class="' + c + '" data-a="day" data-v="' + i + '">' + bn(i) + '</button>';
+            }
+            h += '</div>';
+        } else if (s.view === 'months') {
+            h += '<div class="kd-grid kd-g3">';
+            for (i = 0; i < 12; i++) h += '<button type="button" class="kd-d' + (sel && sel.y === s.y && sel.m === i ? ' sel' : (t.y === s.y && t.m === i ? ' tod' : '')) + '" data-a="mon" data-v="' + i + '">' + MON[i] + '</button>';
+            h += '</div>';
+        } else {
+            h += '<div class="kd-grid kd-g3">';
+            for (i = 0; i < 12; i++) { var y = s.ys + i; h += '<button type="button" class="kd-d' + (sel && sel.y === y ? ' sel' : (t.y === y ? ' tod' : '')) + (y > YMAX ? ' dis' : '') + '" data-a="yr" data-v="' + y + '">' + bn(y) + '</button>'; }
+            h += '</div>';
+        }
+        h += '<div class="kd-foot"><button type="button" class="kd-fb pri" data-a="today">আজ</button><button type="button" class="kd-fb" data-a="clear">মুছুন</button><button type="button" class="kd-fb" data-a="close">বন্ধ করুন</button></div>';
+        root.firstChild.innerHTML = h;
+    }
+
+    function open(el) {
+        if (S) close();
+        var p = parse(el.value), t = now(), dob = /dob|birth/i.test(el.id), b = p || (dob ? { y: t.y - 12, m: 0, d: 1 } : t);
+        S = { el: el, y: b.y, m: b.m, view: (!p && dob) ? 'years' : 'days', ys: clampY(b.y - 7) };
+        root = document.createElement('div'); root.className = 'kd-ov';
+        root.innerHTML = '<div class="kd-box" role="dialog" aria-modal="true" tabindex="-1"></div>';
+        root.addEventListener('click', onClick);
+        document.body.appendChild(root);
+        render();
+        root.firstChild.focus({ preventScroll: true });
+    }
+
+    function close() {
+        if (!root) return;
+        var el = S && S.el; root.remove(); root = null; S = null;
+        if (el) try { el.focus({ preventScroll: true }); } catch (e) { }
+    }
+
+    function commit(y, m, d) {
+        var el = S.el; el.value = iso(y, m, d); fire(el); close();
+    }
+
+    function onClick(e) {
+        if (e.target === root) { close(); return; }
+        var b = e.target.closest ? e.target.closest('[data-a]') : null; if (!b || !S) return;
+        var a = b.getAttribute('data-a'), v = +b.getAttribute('data-v'), s = S;
+        if (a === 'close') return close();
+        if (a === 'clear') { var el = s.el; el.value = ''; fire(el); return close(); }
+        if (a === 'today') { var t = now(); if (out(iso(t.y, t.m, t.d))) return; return commit(t.y, t.m, t.d); }
+        if (a === 'day') return commit(s.y, s.m, v);
+        if (a === 'mon') { s.m = v; s.view = 'days'; }
+        else if (a === 'yr') { s.y = v; s.view = 'months'; }
+        else if (a === 'vm') s.view = 'months';
+        else if (a === 'vy') { s.view = 'years'; s.ys = clampY(s.y - 7); }
+        else if (a === 'prev' || a === 'next') {
+            var dir = a === 'prev' ? -1 : 1;
+            if (s.view === 'days') { s.m += dir; if (s.m < 0) { s.m = 11; s.y--; } if (s.m > 11) { s.m = 0; s.y++; } }
+            else if (s.view === 'months') s.y += dir;
+            else s.ys = clampY(s.ys + dir * 12);
+            s.y = Math.max(YMIN, Math.min(YMAX, s.y));
+        }
+        render();
+    }
+
+    document.addEventListener('keydown', function (e) {
+        if (S && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); }
+    }, true);
+})();
+</script>
+
 </body>
 </html>
