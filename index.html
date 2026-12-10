@@ -851,6 +851,99 @@
     </div>
 
 
+
+    <!-- ===== প্রবেশপত্র অনুসন্ধান (publicAdmitCards — অ্যাডমিন তৈরি করলে আসে, মোবাইল নম্বর মিললে) ===== -->
+    <style>
+      .ar{font-family:'Noto Naskh Arabic',serif}
+      .adm-sheet{width:190mm;max-width:none;background:#fff;color:#000;font-size:12pt;line-height:1.4}
+      .adm-bord{background-color:#FEEBE7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%23F54927' stroke-width='.8'/%3E%3C/svg%3E")}
+      .adm-sheet table{border-collapse:collapse;width:100%}
+      #acp-print-root{display:none}
+      @media print{
+        @page{size:A4 portrait;margin:10mm}
+        body.acp-printing > *:not(#acp-print-root){display:none!important}
+        body.acp-printing #acp-print-root{display:block!important}
+        body.acp-printing{background:#fff!important}
+        #acp-print-root,#acp-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        #acp-print-root .adm-sheet{margin:0 auto;page-break-inside:avoid}
+      }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
+    <div id="acp-modal" class="fixed inset-0 z-[60] hidden bg-brand-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-auto">
+        <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden border-2 border-brand-500">
+            <div class="bg-brand-900 px-5 py-3.5 flex items-center justify-between text-white border-b-2 border-brand-500">
+                <span class="font-bold text-sm sm:text-base">প্রবেশপত্র ডাউনলোড</span>
+                <button type="button" onclick="ACP.close()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">বন্ধ</button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="acp-class" onchange="ACP.onCls()" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div>
+                    <div id="acp-sec-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="acp-sec" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div>
+                    <div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input id="acp-roll" inputmode="numeric" placeholder="যেমন: ১২" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
+                    <div><label class="block text-xs font-bold text-brand-900 mb-1">পরীক্ষার ধরন *</label><select id="acp-exam" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— পরীক্ষা বাছাই —</option><option value="অর্ধবার্ষিক পরীক্ষা">অর্ধবার্ষিক পরীক্ষা</option><option value="বার্ষিক পরীক্ষা">বার্ষিক পরীক্ষা</option><option value="ক্লাস টেস্ট">ক্লাস টেস্ট</option></select></div>
+                    <div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির সময় দেওয়া মোবাইল নম্বর *</label><input id="acp-phone" inputmode="tel" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
+                </div>
+                <p id="acp-msg" class="hidden text-sm rounded-xl p-3"></p>
+                <button type="button" id="acp-btn" onclick="ACP.find()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">প্রবেশপত্র খুঁজুন</button>
+                <div id="acp-result" class="hidden space-y-3">
+                    <div class="flex flex-wrap gap-2"><button type="button" onclick="ACP.print()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">প্রিন্ট / PDF ডাউনলোড</button></div>
+                    <p class="text-xs text-gray-600">PDF পেতে প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন।</p>
+                    <div id="acp-view" class="border border-brand-200 rounded-xl overflow-hidden"><div id="acp-sheet" style="transform-origin:top left"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="acp-print-root"></div>
+    <script>
+    window.ACP = (function () {
+        const $ = id => document.getElementById(id);
+        const en = t => String(t == null ? '' : t).replace(/[০-৯]/g, ch => '০১২৩৪৫৬৭৮৯'.indexOf(ch));
+        const normPhone = p => { const d = en(p).replace(/\D/g, ''); return d.length >= 11 ? d.slice(-11) : d; };
+        const normRoll = r => en(r).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        const SEC = { c6: true, c7: true };
+        let data = null;
+        async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+        function msg(t, ok) { const m = $('acp-msg'); m.textContent = t; m.className = 'text-sm rounded-xl p-3 ' + (ok ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'); if (!t) m.classList.add('hidden'); }
+        function fit() { const v = $('acp-view'), sh = $('acp-sheet'), el = sh.firstElementChild; if (!el) return; const k = Math.min(1, v.clientWidth / el.offsetWidth); sh.style.transform = 'scale(' + k + ')'; v.style.height = (el.offsetHeight * k) + 'px'; }
+        window.addEventListener('resize', () => { if (data) fit(); });
+        return {
+            open() { $('acp-modal').classList.remove('hidden'); },
+            close() { $('acp-modal').classList.add('hidden'); },
+            onCls() { const s = !!SEC[$('acp-class').value]; $('acp-sec-wrap').classList.toggle('hidden', !s); if (!s) $('acp-sec').value = ''; },
+            async find() {
+                const ck = $('acp-class').value, sec = $('acp-sec').value, roll = normRoll($('acp-roll').value), ex = $('acp-exam').value, ph = normPhone($('acp-phone').value);
+                data = null; $('acp-result').classList.add('hidden'); msg('');
+                if (!ck) return msg('শ্রেণি বাছাই করুন');
+                if (SEC[ck] && !sec) return msg('শাখা বাছাই করুন');
+                if (!roll) return msg('রোল নম্বর লিখুন');
+                if (!ex) return msg('পরীক্ষার ধরন বাছাই করুন');
+                if (!/^01\d{9}$/.test(ph)) return msg('সঠিক ১১ সংখ্যার মোবাইল নম্বর লিখুন (01XXXXXXXXX)');
+                const b = $('acp-btn'); b.disabled = true; b.textContent = 'খোঁজা হচ্ছে…';
+                try {
+                    const key = await sha([ck, sec, roll, ex, ph].join('|'));
+                    const snap = await firebase.database().ref('publicAdmitCards/' + key).once('value');
+                    data = snap.val();
+                    if (!data || !data.html) { data = null; return msg('প্রবেশপত্র পাওয়া যায়নি। শ্রেণি, শাখা, রোল, পরীক্ষা ও মোবাইল নম্বর ভর্তির তথ্যের সঙ্গে মিলছে কি না দেখুন, অথবা প্রবেশপত্র এখনো প্রকাশ করা হয়নি।'); }
+                    msg('প্রবেশপত্র পাওয়া গেছে: ' + (data.name || ''), true);
+                    $('acp-sheet').innerHTML = data.html; $('acp-result').classList.remove('hidden'); requestAnimationFrame(fit);
+                } catch (e) { console.error(e); msg('সার্ভারে সমস্যা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন'); }
+                finally { b.disabled = false; b.textContent = 'প্রবেশপত্র খুঁজুন'; }
+            },
+            async print() {
+                if (!data) return;
+                const root = $('acp-print-root'); root.innerHTML = data.html;
+                const wait = Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
+                await Promise.race([wait, new Promise(r => setTimeout(r, 2500))]);
+                if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+                const t = document.title; document.title = 'AdmitCard_' + (data.name || '') + '_Roll' + (data.roll || '');
+                document.body.classList.add('acp-printing');
+                window.addEventListener('afterprint', () => { document.body.classList.remove('acp-printing'); document.title = t; root.innerHTML = ''; }, { once: true });
+                window.print();
+            }
+        };
+    })();
+    </script>
+
     <!-- =====================================================================
          MODAL: অনলাইন ভর্তি আবেদন (জমা হয় admissionApplications-এ; অ্যাডমিন অ্যাপ্রুভ করলে শিক্ষার্থী হিসেবে যুক্ত হয়)
     ====================================================================== -->
@@ -1549,8 +1642,8 @@
 
         // --- Menu Bar Admit Card Handler ---
         function handleAdmitCardClick() {
-            if (appState.menuLinks.admitCardStatus === 'enabled' && appState.menuLinks.admitCardUrl) {
-                window.open(appState.menuLinks.admitCardUrl, '_blank', 'noopener,noreferrer');
+            if (appState.menuLinks.admitCardStatus === 'enabled') {
+                ACP.open();
             } else {
                 document.getElementById('service-notice-modal').classList.remove('hidden');
             }

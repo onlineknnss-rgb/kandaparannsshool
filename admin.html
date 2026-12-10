@@ -2228,11 +2228,28 @@
             const ss = subs(r.classKey).map(s => ({ name: s.name, code: s.code, ar: !!s.ar }));
             return { studentId: r.id, classKey: r.classKey, studentName: r.name || '', section: r.section || '', roll: r.roll || '', group: r.group || '', exam: ex, session: se, subjects: ss };
         }
+        // ---------- হোমপেজে ডাউনলোডের জন্য পাবলিক কপি (শ্রেণি+শাখা+রোল+পরীক্ষা+মোবাইল এর হ্যাশ কী) ----------
+        let miss = [];
+        const normPhone = p => { const d = stuEn(p).replace(/\D/g, ''); return d.length >= 11 ? d.slice(-11) : d; };
+        const normRoll = r => stuEn(r).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+        async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+        const pubKeyOf = (ck, sec, roll, ex, ph) => sha([ck, sec || '', normRoll(roll), String(ex).trim(), normPhone(ph)].join('|'));
+        async function publish(key, c) {
+            const ph = normPhone((stuFind(c.classKey, c.studentId) || {}).phone), old = c.pubKey || '';
+            const pk = /^01\d{9}$/.test(ph) ? await pubKeyOf(c.classKey, c.section, c.roll, c.exam, ph) : '';
+            if (old && old !== pk) await db().ref('publicAdmitCards/' + old).remove();
+            if (!pk) { miss.push(c.studentName || c.roll); return db().ref('admitCards/' + key + '/pubKey').remove(); }
+            await db().ref('publicAdmitCards/' + pk).set({ html: sheet(c), name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), updatedAt: Date.now() });
+            return db().ref('admitCards/' + key + '/pubKey').set(pk);
+        }
+        const missToast = () => { if (miss.length) toast(stuBn(miss.length) + ' জনের মোবাইল নম্বর নেই/সঠিক নয় — তারা অনলাইনে প্রবেশপত্র পাবে না: ' + miss.slice(0, 5).join(', ')); miss = []; };
         function saveCard(c) {
             const key = cardKey(c.classKey, c.studentId, c.exam, c.session), now = Date.now();
             return db().ref('admitCards/' + key).transaction(old => old
                 ? Object.assign({}, old, c, { updatedAt: now, updatedBy: uid() })
-                : Object.assign({}, c, { printStatus: 'generated', printCount: 0, generatedAt: now, updatedAt: now, createdBy: uid() }), undefined, false).then(() => key);
+                : Object.assign({}, c, { printStatus: 'generated', printCount: 0, generatedAt: now, updatedAt: now, createdBy: uid() }), undefined, false)
+                .then(res => publish(key, res.snapshot.val()).catch(e => { console.error(e); toast('পাবলিক কপি সংরক্ষণ ব্যর্থ — publicAdmitCards রুলস দেখুন'); }))
+                .then(() => key);
         }
         async function generate(all) {
             if (!uid()) return toast('লগইন প্রয়োজন');
@@ -2246,12 +2263,12 @@
                     let rows = stuList(ck); if (clsOf(ck).sec && sec) rows = rows.filter(r => r.section === sec);
                     if (!rows.length) return toast('কোনো শিক্ষার্থী পাওয়া যায়নি');
                     for (const r of rows) await saveCard(buildCard(r, ex, se));
-                    toast(stuBn(rows.length) + ' টি প্রবেশপত্র তৈরি/হালনাগাদ হয়েছে'); switchAdminTab('admithist', $('nav-adm-hist'));
+                    toast(stuBn(rows.length) + ' টি প্রবেশপত্র তৈরি/হালনাগাদ হয়েছে'); setTimeout(missToast, 2500); switchAdminTab('admithist', $('nav-adm-hist'));
                 } else {
                     const m = stuList(ck).filter(r => stuEn(r.roll).trim() === roll && (!clsOf(ck).sec || r.section === sec));
                     if (!m.length) return toast('এই রোলের কোনো শিক্ষার্থী পাওয়া যায়নি');
                     if (m.length > 1) return toast('এই রোলে একাধিক শিক্ষার্থী আছে, রেকর্ড যাচাই করুন');
-                    const key = await saveCard(buildCard(m[0], ex, se)); toast('প্রবেশপত্র ডাটাবেসে সংরক্ষিত'); setTimeout(() => openCard(key), 400);
+                    const key = await saveCard(buildCard(m[0], ex, se)); toast('প্রবেশপত্র ডাটাবেসে সংরক্ষিত'); setTimeout(missToast, 2500); setTimeout(() => openCard(key), 400);
                 }
             } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ — রুলস/ইন্টারনেট দেখুন'); }
         }
@@ -2319,7 +2336,7 @@
         function refreshPv() { if (cur) $('pv-sheet').innerHTML = sheet(edited()); }
         function saveChanges() {
             const c = edited(); if (!validSubs(c.subjects)) return Promise.resolve(false);
-            return saveCard(c).then(() => { toast('পরিবর্তন সংরক্ষিত হয়েছে'); return true; }).catch(() => { toast('সংরক্ষণ ব্যর্থ'); return false; });
+            return saveCard(c).then(() => { toast('পরিবর্তন সংরক্ষিত হয়েছে'); setTimeout(missToast, 2500); return true; }).catch(() => { toast('সংরক্ষণ ব্যর্থ'); return false; });
         }
 
         // ---------- printing (tracks print dialog lifecycle, not physical printing) ----------
