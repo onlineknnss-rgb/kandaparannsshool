@@ -2155,6 +2155,13 @@
                 <div class="flex flex-wrap gap-2">
                 <button type="button" class="${btnM}" onclick="AC.generate()">প্রবেশপত্র তৈরি করুন</button>
                 <button type="button" class="${btn}" onclick="AC.generate(true)">পুরো শ্রেণির প্রবেশপত্র তৈরি</button></div>
+              </div>
+              <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
+                <h4 class="font-bold text-brand-900">৩. পরীক্ষার ফি (অনলাইন বিকাশ পেমেন্ট)</h4>
+                <p class="text-xs text-gray-600">ফি ০ বা ফাঁকা রাখলে ফি ছাড়াই প্রবেশপত্র পাওয়া যাবে। ফি বদলালে প্রবেশপত্র আবার তৈরি করুন।</p>
+                <select id="ac-fexam" class="${inp}" onchange="AC.loadFees()"><option value="অর্ধবার্ষিক পরীক্ষা">অর্ধবার্ষিক পরীক্ষা</option><option value="বার্ষিক পরীক্ষা">বার্ষিক পরীক্ষা</option><option value="ক্লাস টেস্ট">ক্লাস টেস্ট</option></select>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${FEE_CLS.map(k => `<label class="text-xs font-bold text-brand-900">${esc(clsOf(k).label)}<input id="ac-fee-${k}" type="number" min="0" class="${inp} mt-1" placeholder="৳"></label>`).join('')}</div>
+                <button type="button" class="${btnM}" onclick="AC.saveFees()">ফি সংরক্ষণ</button>
               </div>`;
             const p2 = document.createElement('div'); p2.id = 'admin-tab-admithist'; p2.className = 'admin-tab-panel hidden space-y-5';
             p2.innerHTML = `
@@ -2231,6 +2238,14 @@
         }
         // ---------- হোমপেজে ডাউনলোডের জন্য পাবলিক কপি (শ্রেণি+শাখা+রোল+পরীক্ষা+মোবাইল এর হ্যাশ কী) ----------
         let miss = [];
+        const FEE_CLS = ['c6', 'c7', 'c8', 'c9', 'c10'];
+        async function loadFees() { const v = (await db().ref('site/examFees').child($('ac-fexam').value).once('value')).val() || {}; FEE_CLS.forEach(k => $('ac-fee-' + k).value = v[k] || ''); }
+        async function saveFees() { const o = {}; FEE_CLS.forEach(k => { const n = +stuEn($('ac-fee-' + k).value) || 0; o[k] = n > 0 ? n : null; }); await db().ref('site/examFees').child($('ac-fexam').value).set(o); toast('ফি সংরক্ষিত'); }
+        async function cash(key) {
+            if (!confirm('এই শিক্ষার্থীর পরীক্ষার ফি নগদে নেওয়া হয়েছে হিসেবে চিহ্নিত করবেন?')) return;
+            await db().ref('admitCards/' + key + '/feePaid').set({ method: 'cash', at: Date.now(), by: uid() });
+            const c = (await db().ref('admitCards/' + key).once('value')).val(); await publish(key, c); toast('ফি পরিশোধিত (নগদ) — অনলাইনে প্রবেশপত্র পাওয়া যাবে');
+        }
         const normPhone = p => { const d = stuEn(p).replace(/\D/g, ''); return d.length >= 11 ? d.slice(-11) : d; };
         const normRoll = r => stuEn(r).replace(/\D/g, '').replace(/^0+(?=\d)/, '');
         async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -2238,9 +2253,11 @@
         async function publish(key, c) {
             const ph = normPhone((stuFind(c.classKey, c.studentId) || {}).phone), old = c.pubKey || '';
             const pk = /^01\d{9}$/.test(ph) ? await pubKeyOf(c.classKey, c.section, c.roll, c.exam, ph) : '';
-            if (old && old !== pk) await db().ref('publicAdmitCards/' + old).remove();
+            if (old && old !== pk) await db().ref().update({ ['publicAdmitCards/' + old]: null, ['publicAdmitHtml/' + old]: null });
             if (!pk) { miss.push(c.studentName || c.roll); return db().ref('admitCards/' + key + '/pubKey').remove(); }
-            await db().ref('publicAdmitCards/' + pk).set({ html: sheet(c), name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), updatedAt: Date.now() });
+            const fee = +((await db().ref('site/examFees').child(c.exam).child(c.classKey).once('value')).val()) || 0;
+            await db().ref('publicAdmitCards/' + pk).set({ name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, ck: key, fee, paid: !!c.feePaid || fee <= 0, updatedAt: Date.now() });
+            await db().ref('publicAdmitHtml/' + pk).set(sheet(c));
             return db().ref('admitCards/' + key + '/pubKey').set(pk);
         }
         const missToast = () => { if (miss.length) toast(stuBn(miss.length) + ' জনের মোবাইল নম্বর নেই/সঠিক নয় — তারা অনলাইনে প্রবেশপত্র পাবে না: ' + miss.slice(0, 5).join(', ')); miss = []; };
@@ -2378,12 +2395,12 @@
             const stat = [['মোট তৈরি প্রবেশপত্র', all.length], ['প্রিন্ট ডায়ালগ শুরু হয়েছে', all.filter(c => c.printCount > 0).length], ['প্রিন্ট স্ট্যাটাস অনিশ্চিত', all.filter(c => c.printStatus === 'dialog_closed_unconfirmed').length], ['মোট প্রিন্ট প্রচেষ্টা', all.reduce((s, c) => s + (c.printCount || 0), 0)]];
             $('ah-stats').innerHTML = stat.map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-2xl font-bold text-brand-700">${stuBn(s[1])}</div><div class="text-xs text-brand-900">${s[0]}</div></div>`).join('');
             $('ah-body').innerHTML = rows.map((c, i) => `<tr class="border-t border-brand-100"><td class="p-2">${stuBn(i + 1)}</td><td class="p-2">${esc(c.studentName)}</td><td class="p-2 whitespace-nowrap">${esc(clsOf(c.classKey).label)}</td><td class="p-2">${esc(stuBn(c.roll))}</td><td class="p-2">${esc(c.exam)}</td><td class="p-2">${esc(stuBn(c.session))}</td><td class="p-2 whitespace-nowrap">${fmt(c.generatedAt)}</td>
-              <td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${STC[c.printStatus] || STC.generated}">${ST[c.printStatus] || ST.generated}</span> <span class="px-2 py-0.5 rounded-full text-xs font-bold ${c.pubKey ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${c.pubKey ? 'অনলাইনে আছে' : 'অনলাইনে নেই'}</span></td><td class="p-2 whitespace-nowrap">${fmt(c.lastPrintAt)}</td><td class="p-2">${stuBn(c.printCount || 0)}</td>
-              <td class="p-2 whitespace-nowrap"><button class="${btn}" onclick="AC.view('${c.key}')">দেখুন</button> <button class="${btn}" onclick="AC.print('${c.key}',true)">রিপ্রিন্ট</button> <button class="${btn}" onclick="AC.print('${c.key}',false)">PDF</button></td></tr>`).join('') || '<tr><td colspan="11" class="p-4 text-center text-gray-500">কোনো রেকর্ড নেই</td></tr>';
+              <td class="p-2"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${STC[c.printStatus] || STC.generated}">${ST[c.printStatus] || ST.generated}</span> <span class="px-2 py-0.5 rounded-full text-xs font-bold ${c.pubKey ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${c.pubKey ? 'অনলাইনে আছে' : 'অনলাইনে নেই'}</span> <span class="px-2 py-0.5 rounded-full text-xs font-bold ${c.feePaid ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800'}">${c.feePaid ? 'ফি পরিশোধিত (' + (c.feePaid.method === 'cash' ? 'নগদ' : 'বিকাশ') + ')' : 'ফি বাকি'}</span></td><td class="p-2 whitespace-nowrap">${fmt(c.lastPrintAt)}</td><td class="p-2">${stuBn(c.printCount || 0)}</td>
+              <td class="p-2 whitespace-nowrap"><button class="${btn}" onclick="AC.view('${c.key}')">দেখুন</button> <button class="${btn}" onclick="AC.print('${c.key}',true)">রিপ্রিন্ট</button> <button class="${btn}" onclick="AC.print('${c.key}',false)">PDF</button>${c.feePaid ? '' : ` <button class="${btn}" onclick="AC.cash('${c.key}')">নগদ ফি নেওয়া</button>`}</td></tr>`).join('') || '<tr><td colspan="11" class="p-4 text-center text-gray-500">কোনো রেকর্ড নেই</td></tr>';
         }
 
         window.AC = {
-            closePv() { $('adm-pv').classList.remove('open'); }, onCls, generate, print, saveChanges, refreshPv, view: openCard,
+            closePv() { $('adm-pv').classList.remove('open'); }, onCls, generate, print, saveChanges, refreshPv, view: openCard, loadFees, saveFees, cash,
             resetF() { ['ah-exam', 'ah-session', 'ah-class', 'ah-roll', 'ah-status', 'ah-from', 'ah-to'].forEach(i => $(i).value = ''); renderHist(); },
             addSub(ar) {
                 const ck = $('ac-subcls').value; if (!ck) return toast('শ্রেণি বাছাই করুন');
@@ -2396,7 +2413,7 @@
             delSub(i) { const ck = $('ac-subcls').value, l = readSubs(); l.splice(i, 1); persistSubs(ck, l); },
             saveSubs() { const ck = $('ac-subcls').value; if (!ck) return; const l = readSubs(); if (validSubs(l)) persistSubs(ck, l); }
         };
-        inject();
+        inject(); setTimeout(() => loadFees().catch(console.error), 1500);
         $('ac-subcls').addEventListener('change', () => { $('ac-subcls').dataset.dirty = ''; renderSubs(); });
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? listen() : unlisten());
     })();

@@ -885,6 +885,11 @@
                 </div>
                 <p id="acp-msg" class="hidden text-sm rounded-xl p-3"></p>
                 <button type="button" id="acp-btn" onclick="ACP.find()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">প্রবেশপত্র খুঁজুন</button>
+                <div id="acp-paybox" class="hidden rounded-xl border-2 border-brand-500 bg-brand-50 p-4 space-y-3 text-center">
+                    <p class="text-sm text-brand-900">পরীক্ষার ফি: <b class="text-xl">৳<span id="acp-fee"></span></b></p>
+                    <button type="button" id="acp-paybtn" onclick="ACP.pay()" class="w-full py-2.5 rounded-xl bg-[#e2136e] hover:opacity-90 text-white font-bold text-sm cursor-pointer">বিকাশে ফি পরিশোধ করুন</button>
+                    <p class="text-xs text-gray-600">পরিশোধ সফল হলে এই পেজে ফিরে এসে প্রবেশপত্রটি স্বয়ংক্রিয়ভাবে দেখাবে।</p>
+                </div>
                 <div id="acp-result" class="hidden space-y-3">
                     <div class="flex flex-wrap gap-2"><button type="button" onclick="ACP.print()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">প্রিন্ট / PDF ডাউনলোড</button></div>
                     <p class="text-xs text-gray-600">PDF পেতে প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন।</p>
@@ -906,13 +911,52 @@
         function msg(t, ok) { const m = $('acp-msg'); m.textContent = t; m.className = 'text-sm rounded-xl p-3 ' + (ok ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'); if (!t) m.classList.add('hidden'); }
         function fit() { const v = $('acp-view'), sh = $('acp-sheet'), el = sh.firstElementChild; if (!el) return; const k = Math.min(1, v.clientWidth / el.offsetWidth); sh.style.transform = 'scale(' + k + ')'; v.style.height = (el.offsetHeight * k) + 'px'; }
         window.addEventListener('resize', () => { if (data) fit(); });
+        const NF = 'প্রবেশপত্র পাওয়া যায়নি। শ্রেণি, শাখা, রোল, পরীক্ষা ও মোবাইল নম্বর ভর্তির তথ্যের সঙ্গে মিলছে কি না দেখুন, অথবা প্রবেশপত্র এখনো প্রকাশ করা হয়নি।';
+        async function load(key) {
+            const meta = (await firebase.database().ref('publicAdmitCards/' + key).once('value')).val();
+            if (!meta) return msg(NF);
+            if (!meta.paid) {
+                const fee = +((await firebase.database().ref('site/examFees').child(meta.exam).child(meta.classKey).once('value')).val()) || meta.fee || 0;
+                pending = key; $('acp-fee').textContent = String(fee).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+                $('acp-paybox').classList.remove('hidden');
+                return msg((meta.name || '') + ' — প্রবেশপত্র পেতে আগে পরীক্ষার ফি পরিশোধ করুন।', true);
+            }
+            const html = (await firebase.database().ref('publicAdmitHtml/' + key).once('value')).val();
+            if (!html) return msg(NF);
+            data = Object.assign({ html }, meta);
+            msg('প্রবেশপত্র পাওয়া গেছে: ' + (meta.name || ''), true);
+            $('acp-sheet').innerHTML = html; $('acp-result').classList.remove('hidden'); requestAnimationFrame(fit);
+        }
+        let pending = null;
+        async function pay() {
+            if (!pending) return;
+            const b = $('acp-paybtn'); b.disabled = true; b.textContent = 'পেমেন্ট পেজে নেওয়া হচ্ছে…';
+            try {
+                sessionStorage.setItem('acp_pk', pending);
+                const r = await fetch('/api/pay-create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pk: pending }) });
+                const j = await r.json().catch(() => ({}));
+                if (j.paid) { $('acp-paybox').classList.add('hidden'); return load(pending); }
+                if (j.url) return location.assign(j.url);
+                msg(j.msg || 'পেমেন্ট শুরু করা যায়নি, কিছুক্ষণ পরে আবার চেষ্টা করুন');
+            } catch (e) { console.error(e); msg('পেমেন্ট শুরু করা যায়নি, ইন্টারনেট সংযোগ দেখুন'); }
+            finally { b.disabled = false; b.textContent = 'বিকাশে ফি পরিশোধ করুন'; }
+        }
+        // পেমেন্ট শেষে ফিরে এলে
+        window.addEventListener('load', () => {
+            const st = new URLSearchParams(location.search).get('admitPay'); if (!st) return;
+            history.replaceState(null, '', location.pathname + location.hash);
+            const key = sessionStorage.getItem('acp_pk'); $('acp-modal').classList.remove('hidden');
+            const M = { done: 'পেমেন্ট সফল হয়েছে।', pending: 'পেমেন্ট যাচাই চলছে — কিছুক্ষণ পরে আবার খুঁজুন।', fail: 'পেমেন্ট সম্পন্ন হয়নি।', cancel: 'পেমেন্ট বাতিল করা হয়েছে।' };
+            msg(M[st] || '', st === 'done');
+            if (st === 'done' && key) setTimeout(() => load(key).catch(console.error), 800);
+        });
         return {
             open() { $('acp-modal').classList.remove('hidden'); },
-            close() { $('acp-modal').classList.add('hidden'); },
+            close() { $('acp-modal').classList.add('hidden'); }, pay,
             onCls() { const s = !!SEC[$('acp-class').value]; $('acp-sec-wrap').classList.toggle('hidden', !s); if (!s) $('acp-sec').value = ''; },
             async find() {
                 const ck = $('acp-class').value, sec = $('acp-sec').value, roll = normRoll($('acp-roll').value), ex = $('acp-exam').value, ph = normPhone($('acp-phone').value);
-                data = null; $('acp-result').classList.add('hidden'); msg('');
+                data = null; pending = null; $('acp-result').classList.add('hidden'); $('acp-paybox').classList.add('hidden'); msg('');
                 if (!ck) return msg('শ্রেণি বাছাই করুন');
                 if (SEC[ck] && !sec) return msg('শাখা বাছাই করুন');
                 if (!roll) return msg('রোল নম্বর লিখুন');
@@ -921,11 +965,7 @@
                 const b = $('acp-btn'); b.disabled = true; b.textContent = 'খোঁজা হচ্ছে…';
                 try {
                     const key = await sha([ck, sec, roll, ex, ph].join('|'));
-                    const snap = await firebase.database().ref('publicAdmitCards/' + key).once('value');
-                    data = snap.val();
-                    if (!data || !data.html) { data = null; return msg('প্রবেশপত্র পাওয়া যায়নি। শ্রেণি, শাখা, রোল, পরীক্ষা ও মোবাইল নম্বর ভর্তির তথ্যের সঙ্গে মিলছে কি না দেখুন, অথবা প্রবেশপত্র এখনো প্রকাশ করা হয়নি।'); }
-                    msg('প্রবেশপত্র পাওয়া গেছে: ' + (data.name || ''), true);
-                    $('acp-sheet').innerHTML = data.html; $('acp-result').classList.remove('hidden'); requestAnimationFrame(fit);
+                    await load(key);
                 } catch (e) { console.error(e); msg('সার্ভারে সমস্যা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন'); }
                 finally { b.disabled = false; b.textContent = 'প্রবেশপত্র খুঁজুন'; }
             },
