@@ -47,12 +47,13 @@ try {
             { id: 'm_gallery', key: 'gallery', label: 'গ্যালারি', url: '#gallery', style: 'link', newTab: false, visible: true },
             { id: 'm_testimonial', key: 'testimonial', label: 'টেস্টিমোনিয়াল ডাউনলোড', url: '', style: 'link', newTab: true, visible: true },
             { id: 'm_admit', key: 'admit', label: 'প্রবেশপত্র ডাউনলোড', url: '', style: 'link', newTab: false, visible: true },
+            { id: 'm_fees', key: 'fees', label: 'ফি পরিশোধ', url: '', style: 'link', newTab: false, visible: true },
             { id: 'm_admission', key: 'admission', label: 'ভর্তি আবেদন', url: '', style: 'button', newTab: true, visible: true }
         ];
 
         const DEFAULT_STATE = {
             logo: '',
-            menuVer: 2,
+            menuVer: 3,
             employees: [],   // কর্মচারীদের তালিকা (অ্যাডমিন থেকে যোগ/এডিট হয়)
             menu: JSON.parse(JSON.stringify(DEFAULT_MENU)),
             footer: {
@@ -369,7 +370,12 @@ try {
                 const empItem = JSON.parse(JSON.stringify(DEFAULT_MENU.find(it => it.key === 'employees')));
                 merged.menu.splice(tIdx >= 0 ? tIdx + 1 : merged.menu.length, 0, empItem);
             }
-            merged.menuVer = 2;
+            // "ফি পরিশোধ" মেনু আগের সংরক্ষিত মেনুতে নেই — একবারই প্রবেশপত্রের পরে যোগ হবে
+            if (Array.isArray(parsed.menu) && (parsed.menuVer || 0) < 3 && !merged.menu.some(it => it.key === 'fees')) {
+                const aIdx = merged.menu.findIndex(it => it.key === 'admit');
+                merged.menu.splice(aIdx >= 0 ? aIdx + 1 : merged.menu.length, 0, JSON.parse(JSON.stringify(DEFAULT_MENU.find(it => it.key === 'fees'))));
+            }
+            merged.menuVer = 3;
             delete merged.adminAuth;
             return merged;
         }

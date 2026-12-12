@@ -2155,13 +2155,6 @@
                 <div class="flex flex-wrap gap-2">
                 <button type="button" class="${btnM}" onclick="AC.generate()">প্রবেশপত্র তৈরি করুন</button>
                 <button type="button" class="${btn}" onclick="AC.generate(true)">পুরো শ্রেণির প্রবেশপত্র তৈরি</button></div>
-              </div>
-              <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
-                <h4 class="font-bold text-brand-900">৩. পরীক্ষার ফি (অনলাইন বিকাশ পেমেন্ট)</h4>
-                <p class="text-xs text-gray-600">ফি ০ বা ফাঁকা রাখলে ফি ছাড়াই প্রবেশপত্র পাওয়া যাবে। ফি বদলালে প্রবেশপত্র আবার তৈরি করুন।</p>
-                <select id="ac-fexam" class="${inp}" onchange="AC.loadFees()"><option value="অর্ধবার্ষিক পরীক্ষা">অর্ধবার্ষিক পরীক্ষা</option><option value="বার্ষিক পরীক্ষা">বার্ষিক পরীক্ষা</option><option value="ক্লাস টেস্ট">ক্লাস টেস্ট</option></select>
-                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${FEE_CLS.map(k => `<label class="text-xs font-bold text-brand-900">${esc(clsOf(k).label)}<input id="ac-fee-${k}" type="number" min="0" class="${inp} mt-1" placeholder="৳"></label>`).join('')}</div>
-                <button type="button" class="${btnM}" onclick="AC.saveFees()">ফি সংরক্ষণ</button>
               </div>`;
             const p2 = document.createElement('div'); p2.id = 'admin-tab-admithist'; p2.className = 'admin-tab-panel hidden space-y-5';
             p2.innerHTML = `
@@ -2238,9 +2231,6 @@
         }
         // ---------- হোমপেজে ডাউনলোডের জন্য পাবলিক কপি (শ্রেণি+শাখা+রোল+পরীক্ষা+মোবাইল এর হ্যাশ কী) ----------
         let miss = [];
-        const FEE_CLS = ['c6', 'c7', 'c8', 'c9', 'c10'];
-        async function loadFees() { const v = (await db().ref('site/examFees').child($('ac-fexam').value).once('value')).val() || {}; FEE_CLS.forEach(k => $('ac-fee-' + k).value = v[k] || ''); }
-        async function saveFees() { const o = {}; FEE_CLS.forEach(k => { const n = +stuEn($('ac-fee-' + k).value) || 0; o[k] = n > 0 ? n : null; }); await db().ref('site/examFees').child($('ac-fexam').value).set(o); toast('ফি সংরক্ষিত'); }
         async function cash(key) {
             if (!confirm('এই শিক্ষার্থীর পরীক্ষার ফি নগদে নেওয়া হয়েছে হিসেবে চিহ্নিত করবেন?')) return;
             await db().ref('admitCards/' + key + '/feePaid').set({ method: 'cash', at: Date.now(), by: uid() });
@@ -2256,7 +2246,10 @@
             if (old && old !== pk) await db().ref().update({ ['publicAdmitCards/' + old]: null, ['publicAdmitHtml/' + old]: null });
             if (!pk) { miss.push(c.studentName || c.roll); return db().ref('admitCards/' + key + '/pubKey').remove(); }
             const fee = +((await db().ref('site/examFees').child(c.exam).child(c.classKey).once('value')).val()) || 0;
-            await db().ref('publicAdmitCards/' + pk).set({ name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, ck: key, fee, paid: !!c.feePaid || fee <= 0, updatedAt: Date.now() });
+            const sess = String((await db().ref('site/feeConfig/session').once('value')).val() || new Date().getFullYear());
+            const ek = ('exam-' + String(c.exam).trim() + '-' + sess).replace(/[.$#\[\]\/\s]+/g, '_');
+            const paidDb = !!(await db().ref('feePaid/' + c.classKey + '/' + c.studentId + '/' + ek).once('value')).val();
+            await db().ref('publicAdmitCards/' + pk).set({ name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, ck: key, fee, paid: !!c.feePaid || paidDb || fee <= 0, updatedAt: Date.now() });
             await db().ref('publicAdmitHtml/' + pk).set(sheet(c));
             return db().ref('admitCards/' + key + '/pubKey').set(pk);
         }
@@ -2400,7 +2393,7 @@
         }
 
         window.AC = {
-            closePv() { $('adm-pv').classList.remove('open'); }, onCls, generate, print, saveChanges, refreshPv, view: openCard, loadFees, saveFees, cash,
+            closePv() { $('adm-pv').classList.remove('open'); }, onCls, generate, print, saveChanges, refreshPv, view: openCard, cash,
             resetF() { ['ah-exam', 'ah-session', 'ah-class', 'ah-roll', 'ah-status', 'ah-from', 'ah-to'].forEach(i => $(i).value = ''); renderHist(); },
             addSub(ar) {
                 const ck = $('ac-subcls').value; if (!ck) return toast('শ্রেণি বাছাই করুন');
@@ -2413,7 +2406,7 @@
             delSub(i) { const ck = $('ac-subcls').value, l = readSubs(); l.splice(i, 1); persistSubs(ck, l); },
             saveSubs() { const ck = $('ac-subcls').value; if (!ck) return; const l = readSubs(); if (validSubs(l)) persistSubs(ck, l); }
         };
-        inject(); setTimeout(() => loadFees().catch(console.error), 1500);
+        inject();
         $('ac-subcls').addEventListener('change', () => { $('ac-subcls').dataset.dirty = ''; renderSubs(); });
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? listen() : unlisten());
     })();
@@ -3696,6 +3689,74 @@ select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1
     document.addEventListener('keydown', function (e) {
         if (S && e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); }
     }, true);
+})();
+</script>
+<!-- ===== Fee management (ফি ব্যবস্থাপনা) module (added) : site/feeConfig, site/examFees, feePayments, feePaid ===== -->
+<script>
+(function () {
+const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const db = () => firebase.database(), toast = m => showAdminToast(m);
+const I = 'w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white';
+const BTN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white', MAIN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+const CLS = [['c6', '৬ষ্ঠ'], ['c7', '৭ম'], ['c8', '৮ম'], ['c9', '৯ম'], ['c10', '১০ম']];
+const EXAMS = ['অর্ধবার্ষিক পরীক্ষা', 'বার্ষিক পরীক্ষা', 'ক্লাস টেস্ট'];
+const TN = { exam: 'পরীক্ষার ফি', salary: 'বেতন', form: 'ফরম পূরণ ফি', other: 'অন্যান্য ফি' };
+const bn = t => String(t == null ? '' : t).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]), en = t => String(t == null ? '' : t).replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
+let cfg = {}, ex = {}, pays = [];
+const num = id => { const n = +en($(id).value) || 0; return n > 0 ? n : null; };
+const grid = (pre) => '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + CLS.map(([k, l]) => `<label class="text-xs font-bold text-brand-900">${l}<input id="${pre}-${k}" type="number" min="0" class="${I} mt-1" placeholder="৳"></label>`).join('') + '</div>';
+const sw = k => `<label class="flex items-center gap-2 text-xs font-bold text-brand-900">এই ফি অনলাইনে<select id="fm-on-${k}" class="${I} !w-auto" onchange="FM.on('${k}')"><option value="0">বন্ধ</option><option value="1">চালু</option></select></label>`;
+const card = (t, k, inner) => `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between gap-2"><h4 class="font-bold text-brand-900">${t}</h4>${sw(k)}</div>${inner}</div>`;
+function inject() {
+  const nav = $('nav-rm') || $('nav-adm-hist') || $('nav-stu-add'), host = $('admin-tab-studentadd').parentNode;
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-fee'; b.className = $('nav-stu-add').className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = '<span>💳</span><span>ফি ব্যবস্থাপনা</span>';
+  b.onclick = () => { switchAdminTab('fee', b); load(); }; nav.after(b);
+  const d = document.createElement('div'); d.id = 'admin-tab-fee'; d.className = 'admin-tab-panel hidden space-y-4';
+  d.innerHTML = `<h3 class="font-serif-bn text-xl font-bold text-brand-900">ফি ব্যবস্থাপনা (অনলাইন বিকাশ পেমেন্ট)</h3>
+  <div class="bg-white border border-brand-200 rounded-2xl p-4 flex flex-wrap items-end gap-3"><label class="text-xs font-bold text-brand-900">চলমান সেশন (বছর)<input id="fm-session" class="${I} mt-1" placeholder="যেমন: 2026"></label><button type="button" class="${MAIN}" onclick="FM.saveSession()">সংরক্ষণ</button><p class="text-xs text-gray-600 w-full">বছর বদলালে নতুন বছরের জন্য সব ফি আবার পরিশোধযোগ্য হবে।</p></div>
+  ${card('১. পরীক্ষার ফি', 'exam', `<select id="fm-exam" class="${I}" onchange="FM.loadExam()">${EXAMS.map(e => `<option>${e}</option>`).join('')}</select>${grid('fm-ex')}<button type="button" class="${MAIN}" onclick="FM.saveExam()">পরীক্ষার ফি সংরক্ষণ</button><p class="text-xs text-gray-600">ফি ফাঁকা বা ০ রাখলে ওই শ্রেণিতে প্রবেশপত্র ফি ছাড়াই পাওয়া যাবে। ফি বদলালে প্রবেশপত্র আবার তৈরি করুন।</p>`)}
+  ${card('২. বেতন (প্রতি মাসে)', 'salary', grid('fm-sal') + `<button type="button" class="${MAIN}" onclick="FM.saveGrid('salary','fm-sal')">বেতন সংরক্ষণ</button>`)}
+  ${card('৩. ফরম পূরণ ফি', 'form', grid('fm-frm') + `<button type="button" class="${MAIN}" onclick="FM.saveGrid('form','fm-frm')">ফরম পূরণ ফি সংরক্ষণ</button>`)}
+  ${card('৪. অন্যান্য ফি', 'other', `<div id="fm-other-list" class="space-y-2"></div><div class="flex flex-wrap gap-2 items-end"><label class="text-xs font-bold text-brand-900 flex-1 min-w-[140px]">ফির নাম<input id="fm-oname" class="${I} mt-1" placeholder="যেমন: ক্রীড়া ফি"></label><label class="text-xs font-bold text-brand-900 w-28">টাকা<input id="fm-oamt" type="number" min="1" class="${I} mt-1"></label><button type="button" class="${MAIN}" onclick="FM.addOther()">যোগ করুন</button></div>`)}
+  <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900">পেমেন্টের তালিকা</h4><div class="flex gap-2"><select id="fm-ptype" class="${I} !w-auto" onchange="FM.renderPays()"><option value="">সব ধরন</option>${Object.keys(TN).map(k => `<option value="${k}">${TN[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.csv()">CSV</button></div></div><p id="fm-ptotal" class="text-sm font-bold text-brand-900"></p><div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm min-w-[620px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">শিক্ষার্থী</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">TrxID</th></tr></thead><tbody id="fm-pbody"></tbody></table></div></div>`;
+  host.append(d);
+}
+const set = (pre, o) => CLS.forEach(([k]) => $(pre + '-' + k).value = (o || {})[k] || '');
+async function load() {
+  try {
+    const [c, e, p] = await Promise.all([db().ref('site/feeConfig').once('value'), db().ref('site/examFees').once('value'), db().ref('feePayments').orderByChild('at').limitToLast(300).once('value')]);
+    cfg = c.val() || {}; ex = e.val() || {}; pays = []; p.forEach(x => { pays.push(x.val()); }); pays.reverse();
+    $('fm-session').value = cfg.session || new Date().getFullYear();
+    ['exam', 'salary', 'form', 'other'].forEach(k => $('fm-on-' + k).value = (cfg.on || {})[k] ? '1' : '0');
+    set('fm-sal', cfg.salary); set('fm-frm', cfg.form); loadExam(); renderOther(); renderPays();
+  } catch (e) { console.error(e); toast('ফি-র তথ্য পড়া যায়নি — Rules দেখুন'); }
+}
+function loadExam() { set('fm-ex', ex[$('fm-exam').value]); }
+function renderOther() {
+  const o = cfg.other || {}, ids = Object.keys(o);
+  $('fm-other-list').innerHTML = ids.length ? ids.map(id => `<div class="flex items-center justify-between gap-2 border border-brand-200 rounded-xl px-3 py-2 text-sm"><span>${esc(o[id].name)} — <b>৳${bn(o[id].amount)}</b></span><button type="button" class="${BTN}" onclick="FM.delOther('${id}')">মুছুন</button></div>`).join('') : '<p class="text-xs text-gray-500">এখনো কোনো ফি যোগ করা হয়নি।</p>';
+}
+function renderPays() {
+  const t = $('fm-ptype').value, L = pays.filter(x => !t || x.type === t), sum = L.reduce((a, x) => a + (+x.amount || 0), 0);
+  $('fm-ptotal').textContent = 'মোট ' + bn(L.length) + 'টি পেমেন্ট — ৳' + bn(sum);
+  $('fm-pbody').innerHTML = L.map(x => `<tr class="border-t border-brand-100"><td class="p-2 whitespace-nowrap">${bn(new Date(x.at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }))}</td><td class="p-2">${TN[x.type] || x.type}</td><td class="p-2">${esc(x.name)} (${esc(x.ck.replace('c', ''))} / রোল ${bn(x.roll)})</td><td class="p-2">${esc(x.label)}</td><td class="p-2 font-bold">৳${bn(x.amount)}</td><td class="p-2">${esc(x.trx)}</td></tr>`).join('') || '<tr><td class="p-3 text-gray-500" colspan="6">কোনো পেমেন্ট নেই</td></tr>';
+}
+const grab = pre => { const o = {}; CLS.forEach(([k]) => { o[k] = num(pre + '-' + k); }); return o; };
+window.FM = {
+  async on(k) { try { await db().ref('site/feeConfig/on/' + k).set($('fm-on-' + k).value === '1'); (cfg.on = cfg.on || {})[k] = $('fm-on-' + k).value === '1'; toast(TN[k] + (cfg.on[k] ? ' চালু হয়েছে' : ' বন্ধ হয়েছে')); } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ'); } },
+  async saveSession() { const v = en($('fm-session').value).replace(/\D/g, ''); if (v.length !== 4) return toast('সেশন ৪ সংখ্যার বছর দিন'); await db().ref('site/feeConfig/session').set(v); cfg.session = v; toast('সেশন সংরক্ষিত'); },
+  loadExam, async saveExam() { await db().ref('site/examFees').child($('fm-exam').value).set(grab('fm-ex')); ex[$('fm-exam').value] = grab('fm-ex'); toast('পরীক্ষার ফি সংরক্ষিত'); },
+  async saveGrid(k, pre) { await db().ref('site/feeConfig/' + k).set(grab(pre)); cfg[k] = grab(pre); toast('সংরক্ষিত'); },
+  async addOther() { const name = $('fm-oname').value.trim(), amt = num('fm-oamt'); if (!name || !amt) return toast('নাম ও টাকা দিন'); const r = db().ref('site/feeConfig/other').push(); await r.set({ name, amount: amt }); (cfg.other = cfg.other || {})[r.key] = { name, amount: amt }; $('fm-oname').value = ''; $('fm-oamt').value = ''; renderOther(); toast('যোগ হয়েছে'); },
+  async delOther(id) { if (!confirm('এই ফিটি মুছবেন?')) return; await db().ref('site/feeConfig/other/' + id).remove(); delete (cfg.other || {})[id]; renderOther(); },
+  renderPays,
+  csv() {
+    const t = $('fm-ptype').value, L = pays.filter(x => !t || x.type === t), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = [['তারিখ', 'ধরন', 'নাম', 'শ্রেণি', 'রোল', 'বিবরণ', 'টাকা', 'TrxID', 'মাধ্যম']].concat(L.map(x => [new Date(x.at).toLocaleString('en-GB'), TN[x.type] || x.type, x.name, x.ck, x.roll, x.label, x.amount, x.trx, x.method]));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'fee-payments.csv'; a.click();
+  }
+};
+inject();
 })();
 </script>
 

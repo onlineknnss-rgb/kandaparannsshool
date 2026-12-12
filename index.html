@@ -681,6 +681,7 @@
                         <li><a href="#academics" class="hover:text-brand-400 transition">একাডেমিক তথ্য</a></li>
                         <li><a id="footer-testimonial-link" href="https://knnss.netlify.app" target="_blank" rel="noopener noreferrer" class="hover:text-brand-400 transition inline-flex items-center gap-1.5">টেস্টিমোনিয়াল ডাউনলোড </a></li>
                         <li><button type="button" onclick="handleAdmitCardClick()" class="hover:text-brand-400 transition cursor-pointer">প্রবেশপত্র ডাউনলোড</button></li>
+                    <li><button type="button" onclick="FEE.open()" class="hover:text-brand-400 transition cursor-pointer">ফি পরিশোধ</button></li>
                         <li><a id="footer-admission-link" href="#admission-apply" onclick="openOnlineAdmission(event)" class="hover:text-brand-400 transition inline-flex items-center gap-1.5">ভর্তি আবেদন </a></li>
                     </ul>
                 </div>
@@ -898,6 +899,122 @@
             </div>
         </div>
     </div>
+    <div id="fee-modal" class="fixed inset-0 z-[60] hidden bg-brand-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-auto">
+        <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border-2 border-brand-500">
+            <div class="bg-brand-900 px-5 py-3.5 flex items-center justify-between text-white border-b-2 border-brand-500">
+                <span id="fee-title" class="font-bold text-sm sm:text-base">ফি পরিশোধ</span>
+                <span class="flex gap-2"><button type="button" id="fee-back" onclick="FEE.home()" class="hidden px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">← ফিরে যান</button><button type="button" onclick="FEE.close()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">বন্ধ</button></span>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="fee-msg" class="hidden text-sm rounded-xl p-3"></p>
+                <div id="fee-home" class="grid grid-cols-2 gap-3"></div>
+                <div id="fee-form" class="hidden space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="fee-class" onchange="FEE.onCls()" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div>
+                        <div id="fee-sec-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="fee-sec" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div>
+                        <div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input id="fee-roll" inputmode="numeric" placeholder="যেমন: ১২" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
+                        <div><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির সময় দেওয়া মোবাইল নম্বর *</label><input id="fee-phone" inputmode="tel" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
+                    </div>
+                    <div id="fee-extra"></div>
+                    <button type="button" id="fee-check" onclick="FEE.check()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">যাচাই করুন</button>
+                </div>
+                <div id="fee-sum" class="hidden rounded-xl border-2 border-brand-500 bg-brand-50 p-4 space-y-3">
+                    <div id="fee-sum-body" class="text-sm text-brand-900 space-y-1"></div>
+                    <button type="button" id="fee-pay" onclick="FEE.pay()" class="w-full py-2.5 rounded-xl bg-[#e2136e] hover:opacity-90 text-white font-bold text-sm cursor-pointer">বিকাশে পরিশোধ করুন</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+    window.FEE = (function () {
+        const $ = id => document.getElementById(id);
+        const bn = t => String(t == null ? '' : t).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+        const SEC = { c6: 1, c7: 1 }, QS = new URLSearchParams(location.search);
+        const MON = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const IC = p => '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+        const TYPES = {
+            exam: { t: 'পরীক্ষার ফি', ic: IC('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>') },
+            salary: { t: 'বেতন পরিশোধ', ic: IC('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>') },
+            form: { t: 'ফরম পূরণ ফি', ic: IC('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/>') },
+            other: { t: 'অন্যান্য ফি', ic: IC('<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>') }
+        };
+        let cfg = null, type = null;
+        const fb = () => firebase.database();
+        function msg(t, ok) { const m = $('fee-msg'); m.textContent = t || ''; m.className = 'text-sm rounded-xl p-3 ' + (ok ? 'bg-green-50 text-green-800 border border-green-200' : 'bg-red-50 text-red-700 border border-red-200'); if (!t) m.classList.add('hidden'); }
+        async function loadCfg() {
+            const [c, e] = await Promise.all([fb().ref('site/feeConfig').once('value'), fb().ref('site/examFees').once('value')]);
+            cfg = c.val() || {}; cfg.examFees = e.val() || {}; cfg.session = String(cfg.session || new Date().getFullYear());
+        }
+        function home() {
+            type = null; $('fee-form').classList.add('hidden'); $('fee-sum').classList.add('hidden'); $('fee-back').classList.add('hidden'); $('fee-title').textContent = 'ফি পরিশোধ';
+            $('fee-home').classList.remove('hidden');
+            $('fee-home').innerHTML = Object.keys(TYPES).map(k => { const on = (cfg.on || {})[k]; return '<button type="button" onclick="FEE.pick(\'' + k + '\')" class="relative flex flex-col items-center gap-2 p-5 rounded-2xl border-2 ' + (on ? 'border-brand-300 bg-brand-50 hover:border-brand-500 hover:shadow-lg text-brand-900' : 'border-gray-200 bg-gray-50 text-gray-400') + ' transition cursor-pointer"><span class="w-14 h-14 rounded-full flex items-center justify-center ' + (on ? 'bg-brand-500 text-white' : 'bg-gray-200 text-gray-400') + '">' + TYPES[k].ic + '</span><span class="font-bold text-sm sm:text-base">' + TYPES[k].t + '</span>' + (on ? '' : '<span class="text-[11px] font-bold">শীঘ্রই চালু হবে</span>') + '</button>'; }).join('');
+        }
+        async function open() {
+            $('fee-modal').classList.remove('hidden'); msg('');
+            try { await loadCfg(); } catch (e) { console.error(e); cfg = { on: {}, examFees: {}, session: String(new Date().getFullYear()) }; }
+            home();
+        }
+        function pick(k) {
+            if (!(cfg.on || {})[k]) return msg('এই সেবা শীঘ্রই চালু হবে। প্রয়োজনে বিদ্যালয় অফিসে যোগাযোগ করুন।');
+            type = k; msg(''); $('fee-home').classList.add('hidden'); $('fee-sum').classList.add('hidden'); $('fee-form').classList.remove('hidden'); $('fee-back').classList.remove('hidden'); $('fee-title').textContent = TYPES[k].t;
+            ['fee-class', 'fee-sec', 'fee-roll', 'fee-phone'].forEach(i => $(i).value = ''); $('fee-sec-wrap').classList.add('hidden'); extra();
+        }
+        function extra() {
+            const ck = $('fee-class').value, x = $('fee-extra'); let h = '';
+            if (type === 'exam') {
+                const ex = Object.keys(cfg.examFees || {}).filter(e => ck && Number((cfg.examFees[e] || {})[ck]) > 0);
+                h = '<label class="block text-xs font-bold text-brand-900 mb-1">পরীক্ষা *</label><select id="fee-exam" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">' + (ck ? (ex.length ? '— পরীক্ষা বাছাই —' : 'এই শ্রেণির জন্য ফি নেই') : 'আগে শ্রেণি বাছাই করুন') + '</option>' + ex.map(e => '<option value="' + e + '">' + e + ' — ৳' + bn(cfg.examFees[e][ck]) + '</option>').join('') + '</select>';
+            } else if (type === 'salary') {
+                const a = Number((cfg.salary || {})[ck]) || 0;
+                h = '<label class="block text-xs font-bold text-brand-900 mb-1">মাস বাছাই করুন * ' + (a ? '(প্রতি মাস ৳' + bn(a) + ')' : '') + '</label><div class="grid grid-cols-3 gap-2">' + MON.map((m, i) => '<label class="flex items-center gap-1.5 text-xs border border-brand-200 rounded-lg px-2 py-1.5 cursor-pointer"><input type="checkbox" class="fee-mon" value="' + (i + 1) + '"> ' + m + '</label>').join('') + '</div>';
+            } else if (type === 'form') {
+                const a = Number((cfg.form || {})[ck]) || 0; h = a ? '<p class="text-sm text-brand-900">ফরম পূরণ ফি: <b>৳' + bn(a) + '</b></p>' : '';
+            } else {
+                const o = cfg.other || {};
+                h = '<label class="block text-xs font-bold text-brand-900 mb-1">ফি বাছাই করুন *</label><select id="fee-item" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই করুন —</option>' + Object.keys(o).map(id => '<option value="' + id + '">' + o[id].name + ' — ৳' + bn(o[id].amount) + '</option>').join('') + '</select>';
+            }
+            x.innerHTML = h;
+        }
+        function onCls() { const ck = $('fee-class').value, s = !!SEC[ck]; $('fee-sec-wrap').classList.toggle('hidden', !s); if (!s) $('fee-sec').value = ''; extra(); $('fee-sum').classList.add('hidden'); }
+        function body(step) {
+            const ck = $('fee-class').value, b = { type, step, src: 'fees', ck, section: $('fee-sec').value, roll: $('fee-roll').value, phone: $('fee-phone').value };
+            if (type === 'exam') b.exam = ($('fee-exam') || {}).value || '';
+            if (type === 'salary') b.months = [...document.querySelectorAll('.fee-mon:checked')].map(c => +c.value);
+            if (type === 'other') b.item = ($('fee-item') || {}).value || '';
+            return b;
+        }
+        async function call(step, btn, label) {
+            const b = body(step);
+            if (!b.ck) return msg('শ্রেণি বাছাই করুন'); if (SEC[b.ck] && !b.section) return msg('শাখা বাছাই করুন'); if (!b.roll.trim()) return msg('রোল নম্বর লিখুন'); if (!b.phone.trim()) return msg('মোবাইল নম্বর লিখুন');
+            if (type === 'exam' && !b.exam) return msg('পরীক্ষা বাছাই করুন'); if (type === 'salary' && !b.months.length) return msg('কমপক্ষে একটি মাস বাছাই করুন'); if (type === 'other' && !b.item) return msg('ফি বাছাই করুন');
+            msg(''); btn.disabled = true; btn.textContent = 'অপেক্ষা করুন…';
+            try {
+                const r = await fetch('/api/pay-create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) });
+                const j = await r.json().catch(() => ({})); if (!j.ok) { msg(j.msg || 'সমস্যা হয়েছে, আবার চেষ্টা করুন'); return null; } return j;
+            } catch (e) { console.error(e); msg('ইন্টারনেট সংযোগ দেখুন'); return null; }
+            finally { btn.disabled = false; btn.textContent = label; }
+        }
+        async function check() {
+            const j = await call('check', $('fee-check'), 'যাচাই করুন'); if (!j) return;
+            $('fee-sum-body').innerHTML = '<p>শিক্ষার্থী: <b>' + j.name + '</b> (রোল ' + bn(j.roll) + ')</p>' + j.items.map(i => '<p>' + i.label + ': ৳' + bn(i.amount) + '</p>').join('') + '<p class="text-base pt-1">মোট: <b>৳' + bn(j.total) + '</b></p>';
+            $('fee-sum').classList.remove('hidden'); $('fee-sum').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        async function pay() {
+            const j = await call('pay', $('fee-pay'), 'বিকাশে পরিশোধ করুন'); if (!j) return;
+            sessionStorage.setItem('fee_ret', type); location.assign(j.url);
+        }
+        window.addEventListener('load', async () => {
+            const st = QS.get('feePay'); if (!st) return;
+            if (QS.get('t') === 'exam' && sessionStorage.getItem('acp_pk')) return;   // প্রবেশপত্র অংশ সামলাবে
+            history.replaceState(null, '', location.pathname + location.hash); sessionStorage.removeItem('fee_ret');
+            await open();
+            const M = { done: 'পেমেন্ট সফল হয়েছে। ধন্যবাদ!', pending: 'পেমেন্ট যাচাই চলছে — কিছুক্ষণ পরে বিদ্যালয় অফিসে যোগাযোগ করুন।', fail: 'পেমেন্ট সম্পন্ন হয়নি।', cancel: 'পেমেন্ট বাতিল করা হয়েছে।' };
+            msg(M[st] || '', st === 'done');
+        });
+        return { open, close() { $('fee-modal').classList.add('hidden'); }, home, pick, onCls, check, pay };
+    })();
+    </script>
     <div id="acp-print-root"></div>
     <script>
     window.ACP = (function () {
@@ -928,27 +1045,29 @@
             $('acp-sheet').innerHTML = html; $('acp-result').classList.remove('hidden'); requestAnimationFrame(fit);
         }
         let pending = null;
+        let last = null;
+        const QS = new URLSearchParams(location.search);
         async function pay() {
-            if (!pending) return;
+            if (!pending || !last) return;
             const b = $('acp-paybtn'); b.disabled = true; b.textContent = 'পেমেন্ট পেজে নেওয়া হচ্ছে…';
             try {
                 sessionStorage.setItem('acp_pk', pending);
-                const r = await fetch('/api/pay-create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pk: pending }) });
+                const r = await fetch('/api/pay-create', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'exam', step: 'pay', src: 'admit', ck: last.ck, section: last.sec, roll: last.roll, phone: last.ph, exam: last.ex }) });
                 const j = await r.json().catch(() => ({}));
-                if (j.paid) { $('acp-paybox').classList.add('hidden'); return load(pending); }
                 if (j.url) return location.assign(j.url);
                 msg(j.msg || 'পেমেন্ট শুরু করা যায়নি, কিছুক্ষণ পরে আবার চেষ্টা করুন');
             } catch (e) { console.error(e); msg('পেমেন্ট শুরু করা যায়নি, ইন্টারনেট সংযোগ দেখুন'); }
             finally { b.disabled = false; b.textContent = 'বিকাশে ফি পরিশোধ করুন'; }
         }
-        // পেমেন্ট শেষে ফিরে এলে
+        // পেমেন্ট শেষে ফিরে এলে (প্রবেশপত্র থেকে শুরু করা পেমেন্ট)
         window.addEventListener('load', () => {
-            const st = new URLSearchParams(location.search).get('admitPay'); if (!st) return;
-            history.replaceState(null, '', location.pathname + location.hash);
-            const key = sessionStorage.getItem('acp_pk'); $('acp-modal').classList.remove('hidden');
+            const st = QS.get('feePay'), key = sessionStorage.getItem('acp_pk');
+            if (!st || QS.get('t') !== 'exam' || !key) return;
+            sessionStorage.removeItem('acp_pk'); history.replaceState(null, '', location.pathname + location.hash);
+            $('acp-modal').classList.remove('hidden');
             const M = { done: 'পেমেন্ট সফল হয়েছে।', pending: 'পেমেন্ট যাচাই চলছে — কিছুক্ষণ পরে আবার খুঁজুন।', fail: 'পেমেন্ট সম্পন্ন হয়নি।', cancel: 'পেমেন্ট বাতিল করা হয়েছে।' };
             msg(M[st] || '', st === 'done');
-            if (st === 'done' && key) setTimeout(() => load(key).catch(console.error), 800);
+            if (st === 'done') setTimeout(() => load(key).catch(console.error), 800);
         });
         return {
             open() { $('acp-modal').classList.remove('hidden'); },
@@ -964,6 +1083,7 @@
                 if (!/^01\d{9}$/.test(ph)) return msg('সঠিক ১১ সংখ্যার মোবাইল নম্বর লিখুন (01XXXXXXXXX)');
                 const b = $('acp-btn'); b.disabled = true; b.textContent = 'খোঁজা হচ্ছে…';
                 try {
+                    last = { ck, sec, roll, ex, ph };
                     const key = await sha([ck, sec, roll, ex, ph].join('|'));
                     await load(key);
                 } catch (e) { console.error(e); msg('সার্ভারে সমস্যা হয়েছে, কিছুক্ষণ পরে আবার চেষ্টা করুন'); }
@@ -1714,6 +1834,11 @@
             items.forEach(it => {
                 const label = menuEsc(it.label);
                 const badge = it.key === 'teachers' ? appState.teachers.length : (it.key === 'employees' && Array.isArray(appState.employees) && appState.employees.length ? appState.employees.length : null);
+                if (it.key === 'fees') {
+                    d += `<button type="button" onclick="FEE.open()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
+                    m += `<button type="button" onclick="closeMobileMenu(); FEE.open();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer">${label}</button>`;
+                    return;
+                }
                 if (it.key === 'admit') {
                     d += `<button type="button" onclick="handleAdmitCardClick()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
                     m += `<button type="button" onclick="closeMobileMenu(); handleAdmitCardClick();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer"> ${label}</button>`;
