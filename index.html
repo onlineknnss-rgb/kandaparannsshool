@@ -129,6 +129,13 @@
         #employees { display: none; }
         body.emp-open #employees { display: block; }
         body.emp-open .main-block { display: none !important; }
+        /* ফি পরিশোধ: কর্মচারী তালিকার মতো আলাদা পাতা (#fees) */
+        #fees { display: none; }
+        body.fees-open #fees { display: block; }
+        body.fees-open .main-block { display: none !important; }
+        #rc-print-root { display: none; page: rcp; }
+        @page rcp { size: A4 portrait; margin: 0; }
+        @media print { body.rc-printing > *:not(#rc-print-root) { display: none !important; } body.rc-printing #rc-print-root { display: block !important; } body.rc-printing { background: #fff !important; } #rc-print-root, #rc-print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style>
 
     <script>
@@ -525,6 +532,43 @@
         </div>
     </section>
 
+    <section id="fees" class="py-14 sm:py-20 bg-white min-h-[60vh]">
+        <div class="max-w-2xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-8">
+                <span class="inline-block px-3.5 py-1 rounded-full bg-brand-50 text-brand-600 border border-brand-200 font-bold text-xs sm:text-sm mb-2">অনলাইন ফি পরিশোধ</span>
+                <h2 class="font-serif-bn text-2xl sm:text-3xl lg:text-4xl font-bold text-brand-900">বিদ্যালয়ের <span class="text-brand-500">ফি পরিশোধ</span></h2>
+                <p class="text-sm sm:text-base text-brand-900/80 mt-2">বিকাশের মাধ্যমে নিরাপদে ফি পরিশোধ করুন এবং সঙ্গে সঙ্গে রশিদ নিন।</p>
+                <a href="#home" class="inline-block mt-4 px-4 py-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-900 border border-brand-200 font-bold text-xs sm:text-sm transition">মূলপাতায় ফিরে যান</a>
+            </div>
+            <div class="bg-white rounded-3xl shadow-xl border-2 border-brand-200 overflow-hidden">
+                <div class="bg-brand-900 px-5 py-3.5 flex items-center justify-between text-white border-b-2 border-brand-500">
+                    <span id="fee-title" class="font-bold text-sm sm:text-base">ফি পরিশোধ</span>
+                    <button type="button" id="fee-back" onclick="FEE.home()" class="hidden px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">← ফিরে যান</button>
+                </div>
+                <div class="p-5 space-y-4">
+                <p id="fee-msg" class="hidden text-sm rounded-xl p-3"></p>
+                <div id="fee-home" class="grid grid-cols-2 gap-3"></div>
+                <div id="fee-recent" class="hidden space-y-2"></div>
+                <div id="fee-form" class="hidden space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="fee-class" onchange="FEE.onCls()" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div>
+                        <div id="fee-sec-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="fee-sec" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div>
+                        <div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input id="fee-roll" inputmode="numeric" placeholder="যেমন: ১২" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
+                        <div><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির সময় দেওয়া মোবাইল নম্বর *</label><input id="fee-phone" inputmode="tel" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
+                    </div>
+                    <div id="fee-extra"></div>
+                    <button type="button" id="fee-check" onclick="FEE.check()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">যাচাই করুন</button>
+                </div>
+                <div id="fee-sum" class="hidden rounded-xl border-2 border-brand-500 bg-brand-50 p-4 space-y-3">
+                    <div id="fee-sum-body" class="text-sm text-brand-900 space-y-1"></div>
+                    <button type="button" id="fee-pay" onclick="FEE.pay()" class="w-full py-2.5 rounded-xl bg-[#e2136e] hover:opacity-90 text-white font-bold text-sm cursor-pointer">বিকাশে পরিশোধ করুন</button>
+                </div>
+            </div>
+            </div>
+        </div>
+    </section>
+
+
     <!-- =====================================================================
          8. PHOTO GALLERY SECTION
     ====================================================================== -->
@@ -892,39 +936,27 @@
                     <p class="text-xs text-gray-600">পরিশোধ সফল হলে এই পেজে ফিরে এসে প্রবেশপত্রটি স্বয়ংক্রিয়ভাবে দেখাবে।</p>
                 </div>
                 <div id="acp-result" class="hidden space-y-3">
-                    <div class="flex flex-wrap gap-2"><button type="button" onclick="ACP.print()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">প্রিন্ট / PDF ডাউনলোড</button></div>
+                    <div class="flex flex-wrap gap-2"><button type="button" onclick="ACP.print()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">প্রিন্ট / PDF ডাউনলোড</button><button type="button" id="acp-rcpt" class="hidden px-4 py-2 rounded-xl border border-brand-500 text-brand-700 font-bold text-sm cursor-pointer">🧾 পেমেন্ট রশিদ</button></div>
                     <p class="text-xs text-gray-600">PDF পেতে প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন।</p>
                     <div id="acp-view" class="border border-brand-200 rounded-xl overflow-hidden"><div id="acp-sheet" style="transform-origin:top left"></div></div>
                 </div>
             </div>
         </div>
     </div>
-    <div id="fee-modal" class="fixed inset-0 z-[60] hidden bg-brand-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-auto">
-        <div class="bg-white rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden border-2 border-brand-500">
-            <div class="bg-brand-900 px-5 py-3.5 flex items-center justify-between text-white border-b-2 border-brand-500">
-                <span id="fee-title" class="font-bold text-sm sm:text-base">ফি পরিশোধ</span>
-                <span class="flex gap-2"><button type="button" id="fee-back" onclick="FEE.home()" class="hidden px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">← ফিরে যান</button><button type="button" onclick="FEE.close()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">বন্ধ</button></span>
-            </div>
-            <div class="p-5 space-y-4">
-                <p id="fee-msg" class="hidden text-sm rounded-xl p-3"></p>
-                <div id="fee-home" class="grid grid-cols-2 gap-3"></div>
-                <div id="fee-form" class="hidden space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="fee-class" onchange="FEE.onCls()" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div>
-                        <div id="fee-sec-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="fee-sec" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div>
-                        <div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input id="fee-roll" inputmode="numeric" placeholder="যেমন: ১২" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
-                        <div><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির সময় দেওয়া মোবাইল নম্বর *</label><input id="fee-phone" inputmode="tel" placeholder="01XXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div>
-                    </div>
-                    <div id="fee-extra"></div>
-                    <button type="button" id="fee-check" onclick="FEE.check()" class="w-full py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">যাচাই করুন</button>
-                </div>
-                <div id="fee-sum" class="hidden rounded-xl border-2 border-brand-500 bg-brand-50 p-4 space-y-3">
-                    <div id="fee-sum-body" class="text-sm text-brand-900 space-y-1"></div>
-                    <button type="button" id="fee-pay" onclick="FEE.pay()" class="w-full py-2.5 rounded-xl bg-[#e2136e] hover:opacity-90 text-white font-bold text-sm cursor-pointer">বিকাশে পরিশোধ করুন</button>
+        <div id="rc-modal" class="fixed inset-0 z-[70] hidden bg-brand-950/80 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-auto">
+        <div class="bg-white rounded-3xl w-full max-w-3xl shadow-2xl overflow-hidden border-2 border-brand-500">
+            <div class="bg-brand-900 px-5 py-3.5 flex items-center justify-between text-white border-b-2 border-brand-500"><span class="font-bold text-sm sm:text-base">পেমেন্ট রশিদ</span><button type="button" onclick="FEE.closeReceipt()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white cursor-pointer">বন্ধ</button></div>
+            <div class="p-4 space-y-3">
+                <p id="rc-msg" class="text-sm text-brand-900"></p>
+                <div id="rc-body" class="hidden space-y-3">
+                    <button type="button" onclick="FEE.printReceipt()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">🖨️ রশিদ প্রিন্ট / PDF ডাউনলোড</button>
+                    <p class="text-xs text-gray-600">PDF পেতে প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন।</p>
+                    <div id="rc-view" class="border border-brand-200 rounded-xl overflow-hidden"><div id="rc-sheet" style="transform-origin:top left"></div></div>
                 </div>
             </div>
         </div>
     </div>
+    <div id="rc-print-root"></div>
     <script>
     window.FEE = (function () {
         const $ = id => document.getElementById(id);
@@ -948,12 +980,18 @@
         function home() {
             type = null; $('fee-form').classList.add('hidden'); $('fee-sum').classList.add('hidden'); $('fee-back').classList.add('hidden'); $('fee-title').textContent = 'ফি পরিশোধ';
             $('fee-home').classList.remove('hidden');
+            let L = []; try { L = JSON.parse(localStorage.getItem('fee_rcpts') || '[]'); } catch (e) {}
+            const R = $('fee-recent'); R.classList.toggle('hidden', !L.length);
+            R.innerHTML = L.length ? '<p class="text-xs font-bold text-brand-900 pt-2">আপনার আগের রশিদ (এই ডিভাইসে)</p>' + L.slice(0, 5).map(x => '<button type="button" onclick="FEE.showReceipt(\'' + x.id + '\')" class="w-full text-left text-sm border border-brand-200 rounded-xl px-3 py-2 hover:bg-brand-50 cursor-pointer">🧾 ' + String(x.t || '').replace(/</g, '&lt;') + ' — ৳' + bn(x.a) + '</button>').join('') : '';
             $('fee-home').innerHTML = Object.keys(TYPES).map(k => { const on = (cfg.on || {})[k]; return '<button type="button" onclick="FEE.pick(\'' + k + '\')" class="relative flex flex-col items-center gap-2 p-5 rounded-2xl border-2 ' + (on ? 'border-brand-300 bg-brand-50 hover:border-brand-500 hover:shadow-lg text-brand-900' : 'border-gray-200 bg-gray-50 text-gray-400') + ' transition cursor-pointer"><span class="w-14 h-14 rounded-full flex items-center justify-center ' + (on ? 'bg-brand-500 text-white' : 'bg-gray-200 text-gray-400') + '">' + TYPES[k].ic + '</span><span class="font-bold text-sm sm:text-base">' + TYPES[k].t + '</span>' + (on ? '' : '<span class="text-[11px] font-bold">শীঘ্রই চালু হবে</span>') + '</button>'; }).join('');
         }
-        async function open() {
-            $('fee-modal').classList.remove('hidden'); msg('');
+        let flash = null;
+        function open() { if (location.hash === '#fees') render(); else location.hash = '#fees'; }
+        async function render() {
+            msg('');
             try { await loadCfg(); } catch (e) { console.error(e); cfg = { on: {}, examFees: {}, session: String(new Date().getFullYear()) }; }
             home();
+            if (flash) { msg(flash.t, flash.ok); flash = null; }
         }
         function pick(k) {
             if (!(cfg.on || {})[k]) return msg('এই সেবা শীঘ্রই চালু হবে। প্রয়োজনে বিদ্যালয় অফিসে যোগাযোগ করুন।');
@@ -1004,15 +1042,68 @@
             const j = await call('pay', $('fee-pay'), 'বিকাশে পরিশোধ করুন'); if (!j) return;
             sessionStorage.setItem('fee_ret', type); location.assign(j.url);
         }
-        window.addEventListener('load', async () => {
+        // ---------- রশিদ (ভর্তি ফরমের রশিদের ধাঁচে, অফিস কপি + স্টুডেন্ট কপি) ----------
+        const RB = '#701705', RB2 = '#b45309', RT = '#fdf6ee', RL = '#c9b8a6', RD = '#431407';
+        const CL = { c6: '৬ষ্ঠ শ্রেণি', c7: '৭ম শ্রেণি', c8: '৮ম শ্রেণি', c9: '৯ম শ্রেণি', c10: '১০ম শ্রেণি' }, MTH = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট' };
+        const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const logo = () => (typeof appState !== 'undefined' && appState.logo) ? appState.logo : SCHOOL_EMBLEM_DATA_URI;
+        const when = at => { const d = new Date(at), p = n => String(n).padStart(2, '0'); return bn(p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + (d.getHours() % 12 || 12) + ':' + p(d.getMinutes()) + (d.getHours() < 12 ? ' AM' : ' PM')); };
+        function copy(r, who, whoEn) {
+            const cell = 'border:.25mm solid ' + RL + ';padding:1.4mm 2mm;', lg = esc(logo());
+            const lab = (b, e) => '<td style="background:' + RT + ';border:.25mm solid ' + RL + ';padding:.8mm 2mm;font-size:9pt;font-weight:700">' + b + '<span style="font-weight:400;font-size:7.5pt;color:#444"> / ' + e + '</span></td>';
+            const vl = v => '<td style="border:.25mm solid ' + RL + ';padding:.8mm 2.2mm;font-size:10pt;word-break:break-word">' + (v ? esc(v) : '&nbsp;') + '</td>';
+            const D = (a, b) => '<tr>' + lab(a[0], a[1]) + vl(a[2]) + lab(b[0], b[1]) + vl(b[2]) + '</tr>';
+            const rows = (r.items || []).map((it, i) => '<tr><td style="' + cell + 'text-align:center;font-size:10pt">' + bn(i + 1) + '</td><td style="' + cell + 'font-size:10.5pt">' + esc(it.l) + '</td><td style="' + cell + 'text-align:right;font-size:11pt">৳' + bn(it.a) + '</td></tr>').join('');
+            return '<div style="height:136mm;box-sizing:border-box;border:1mm double ' + RB + ';padding:.8mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ' + RB2 + ';padding:3mm 5mm;position:relative;overflow:hidden">'
+            + '<img src="' + lg + '" alt="" style="position:absolute;left:50%;top:52%;width:70mm;height:70mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.06">'
+            + '<div style="display:flex;align-items:center;gap:3mm;border-bottom:.6mm solid ' + RB + ';padding-bottom:1.5mm;position:relative"><img src="' + lg + '" style="width:15mm;height:15mm;object-fit:contain" alt="">'
+            + '<div style="flex:1;text-align:center"><div style="font-size:15pt;font-weight:700;color:' + RB + ';line-height:1.2">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:9pt;font-weight:700;color:' + RD + '">KANDAPARA NURUNNESA SECONDARY SCHOOL</div><div style="font-size:8pt">কান্দাপাড়া, বাগেরহাট | Kandapara, Bagerhat</div></div>'
+            + '<div style="min-width:24mm;text-align:right"><div style="display:inline-block;border:.4mm solid ' + RB + ';color:' + RB + ';padding:.8mm 2mm;font-size:8.5pt;font-weight:700;text-align:center;line-height:1.25;border-radius:1mm;white-space:nowrap">' + who + '<br><span style="font-size:7pt;font-weight:400">' + whoEn + '</span></div></div></div>'
+            + '<div style="display:flex;align-items:center;justify-content:space-between;margin:2mm 0 1.6mm;position:relative"><span style="background:' + RB + ';color:#fff;padding:.8mm 6mm;border-radius:1.2mm;font-size:11pt;font-weight:700">ফি পরিশোধের রশিদ / FEE PAYMENT RECEIPT</span><span style="font-size:9pt">তারিখ: <b>' + when(r.at) + '</b></span></div>'
+            + '<table style="width:100%;border-collapse:collapse;table-layout:fixed;position:relative"><colgroup><col style="width:34mm"><col><col style="width:30mm"><col style="width:42mm"></colgroup>'
+            + D(['শিক্ষার্থীর নাম', 'Student', r.name], ['শ্রেণি', 'Class', CL[r.ck]]) + D(['রোল নম্বর', 'Roll No.', bn(r.roll)], ['শাখা', 'Section', r.sec]) + D(['পেমেন্ট মাধ্যম', 'Method', MTH[String(r.method).toLowerCase()] || r.method || 'অনলাইন'], ['ট্রানজেকশন আইডি', 'TrxID', r.trx]) + '</table>'
+            + '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:2.2mm;position:relative"><colgroup><col style="width:14mm"><col><col style="width:42mm"></colgroup>'
+            + '<tr style="background:' + RT + '"><td style="' + cell + 'font-size:9pt;font-weight:700;text-align:center">ক্রম</td><td style="' + cell + 'font-size:9pt;font-weight:700">বিবরণ / Description</td><td style="' + cell + 'font-size:9pt;font-weight:700;text-align:right">পরিশোধিত টাকা / Amount Paid</td></tr>' + rows
+            + '<tr style="background:' + RT + '"><td colspan="2" style="' + cell + 'text-align:right;font-size:10pt;font-weight:700">মোট পরিশোধিত / Total Paid</td><td style="' + cell + 'text-align:right;font-size:11.5pt;font-weight:700">৳' + bn(r.total) + '</td></tr></table>'
+            + '<div style="position:absolute;right:8mm;top:62mm;transform:rotate(-12deg);border:.6mm solid #15803d;color:#15803d;padding:1mm 4mm;font-size:15pt;font-weight:700;opacity:.8;border-radius:1.5mm">পরিশোধিত / PAID</div>'
+            + '<div style="margin-top:2mm;font-size:8pt;color:#444;position:relative">রশিদ নং: ' + esc(r.no) + ' &nbsp;|&nbsp; এটি অনলাইন পেমেন্ট থেকে স্বয়ংক্রিয়ভাবে তৈরি রশিদ।</div>'
+            + '<div style="position:absolute;left:5mm;right:5mm;bottom:3mm;display:flex;justify-content:space-between;font-size:9pt;text-align:center">' + [['অভিভাবকের স্বাক্ষর', "Guardian's Signature"], ['গ্রহণকারীর স্বাক্ষর ও সিল', 'Received By']].map(x => '<div style="width:52mm;border-top:.3mm solid #000;padding-top:1mm;font-weight:700">' + x[0] + '<br><span style="font-size:7.5pt;font-weight:400">' + x[1] + '</span></div>').join('') + '</div></div></div>';
+        }
+        const rcPage = r => '<div style="width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;font-family:\'Noto Serif Bengali\',\'Hind Siliguri\',serif;color:#000;line-height:1.3"><div style="display:flex;flex-direction:column;height:100%">' + copy(r, 'অফিস কপি', 'OFFICE COPY')
+            + '<div style="height:14mm;display:flex;align-items:center;gap:3mm;color:#555;font-size:9pt"><span style="font-size:14pt">✂</span><span style="flex:1;border-top:.4mm dashed #777"></span><span>এখান থেকে কাটুন / Cut Here</span><span style="flex:1;border-top:.4mm dashed #777"></span></div>' + copy(r, 'স্টুডেন্ট কপি', 'STUDENT COPY') + '</div></div>';
+        let rcData = null;
+        function rcFit() { const v = $('rc-view'), sh = $('rc-sheet'), el = sh.firstElementChild; if (!el || !v.clientWidth) return; const k = Math.min(1, (v.clientWidth - 2) / el.offsetWidth); sh.style.transform = 'scale(' + k + ')'; v.style.height = (el.offsetHeight * k + 2) + 'px'; }
+        window.addEventListener('resize', () => { if (rcData) rcFit(); });
+        async function showReceipt(inv) {
+            inv = String(inv || '').trim(); if (!/^[A-Za-z0-9_-]{6,64}$/.test(inv)) return;
+            $('rc-modal').classList.remove('hidden'); $('rc-msg').textContent = 'রশিদ আনা হচ্ছে…'; $('rc-body').classList.add('hidden');
+            try {
+                const r = (await fb().ref('feeReceipts/' + inv).once('value')).val();
+                if (!r) { $('rc-msg').textContent = 'রশিদ পাওয়া যায়নি। পেমেন্ট যাচাই হতে কিছুক্ষণ সময় লাগতে পারে, একটু পরে আবার চেষ্টা করুন।'; return; }
+                rcData = r; $('rc-msg').textContent = ''; $('rc-body').classList.remove('hidden'); $('rc-sheet').innerHTML = rcPage(r); requestAnimationFrame(rcFit);
+                try { const L = JSON.parse(localStorage.getItem('fee_rcpts') || '[]').filter(x => x.id !== inv); L.unshift({ id: inv, t: r.label, a: r.total, at: r.at }); localStorage.setItem('fee_rcpts', JSON.stringify(L.slice(0, 20))); } catch (e) {}
+            } catch (e) { console.error(e); $('rc-msg').textContent = 'রশিদ আনা যায়নি, ইন্টারনেট সংযোগ দেখুন।'; }
+        }
+        async function printReceipt() {
+            if (!rcData) return; const root = $('rc-print-root'); root.innerHTML = rcPage(rcData);
+            await Promise.race([Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))), new Promise(r => setTimeout(r, 2500))]);
+            if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]);
+            const t = document.title; document.title = 'FeeReceipt_' + (rcData.name || '') + '_' + rcData.no;
+            document.body.classList.add('rc-printing');
+            window.addEventListener('afterprint', () => { document.body.classList.remove('rc-printing'); document.title = t; root.innerHTML = ''; }, { once: true });
+            window.print();
+        }
+        window.addEventListener('load', () => {
+            const rc = QS.get('receipt'); if (rc) { history.replaceState(null, '', location.pathname + location.hash); showReceipt(rc); return; }
             const st = QS.get('feePay'); if (!st) return;
             if (QS.get('t') === 'exam' && sessionStorage.getItem('acp_pk')) return;   // প্রবেশপত্র অংশ সামলাবে
-            history.replaceState(null, '', location.pathname + location.hash); sessionStorage.removeItem('fee_ret');
-            await open();
             const M = { done: 'পেমেন্ট সফল হয়েছে। ধন্যবাদ!', pending: 'পেমেন্ট যাচাই চলছে — কিছুক্ষণ পরে বিদ্যালয় অফিসে যোগাযোগ করুন।', fail: 'পেমেন্ট সম্পন্ন হয়নি।', cancel: 'পেমেন্ট বাতিল করা হয়েছে।' };
-            msg(M[st] || '', st === 'done');
+            flash = { t: M[st] || '', ok: st === 'done' }; const r = QS.get('r');
+            history.replaceState(null, '', location.pathname); sessionStorage.removeItem('fee_ret');
+            location.hash = '#fees';
+            if (st === 'done' && r) showReceipt(r);
         });
-        return { open, close() { $('fee-modal').classList.add('hidden'); }, home, pick, onCls, check, pay };
+        return { open, render, home, pick, onCls, check, pay, showReceipt, printReceipt, closeReceipt() { $('rc-modal').classList.add('hidden'); } };
     })();
     </script>
     <div id="acp-print-root"></div>
@@ -1067,7 +1158,8 @@
             $('acp-modal').classList.remove('hidden');
             const M = { done: 'পেমেন্ট সফল হয়েছে।', pending: 'পেমেন্ট যাচাই চলছে — কিছুক্ষণ পরে আবার খুঁজুন।', fail: 'পেমেন্ট সম্পন্ন হয়নি।', cancel: 'পেমেন্ট বাতিল করা হয়েছে।' };
             msg(M[st] || '', st === 'done');
-            if (st === 'done') setTimeout(() => load(key).catch(console.error), 800);
+            const rid = QS.get('r');
+            if (st === 'done') setTimeout(() => load(key).then(() => { if (rid) { const b = $('acp-rcpt'); b.classList.remove('hidden'); b.onclick = () => FEE.showReceipt(rid); } }).catch(console.error), 800);
         });
         return {
             open() { $('acp-modal').classList.remove('hidden'); },
@@ -1956,11 +2048,15 @@
 
         // মেনু থেকে #employees খুললে আলাদা পাতার মতো দেখায়; অন্য মেনুতে চাপলে আবার মূল পাতা
         function applyRoute() {
-            const isEmp = location.hash === '#employees';
-            const was = document.body.classList.contains('emp-open');
+            const isEmp = location.hash === '#employees', isFees = location.hash === '#fees';
+            const was = document.body.classList.contains('emp-open') || document.body.classList.contains('fees-open');
             document.body.classList.toggle('emp-open', isEmp);
+            document.body.classList.toggle('fees-open', isFees);
             if (isEmp) {
                 renderEmployees();
+                window.scrollTo({ top: 0, behavior: 'auto' });
+            } else if (isFees) {
+                FEE.render();
                 window.scrollTo({ top: 0, behavior: 'auto' });
             } else if (was) {
                 const id = decodeURIComponent((location.hash || '').slice(1));

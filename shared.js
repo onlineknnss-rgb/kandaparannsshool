@@ -47,7 +47,7 @@ try {
             { id: 'm_gallery', key: 'gallery', label: 'গ্যালারি', url: '#gallery', style: 'link', newTab: false, visible: true },
             { id: 'm_testimonial', key: 'testimonial', label: 'টেস্টিমোনিয়াল ডাউনলোড', url: '', style: 'link', newTab: true, visible: true },
             { id: 'm_admit', key: 'admit', label: 'প্রবেশপত্র ডাউনলোড', url: '', style: 'link', newTab: false, visible: true },
-            { id: 'm_fees', key: 'fees', label: 'ফি পরিশোধ', url: '', style: 'link', newTab: false, visible: true },
+            { id: 'm_fees', key: 'fees', label: 'ফি পরিশোধ', url: '#fees', style: 'link', newTab: false, visible: true },
             { id: 'm_admission', key: 'admission', label: 'ভর্তি আবেদন', url: '', style: 'button', newTab: true, visible: true }
         ];
 
