@@ -2245,8 +2245,8 @@
             const pk = /^01\d{9}$/.test(ph) ? await pubKeyOf(c.classKey, c.section, c.roll, c.exam, ph) : '';
             if (old && old !== pk) await db().ref().update({ ['publicAdmitCards/' + old]: null, ['publicAdmitHtml/' + old]: null });
             if (!pk) { miss.push(c.studentName || c.roll); return db().ref('admitCards/' + key + '/pubKey').remove(); }
-            const fee = +((await db().ref('site/examFees').child(c.exam).child(c.classKey).once('value')).val()) || 0;
-            const sess = String((await db().ref('site/feeConfig/session').once('value')).val() || new Date().getFullYear());
+            const fee = +((await db().ref('feeSettings/examFees').child(c.exam).child(c.classKey).once('value')).val()) || 0;
+            const sess = String((await db().ref('feeSettings/config/session').once('value')).val() || new Date().getFullYear());
             const ek = ('exam-' + String(c.exam).trim() + '-' + sess).replace(/[.$#\[\]\/\s]+/g, '_');
             const paidDb = !!(await db().ref('feePaid/' + c.classKey + '/' + c.studentId + '/' + ek).once('value')).val();
             await db().ref('publicAdmitCards/' + pk).set({ name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, ck: key, fee, paid: !!c.feePaid || paidDb || fee <= 0, updatedAt: Date.now() });
@@ -3691,7 +3691,7 @@ select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1
     }, true);
 })();
 </script>
-<!-- ===== Fee management (ফি ব্যবস্থাপনা) module (added) : site/feeConfig, site/examFees, feePayments, feePaid ===== -->
+<!-- ===== Fee management (ফি ব্যবস্থাপনা) module (added) : feeSettings/config, feeSettings/examFees, feePayments, feePaid ===== -->
 <script>
 (function () {
 const $ = id => document.getElementById(id), esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -3702,7 +3702,7 @@ const CLS = [['c6', '৬ষ্ঠ'], ['c7', '৭ম'], ['c8', '৮ম'], ['c9', 
 const EXAMS = ['অর্ধবার্ষিক পরীক্ষা', 'বার্ষিক পরীক্ষা', 'ক্লাস টেস্ট'];
 const TN = { exam: 'পরীক্ষার ফি', salary: 'বেতন', form: 'ফরম পূরণ ফি', other: 'অন্যান্য ফি' };
 const bn = t => String(t == null ? '' : t).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]), en = t => String(t == null ? '' : t).replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
-let cfg = {}, ex = {}, pays = [];
+let cfg = {}, ex = {}, pays = [], pg = { top: [], bottom: [] };
 const num = id => { const n = +en($(id).value) || 0; return n > 0 ? n : null; };
 const grid = (pre) => '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + CLS.map(([k, l]) => `<label class="text-xs font-bold text-brand-900">${l}<input id="${pre}-${k}" type="number" min="0" class="${I} mt-1" placeholder="৳"></label>`).join('') + '</div>';
 const sw = k => `<label class="flex items-center gap-2 text-xs font-bold text-brand-900">এই ফি অনলাইনে<select id="fm-on-${k}" class="${I} !w-auto" onchange="FM.on('${k}')"><option value="0">বন্ধ</option><option value="1">চালু</option></select></label>`;
@@ -3718,17 +3718,19 @@ function inject() {
   ${card('২. বেতন (প্রতি মাসে)', 'salary', grid('fm-sal') + `<button type="button" class="${MAIN}" onclick="FM.saveGrid('salary','fm-sal')">বেতন সংরক্ষণ</button>`)}
   ${card('৩. ফরম পূরণ ফি', 'form', grid('fm-frm') + `<button type="button" class="${MAIN}" onclick="FM.saveGrid('form','fm-frm')">ফরম পূরণ ফি সংরক্ষণ</button>`)}
   ${card('৪. অন্যান্য ফি', 'other', `<div id="fm-other-list" class="space-y-2"></div><div class="flex flex-wrap gap-2 items-end"><label class="text-xs font-bold text-brand-900 flex-1 min-w-[140px]">ফির নাম<input id="fm-oname" class="${I} mt-1" placeholder="যেমন: ক্রীড়া ফি"></label><label class="text-xs font-bold text-brand-900 w-28">টাকা<input id="fm-oamt" type="number" min="1" class="${I} mt-1"></label><button type="button" class="${MAIN}" onclick="FM.addOther()">যোগ করুন</button></div>`)}
-  <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900">পেমেন্টের তালিকা</h4><div class="flex gap-2"><select id="fm-ptype" class="${I} !w-auto" onchange="FM.renderPays()"><option value="">সব ধরন</option>${Object.keys(TN).map(k => `<option value="${k}">${TN[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.csv()">CSV</button></div></div><p id="fm-ptotal" class="text-sm font-bold text-brand-900"></p><div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm min-w-[620px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">শিক্ষার্থী</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">TrxID</th><th class="p-2">রশিদ</th></tr></thead><tbody id="fm-pbody"></tbody></table></div></div>`;
+  <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900">পেমেন্টের তালিকা</h4><div class="flex gap-2"><select id="fm-ptype" class="${I} !w-auto" onchange="FM.renderPays()"><option value="">সব ধরন</option>${Object.keys(TN).map(k => `<option value="${k}">${TN[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.csv()">CSV</button></div></div><p id="fm-ptotal" class="text-sm font-bold text-brand-900"></p><div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm min-w-[620px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">শিক্ষার্থী</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">TrxID</th><th class="p-2">রশিদ</th></tr></thead><tbody id="fm-pbody"></tbody></table></div></div>
+  <div id="fm-pg" class="bg-white border-2 border-brand-500 rounded-2xl p-4 space-y-4"></div>`;
   host.append(d);
 }
 const set = (pre, o) => CLS.forEach(([k]) => $(pre + '-' + k).value = (o || {})[k] || '');
 async function load() {
   try {
-    const [c, e, p] = await Promise.all([db().ref('site/feeConfig').once('value'), db().ref('site/examFees').once('value'), db().ref('feePayments').orderByChild('at').limitToLast(300).once('value')]);
+    const [c, e, p, g] = await Promise.all([db().ref('feeSettings/config').once('value'), db().ref('feeSettings/examFees').once('value'), db().ref('feePayments').orderByChild('at').limitToLast(300).once('value'), db().ref('feeSettings/page').once('value')]);
+    pg = g.val() || {}; ['top', 'bottom'].forEach(k => { pg[k] = Array.isArray(pg[k]) ? pg[k].filter(Boolean) : []; });
     cfg = c.val() || {}; ex = e.val() || {}; pays = []; p.forEach(x => { pays.push(x.val()); }); pays.reverse();
     $('fm-session').value = cfg.session || new Date().getFullYear();
     ['exam', 'salary', 'form', 'other'].forEach(k => $('fm-on-' + k).value = (cfg.on || {})[k] ? '1' : '0');
-    set('fm-sal', cfg.salary); set('fm-frm', cfg.form); loadExam(); renderOther(); renderPays();
+    set('fm-sal', cfg.salary); set('fm-frm', cfg.form); loadExam(); renderOther(); renderPays(); renderPG();
   } catch (e) { console.error(e); toast('ফি-র তথ্য পড়া যায়নি — Rules দেখুন'); }
 }
 function loadExam() { set('fm-ex', ex[$('fm-exam').value]); }
@@ -3741,15 +3743,59 @@ function renderPays() {
   $('fm-ptotal').textContent = 'মোট ' + bn(L.length) + 'টি পেমেন্ট — ৳' + bn(sum);
   $('fm-pbody').innerHTML = L.map(x => `<tr class="border-t border-brand-100"><td class="p-2 whitespace-nowrap">${bn(new Date(x.at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }))}</td><td class="p-2">${TN[x.type] || x.type}</td><td class="p-2">${esc(x.name)} (${esc(x.ck.replace('c', ''))} / রোল ${bn(x.roll)})</td><td class="p-2">${esc(x.label)}</td><td class="p-2 font-bold">৳${bn(x.amount)}</td><td class="p-2">${esc(x.trx)}</td><td class="p-2"><a class="underline text-brand-600 font-bold" target="_blank" rel="noopener" href="/?receipt=${encodeURIComponent(x.invoice_id)}">রশিদ</a></td></tr>`).join('') || '<tr><td class="p-3 text-gray-500" colspan="7">কোনো পেমেন্ট নেই</td></tr>';
 }
+// ---------- পেজ এডিটর (ওয়ার্ডপ্রেসের মতো): feeSettings/page ----------
+const PGC = [['exam', 'পরীক্ষার ফি'], ['salary', 'বেতন পরিশোধ'], ['form', 'ফরম পূরণ ফি'], ['other', 'অন্যান্য ফি']];
+const BT = { h: 'শিরোনাম', p: 'লেখা (ফরম্যাটসহ)', n: 'নোটিশ বক্স', b: 'বাটন / লিংক', i: 'ছবি', d: 'বিভাজক রেখা' };
+const tbar = () => '<div class="flex flex-wrap gap-1 mb-1">' + [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>'], ['insertUnorderedList', '• তালিকা'], ['insertOrderedList', '১. তালিকা'], ['createLink', '🔗 লিংক'], ['removeFormat', '✖']].map(([c, l]) => `<button type="button" class="${BTN} !px-2 !py-1" onmousedown="event.preventDefault()" onclick="FM.cmd('${c}')">${l}</button>`).join('') + '</div>';
+const rich = (pos, i, h) => tbar() + `<div contenteditable="true" class="${I} min-h-[80px] leading-relaxed" oninput="FM.rich('${pos}',${i},this)">${h || ''}</div>`;
+const inp = (pos, i, f, v, ph) => `<input class="${I} mb-2" placeholder="${ph}" value="${esc(v || '')}" oninput="FM.bset('${pos}',${i},'${f}',this.value)">`;
+function blockHTML(pos, b, i, n) {
+  const head = `<div class="flex items-center justify-between gap-2 mb-2"><b class="text-xs text-brand-900">${BT[b.k] || b.k}</b><span class="flex gap-1"><button type="button" class="${BTN} !px-2 !py-1" ${i === 0 ? 'disabled' : ''} onclick="FM.mv('${pos}',${i},-1)">↑</button><button type="button" class="${BTN} !px-2 !py-1" ${i === n - 1 ? 'disabled' : ''} onclick="FM.mv('${pos}',${i},1)">↓</button><button type="button" class="${BTN} !px-2 !py-1" onclick="FM.rm('${pos}',${i})">🗑</button></span></div>`;
+  let f = '';
+  if (b.k === 'h') f = inp(pos, i, 't', b.t, 'শিরোনামের লেখা');
+  else if (b.k === 'p') f = rich(pos, i, b.h);
+  else if (b.k === 'n') f = `<select class="${I} mb-2" onchange="FM.bset('${pos}',${i},'c',this.value)">${[['info', 'তথ্য (নীল)'], ['warn', 'সতর্কতা (হলুদ)'], ['ok', 'সফল (সবুজ)']].map(([v, l]) => `<option value="${v}" ${(b.c || 'info') === v ? 'selected' : ''}>${l}</option>`).join('')}</select>` + rich(pos, i, b.h);
+  else if (b.k === 'b') f = inp(pos, i, 't', b.t, 'বাটনের লেখা') + inp(pos, i, 'u', b.u, 'https://… বা tel:01XXXXXXXXX');
+  else if (b.k === 'i') f = inp(pos, i, 'u', b.u, 'ছবির লিংক (https://…)') + inp(pos, i, 't', b.t, 'ছবির নিচের লেখা (ঐচ্ছিক)');
+  else f = '<p class="text-xs text-gray-500">একটি সরু রেখা দেখাবে।</p>';
+  return `<div class="border border-brand-200 rounded-xl p-3 bg-brand-50/40">${head}${f}</div>`;
+}
+const blocksUI = pos => { const L = pg[pos] || []; return `<div class="space-y-2">${L.map((b, i) => blockHTML(pos, b, i, L.length)).join('') || '<p class="text-xs text-gray-500">এখনো কোনো ব্লক নেই।</p>'}</div><div class="flex gap-2 mt-2"><select id="fm-add-${pos}" class="${I} !w-auto">${Object.keys(BT).map(k => `<option value="${k}">${BT[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.addBlock('${pos}')">+ ব্লক যোগ করুন</button></div>`; };
+function renderPG() {
+  const c = pg.cards || {}, F = (id, l, v, ph) => `<label class="text-xs font-bold text-brand-900 block">${l}<input class="${I} mt-1" value="${esc(v || '')}" placeholder="${esc(ph)}" oninput="FM.pgf('${id}',this.value)"></label>`;
+  $('fm-pg').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900 text-lg">📝 পেজ এডিটর — "ফি পরিশোধ" পাতা</h4><div class="flex gap-2"><a class="${BTN}" href="/#fees" target="_blank" rel="noopener">👁️ পাতা দেখুন</a><button type="button" class="${MAIN}" onclick="FM.savePG()">💾 সংরক্ষণ</button></div></div>
+  <p class="text-xs text-gray-600">ফাঁকা রাখলে স্বয়ংক্রিয় (ডিফল্ট) লেখা দেখাবে। পরিবর্তন করে <b>সংরক্ষণ</b> চাপলে সঙ্গে সঙ্গে সাইটে আসবে। মেনুর নাম বদলাতে "মেনু ব্যবস্থাপনা" ব্যবহার করুন।</p>
+  <div class="grid sm:grid-cols-2 gap-3">${F('badge', 'ছোট ব্যাজ লেখা', pg.badge, 'অনলাইন ফি পরিশোধ')}${F('titleA', 'শিরোনাম (সাধারণ অংশ)', pg.titleA, 'বিদ্যালয়ের')}${F('titleB', 'শিরোনাম (রঙিন অংশ)', pg.titleB, 'ফি পরিশোধ')}${F('sub', 'শিরোনামের নিচের লাইন', pg.sub, 'বিকাশের মাধ্যমে নিরাপদে ফি পরিশোধ করুন…')}</div>
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">আইকন কার্ড (নাম, ছোট বিবরণ, ইমোজি আইকন)</h5><div class="space-y-2">${PGC.map(([k, d]) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border border-brand-200 rounded-xl p-2"><input class="${I}" placeholder="${d}" value="${esc((c[k] || {}).t || '')}" oninput="FM.card('${k}','t',this.value)"><input class="${I}" placeholder="ছোট বিবরণ (ঐচ্ছিক)" value="${esc((c[k] || {}).d || '')}" oninput="FM.card('${k}','d',this.value)"><input class="${I}" placeholder="ইমোজি, যেমন 🎓 (ঐচ্ছিক)" value="${esc((c[k] || {}).e || '')}" oninput="FM.card('${k}','e',this.value)"></div>`).join('')}</div></div>
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">⬆️ কার্ডের উপরের অংশ (নোটিশ, নির্দেশনা ইত্যাদি)</h5>${blocksUI('top')}</div>
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">⬇️ কার্ডের নিচের অংশ (যোগাযোগ, নিয়মাবলি ইত্যাদি)</h5>${blocksUI('bottom')}</div>
+  <div class="flex flex-wrap gap-2"><button type="button" class="${MAIN}" onclick="FM.savePG()">💾 সংরক্ষণ</button><button type="button" class="${BTN}" onclick="FM.resetPG()">সব ডিফল্টে ফিরিয়ে নিন</button></div>`;
+}
+const pgClean = o => {
+  if (Array.isArray(o)) return o.map(pgClean).filter(x => x !== undefined);
+  if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach(k => { const v = pgClean(o[k]); if (v !== undefined) r[k] = v; }); return Object.keys(r).length ? r : undefined; }
+  if (typeof o === 'string') return o.trim() === '' ? undefined : o;
+  return o;
+};
 const grab = pre => { const o = {}; CLS.forEach(([k]) => { o[k] = num(pre + '-' + k); }); return o; };
 window.FM = {
-  async on(k) { try { await db().ref('site/feeConfig/on/' + k).set($('fm-on-' + k).value === '1'); (cfg.on = cfg.on || {})[k] = $('fm-on-' + k).value === '1'; toast(TN[k] + (cfg.on[k] ? ' চালু হয়েছে' : ' বন্ধ হয়েছে')); } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ'); } },
-  async saveSession() { const v = en($('fm-session').value).replace(/\D/g, ''); if (v.length !== 4) return toast('সেশন ৪ সংখ্যার বছর দিন'); await db().ref('site/feeConfig/session').set(v); cfg.session = v; toast('সেশন সংরক্ষিত'); },
-  loadExam, async saveExam() { await db().ref('site/examFees').child($('fm-exam').value).set(grab('fm-ex')); ex[$('fm-exam').value] = grab('fm-ex'); toast('পরীক্ষার ফি সংরক্ষিত'); },
-  async saveGrid(k, pre) { await db().ref('site/feeConfig/' + k).set(grab(pre)); cfg[k] = grab(pre); toast('সংরক্ষিত'); },
-  async addOther() { const name = $('fm-oname').value.trim(), amt = num('fm-oamt'); if (!name || !amt) return toast('নাম ও টাকা দিন'); const r = db().ref('site/feeConfig/other').push(); await r.set({ name, amount: amt }); (cfg.other = cfg.other || {})[r.key] = { name, amount: amt }; $('fm-oname').value = ''; $('fm-oamt').value = ''; renderOther(); toast('যোগ হয়েছে'); },
-  async delOther(id) { if (!confirm('এই ফিটি মুছবেন?')) return; await db().ref('site/feeConfig/other/' + id).remove(); delete (cfg.other || {})[id]; renderOther(); },
+  async on(k) { try { await db().ref('feeSettings/config/on/' + k).set($('fm-on-' + k).value === '1'); (cfg.on = cfg.on || {})[k] = $('fm-on-' + k).value === '1'; toast(TN[k] + (cfg.on[k] ? ' চালু হয়েছে' : ' বন্ধ হয়েছে')); } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ'); } },
+  async saveSession() { const v = en($('fm-session').value).replace(/\D/g, ''); if (v.length !== 4) return toast('সেশন ৪ সংখ্যার বছর দিন'); await db().ref('feeSettings/config/session').set(v); cfg.session = v; toast('সেশন সংরক্ষিত'); },
+  loadExam, async saveExam() { await db().ref('feeSettings/examFees').child($('fm-exam').value).set(grab('fm-ex')); ex[$('fm-exam').value] = grab('fm-ex'); toast('পরীক্ষার ফি সংরক্ষিত'); },
+  async saveGrid(k, pre) { await db().ref('feeSettings/config/' + k).set(grab(pre)); cfg[k] = grab(pre); toast('সংরক্ষিত'); },
+  async addOther() { const name = $('fm-oname').value.trim(), amt = num('fm-oamt'); if (!name || !amt) return toast('নাম ও টাকা দিন'); const r = db().ref('feeSettings/config/other').push(); await r.set({ name, amount: amt }); (cfg.other = cfg.other || {})[r.key] = { name, amount: amt }; $('fm-oname').value = ''; $('fm-oamt').value = ''; renderOther(); toast('যোগ হয়েছে'); },
+  async delOther(id) { if (!confirm('এই ফিটি মুছবেন?')) return; await db().ref('feeSettings/config/other/' + id).remove(); delete (cfg.other || {})[id]; renderOther(); },
   renderPays,
+  pgf(k, v) { pg[k] = v; },
+  card(k, f, v) { pg.cards = pg.cards || {}; pg.cards[k] = pg.cards[k] || {}; pg.cards[k][f] = v; },
+  bset(pos, i, f, v) { pg[pos][i][f] = v; },
+  rich(pos, i, el) { pg[pos][i].h = el.innerHTML; },
+  cmd(c) { if (c === 'createLink') { const u = prompt('লিংক দিন (https://… বা tel:01XXXXXXXXX)'); if (!u) return; document.execCommand('createLink', false, u); } else document.execCommand(c, false, null); },
+  addBlock(pos) { const k = $('fm-add-' + pos).value; pg[pos] = pg[pos] || []; pg[pos].push(k === 'n' ? { k, c: 'info', h: '' } : { k, h: '', t: '', u: '' }); renderPG(); },
+  mv(pos, i, d) { const L = pg[pos], j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; renderPG(); },
+  rm(pos, i) { if (!confirm('এই ব্লকটি মুছবেন?')) return; pg[pos].splice(i, 1); renderPG(); },
+  async savePG() { try { await db().ref('feeSettings/page').set(pgClean(pg) || null); toast('পাতা সংরক্ষিত — সাইটে এখন থেকে নতুন লেখা দেখাবে'); } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ'); } },
+  async resetPG() { if (!confirm('পাতার সব কাস্টম লেখা মুছে ডিফল্টে ফিরবে। নিশ্চিত?')) return; await db().ref('feeSettings/page').remove(); pg = { top: [], bottom: [] }; renderPG(); toast('ডিফল্টে ফেরানো হয়েছে'); },
   csv() {
     const t = $('fm-ptype').value, L = pays.filter(x => !t || x.type === t), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
     const rows = [['তারিখ', 'ধরন', 'নাম', 'শ্রেণি', 'রোল', 'বিবরণ', 'টাকা', 'TrxID', 'মাধ্যম']].concat(L.map(x => [new Date(x.at).toLocaleString('en-GB'), TN[x.type] || x.type, x.name, x.ck, x.roll, x.label, x.amount, x.trx, x.method]));
