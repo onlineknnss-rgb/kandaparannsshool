@@ -130,6 +130,9 @@
         body.emp-open #employees { display: block; }
         body.emp-open .main-block { display: none !important; }
         /* ফি পরিশোধ: কর্মচারী তালিকার মতো আলাদা পাতা (#fees) */
+        /* মোবাইল মেনু: পূর্ণ-স্ক্রিন, মাঝে লেখা, লাইন দিয়ে আলাদা */
+        #mobile-nav > * { display: flex !important; align-items: center; justify-content: center; gap: .4rem; width: 100%; padding: 1.1rem .5rem !important; font-size: 1.05rem !important; font-weight: 600 !important; color: var(--color-900) !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid #e2e8f0 !important; border-radius: 0 !important; box-shadow: none !important; text-align: center; }
+        #mobile-nav > *:last-child { border-bottom: 0 !important; }
         #fees { display: none; }
         body.fees-open #fees { display: block; }
         body.fees-open .main-block { display: none !important; }
@@ -169,7 +172,7 @@
     <!-- =====================================================================
          1. STICKY HEADER & NAVIGATION BAR
     ====================================================================== -->
-    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md shadow-md border-b border-brand-200">
+    <header class="sticky top-2 sm:top-3 z-40 mx-2 sm:mx-4 mt-2 sm:mt-3 rounded-[1.75rem] bg-white/90 backdrop-blur-xl shadow-[0_10px_35px_rgba(0,0,0,.12)] border border-white/70 ring-1 ring-brand-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex flex-wrap justify-between items-center gap-x-4 py-2.5 sm:py-3 min-w-0">
 
@@ -193,19 +196,37 @@
                     <a id="mobile-header-admission-link" href="#admission-apply" onclick="openOnlineAdmission(event)" class="bg-brand-500 hover:bg-brand-700 text-white text-xs sm:text-sm font-bold px-3 py-2 rounded-lg shadow">
                         ভর্তি আবেদন
                     </a>
-                    <button type="button" id="mobile-menu-btn" aria-label="মেনু" class="p-2.5 rounded-xl text-brand-900 bg-brand-50 hover:bg-brand-100 border border-brand-200 transition cursor-pointer">
-                        <svg id="menu-icon-bars" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                        <svg id="menu-icon-close" class="w-6 h-6 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    <button type="button" id="mobile-menu-btn" aria-label="মেনু" class="p-2 rounded-xl text-slate-800 hover:bg-brand-50 transition cursor-pointer">
+                        <svg id="menu-icon-bars" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        <svg id="menu-icon-close" class="w-8 h-8 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
                     </button>
                 </div>
             </div>
         </div>
-
-        <!-- Mobile Dropdown Navigation -->
-        <div id="mobile-menu" class="hidden xl:hidden bg-white border-t border-brand-200 px-4 pt-2 pb-5 shadow-xl">
-            <div id="mobile-nav" class="flex flex-col space-y-1.5"></div>
-        </div>
     </header>
+    <!-- Mobile Full-screen Menu -->
+    <div id="mobile-menu" class="hidden xl:hidden fixed inset-0 z-[55] bg-gradient-to-b from-white via-white to-brand-50 overflow-y-auto">
+        <div class="max-w-xl mx-auto px-5 pb-10">
+            <div class="flex items-center justify-between py-5">
+                <a href="#home" onclick="closeMobileMenu()" class="flex items-center gap-3 min-w-0">
+                    <span class="w-12 h-12 flex-shrink-0"><img data-school-logo="true" alt="লোগো" class="w-full h-full object-contain"></span>
+                    <span class="font-serif-bn font-bold text-brand-900 text-sm leading-tight">কান্দাপাড়া নূরুন্নেছা<br>মাধ্যমিক বিদ্যালয়</span>
+                </a>
+                <button type="button" onclick="closeMobileMenu()" aria-label="বন্ধ করুন" class="p-2 text-brand-500 cursor-pointer"><svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+            </div>
+            <div id="mobile-nav" class="mt-3"></div>
+            <div class="mt-8 grid grid-cols-2 gap-3 items-stretch">
+                <a href="#admission-apply" onclick="closeMobileMenu(); openOnlineAdmission(event)" class="flex items-center justify-center rounded-full bg-brand-500 hover:bg-brand-700 text-white font-bold py-5 text-lg shadow-lg">ভর্তি আবেদন</a>
+                <div class="flex rounded-full bg-slate-200 overflow-hidden text-sm sm:text-base font-bold shadow-inner">
+                    <button type="button" onclick="closeMobileMenu(); handleAdmitCardClick()" class="flex-1 text-slate-600 px-1 cursor-pointer">প্রবেশপত্র</button>
+                    <button type="button" onclick="closeMobileMenu(); FEE.open()" class="flex-1 rounded-full bg-brand-500 text-white px-1 cursor-pointer">ফি পরিশোধ</button>
+                </div>
+            </div>
+            <div id="mobile-social" class="flex justify-center gap-4 mt-8"></div>
+            <p id="mobile-copy" class="text-center text-xs text-slate-500 mt-6"></p>
+        </div>
+    </div>
+
 
     <!-- =====================================================================
          2. HERO SECTION
@@ -696,69 +717,35 @@
     </section>
 
     <!-- Footer in --color-950 -->
-    <footer class="bg-brand-950 text-brand-100 pt-14 pb-8 border-t-4 border-brand-500">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-brand-900">
-
-                <!-- Brand Column -->
-                <div class="lg:col-span-5 space-y-4">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-16 h-16 flex-shrink-0">
-                            <img data-school-logo="true"
-                                 alt="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় লোগো"
-                                 class="w-full h-full object-contain rounded-full">
-                        </div>
-                        <div>
-                            <h3 class="font-serif-bn text-xl font-bold text-white">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</h3>
-                            <p class="text-xs text-brand-300 font-semibold">স্থাপিতঃ ১৯৪১ • কান্দাপাড়া, বাগেরহাট</p>
-                        </div>
-                    </div>
-                    <p class="text-sm text-brand-200/80 leading-relaxed">
-                        ১৯৪১ সাল থেকে বাগেরহাটের কান্দাপাড়া অঞ্চলে আধুনিক, বিজ্ঞানমনস্ক ও নৈতিক শিক্ষার আলো ছড়িয়ে আসছে এই ঐতিহ্যবাহী বিদ্যাপীঠ।
-                    </p>
-                </div>
-
-                <!-- Quick Links -->
-                <div class="lg:col-span-3 space-y-3">
-                    <h4 class="text-base font-bold text-white border-l-4 border-brand-500 pl-3">দ্রুত লিংক</h4>
-                    <ul class="space-y-2 text-sm text-brand-200">
-                        <li><a href="#home" class="hover:text-brand-400 transition">মূলপাতা</a></li>
-                        <li><a href="#notices" class="hover:text-brand-400 transition">নোটিশ বোর্ড</a></li>
-                        <li><a href="#about" class="hover:text-brand-400 transition">বিদ্যালয়ের পরিচিতি</a></li>
-                        <li><a href="#academics" class="hover:text-brand-400 transition">একাডেমিক তথ্য</a></li>
-                        <li><a id="footer-testimonial-link" href="https://knnss.netlify.app" target="_blank" rel="noopener noreferrer" class="hover:text-brand-400 transition inline-flex items-center gap-1.5">টেস্টিমোনিয়াল ডাউনলোড </a></li>
-                        <li><button type="button" onclick="handleAdmitCardClick()" class="hover:text-brand-400 transition cursor-pointer">প্রবেশপত্র ডাউনলোড</button></li>
-                    <li><button type="button" onclick="FEE.open()" class="hover:text-brand-400 transition cursor-pointer">ফি পরিশোধ</button></li>
-                        <li><a id="footer-admission-link" href="#admission-apply" onclick="openOnlineAdmission(event)" class="hover:text-brand-400 transition inline-flex items-center gap-1.5">ভর্তি আবেদন </a></li>
-                    </ul>
-                </div>
-
-                <!-- Address & Contact Info -->
-                <div class="lg:col-span-4 space-y-3">
-                    <h4 class="text-base font-bold text-white border-l-4 border-brand-500 pl-3">যোগাযোগের ঠিকানা</h4>
-                    <ul class="space-y-2.5 text-sm text-brand-200">
-                        <li class="flex items-start gap-2.5">
-                            
-                            <span id="footer-address">কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট</span>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            
-                            <a id="footer-phone" href="tel:01309114778" class="hover:text-brand-400 transition font-semibold">01309114778</a>
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            
-                            <a id="footer-email" href="mailto:online.knnss@gmail.com" class="hover:text-brand-400 transition font-semibold">online.knnss@gmail.com</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-brand-300/75 gap-3 text-center">
-                <p id="footer-copyright">© ২০২৬ কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১), কান্দাপাড়া, বাগেরহাট। সর্বস্বত্ব সংরক্ষিত।</p>
-                <div class="flex items-center gap-4">
-                    <span id="footer-board">মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, যশোর</span>
-                </div>
-            </div>
+    <footer class="rounded-t-[2.5rem] bg-gradient-to-b from-white via-brand-50 to-brand-100 text-slate-700 pt-14 pb-8 border-t border-brand-100 shadow-[0_-8px_30px_rgba(0,0,0,.05)]">
+        <div class="max-w-3xl mx-auto px-5 text-center">
+            <div class="w-28 h-28 mx-auto"><img data-school-logo="true" alt="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় লোগো" class="w-full h-full object-contain"></div>
+            <h3 class="font-serif-bn text-xl sm:text-2xl font-bold text-brand-700 mt-4">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</h3>
+            <p class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">স্থাপিতঃ ১৯৪১ • কান্দাপাড়া, বাগেরহাট</p>
+            <div id="footer-social" class="flex justify-center gap-4 mt-8"></div>
+            <p class="text-sm text-slate-600 leading-relaxed mt-6">১৯৪১ সাল থেকে বাগেরহাটের কান্দাপাড়া অঞ্চলে আধুনিক, বিজ্ঞানমনস্ক ও নৈতিক শিক্ষার আলো ছড়িয়ে আসছে এই ঐতিহ্যবাহী বিদ্যাপীঠ।</p>
+            <a href="#admission-apply" onclick="openOnlineAdmission(event)" class="inline-block mt-6 px-12 py-3.5 rounded-full bg-brand-500 hover:bg-brand-700 text-white font-bold shadow">ভর্তি আবেদন করুন</a>
+        </div>
+        <div class="max-w-3xl mx-auto px-6 mt-10">
+            <ul class="grid grid-cols-2 gap-x-6 text-[15px] text-slate-600">
+                <li><a href="#home" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">মূলপাতা</a></li>
+                <li><a href="#notices" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">নোটিশ বোর্ড</a></li>
+                <li><a href="#about" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">বিদ্যালয়ের পরিচিতি</a></li>
+                <li><a href="#academics" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">একাডেমিক তথ্য</a></li>
+                <li><a id="footer-testimonial-link" href="https://knnss.netlify.app" target="_blank" rel="noopener noreferrer" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">টেস্টিমোনিয়াল ডাউনলোড</a></li>
+                <li><button type="button" onclick="handleAdmitCardClick()" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">প্রবেশপত্র ডাউনলোড</button></li>
+                <li><button type="button" onclick="FEE.open()" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">ফি পরিশোধ</button></li>
+                <li><a id="footer-admission-link" href="#admission-apply" onclick="openOnlineAdmission(event)" class="block py-2.5 hover:text-brand-600 transition cursor-pointer text-left">ভর্তি আবেদন</a></li>
+            </ul>
+        </div>
+        <div class="max-w-3xl mx-auto px-5 mt-8 text-center text-sm text-slate-600 space-y-1.5">
+            <p id="footer-address">কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট</p>
+            <p><a id="footer-phone" href="tel:01309114778" class="hover:text-brand-600 font-semibold">01309114778</a></p>
+            <p><a id="footer-email" href="mailto:online.knnss@gmail.com" class="hover:text-brand-600 font-semibold">online.knnss@gmail.com</a></p>
+        </div>
+        <div class="max-w-3xl mx-auto px-5 mt-8 text-center text-xs text-slate-500 space-y-1">
+            <p id="footer-copyright">© ২০২৬ কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১), কান্দাপাড়া, বাগেরহাট। সর্বস্বত্ব সংরক্ষিত।</p>
+            <p><span id="footer-board">মাধ্যমিক ও উচ্চ মাধ্যমিক শিক্ষা বোর্ড, যশোর</span></p>
         </div>
     </footer>
 
@@ -1640,6 +1627,7 @@
             document.getElementById('footer-address').textContent = appState.contact.address;
             document.getElementById('footer-copyright').textContent = appState.footer.copyright;
             document.getElementById('footer-board').textContent = appState.footer.board;
+        renderSocial(); const mc = document.getElementById('mobile-copy'); if (mc) mc.textContent = appState.footer.copyright || '';
             bindSchoolLogos();
             const fPhone = document.getElementById('footer-phone');
             fPhone.textContent = appState.contact.phone;
@@ -1973,12 +1961,12 @@
                 const badge = it.key === 'teachers' ? appState.teachers.length : (it.key === 'employees' && Array.isArray(appState.employees) && appState.employees.length ? appState.employees.length : null);
                 if (it.key === 'fees') {
                     d += `<button type="button" onclick="FEE.open()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
-                    m += `<button type="button" onclick="closeMobileMenu(); FEE.open();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer">${label}</button>`;
+                    m += `<button type="button" onclick="closeMobileMenu(); FEE.open();" class="w-full flex items-center justify-center gap-2 py-5 text-[17px] font-medium text-slate-700 border-b border-slate-200 hover:text-brand-600 transition cursor-pointer">${label}</button>`;
                     return;
                 }
                 if (it.key === 'admit') {
                     d += `<button type="button" onclick="handleAdmitCardClick()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
-                    m += `<button type="button" onclick="closeMobileMenu(); handleAdmitCardClick();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer"> ${label}</button>`;
+                    m += `<button type="button" onclick="closeMobileMenu(); handleAdmitCardClick();" class="w-full flex items-center justify-center gap-2 py-5 text-[17px] font-medium text-slate-700 border-b border-slate-200 hover:text-brand-600 transition cursor-pointer"> ${label}</button>`;
                     return;
                 }
                 if (it.key === 'admission') {
@@ -1987,7 +1975,7 @@
                         m += `<button type="button" onclick="closeMobileMenu(); openOnlineAdmission();" class="mt-1 w-full bg-brand-500 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow flex justify-center items-center gap-2 cursor-pointer">${label}</button>`;
                     } else {
                         d += `<button type="button" onclick="openOnlineAdmission()" class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap cursor-pointer inline-flex items-center gap-1.5">${label}</button>`;
-                        m += `<button type="button" onclick="closeMobileMenu(); openOnlineAdmission();" class="w-full text-left px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center gap-2 cursor-pointer">${label}</button>`;
+                        m += `<button type="button" onclick="closeMobileMenu(); openOnlineAdmission();" class="w-full flex items-center justify-center gap-2 py-5 text-[17px] font-medium text-slate-700 border-b border-slate-200 hover:text-brand-600 transition cursor-pointer">${label}</button>`;
                     }
                     return;
                 }
@@ -2001,7 +1989,7 @@
                     m += `<a ${attrs} onclick="closeMobileMenu()" class="mt-1 w-full bg-brand-500 hover:bg-brand-700 text-white font-bold py-3 rounded-xl shadow flex justify-center items-center gap-2">${label}</a>`;
                 } else {
                     d += `<a ${attrs} class="nav-link rounded-lg font-semibold text-brand-900 hover:bg-brand-50 hover:text-brand-600 transition whitespace-nowrap inline-flex items-center gap-1.5">${label}${bd}</a>`;
-                    m += `<a ${attrs} onclick="closeMobileMenu()" class="px-3 py-3 rounded-lg font-semibold text-brand-900 hover:bg-brand-50 flex items-center justify-between"><span class="inline-flex items-center gap-2">${label}</span>${badge !== null ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-700">${badge} জন</span>` : ''}</a>`;
+                    m += `<a ${attrs} onclick="closeMobileMenu()" class="py-5 text-[17px] font-medium text-slate-700 border-b border-slate-200 hover:text-brand-600 flex items-center justify-center gap-2"><span class="inline-flex items-center gap-2">${label}</span>${badge !== null ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-700">${badge} জন</span>` : ''}</a>`;
                 }
             });
             desk.innerHTML = d;
@@ -2114,6 +2102,20 @@
         // -------------------------------------------------------------------
         // 5. MOBILE MENU & MODAL BACKDROP LISTENERS
         // -------------------------------------------------------------------
+        // ---------- সোশ্যাল আইকন (অ্যাডমিন সেটিংসের লিংক থেকে) ----------
+        const SOC = {
+            facebook: ['<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.8-4.7 4.55-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.5 0-1.97.94-1.97 1.9v2.26h3.35l-.53 3.49h-2.82V24C19.61 23.1 24 18.1 24 12.07z"/></svg>', 'Facebook'],
+            instagram: ['<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".9" fill="currentColor"/></svg>', 'Instagram'],
+            youtube: ['<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8zM9.8 15.5v-7l6 3.5-6 3.5z"/></svg>', 'YouTube'],
+            linkedin: ['<svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3V9.5zm7 0h3.8v1.6h.05c.53-1 1.82-2 3.75-2 4 0 4.75 2.6 4.75 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4V9.5z"/></svg>', 'LinkedIn'],
+            tiktok: ['<svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v11.2a3.6 3.6 0 1 1-3.6-3.6"/><path d="M14 3c.3 2.4 1.8 3.9 4.2 4.2"/></svg>', 'TikTok']
+        };
+        function renderSocial() {
+            const so = (appState.footer && appState.footer.social) || {};
+            const html = Object.keys(SOC).filter(k => /^https?:\/\//i.test(so[k] || '')).map(k => '<a href="' + String(so[k]).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer" aria-label="' + SOC[k][1] + '" class="w-11 h-11 rounded-full bg-slate-600 hover:bg-brand-500 text-white flex items-center justify-center transition">' + SOC[k][0] + '</a>').join('');
+            ['footer-social', 'mobile-social'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = html; });
+        }
+
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
         const mobileMenu = document.getElementById('mobile-menu');
         const menuIconBars = document.getElementById('menu-icon-bars');
@@ -2121,7 +2123,7 @@
 
         mobileMenuBtn.addEventListener('click', () => {
             if (mobileMenu.classList.contains('hidden')) {
-                mobileMenu.classList.remove('hidden');
+                mobileMenu.classList.remove('hidden'); document.body.style.overflow = 'hidden';
                 menuIconBars.classList.add('hidden'); menuIconClose.classList.remove('hidden');
                 mobileMenuBtn.setAttribute('aria-expanded', 'true');
             } else {
@@ -2130,7 +2132,7 @@
         });
 
         function closeMobileMenu() {
-            mobileMenu.classList.add('hidden');
+            mobileMenu.classList.add('hidden'); document.body.style.overflow = '';
             menuIconClose.classList.add('hidden'); menuIconBars.classList.remove('hidden');
             mobileMenuBtn.setAttribute('aria-expanded', 'false');
         }
