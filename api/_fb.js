@@ -18,7 +18,7 @@ const safeKey = s => String(s).trim().replace(/[.$#\[\]\/\s]+/g, '_');
 const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const SEC = { c6: true, c7: true };   // যে শ্রেণিতে শাখা আছে
 async function getCfg() {
-  const [c, e] = await Promise.all([db.ref('site/feeConfig').once('value'), db.ref('site/examFees').once('value')]);
+  const [c, e] = await Promise.all([db.ref('feeSettings/config').once('value'), db.ref('feeSettings/examFees').once('value')]);
   const cfg = c.val() || {}; cfg.examFees = e.val() || {};
   cfg.session = String(cfg.session || new Date().getFullYear());
   return cfg;
