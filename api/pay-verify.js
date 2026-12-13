@@ -17,6 +17,9 @@ module.exports = async (req, res) => {
         if (!(await db.ref('feePayments/' + inv).once('value')).exists()) {
           const at = Date.now(), trx = j.transaction_id || '', upd = {};
           upd['feePayments/' + inv] = { invoice_id: inv, type: md.type, label: md.label || '', amount, trx, method: j.payment_method || '', sender: j.sender_number || '', at, ck: md.ck, sid: md.sid, name: md.name || '', roll: md.roll || '' };
+          // জনসাধারণের জন্য রশিদ (শুধু রশিদ নম্বর জানলেই পড়া যায়)
+          const items = (Array.isArray(md.items) ? md.items : []).slice(0, 20).map(i => ({ l: String(i.l || '').slice(0, 120), a: Number(i.a) || 0 }));
+          upd['feeReceipts/' + inv] = { no: inv, type: md.type, label: md.label || '', items, total: amount, trx, method: j.payment_method || '', at, ck: md.ck, name: md.name || '', roll: md.roll || '', sec: md.sec || '' };
           md.keys.forEach(k => { upd['feePaid/' + md.ck + '/' + md.sid + '/' + k] = inv; });
           if (md.type === 'exam' && /^[a-f0-9]{64}$/.test(md.pk || '')) {
             const m = (await db.ref('publicAdmitCards/' + md.pk).once('value')).val();
@@ -28,6 +31,6 @@ module.exports = async (req, res) => {
       }
     } catch (e) { console.error(e); st = 'pending'; }
   }
-  if (req.method === 'GET') { res.statusCode = 302; res.setHeader('Location', SITE + '/?feePay=' + st + '&t=' + encodeURIComponent(t)); return res.end(); }
+  if (req.method === 'GET') { res.statusCode = 302; res.setHeader('Location', SITE + '/?feePay=' + st + '&t=' + encodeURIComponent(t) + (st === 'done' ? '&r=' + encodeURIComponent(inv) : '')); return res.end(); }
   res.json({ ok: st === 'done' });
 };

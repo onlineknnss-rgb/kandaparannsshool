@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
     const total = items.reduce((s, i) => s + i.amount, 0);
     if (b.step !== 'pay') return res.json({ ok: true, name: st.name || '', roll: st.roll, section: st.section || '', items: items.map(i => ({ label: i.label, amount: i.amount })), total });
 
-    const md = { type, ck, sid, keys: items.map(i => i.key), label: items.map(i => i.label).join(', '), total, roll: String(st.roll), name: st.name || '' };
+    const md = { type, ck, sid, keys: items.map(i => i.key), label: items.map(i => i.label).join(', '), total, roll: String(st.roll), name: st.name || '', sec: st.section || '', items: items.map(i => ({ l: i.label, a: i.amount })) };
     if (type === 'exam') md.pk = sha([ck, st.section || '', roll, exam, phone].join('|'));
     const r = await fetch(BASE + '/api/checkout-v2', {
       method: 'POST', headers: upHeaders(),
