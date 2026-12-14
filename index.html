@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#C82909">
+    <meta name="theme-color" content="#4F46E5">
     <title>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় | স্থাপিতঃ ১৯৪১</title>
     <meta name="description" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়, কান্দাপাড়া, বাগেরহাট। স্থাপিত ১৯৪১। নোটিশ বোর্ড, একাডেমিক তথ্য ও ২০২৭ শিক্ষাবর্ষের অনলাইন ভর্তি।">
     <link rel="canonical" href="https://knnss.vercel.app/">
@@ -23,17 +23,17 @@
     <!-- Custom Color Palette Variables & Styling -->
     <style>
         :root {
-            --color-50: #FEEBE7;
-            --color-100: #FCC6BB;
-            --color-200: #FAA18F;
-            --color-300: #F87C63;
-            --color-400: #F54927;
-            --color-500: #F4320B;
-            --color-600: #C82909;
-            --color-700: #9C2007;
-            --color-800: #701705;
-            --color-900: #440E03;
-            --color-950: #180501;
+            --color-50: #EEF2FF;
+            --color-100: #E0E7FF;
+            --color-200: #C7D2FE;
+            --color-300: #A5B4FC;
+            --color-400: #818CF8;
+            --color-500: #6366F1;
+            --color-600: #4F46E5;
+            --color-700: #4338CA;
+            --color-800: #3730A3;
+            --color-900: #312E81;
+            --color-950: #1E1B4B;
         }
 
         body {
@@ -168,17 +168,17 @@
     <link rel="icon" id="site-favicon" href="">
     <style id="glass-ui">
         /* =====================================================================
-           Subtle Glassmorphism — শুধুমাত্র ভিজ্যুয়াল লেয়ার (লেআউট, রং, লেখা, JS অপরিবর্তিত)
+           Indigo Glassmorphism — শুধুমাত্র ভিজ্যুয়াল লেয়ার (লেআউট, রং, লেখা, JS অপরিবর্তিত)
            এই ব্লকটি মুছে ফেললেই সাইট আগের অবস্থায় ফিরে যাবে।
            ===================================================================== */
         :root {
             --glass-blur: 12px;
             --glass-nav: rgba(255, 255, 255, .80);
             --glass-white: rgba(255, 255, 255, .78);
-            --glass-tint: rgba(254, 235, 231, .80);
-            --glass-tint-soft: rgba(254, 235, 231, .82);
+            --glass-tint: rgba(238, 242, 255, .80);
+            --glass-tint-soft: rgba(238, 242, 255, .82);
             --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .75);
-            --glass-shadow: 0 8px 24px rgba(68, 14, 3, .07);
+            --glass-shadow: 0 8px 24px rgba(30, 27, 75, .07);
         }
 
         /* 1) Navbar */
@@ -186,7 +186,7 @@
             background-color: var(--glass-nav);
             -webkit-backdrop-filter: blur(14px) saturate(150%);
             backdrop-filter: blur(14px) saturate(150%);
-            box-shadow: 0 0 0 1px var(--color-100), 0 8px 28px rgba(68, 14, 3, .10), var(--glass-edge);
+            box-shadow: 0 0 0 1px var(--color-100), 0 8px 28px rgba(30, 27, 75, .10), var(--glass-edge);
         }
 
         /* 2) Cards / নোটিশ প্যানেল / তথ্য বক্স (শুধু সেকশনের ভেতরের কার্ড; বাটন বাদ) */
@@ -201,8 +201,8 @@
         /* পুরস্কারপ্রাপ্ত শিক্ষকের রিং ও হোভার শ্যাডো আগের মতোই থাকবে */
         html body #teachers-grid > .ring-2 { box-shadow: 0 0 0 2px rgba(252, 211, 77, .4), var(--glass-shadow), var(--glass-edge); }
         html body #teachers-grid > div:hover,
-        html body #employees-grid > div:hover { box-shadow: 0 16px 36px rgba(68, 14, 3, .13), var(--glass-edge); }
-        html body #teachers-grid > .ring-2:hover { box-shadow: 0 0 0 2px rgba(252, 211, 77, .4), 0 16px 36px rgba(68, 14, 3, .13), var(--glass-edge); }
+        html body #employees-grid > div:hover { box-shadow: 0 16px 36px rgba(30, 27, 75, .13), var(--glass-edge); }
+        html body #teachers-grid > .ring-2:hover { box-shadow: 0 0 0 2px rgba(252, 211, 77, .4), 0 16px 36px rgba(30, 27, 75, .13), var(--glass-edge); }
 
         /* 3) Hero-র ইতিমধ্যে স্বচ্ছ বক্সগুলোতে হালকা ব্লার */
         html body #hero-stats-grid > div,
@@ -214,7 +214,7 @@
 
         /* 4) বাটন */
         html body :is(a, button).bg-brand-500:is(.rounded-xl, .rounded-lg, .rounded-full) {
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .10), 0 4px 14px rgba(156, 32, 7, .20);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .10), 0 4px 14px rgba(67,56,202, .20);
         }
         html body #home a.bg-brand-900\/70 {
             -webkit-backdrop-filter: blur(8px);
@@ -225,7 +225,7 @@
             background-color: rgba(255, 255, 255, .78);
             -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
-            box-shadow: var(--glass-edge), 0 2px 8px rgba(68, 14, 3, .05);
+            box-shadow: var(--glass-edge), 0 2px 8px rgba(30, 27, 75, .05);
         }
 
         /* মোবাইলে হালকা ব্লার (পারফরম্যান্স) */
@@ -233,10 +233,10 @@
 
         /* ব্লার সাপোর্ট না থাকলে / ব্যবহারকারী স্বচ্ছতা কমাতে চাইলে প্রায় অপাক রাখো */
         @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-            :root { --glass-nav: rgba(255, 255, 255, .96); --glass-white: rgba(255, 255, 255, .96); --glass-tint: rgba(254, 235, 231, .96); --glass-tint-soft: rgba(254, 235, 231, .96); }
+            :root { --glass-nav: rgba(255, 255, 255, .96); --glass-white: rgba(255, 255, 255, .96); --glass-tint: rgba(238, 242, 255, .96); --glass-tint-soft: rgba(238, 242, 255, .96); }
         }
         @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-            :root { --glass-nav: #ffffff; --glass-white: #ffffff; --glass-tint: #FEEBE7; --glass-tint-soft: #FEEBE7; }
+            :root { --glass-nav: #ffffff; --glass-white: #ffffff; --glass-tint: #EEF2FF; --glass-tint-soft: #EEF2FF; }
             html body header.sticky, html body section *, html body #home * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
         }
         @media print { html body header.sticky, html body section * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
@@ -244,9 +244,9 @@
         /* 5) পুরো সাইটে একই ধরনের refined glass surface */
         :root {
             --glass-card: rgba(255, 255, 255, .66);
-            --glass-card-tint: rgba(254, 235, 231, .68);
+            --glass-card-tint: rgba(238, 242, 255, .68);
             --glass-border: rgba(255, 255, 255, .78);
-            --glass-deep-shadow: 0 12px 32px rgba(68, 14, 3, .09), inset 0 1px 0 rgba(255,255,255,.82);
+            --glass-deep-shadow: 0 12px 32px rgba(30, 27, 75, .09), inset 0 1px 0 rgba(255,255,255,.82);
         }
 
         /* সেকশনের ভিতরের সব rounded content card — আগের layout অপরিবর্তিত */
@@ -271,8 +271,8 @@
         /* Notice, contact, fee ও form input surfaces */
         html body :is(#notices, #about, #academics, #teachers, #employees, #fees, #gallery, #contact) :is(input, select, textarea) {
             background-color: rgba(255,255,255,.78);
-            border: 1px solid rgba(200,41,9,.16);
-            box-shadow: inset 0 1px 2px rgba(68,14,3,.035), 0 3px 12px rgba(68,14,3,.035);
+            border: 1px solid rgba(79,70,229,.16);
+            box-shadow: inset 0 1px 2px rgba(30,27,75,.035), 0 3px 12px rgba(30,27,75,.035);
             -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
         }
@@ -283,7 +283,7 @@
         }
         html body footer {
             border-top: 1px solid rgba(255,255,255,.8);
-            box-shadow: 0 -12px 36px rgba(68,14,3,.07), inset 0 1px 0 rgba(255,255,255,.8);
+            box-shadow: 0 -12px 36px rgba(30,27,75,.07), inset 0 1px 0 rgba(255,255,255,.8);
         }
 
         /* Hover-এ হালকা lift; touch/mobile-এ কোনো অপ্রয়োজনীয় animation নয় */
@@ -291,7 +291,7 @@
             html body section :is(.bg-white, .bg-brand-50):is(.rounded-xl, .rounded-2xl, .rounded-3xl):hover {
                 transform: translateY(-2px);
                 transition: transform .22s ease, box-shadow .22s ease;
-                box-shadow: 0 16px 36px rgba(68,14,3,.12), inset 0 1px 0 rgba(255,255,255,.9);
+                box-shadow: 0 16px 36px rgba(30,27,75,.12), inset 0 1px 0 rgba(255,255,255,.9);
             }
         }
         @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
@@ -1027,7 +1027,7 @@
     <style>
       .ar{font-family:'Noto Naskh Arabic',serif}
       .adm-sheet{width:190mm;max-width:none;background:#fff;color:#000;font-size:12pt;line-height:1.4}
-      .adm-bord{background-color:#FEEBE7;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%23F54927' stroke-width='.8'/%3E%3C/svg%3E")}
+      .adm-bord{background-color:#EEF2FF;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%23F54927' stroke-width='.8'/%3E%3C/svg%3E")}
       .adm-sheet table{border-collapse:collapse;width:100%}
       #acp-print-root{display:none}
       @media print{
@@ -1211,7 +1211,7 @@
             sessionStorage.setItem('fee_ret', type); location.assign(j.url);
         }
         // ---------- রশিদ (ভর্তি ফরমের রশিদের ধাঁচে, অফিস কপি + স্টুডেন্ট কপি) ----------
-        const RB = '#701705', RB2 = '#b45309', RT = '#fdf6ee', RL = '#c9b8a6', RD = '#431407';
+        const RB = '#3730A3', RB2 = '#b45309', RT = '#fdf6ee', RL = '#c9b8a6', RD = '#431407';
         const CL = { c6: '৬ষ্ঠ শ্রেণি', c7: '৭ম শ্রেণি', c8: '৮ম শ্রেণি', c9: '৯ম শ্রেণি', c10: '১০ম শ্রেণি' }, MTH = { bkash: 'বিকাশ', nagad: 'নগদ', rocket: 'রকেট' };
         const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const logo = () => (typeof appState !== 'undefined' && appState.logo) ? appState.logo : SCHOOL_EMBLEM_DATA_URI;
@@ -1563,7 +1563,7 @@
         }
 
         // ---------- আবেদন ফরম (A4) : প্রিভিউ + প্রিন্ট ----------
-        const BR = '#701705', BR2 = '#b45309', TINT = '#fdf6ee', LINE = '#c9b8a6', DARK = '#431407';
+        const BR = '#3730A3', BR2 = '#b45309', TINT = '#fdf6ee', LINE = '#c9b8a6', DARK = '#431407';
         const fmtD = d => d ? bn(String(d).split('-').reverse().join('/')) : '';
         const logoSrc = () => (typeof appState !== 'undefined' && appState.logo) ? appState.logo : SCHOOL_EMBLEM_DATA_URI;
         function page1(r) {
