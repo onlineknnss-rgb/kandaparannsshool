@@ -166,6 +166,142 @@
         };
     </script>
     <link rel="icon" id="site-favicon" href="">
+    <style id="glass-ui">
+        /* =====================================================================
+           Subtle Glassmorphism — শুধুমাত্র ভিজ্যুয়াল লেয়ার (লেআউট, রং, লেখা, JS অপরিবর্তিত)
+           এই ব্লকটি মুছে ফেললেই সাইট আগের অবস্থায় ফিরে যাবে।
+           ===================================================================== */
+        :root {
+            --glass-blur: 12px;
+            --glass-nav: rgba(255, 255, 255, .80);
+            --glass-white: rgba(255, 255, 255, .78);
+            --glass-tint: rgba(254, 235, 231, .80);
+            --glass-tint-soft: rgba(254, 235, 231, .82);
+            --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .75);
+            --glass-shadow: 0 8px 24px rgba(68, 14, 3, .07);
+        }
+
+        /* 1) Navbar */
+        html body header.sticky {
+            background-color: var(--glass-nav);
+            -webkit-backdrop-filter: blur(14px) saturate(150%);
+            backdrop-filter: blur(14px) saturate(150%);
+            box-shadow: 0 0 0 1px var(--color-100), 0 8px 28px rgba(68, 14, 3, .10), var(--glass-edge);
+        }
+
+        /* 2) Cards / নোটিশ প্যানেল / তথ্য বক্স (শুধু সেকশনের ভেতরের কার্ড; বাটন বাদ) */
+        html body section .bg-white:is(.rounded-3xl, .rounded-2xl):not(button) { background-color: var(--glass-white); }
+        html body section .bg-brand-50:is(.rounded-3xl, .rounded-2xl):not(button) { background-color: var(--glass-tint); }
+        html body section .bg-brand-50\/90.rounded-3xl { background-color: var(--glass-tint-soft); }
+        html body section :is(.bg-white, .bg-brand-50, .bg-brand-50\/90):is(.rounded-3xl, .rounded-2xl):not(button) {
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+            backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+            box-shadow: var(--glass-shadow), var(--glass-edge);
+        }
+        /* পুরস্কারপ্রাপ্ত শিক্ষকের রিং ও হোভার শ্যাডো আগের মতোই থাকবে */
+        html body #teachers-grid > .ring-2 { box-shadow: 0 0 0 2px rgba(252, 211, 77, .4), var(--glass-shadow), var(--glass-edge); }
+        html body #teachers-grid > div:hover,
+        html body #employees-grid > div:hover { box-shadow: 0 16px 36px rgba(68, 14, 3, .13), var(--glass-edge); }
+        html body #teachers-grid > .ring-2:hover { box-shadow: 0 0 0 2px rgba(252, 211, 77, .4), 0 16px 36px rgba(68, 14, 3, .13), var(--glass-edge); }
+
+        /* 3) Hero-র ইতিমধ্যে স্বচ্ছ বক্সগুলোতে হালকা ব্লার */
+        html body #hero-stats-grid > div,
+        html body #home .bg-brand-900\/80.rounded-full {
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+        }
+
+        /* 4) বাটন */
+        html body :is(a, button).bg-brand-500:is(.rounded-xl, .rounded-lg, .rounded-full) {
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .10), 0 4px 14px rgba(156, 32, 7, .20);
+        }
+        html body #home a.bg-brand-900\/70 {
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+        }
+        html body :is(a, button).bg-white:is(.rounded-xl, .rounded-lg):not(:hover) {
+            background-color: rgba(255, 255, 255, .78);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--glass-edge), 0 2px 8px rgba(68, 14, 3, .05);
+        }
+
+        /* মোবাইলে হালকা ব্লার (পারফরম্যান্স) */
+        @media (max-width: 639px) { :root { --glass-blur: 8px; } }
+
+        /* ব্লার সাপোর্ট না থাকলে / ব্যবহারকারী স্বচ্ছতা কমাতে চাইলে প্রায় অপাক রাখো */
+        @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+            :root { --glass-nav: rgba(255, 255, 255, .96); --glass-white: rgba(255, 255, 255, .96); --glass-tint: rgba(254, 235, 231, .96); --glass-tint-soft: rgba(254, 235, 231, .96); }
+        }
+        @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+            :root { --glass-nav: #ffffff; --glass-white: #ffffff; --glass-tint: #FEEBE7; --glass-tint-soft: #FEEBE7; }
+            html body header.sticky, html body section *, html body #home * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        }
+        @media print { html body header.sticky, html body section * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+
+        /* 5) পুরো সাইটে একই ধরনের refined glass surface */
+        :root {
+            --glass-card: rgba(255, 255, 255, .66);
+            --glass-card-tint: rgba(254, 235, 231, .68);
+            --glass-border: rgba(255, 255, 255, .78);
+            --glass-deep-shadow: 0 12px 32px rgba(68, 14, 3, .09), inset 0 1px 0 rgba(255,255,255,.82);
+        }
+
+        /* সেকশনের ভিতরের সব rounded content card — আগের layout অপরিবর্তিত */
+        html body section :is(.bg-white, .bg-brand-50, .bg-brand-50\/90):is(.rounded-xl, .rounded-2xl, .rounded-3xl, .rounded-\[1rem\], .rounded-\[1\.25rem\], .rounded-\[1\.5rem\]) {
+            border: 1px solid var(--glass-border);
+            background-image: linear-gradient(145deg, rgba(255,255,255,.28), rgba(255,255,255,.06));
+            box-shadow: var(--glass-deep-shadow);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+            backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+        }
+        html body section .bg-white:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { background-color: var(--glass-card); }
+        html body section .bg-brand-50:is(.rounded-xl, .rounded-2xl, .rounded-3xl),
+        html body section .bg-brand-50\/90:is(.rounded-xl, .rounded-2xl, .rounded-3xl) { background-color: var(--glass-card-tint); }
+
+        /* Hero-তে glass panel আরও স্পষ্ট, কিন্তু মূল গাঢ় gradient বজায় থাকবে */
+        html body #home :is(#hero-stats-grid > div, .bg-brand-900\/80.rounded-full) {
+            border: 1px solid rgba(255,255,255,.24);
+            background-image: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,.035));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 10px 24px rgba(0,0,0,.12);
+        }
+
+        /* Notice, contact, fee ও form input surfaces */
+        html body :is(#notices, #about, #academics, #teachers, #employees, #fees, #gallery, #contact) :is(input, select, textarea) {
+            background-color: rgba(255,255,255,.78);
+            border: 1px solid rgba(200,41,9,.16);
+            box-shadow: inset 0 1px 2px rgba(68,14,3,.035), 0 3px 12px rgba(68,14,3,.035);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+        }
+        html body :is(#mobile-menu, #mobile-nav) {
+            background-color: rgba(255,255,255,.88);
+            -webkit-backdrop-filter: blur(18px) saturate(150%);
+            backdrop-filter: blur(18px) saturate(150%);
+        }
+        html body footer {
+            border-top: 1px solid rgba(255,255,255,.8);
+            box-shadow: 0 -12px 36px rgba(68,14,3,.07), inset 0 1px 0 rgba(255,255,255,.8);
+        }
+
+        /* Hover-এ হালকা lift; touch/mobile-এ কোনো অপ্রয়োজনীয় animation নয় */
+        @media (hover: hover) and (pointer: fine) {
+            html body section :is(.bg-white, .bg-brand-50):is(.rounded-xl, .rounded-2xl, .rounded-3xl):hover {
+                transform: translateY(-2px);
+                transition: transform .22s ease, box-shadow .22s ease;
+                box-shadow: 0 16px 36px rgba(68,14,3,.12), inset 0 1px 0 rgba(255,255,255,.9);
+            }
+        }
+        @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), print {
+            html body section :is(.bg-white, .bg-brand-50):is(.rounded-xl, .rounded-2xl, .rounded-3xl) {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+                background-image: none;
+            }
+        }
+    </style>
 </head>
 <body class="antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden">
 
