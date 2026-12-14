@@ -55,6 +55,7 @@ try {
             logo: '',
             menuVer: 3,
             employees: [],   // কর্মচারীদের তালিকা (অ্যাডমিন থেকে যোগ/এডিট হয়)
+            slider: { enabled: true, autoplay: true, interval: 4, items: [] },   // হোমপেজ স্লাইডার (অ্যাডমিন থেকে)
             menu: JSON.parse(JSON.stringify(DEFAULT_MENU)),
             footer: {
                 copyright: '© ২০২৬ কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১), কান্দাপাড়া, বাগেরহাট। সর্বস্বত্ব সংরক্ষিত।',
@@ -375,6 +376,10 @@ try {
                 const aIdx = merged.menu.findIndex(it => it.key === 'admit');
                 merged.menu.splice(aIdx >= 0 ? aIdx + 1 : merged.menu.length, 0, JSON.parse(JSON.stringify(DEFAULT_MENU.find(it => it.key === 'fees'))));
             }
+            // হোমপেজ স্লাইডার: পুরনো সংরক্ষিত তথ্যে না থাকলে ডিফল্ট (খালি) বসবে
+            const _sl = (parsed && parsed.slider && typeof parsed.slider === 'object') ? parsed.slider : {};
+            merged.slider = Object.assign({}, DEFAULT_STATE.slider, _sl);
+            merged.slider.items = Array.isArray(_sl.items) ? _sl.items : [];
             merged.menuVer = 3;
             delete merged.adminAuth;
             return merged;

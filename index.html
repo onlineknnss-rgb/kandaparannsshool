@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#7B263A">
+    <meta name="theme-color" content="#C82909">
     <title>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় | স্থাপিতঃ ১৯৪১</title>
     <meta name="description" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়, কান্দাপাড়া, বাগেরহাট। স্থাপিত ১৯৪১। নোটিশ বোর্ড, একাডেমিক তথ্য ও ২০২৭ শিক্ষাবর্ষের অনলাইন ভর্তি।">
     <link rel="canonical" href="https://knnss.vercel.app/">
@@ -23,23 +23,22 @@
     <!-- Custom Color Palette Variables & Styling -->
     <style>
         :root {
-            /* Royal Burgundy + Cream palette */
-            --color-50: #FFF8F0;
-            --color-100: #F4E9E5;
-            --color-200: #E8C9C4;
-            --color-300: #F1C7C6;
-            --color-400: #B85B6B;
-            --color-500: #A83F52;
-            --color-600: #7B263A;
-            --color-700: #681F32;
-            --color-800: #541827;
-            --color-900: #3D2028;
-            --color-950: #2A111A;
+            --color-50: #FEEBE7;
+            --color-100: #FCC6BB;
+            --color-200: #FAA18F;
+            --color-300: #F87C63;
+            --color-400: #F54927;
+            --color-500: #F4320B;
+            --color-600: #C82909;
+            --color-700: #9C2007;
+            --color-800: #701705;
+            --color-900: #440E03;
+            --color-950: #180501;
         }
 
         body {
             font-family: 'Poppins', 'Baloo Da 2', 'Hind Siliguri', sans-serif;
-            background-color: #FFF8F0;
+            background-color: #ffffff;
             color: var(--color-950);
         }
 
@@ -54,8 +53,8 @@
         }
 
         .hero-pattern {
-            background-image: radial-gradient(rgba(241, 199, 198, 0.16) 1.5px, transparent 1.5px),
-                              radial-gradient(rgba(168, 63, 82, 0.12) 1.5px, transparent 1.5px);
+            background-image: radial-gradient(rgba(250, 161, 143, 0.14) 1.5px, transparent 1.5px),
+                              radial-gradient(rgba(244, 50, 11, 0.12) 1.5px, transparent 1.5px);
             background-size: 36px 36px;
             background-position: 0 0, 18px 18px;
         }
@@ -168,69 +167,269 @@
     </script>
     <link rel="icon" id="site-favicon" href="">
     <style id="glass-ui">
-        /* Royal Burgundy + Cream / subtle white glass layer */
+        /* =====================================================================
+           Glassmorphism UI — শুধুমাত্র ভিজ্যুয়াল লেয়ার (HTML/JS/Firebase অপরিবর্তিত)
+           এই ব্লকটি মুছে ফেললেই সাইট আগের অবস্থায় ফিরে যাবে।
+           ===================================================================== */
         :root {
-            --glass-blur: 14px;
-            --glass-nav: rgba(255, 248, 240, .82);
-            --glass-white: rgba(255, 255, 255, .62);
-            --glass-tint: rgba(255, 248, 240, .76);
-            --glass-tint-soft: rgba(244, 233, 229, .78);
-            --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .88);
-            --glass-shadow: 0 8px 26px rgba(84, 24, 39, .075);
+            --glass-blur: 20px;
+            --glass-blur-sm: 12px;
+            --glass-nav: rgba(255, 255, 255, .52);
+            --glass-white: rgba(255, 255, 255, .50);
+            --glass-tint: rgba(255, 244, 241, .50);
+            --glass-input: rgba(255, 255, 255, .60);
+            --glass-btn: rgba(255, 255, 255, .55);
+            --glass-menu-a: rgba(255, 255, 255, .74);
+            --glass-menu-b: rgba(254, 235, 231, .70);
+            --glass-foot-a: rgba(255, 255, 255, .50);
+            --glass-foot-b: rgba(254, 235, 231, .52);
+            --glass-foot-c: rgba(252, 198, 187, .55);
+            --glass-modal: rgba(255, 255, 255, .84);
+            --glass-ticker: rgba(112, 23, 5, .82);
+            --glass-sec: rgba(254, 235, 231, .30);
+            --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 1px rgba(255, 255, 255, .35);
+            --glass-shadow: 0 10px 34px rgba(68, 14, 3, .12), 0 0 0 1px rgba(250, 161, 143, .28);
+            --glass-border: rgba(255, 255, 255, .75);
         }
-        html { background: #FFF8F0; }
-        body { background: #FFF8F0; }
+
+        /* ---------- ০) পেছনের নরম রঙিন আভা (গ্লাসের ব্লার যাতে চোখে পড়ে) ---------- */
+        body::before {
+            content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background:
+                radial-gradient(42vmax 42vmax at 8% 12%, rgba(248, 124, 99, .30), transparent 60%),
+                radial-gradient(38vmax 38vmax at 94% 22%, rgba(252, 211, 77, .20), transparent 60%),
+                radial-gradient(46vmax 46vmax at 78% 92%, rgba(245, 73, 39, .20), transparent 60%),
+                radial-gradient(34vmax 34vmax at 6% 86%, rgba(250, 161, 143, .30), transparent 60%);
+        }
+        /* সেকশনের সাদা/হালকা ব্যাকগ্রাউন্ড স্বচ্ছ, যাতে আভা দেখা যায় */
+        html body section.bg-white { background-color: transparent; }
+        html body section.bg-brand-50\/70 { background-color: var(--glass-sec); }
+
+        /* ---------- ১) Navbar ---------- */
         html body header.sticky {
             background-color: var(--glass-nav);
-            -webkit-backdrop-filter: blur(18px) saturate(145%);
-            backdrop-filter: blur(18px) saturate(145%);
-            border-color: rgba(255,255,255,.82);
-            box-shadow: 0 0 0 1px rgba(232,201,196,.8), 0 10px 30px rgba(84,24,39,.09), var(--glass-edge);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            backdrop-filter: blur(22px) saturate(180%);
+            border-color: var(--glass-border);
+            box-shadow: 0 0 0 1px rgba(250, 161, 143, .30), 0 12px 36px rgba(68, 14, 3, .14), var(--glass-edge);
         }
-        /* Panels and cards */
-        html body section .bg-white:is(.rounded-3xl, .rounded-2xl):not(button),
-        html body section .bg-brand-50:is(.rounded-3xl, .rounded-2xl):not(button),
-        html body section .bg-brand-50\/90.rounded-3xl {
-            background-color: var(--glass-white);
-            border-color: rgba(255,255,255,.82);
-            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(138%);
-            backdrop-filter: blur(var(--glass-blur)) saturate(138%);
-            box-shadow: var(--glass-shadow), var(--glass-edge);
+        html body .nav-link:hover {
+            background-color: rgba(255, 255, 255, .62);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
+            box-shadow: var(--glass-edge), 0 2px 10px rgba(68, 14, 3, .08);
         }
-        html body section .bg-brand-50:is(.rounded-3xl, .rounded-2xl):not(button) { background-color: var(--glass-tint); }
-        html body section .bg-brand-50\/90.rounded-3xl { background-color: var(--glass-tint-soft); }
-        html body #teachers-grid > div:hover,
-        html body #employees-grid > div:hover { box-shadow: 0 16px 34px rgba(84,24,39,.13), var(--glass-edge); }
-        html body #teachers-grid > .ring-2 { box-shadow: 0 0 0 2px rgba(198,164,92,.42), var(--glass-shadow), var(--glass-edge); }
-        html body #teachers-grid > .ring-2:hover { box-shadow: 0 0 0 2px rgba(198,164,92,.42), 0 16px 34px rgba(84,24,39,.13), var(--glass-edge); }
+        html body #mobile-menu {
+            background-image: linear-gradient(to bottom, var(--glass-menu-a), var(--glass-menu-b));
+            -webkit-backdrop-filter: blur(24px) saturate(170%);
+            backdrop-filter: blur(24px) saturate(170%);
+        }
+
+        /* ---------- ২) Hero ---------- */
+        html body #home::before, html body #home::after {
+            content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 9999px; filter: blur(40px);
+        }
+        html body #home::before { width: 22rem; height: 22rem; left: -6rem; bottom: -6rem; background: rgba(245, 73, 39, .38); }
+        html body #home::after  { width: 20rem; height: 20rem; right: 8%; top: -5rem; background: rgba(252, 211, 77, .16); }
         html body #hero-stats-grid > div,
         html body #home .bg-brand-900\/80.rounded-full {
-            -webkit-backdrop-filter: blur(10px) saturate(135%);
-            backdrop-filter: blur(10px) saturate(135%);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 22px rgba(42,17,26,.12);
+            background-color: rgba(68, 14, 3, .38);
+            border-color: rgba(255, 255, 255, .22);
+            -webkit-backdrop-filter: blur(16px) saturate(160%);
+            backdrop-filter: blur(16px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 8px 24px rgba(0, 0, 0, .22);
         }
+        html body #home .bg-brand-950\/75.rounded-3xl {
+            border-color: rgba(255, 255, 255, .28);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            backdrop-filter: blur(22px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), 0 20px 50px rgba(0, 0, 0, .35);
+        }
+        html body #home a.bg-brand-900\/70 {
+            background-color: rgba(68, 14, 3, .40);
+            border-color: rgba(255, 255, 255, .35);
+            -webkit-backdrop-filter: blur(14px) saturate(160%);
+            backdrop-filter: blur(14px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 18px rgba(0, 0, 0, .22);
+        }
+
+        /* ---------- ৩) নোটিশ টিকার ---------- */
+        html body .main-block.bg-brand-800 {
+            background-color: var(--glass-ticker);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 4px 16px rgba(68, 14, 3, .15);
+        }
+
+        /* ---------- ৪) Cards / নোটিশ প্যানেল / তথ্য বক্স ---------- */
+        html body section :is(.bg-white, .bg-brand-50, .bg-brand-50\/90):is(.rounded-3xl, .rounded-2xl):not(button) {
+            background-color: var(--glass-white);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+            backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+            box-shadow: var(--glass-shadow), var(--glass-edge);
+        }
+        html body section :is(.bg-brand-50, .bg-brand-50\/90):is(.rounded-3xl, .rounded-2xl):not(button) { background-color: var(--glass-tint); }
+        html body section :is(.bg-white, .bg-brand-50, .bg-brand-50\/90):is(.rounded-3xl, .rounded-2xl):not(button):not(.ring-2) { border-color: var(--glass-border); }
+        /* কার্ডের ভেতরের কার্ড */
+        html body section :is(.rounded-3xl, .rounded-2xl) :is(.bg-white, .bg-brand-50):is(.rounded-2xl, .rounded-xl):not(button):not(input):not(select):not(textarea):not(img) {
+            background-color: rgba(255, 255, 255, .45);
+        }
+        /* পুরস্কারপ্রাপ্ত শিক্ষকের রিং ও হোভার শ্যাডো */
+        html body #teachers-grid > .ring-2 { box-shadow: 0 0 0 2px rgba(252, 211, 77, .5), var(--glass-shadow), var(--glass-edge); }
+        html body #teachers-grid > div:hover,
+        html body #employees-grid > div:hover { box-shadow: 0 0 0 1px rgba(250, 161, 143, .4), 0 20px 44px rgba(68, 14, 3, .18), var(--glass-edge); }
+        html body #teachers-grid > .ring-2:hover { box-shadow: 0 0 0 2px rgba(252, 211, 77, .5), 0 20px 44px rgba(68, 14, 3, .18), var(--glass-edge); }
+
+        /* নোটিশ তালিকার সারি */
+        html body #notices-list > div:hover {
+            background-color: rgba(255, 255, 255, .62);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glass-edge), 0 6px 18px rgba(68, 14, 3, .08);
+        }
+
+        /* গ্যালারি কার্ড */
+        html body #gallery-grid > div {
+            border-color: var(--glass-border);
+            box-shadow: 0 12px 32px rgba(68, 14, 3, .20), inset 0 0 0 1px rgba(255, 255, 255, .45);
+        }
+
+        /* ব্যাজ / পিল */
+        html body section :is(.bg-white, .bg-brand-50).rounded-full:not(button):not(a) {
+            background-color: rgba(255, 255, 255, .58);
+            border-color: var(--glass-border);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--glass-edge), 0 2px 8px rgba(68, 14, 3, .06);
+        }
+
+        /* ---------- ৫) ইনপুট ফিল্ড (পড়ার সুবিধার জন্য তুলনামূলক বেশি অপাক) ---------- */
+        html body section :is(input, select, textarea):not([type=checkbox]):not([type=radio]) {
+            background-color: var(--glass-input);
+            -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+            backdrop-filter: blur(var(--glass-blur-sm));
+            box-shadow: inset 0 1px 2px rgba(68, 14, 3, .06), inset 0 1px 0 rgba(255, 255, 255, .8);
+        }
+
+        /* ---------- ৬) বাটন ---------- */
         html body :is(a, button).bg-brand-500:is(.rounded-xl, .rounded-lg, .rounded-full) {
-            box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 5px 15px rgba(123,38,58,.20);
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 60%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 1px rgba(255, 255, 255, .18), 0 6px 18px rgba(156, 32, 7, .28);
         }
+        html body :is(a, button).bg-brand-800:is(.rounded-xl, .rounded-lg, .rounded-full) {
+            background-image: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, 0) 60%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .30), 0 4px 12px rgba(68, 14, 3, .25);
+        }
+        html body :is(a, button).bg-brand-50:is(.rounded-xl, .rounded-lg):not(:hover),
         html body :is(a, button).bg-white:is(.rounded-xl, .rounded-lg):not(:hover) {
-            background-color: rgba(255,255,255,.78);
-            -webkit-backdrop-filter: blur(9px);
-            backdrop-filter: blur(9px);
-            box-shadow: var(--glass-edge), 0 3px 10px rgba(84,24,39,.06);
+            background-color: var(--glass-btn);
+            -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(160%);
+            backdrop-filter: blur(var(--glass-blur-sm)) saturate(160%);
+            box-shadow: var(--glass-edge), 0 4px 14px rgba(68, 14, 3, .08);
         }
-        /* Cream page canvas and gentle burgundy accents */
-        html body main, html body .main-block:not(#home) { background-color: transparent; }
-        ::-webkit-scrollbar-track { background: #F4E9E5; }
-        ::-webkit-scrollbar-thumb { background: #A83F52; }
-        @media (max-width: 639px) { :root { --glass-blur: 9px; } }
+        html body :is(a, button).bg-brand-50:is(.rounded-xl, .rounded-lg):hover,
+        html body :is(a, button).bg-white:is(.rounded-xl, .rounded-lg):hover {
+            -webkit-backdrop-filter: blur(var(--glass-blur-sm));
+            backdrop-filter: blur(var(--glass-blur-sm));
+            box-shadow: var(--glass-edge), 0 6px 18px rgba(68, 14, 3, .12);
+        }
+
+        /* ---------- ৭) মোডাল / পপআপ ---------- */
+        html body .fixed.inset-0.bg-brand-950\/80,
+        html body .fixed.inset-0.bg-brand-950\/90 {
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            backdrop-filter: blur(12px) saturate(140%);
+        }
+        html body .fixed.inset-0 > .bg-white.rounded-3xl {
+            background-color: var(--glass-modal);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
+            backdrop-filter: blur(24px) saturate(180%);
+            border-color: rgba(255, 255, 255, .85);
+            box-shadow: 0 24px 60px rgba(24, 5, 1, .40), inset 0 1px 0 rgba(255, 255, 255, .95);
+        }
+
+        /* ---------- ৮) Footer ---------- */
+        html body footer.rounded-t-\[2\.5rem\] {
+            background-image: linear-gradient(to bottom, var(--glass-foot-a), var(--glass-foot-b), var(--glass-foot-c));
+            -webkit-backdrop-filter: blur(22px) saturate(170%);
+            backdrop-filter: blur(22px) saturate(170%);
+            border-color: var(--glass-border);
+            box-shadow: 0 -10px 36px rgba(68, 14, 3, .10), inset 0 1px 0 rgba(255, 255, 255, .9);
+        }
+
+        /* ---------- মোবাইল: পারফরম্যান্সের জন্য ব্লার কিছুটা কম ---------- */
+        @media (max-width: 639px) { :root { --glass-blur: 12px; --glass-blur-sm: 8px; } }
+
+        /* ---------- ব্লার সাপোর্ট না থাকলে প্রায় অপাক ---------- */
         @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-            :root { --glass-nav: rgba(255,248,240,.97); --glass-white: rgba(255,255,255,.96); --glass-tint: rgba(255,248,240,.97); --glass-tint-soft: rgba(244,233,229,.97); }
+            :root {
+                --glass-nav: rgba(255, 255, 255, .96); --glass-white: rgba(255, 255, 255, .96); --glass-tint: rgba(255, 244, 241, .96);
+                --glass-input: #fff; --glass-btn: rgba(255, 255, 255, .95); --glass-menu-a: #fff; --glass-menu-b: #FEEBE7;
+                --glass-foot-a: #fff; --glass-foot-b: #FEEBE7; --glass-foot-c: #FCC6BB; --glass-modal: #fff; --glass-ticker: #701705; --glass-sec: #FEEBE7;
+            }
         }
+        /* অ্যাক্সেসিবিলিটি: স্বচ্ছতা কমানো / হাই-কনট্রাস্ট */
         @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-            :root { --glass-nav: #FFF8F0; --glass-white: #FFFFFF; --glass-tint: #FFF8F0; --glass-tint-soft: #F4E9E5; }
-            html body header.sticky, html body section *, html body #home * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+            :root {
+                --glass-nav: #fff; --glass-white: #fff; --glass-tint: #FEEBE7; --glass-input: #fff; --glass-btn: #fff;
+                --glass-menu-a: #fff; --glass-menu-b: #FEEBE7; --glass-foot-a: #fff; --glass-foot-b: #FEEBE7; --glass-foot-c: #FCC6BB;
+                --glass-modal: #fff; --glass-ticker: #701705; --glass-sec: #FEEBE7;
+            }
+            html body *, html body *::before, html body *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+            body::before { display: none; }
         }
-        @media print { html body header.sticky, html body section * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } }
+        @media (prefers-reduced-motion: reduce) { html body #home::before, html body #home::after { display: none; } }
+        @media print {
+            body::before, html body #home::before, html body #home::after { display: none !important; }
+            html body *, html body *::before, html body *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        }
+    </style>
+    <style id="home-slider-css">
+        /* হোমপেজ স্লাইডার (অ্যাডমিন থেকে নিয়ন্ত্রিত) — গ্লাস থিমের সাথে মেলানো */
+        #home-slider.hs-off { display: none; }
+        #home-slider { padding: .75rem 0 .25rem; }
+        @media (min-width: 640px) { #home-slider { padding: 1rem 0 .5rem; } }
+        .hs-wrap { position: relative; border-radius: 1.75rem; overflow: hidden; background: var(--color-100);
+            border: 1px solid rgba(255, 255, 255, .75);
+            box-shadow: 0 0 0 1px rgba(250, 161, 143, .28), 0 14px 40px rgba(68, 14, 3, .22); }
+        .hs-wrap:focus-visible { outline: 3px solid var(--color-500); outline-offset: 3px; }
+        .hs-viewport { overflow: hidden; aspect-ratio: 16 / 9; touch-action: pan-y; }
+        @media (min-width: 1024px) { .hs-viewport { aspect-ratio: 1600 / 650; } }
+        @media (max-width: 639px) { .hs-wrap { border-radius: 1.4rem; } .hs-wrap.hs-tall .hs-viewport { aspect-ratio: 4 / 5; } }
+        .hs-track { display: flex; height: 100%; transition: transform .55s cubic-bezier(.22, .61, .36, 1); will-change: transform; }
+        .hs-slide { flex: 0 0 100%; min-width: 0; height: 100%; position: relative; }
+        .hs-slide picture, .hs-slide img { display: block; width: 100%; height: 100%; }
+        .hs-slide img { object-fit: cover; user-select: none; -webkit-user-drag: none; }
+        .hs-link { display: block; width: 100%; height: 100%; color: inherit; }
+        .hs-cap { position: absolute; left: .75rem; bottom: .75rem; max-width: min(72%, 34rem); padding: .5rem .85rem; border-radius: 1rem;
+            color: #fff; font-weight: 700; font-size: .85rem; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+            background: rgba(24, 5, 1, .40); border: 1px solid rgba(255, 255, 255, .28);
+            -webkit-backdrop-filter: blur(12px) saturate(160%); backdrop-filter: blur(12px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 18px rgba(0, 0, 0, .25); }
+        @media (min-width: 640px) { .hs-cap { left: 1.25rem; bottom: 1.25rem; font-size: 1rem; padding: .7rem 1.1rem; } }
+        .hs-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 2.5rem; height: 2.5rem; border-radius: 9999px;
+            display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; color: var(--color-900);
+            background: rgba(255, 255, 255, .40); border: 1px solid rgba(255, 255, 255, .70);
+            -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, .8), 0 4px 14px rgba(0, 0, 0, .22); transition: background .2s; }
+        .hs-btn:hover { background: rgba(255, 255, 255, .72); }
+        .hs-btn:focus-visible, .hs-dot:focus-visible { outline: 2px solid var(--color-500); outline-offset: 2px; }
+        .hs-btn svg { width: 1.25rem; height: 1.25rem; }
+        .hs-prev { left: .6rem; } .hs-next { right: .6rem; }
+        @media (max-width: 639px) { .hs-btn { width: 2rem; height: 2rem; } .hs-btn svg { width: 1rem; height: 1rem; } }
+        .hs-dots { position: absolute; right: .8rem; bottom: .8rem; display: flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border-radius: 9999px;
+            background: rgba(24, 5, 1, .32); border: 1px solid rgba(255, 255, 255, .25);
+            -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+        .hs-dot { position: relative; width: .5rem; height: .5rem; padding: 0; border: 0; border-radius: 9999px; background: rgba(255, 255, 255, .55); cursor: pointer; transition: width .25s, background .25s; }
+        .hs-dot::after { content: ""; position: absolute; inset: -.5rem -.25rem; }
+        .hs-dot[aria-current="true"] { width: 1.4rem; background: #fff; }
+        @media (prefers-reduced-motion: reduce) { .hs-track, .hs-dot { transition: none; } }
+        @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+            .hs-cap, .hs-dots { background: rgba(24, 5, 1, .9); }
+            .hs-btn { background: #fff; }
+            .hs-cap, .hs-dots, .hs-btn { -webkit-backdrop-filter: none; backdrop-filter: none; }
+        }
+        @media print { #home-slider { display: none !important; } }
     </style>
 </head>
 <body class="antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden">
@@ -295,6 +494,14 @@
 
 
     <!-- =====================================================================
+         1.5 হোমপেজ স্লাইডার (অ্যাডমিন প্যানেলের "হোম স্লাইডার" ট্যাব থেকে নিয়ন্ত্রিত)
+    ====================================================================== -->
+    <section id="home-slider" class="main-block hs-off" aria-roledescription="carousel" aria-label="বিদ্যালয়ের ব্যানার ও ঘোষণা">
+        <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8" id="home-slider-mount"></div>
+    </section>
+
+    
+<!-- =====================================================================
          2. HERO SECTION
     ====================================================================== -->
     <section id="home" class="main-block hero-bg text-white overflow-hidden">
@@ -1637,6 +1844,7 @@
         let activeGalleryCategory = 'all';
 
         function renderAllPublicSections() {
+            try { if (typeof renderHomeSlider === 'function') renderHomeSlider(); } catch (e) { console.error(e); }
             // Hero & Stats
             document.getElementById('hero-badge-text').textContent = appState.hero.badge;
             document.getElementById('hero-subheadline').textContent = appState.hero.subheadline;
@@ -2713,5 +2921,127 @@ select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1
 })();
 </script>
 
+    <script>
+    // হোমপেজ স্লাইডার: appState.slider (অ্যাডমিন থেকে) অনুযায়ী আঁকে। ডেটা না বদলালে আবার আঁকে না।
+    (function () {
+        var sig = '', idx = 0, n = 0, timer = null, hov = false, foc = false, drag = false;
+        var slides = [], dots = [], track = null;
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        function safeUrl(u) {
+            u = String(u == null ? '' : u).trim();
+            if (!u || /^\s*(javascript|data|vbscript):/i.test(u)) return '';
+            return u;
+        }
+        function isExternal(u) { return /^https?:\/\//i.test(u) && u.indexOf(location.origin) !== 0; }
+
+        function go(i, user) {
+            if (!n || !track) return;
+            idx = ((i % n) + n) % n;
+            track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+            slides.forEach(function (s, k) {
+                var on = k === idx;
+                s.setAttribute('aria-hidden', on ? 'false' : 'true');
+                if (on) s.removeAttribute('inert'); else s.setAttribute('inert', '');
+            });
+            dots.forEach(function (d, k) { d.setAttribute('aria-current', k === idx ? 'true' : 'false'); });
+            if (user) restart();
+        }
+        function stop() { if (timer) { clearInterval(timer); timer = null; } }
+        var cfgMs = 4000, cfgAuto = true;
+        function restart() {
+            stop();
+            if (n < 2 || !cfgAuto || reduce) return;
+            timer = setInterval(function () { if (!hov && !foc && !drag && !document.hidden) go(idx + 1); }, cfgMs);
+        }
+
+        window.renderHomeSlider = function () {
+            var sec = document.getElementById('home-slider');
+            var mount = document.getElementById('home-slider-mount');
+            if (!sec || !mount) return;
+            var cfg = (typeof appState !== 'undefined' && appState && appState.slider) || {};
+            var items = (Array.isArray(cfg.items) ? cfg.items : []).filter(function (s) { return s && s.visible !== false && s.img; });
+            var s = JSON.stringify([cfg.enabled, cfg.autoplay, cfg.interval, items]);
+            if (s === sig) return;
+            sig = s;
+            stop();
+            n = items.length; idx = 0; slides = []; dots = []; track = null;
+            if (cfg.enabled === false || !n) { sec.classList.add('hs-off'); mount.innerHTML = ''; return; }
+
+            var sec_ = parseInt(cfg.interval, 10);
+            cfgMs = Math.min(15, Math.max(2, sec_ || 4)) * 1000;
+            cfgAuto = cfg.autoplay !== false;
+            var allM = items.every(function (it) { return !!it.imgM; });
+
+            var html = items.map(function (it, i) {
+                var url = safeUrl(it.link);
+                var alt = menuEsc(it.title || ('ব্যানার ' + (i + 1)));
+                var pic = '<picture>' +
+                    (it.imgM ? '<source media="(max-width:639px)" srcset="' + menuEsc(it.imgM) + '">' : '') +
+                    '<img src="' + menuEsc(it.img) + '" alt="' + alt + '" ' + (i === 0 ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async" draggable="false"></picture>';
+                var cap = it.title ? '<div class="hs-cap">' + menuEsc(it.title) + '</div>' : '';
+                var body = pic + cap;
+                if (url) {
+                    var ext = isExternal(url) || it.newTab;
+                    var extra = url === '#admission-apply' ? ' onclick="if(window.openOnlineAdmission)openOnlineAdmission(event)"' : '';
+                    body = '<a class="hs-link" href="' + menuEsc(url) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + extra + '>' + body + '</a>';
+                }
+                return '<div class="hs-slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' / ' + n + '">' + body + '</div>';
+            }).join('');
+
+            var controls = '';
+            if (n > 1) {
+                controls =
+                    '<button type="button" class="hs-btn hs-prev" aria-label="আগের স্লাইড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>' +
+                    '<button type="button" class="hs-btn hs-next" aria-label="পরের স্লাইড"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>' +
+                    '<div class="hs-dots">' + items.map(function (_, i) { return '<button type="button" class="hs-dot" aria-label="স্লাইড ' + (i + 1) + '" aria-current="false"></button>'; }).join('') + '</div>';
+            }
+
+            mount.innerHTML = '<div class="hs-wrap' + (allM ? ' hs-tall' : '') + '" tabindex="0" aria-label="ব্যানার স্লাইডার, বাম-ডান তীর কী দিয়ে বদলান">' +
+                '<div class="hs-viewport"><div class="hs-track">' + html + '</div></div>' + controls + '</div>';
+            sec.classList.remove('hs-off');
+
+            var wrap = mount.firstChild, vp = wrap.querySelector('.hs-viewport');
+            track = wrap.querySelector('.hs-track');
+            slides = [].slice.call(wrap.querySelectorAll('.hs-slide'));
+            dots = [].slice.call(wrap.querySelectorAll('.hs-dot'));
+            go(0, false);
+            if (n < 2) return;
+
+            wrap.querySelector('.hs-prev').addEventListener('click', function () { go(idx - 1, true); });
+            wrap.querySelector('.hs-next').addEventListener('click', function () { go(idx + 1, true); });
+            dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k, true); }); });
+            wrap.addEventListener('mouseenter', function () { hov = true; });
+            wrap.addEventListener('mouseleave', function () { hov = false; });
+            wrap.addEventListener('focusin', function () { foc = true; });
+            wrap.addEventListener('focusout', function () { foc = false; });
+            wrap.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowLeft') { go(idx - 1, true); } else if (e.key === 'ArrowRight') { go(idx + 1, true); }
+            });
+
+            // সোয়াইপ (টাচ/মাউস ড্র্যাগ)
+            var sx = null, dx = 0, moved = false;
+            vp.addEventListener('pointerdown', function (e) {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                sx = e.clientX; dx = 0; moved = false; drag = true;
+            });
+            vp.addEventListener('pointermove', function (e) { if (sx != null) dx = e.clientX - sx; });
+            function end(cancel) {
+                if (sx == null) return;
+                if (!cancel && Math.abs(dx) > 45) { moved = true; go(idx + (dx < 0 ? 1 : -1), true); }
+                sx = null; drag = false;
+            }
+            vp.addEventListener('pointerup', function () { end(false); });
+            vp.addEventListener('pointercancel', function () { end(true); });
+            vp.addEventListener('pointerleave', function () { end(false); });
+            wrap.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+            restart();
+        };
+
+        function boot() { try { window.renderHomeSlider(); } catch (e) { console.error(e); } }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+    })();
+    </script>
 </body>
 </html>

@@ -250,6 +250,9 @@
                     <button type="button" onclick="switchAdminTab('gallery', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         ফটো গ্যালারি
                     </button>
+                    <button type="button" onclick="switchAdminTab('slider', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        হোম স্লাইডার
+                    </button>
                     <button type="button" onclick="switchAdminTab('about', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         পরিচিতি ও প্রধান শিক্ষক
                     </button>
@@ -588,6 +591,77 @@
                             <div id="admin-gallery-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                 <!-- Rendered via JS -->
                             </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: হোমপেজ স্লাইডার (ব্যানার) -->
+                    <div id="admin-tab-slider" class="admin-tab-panel hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">হোমপেজ স্লাইডার — সাধারণ সেটিংস</h4>
+                            <p class="text-xs text-brand-700 leading-relaxed">ওয়েবসাইটের একদম উপরে (হিরো সেকশনের আগে) ছবির স্লাইডার দেখাবে। কোনো ছবি যোগ না করলে বা "দেখান" বন্ধ থাকলে স্লাইডার পুরো লুকানো থাকবে।</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                                <label class="inline-flex items-center gap-2 text-sm font-bold text-brand-900"><input type="checkbox" id="adm-sl-enabled" class="w-4 h-4"> স্লাইডার দেখান</label>
+                                <label class="inline-flex items-center gap-2 text-sm font-bold text-brand-900"><input type="checkbox" id="adm-sl-autoplay" class="w-4 h-4"> নিজে নিজে ঘুরবে (Auto-play)</label>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">কত সেকেন্ড পরপর বদলাবে (২–১৫)</label>
+                                    <input type="number" id="adm-sl-interval" min="2" max="15" step="1" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                            </div>
+                            <button type="button" onclick="saveSliderSettings()" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">সেটিংস সংরক্ষণ করুন</button>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h4 id="adm-sl-form-title" class="font-serif-bn text-lg font-bold text-brand-900">স্লাইডে নতুন ছবি যোগ / এডিট</h4>
+                                <button type="button" id="adm-sl-cancel-btn" onclick="resetSliderForm()" class="hidden text-xs font-bold text-brand-600 underline cursor-pointer">বাতিল করুন</button>
+                            </div>
+                            <form onsubmit="saveAdminSlide(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <input type="hidden" id="adm-sl-id">
+                                <div class="space-y-2">
+                                    <label class="block text-xs font-bold text-brand-900">মূল ব্যানার ছবি * <span class="font-normal text-brand-600">(কম্পিউটার/ট্যাবের জন্য, প্রস্তাবিত ১৬০০×৬৫০ px)</span></label>
+                                    <input type="file" accept="image/*" onchange="slUpload(event, 'adm-sl-img', 1600)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                    <input type="text" id="adm-sl-img" oninput="updateSliderPreview()" required placeholder="অথবা ছবির সরাসরি লিংক (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="block text-xs font-bold text-brand-900">মোবাইলের জন্য আলাদা ছবি <span class="font-normal text-brand-600">(ঐচ্ছিক, প্রস্তাবিত ৮০০×১০০০ px)</span></label>
+                                    <input type="file" accept="image/*" onchange="slUpload(event, 'adm-sl-imgm', 1000)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                    <input type="text" id="adm-sl-imgm" oninput="updateSliderPreview()" placeholder="অথবা মোবাইল ছবির লিংক (খালি রাখলে মূল ছবিই দেখাবে)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div id="adm-sl-preview" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div><div class="text-[11px] font-bold text-brand-800 mb-1">মূল ছবির প্রিভিউ</div><img id="adm-sl-prev-d" alt="" class="w-full h-32 object-cover rounded-xl border border-brand-200 bg-brand-50"></div>
+                                    <div id="adm-sl-prev-m-wrap" class="hidden"><div class="text-[11px] font-bold text-brand-800 mb-1">মোবাইল ছবির প্রিভিউ</div><img id="adm-sl-prev-m" alt="" class="w-full h-32 object-contain rounded-xl border border-brand-200 bg-brand-50"></div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ছবির উপরের লেখা (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-sl-title" maxlength="120" placeholder="যেমন: ২০২৬ সালের ভর্তি চলছে" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ক্লিক করলে যে লিংকে যাবে (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-sl-link" list="adm-sl-link-suggest" placeholder="#notices, #fees, #admission-apply বা https://..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    <datalist id="adm-sl-link-suggest">
+                                        <option value="#admission-apply">অনলাইন ভর্তি আবেদন</option>
+                                        <option value="#notices">নোটিশ বোর্ড</option>
+                                        <option value="#fees">ফি পরিশোধ</option>
+                                        <option value="#gallery">গ্যালারি</option>
+                                        <option value="#contact">যোগাযোগ</option>
+                                    </datalist>
+                                </div>
+                                <div class="sm:col-span-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-brand-900">
+                                    <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="adm-sl-visible" checked> এই স্লাইড দেখান</label>
+                                    <label class="inline-flex items-center gap-1.5"><input type="checkbox" id="adm-sl-newtab"> লিংক নতুন ট্যাবে খুলুন</label>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">স্লাইডে সংরক্ষণ করুন</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <h4 class="font-serif-bn text-lg font-bold text-brand-900">স্লাইডের তালিকা (যে ক্রমে আছে সেই ক্রমে ঘুরবে)</h4>
+                                <span id="adm-sl-size" class="text-[11px] font-bold text-brand-700"></span>
+                            </div>
+                            <div id="admin-slider-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
                         </div>
                     </div>
 
@@ -1221,6 +1295,9 @@
             // Employees List
             renderAdminEmployees();
 
+            // Home Slider
+            renderAdminSlider();
+
             // Gallery List
             document.getElementById('admin-gallery-list').innerHTML = appState.gallery.map(g => `
                 <div class="rounded-xl overflow-hidden border border-brand-200 bg-brand-50/50 flex flex-col justify-between">
@@ -1600,6 +1677,192 @@
             saveAppState();
             refreshAdminDashboard();
             showAdminToast('গ্যালারি থেকে ছবিটি ডিলিট করা হয়েছে।');
+        }
+
+        // --- Home Slider (হোমপেজ স্লাইডার) ---
+        function sliderCfg() {
+            if (!appState.slider || typeof appState.slider !== 'object') appState.slider = { enabled: true, autoplay: true, interval: 4, items: [] };
+            if (!Array.isArray(appState.slider.items)) appState.slider.items = [];
+            return appState.slider;
+        }
+
+        // ছবি আপলোড: ছোট করে JPEG বানায় (সাইট দ্রুত থাকে) এবং প্রিভিউ আপডেট করে
+        function slUpload(event, targetId, maxSize) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const MAX = maxSize || 1400;
+                    let w = img.width, h = img.height;
+                    if (Math.max(w, h) > MAX) { const r = MAX / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const el = document.getElementById(targetId);
+                    el.value = c.toDataURL('image/jpeg', 0.78);
+                    el.dispatchEvent(new Event('input'));
+                    showAdminToast('ছবি আপলোড হয়েছে! এখন "স্লাইডে সংরক্ষণ করুন" বাটনে চাপুন।');
+                };
+                img.onerror = function() { showAdminToast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function updateSliderPreview() {
+            const d = document.getElementById('adm-sl-img').value.trim();
+            const m = document.getElementById('adm-sl-imgm').value.trim();
+            document.getElementById('adm-sl-preview').classList.toggle('hidden', !d && !m);
+            const pd = document.getElementById('adm-sl-prev-d');
+            if (d) pd.src = d; else pd.removeAttribute('src');
+            pd.parentElement.classList.toggle('hidden', !d);
+            const pm = document.getElementById('adm-sl-prev-m');
+            if (m) pm.src = m; else pm.removeAttribute('src');
+            document.getElementById('adm-sl-prev-m-wrap').classList.toggle('hidden', !m);
+        }
+
+        function slBadLink(u) { return /^\s*(javascript|data|vbscript):/i.test(u || ''); }
+
+        function renderAdminSlider() {
+            const box = document.getElementById('admin-slider-list');
+            if (!box) return;
+            const c = sliderCfg();
+            document.getElementById('adm-sl-enabled').checked = c.enabled !== false;
+            document.getElementById('adm-sl-autoplay').checked = c.autoplay !== false;
+            document.getElementById('adm-sl-interval').value = c.interval || 4;
+
+            let bytes = 0;
+            c.items.forEach(it => { bytes += String(it.img || '').length + String(it.imgM || '').length; });
+            const kb = Math.round(bytes / 1024);
+            const sz = document.getElementById('adm-sl-size');
+            sz.textContent = c.items.length ? ('ছবির মোট আকার ≈ ' + kb + ' KB' + (kb > 1500 ? ' — অনেক বেশি! ছবির সংখ্যা কমান বা লিংক ব্যবহার করুন' : '')) : '';
+            sz.className = 'text-[11px] font-bold ' + (kb > 1500 ? 'text-red-600' : 'text-brand-700');
+
+            if (!c.items.length) {
+                box.innerHTML = '<p class="sm:col-span-2 lg:col-span-3 text-xs text-brand-700 py-4 text-center">এখনো কোনো স্লাইড নেই। উপরের ফর্ম থেকে প্রথম ছবি যোগ করুন।</p>';
+                return;
+            }
+            box.innerHTML = c.items.map((it, i) => `
+                <div class="rounded-xl overflow-hidden border border-brand-200 bg-brand-50/50 flex flex-col justify-between ${it.visible === false ? 'opacity-60' : ''}">
+                    <div class="relative">
+                        <img loading="lazy" decoding="async" src="${menuEsc(it.img)}" alt="${menuEsc(it.title || 'স্লাইড ' + (i + 1))}" class="w-full h-32 object-cover">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-brand-900 text-white text-[10px] font-bold">${i + 1} নং স্লাইড</span>
+                        ${it.visible === false ? '<span class="absolute top-2 right-2 px-2 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">লুকানো</span>' : ''}
+                        ${it.imgM ? '<span class="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-brand-500 text-white text-[10px] font-bold">মোবাইল ছবি আছে</span>' : ''}
+                    </div>
+                    <div class="p-3 space-y-2">
+                        <div class="font-bold text-xs text-brand-950 line-clamp-1">${it.title ? menuEsc(it.title) : '<span class="text-brand-600 font-semibold">(কোনো লেখা নেই)</span>'}</div>
+                        <div class="text-[11px] text-brand-700 truncate">${it.link ? 'লিংক: ' + menuEsc(it.link) : 'লিংক নেই'}</div>
+                        <div class="grid grid-cols-2 gap-1.5 pt-1">
+                            <button type="button" onclick="moveAdminSlide(${it.id}, -1)" ${i === 0 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-brand-100 text-brand-900 text-xs font-bold cursor-pointer disabled:opacity-40">↑ উপরে</button>
+                            <button type="button" onclick="moveAdminSlide(${it.id}, 1)" ${i === c.items.length - 1 ? 'disabled' : ''} class="py-1.5 rounded-lg bg-brand-100 text-brand-900 text-xs font-bold cursor-pointer disabled:opacity-40">↓ নিচে</button>
+                            <button type="button" onclick="editAdminSlide(${it.id})" class="py-1.5 rounded-lg bg-brand-900 text-white text-xs font-bold cursor-pointer">এডিট</button>
+                            <button type="button" onclick="toggleAdminSlide(${it.id})" class="py-1.5 rounded-lg bg-brand-100 text-brand-900 text-xs font-bold cursor-pointer">${it.visible === false ? 'দেখান' : 'লুকান'}</button>
+                            <button type="button" onclick="deleteAdminSlide(${it.id})" class="col-span-2 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveSliderSettings() {
+            const c = sliderCfg();
+            c.enabled = document.getElementById('adm-sl-enabled').checked;
+            c.autoplay = document.getElementById('adm-sl-autoplay').checked;
+            let n = parseInt(document.getElementById('adm-sl-interval').value, 10);
+            if (!n || n < 2) n = 2;
+            if (n > 15) n = 15;
+            c.interval = n;
+            saveAppState();
+            renderAdminSlider();
+            showAdminToast('স্লাইডার সেটিংস সংরক্ষিত হয়েছে!');
+        }
+
+        function saveAdminSlide(e) {
+            e.preventDefault();
+            const c = sliderCfg();
+            const idVal = document.getElementById('adm-sl-id').value;
+            const link = document.getElementById('adm-sl-link').value.trim();
+            if (slBadLink(link)) { showAdminToast('এই ধরনের লিংক ব্যবহার করা যাবে না।'); return; }
+            const payload = {
+                id: idVal ? Number(idVal) : Date.now(),
+                img: document.getElementById('adm-sl-img').value.trim(),
+                imgM: document.getElementById('adm-sl-imgm').value.trim(),
+                title: document.getElementById('adm-sl-title').value.trim(),
+                link: link,
+                newTab: document.getElementById('adm-sl-newtab').checked,
+                visible: document.getElementById('adm-sl-visible').checked
+            };
+            if (!payload.img) { showAdminToast('মূল ব্যানার ছবি দিন।'); return; }
+            if (idVal) {
+                const idx = c.items.findIndex(x => x.id === Number(idVal));
+                if (idx > -1) c.items[idx] = payload; else c.items.push(payload);
+            } else {
+                c.items.push(payload);
+            }
+            saveAppState();
+            resetSliderForm();
+            renderAdminSlider();
+            showAdminToast('স্লাইড সংরক্ষিত হয়েছে!');
+        }
+
+        function editAdminSlide(id) {
+            const it = sliderCfg().items.find(x => x.id === id);
+            if (!it) return;
+            document.getElementById('adm-sl-id').value = it.id;
+            document.getElementById('adm-sl-img').value = it.img || '';
+            document.getElementById('adm-sl-imgm').value = it.imgM || '';
+            document.getElementById('adm-sl-title').value = it.title || '';
+            document.getElementById('adm-sl-link').value = it.link || '';
+            document.getElementById('adm-sl-newtab').checked = !!it.newTab;
+            document.getElementById('adm-sl-visible').checked = it.visible !== false;
+            document.getElementById('adm-sl-form-title').textContent = 'স্লাইড এডিট করুন';
+            document.getElementById('adm-sl-cancel-btn').classList.remove('hidden');
+            updateSliderPreview();
+            document.getElementById('adm-sl-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetSliderForm() {
+            ['id', 'img', 'imgm', 'title', 'link'].forEach(k => { document.getElementById('adm-sl-' + k).value = ''; });
+            document.getElementById('adm-sl-newtab').checked = false;
+            document.getElementById('adm-sl-visible').checked = true;
+            document.getElementById('adm-sl-form-title').textContent = 'স্লাইডে নতুন ছবি যোগ / এডিট';
+            document.getElementById('adm-sl-cancel-btn').classList.add('hidden');
+            updateSliderPreview();
+        }
+
+        function deleteAdminSlide(id) {
+            if (!confirm('এই স্লাইডটি মুছে ফেলবেন?')) return;
+            const c = sliderCfg();
+            c.items = c.items.filter(x => x.id !== id);
+            if (document.getElementById('adm-sl-id').value === String(id)) resetSliderForm();
+            saveAppState();
+            renderAdminSlider();
+            showAdminToast('স্লাইড মুছে ফেলা হয়েছে।');
+        }
+
+        function moveAdminSlide(id, dir) {
+            const list = sliderCfg().items;
+            const i = list.findIndex(x => x.id === id);
+            const j = i + dir;
+            if (i < 0 || j < 0 || j >= list.length) return;
+            [list[i], list[j]] = [list[j], list[i]];
+            saveAppState();
+            renderAdminSlider();
+        }
+
+        function toggleAdminSlide(id) {
+            const it = sliderCfg().items.find(x => x.id === id);
+            if (!it) return;
+            it.visible = it.visible === false;
+            saveAppState();
+            renderAdminSlider();
         }
 
         // --- About & Head Teacher Save ---
