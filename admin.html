@@ -12,8 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    
 
     <!-- Custom Color Palette Variables & Styling -->
     <style>
@@ -121,30 +120,10 @@
         @media (min-width: 1024px) { #admin-dashboard-box { max-height: 92vh; } }
     </style>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: 'var(--color-50)',
-                            100: 'var(--color-100)',
-                            200: 'var(--color-200)',
-                            300: 'var(--color-300)',
-                            400: 'var(--color-400)',
-                            500: 'var(--color-500)',
-                            600: 'var(--color-600)',
-                            700: 'var(--color-700)',
-                            800: 'var(--color-800)',
-                            900: 'var(--color-900)',
-                            950: 'var(--color-950)',
-                        }
-                    }
-                }
-            }
-        };
-    </script>
+    
     <link rel="icon" id="site-favicon" href="">
+    <!-- Tailwind CSS (আগে CDN থেকে লোড হত; এখন বিল্ড করা ফাইল) -->
+    <link rel="stylesheet" href="admin-tailwind.css">
 </head>
 <body class="antialiased bg-brand-950 selection:bg-brand-500 selection:text-white overflow-x-hidden">
 

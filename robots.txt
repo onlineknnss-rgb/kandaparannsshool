@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /admin.html
 
 Sitemap: https://knnss.vercel.app/sitemap.xml
-

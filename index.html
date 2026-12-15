@@ -11,14 +11,31 @@
     <meta property="og:description" content="স্থাপিত ১৯৪১। অনলাইন ভর্তি, নোটিশ ও একাডেমিক তথ্য।">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://knnss.vercel.app/">
+    <meta property="og:site_name" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়">
+    <meta property="og:locale" content="bn_BD">
+    <meta property="og:image" content="https://knnss.vercel.app/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়, বাগেরহাট — স্থাপিত ১৯৪১">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়">
+    <meta name="twitter:description" content="স্থাপিত ১৯৪১। অনলাইন ভর্তি, নোটিশ ও একাডেমিক তথ্য।">
+    <meta name="twitter:image" content="https://knnss.vercel.app/og-image.jpg">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="format-detection" content="telephone=yes">
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@graph":[
+      {"@type":"School","@id":"https://knnss.vercel.app/#school","name":"কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়","url":"https://knnss.vercel.app/","foundingDate":"1941","description":"কান্দাপাড়া, বাগেরহাটের একটি মাধ্যমিক বিদ্যালয়। নোটিশ বোর্ড, একাডেমিক তথ্য ও অনলাইন ভর্তি।","image":"https://knnss.vercel.app/og-image.jpg","address":{"@type":"PostalAddress","addressLocality":"কান্দাপাড়া","addressRegion":"বাগেরহাট","addressCountry":"BD"}},
+      {"@type":"WebSite","@id":"https://knnss.vercel.app/#website","url":"https://knnss.vercel.app/","name":"কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়","inLanguage":"bn","publisher":{"@id":"https://knnss.vercel.app/#school"}}
+    ]}
+    </script>
 
     <!-- Google Fonts: Baloo Da 2 (বাংলা) + Poppins (ইংরেজি) — নগদের মতো; শিরোনামে Noto Serif Bengali -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    
 
     <!-- Custom Color Palette Variables & Styling -->
     <style>
@@ -142,30 +159,8 @@
         @media print { body.rc-printing > *:not(#rc-print-root) { display: none !important; } body.rc-printing #rc-print-root { display: block !important; } body.rc-printing { background: #fff !important; } #rc-print-root, #rc-print-root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
     </style>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: 'var(--color-50)',
-                            100: 'var(--color-100)',
-                            200: 'var(--color-200)',
-                            300: 'var(--color-300)',
-                            400: 'var(--color-400)',
-                            500: 'var(--color-500)',
-                            600: 'var(--color-600)',
-                            700: 'var(--color-700)',
-                            800: 'var(--color-800)',
-                            900: 'var(--color-900)',
-                            950: 'var(--color-950)',
-                        }
-                    }
-                }
-            }
-        };
-    </script>
-    <link rel="icon" id="site-favicon" href="">
+    
+    <link rel="icon" id="site-favicon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23C82909%27/%3E%3Ctext x=%2732%27 y=%2744%27 font-size=%2734%27 text-anchor=%27middle%27 fill=%27white%27 font-family=%27sans-serif%27 font-weight=%27700%27%3EK%3C/text%3E%3C/svg%3E">
     <style id="glass-ui">
         /* =====================================================================
            Glassmorphism UI — শুধুমাত্র ভিজ্যুয়াল লেয়ার (HTML/JS/Firebase অপরিবর্তিত)
@@ -467,8 +462,35 @@
         @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .hq-main { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
         @media print { #home-quick { display: none !important; } }
     </style>
+    <style id="seo-responsive-css">
+        /* হেডারে নাম সব স্ক্রিনে দুই লাইনে; মাপ এমন যে হেডারের উচ্চতা আগের মতোই থাকে */
+        @media (min-width: 640px)  { .school-title { font-size: 1.2rem;  line-height: 1.25; } }
+        @media (min-width: 1024px) { .school-title { font-size: 1.4rem; } }
+        @media (min-width: 1280px) { .school-title { font-size: 1.55rem; line-height: 1.2; white-space: nowrap; } }
+
+        /* মেনু/বাটনে ক্লিক করলে সেকশনের শিরোনাম যেন ভাসমান হেডারের নিচে চাপা না পড়ে */
+        html { scroll-padding-top: calc(var(--hdr-h, 5rem) + .5rem); }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+        /* iPhone-এ ইনপুটে ট্যাপ করলে পেজ জুম হয়ে যাওয়া ঠেকায় */
+        @media (max-width: 639px) { input, select, textarea { font-size: 16px !important; } }
+
+        /* কীবোর্ড ব্যবহারকারীদের জন্য "মূল অংশে যান" লিংক */
+        .skip-link { position: absolute; left: .75rem; top: -4rem; z-index: 100; padding: .6rem 1rem; border-radius: .75rem; background: var(--color-600); color: #fff; font-weight: 700; transition: top .2s; }
+        .skip-link:focus { top: .75rem; }
+        main:focus { outline: none; }
+    </style>
+    <!-- Tailwind CSS (আগে CDN থেকে লোড হত; এখন বিল্ড করা ফাইল) -->
+    <link rel="stylesheet" href="tailwind.css">
 </head>
 <body class="antialiased selection:bg-brand-500 selection:text-white overflow-x-hidden">
+    <a href="#main-content" class="skip-link">মূল অংশে যান</a>
+    <noscript>
+        <div style="padding:1rem;text-align:center;background:#fff7ed;color:#7a1805;font-family:sans-serif">
+            <strong>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</strong> — কান্দাপাড়া, বাগেরহাট। স্থাপিত ১৯৪১।<br>
+            নোটিশ, ভর্তি ও অন্যান্য সেবা দেখতে অনুগ্রহ করে আপনার ব্রাউজারে JavaScript চালু করুন।
+        </div>
+    </noscript>
 
     <!-- =====================================================================
          1. STICKY HEADER & NAVIGATION BAR
@@ -485,7 +507,7 @@
                              class="w-full h-full object-contain">
                     </div>
                     <h1 class="school-title font-serif-bn font-bold text-brand-900 group-hover:text-brand-600 transition min-w-0">
-                        কান্দাপাড়া নূরুন্নেছা<br class="sm:hidden"> মাধ্যমিক বিদ্যালয়
+                        কান্দাপাড়া নূরুন্নেছা<br> মাধ্যমিক বিদ্যালয়
                     </h1>
                 </a>
 
@@ -529,6 +551,7 @@
     </div>
 
 
+    <main id="main-content" tabindex="-1">
     <!-- =====================================================================
          1.5 হোমপেজ স্লাইডার (অ্যাডমিন প্যানেলের "হোম স্লাইডার" ট্যাব থেকে নিয়ন্ত্রিত)
     ====================================================================== -->
@@ -1031,6 +1054,8 @@
     </section>
 
     <!-- Footer in --color-950 -->
+    </main>
+
     <footer class="rounded-t-[2.5rem] bg-gradient-to-b from-white via-brand-50 to-brand-100 text-slate-700 pt-14 pb-8 border-t border-brand-100 shadow-[0_-8px_30px_rgba(0,0,0,.05)]">
         <div class="max-w-3xl mx-auto px-5 text-center">
             <div class="w-28 h-28 mx-auto"><img data-school-logo="true" alt="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় লোগো" class="w-full h-full object-contain"></div>
