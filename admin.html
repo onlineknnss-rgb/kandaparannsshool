@@ -334,6 +334,11 @@
                                     <textarea id="adm-notice-details" rows="3" required placeholder="নোটিশের পূর্ণ বিবরণ লিখুন..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
                                 </div>
                                 <div class="sm:col-span-2">
+                                    <label class="flex items-center gap-2 text-xs font-bold text-brand-900 cursor-pointer">
+                                        <input type="checkbox" id="adm-notice-push" checked> নতুন নোটিশ হলে সবার ফোনে নোটিফিকেশন পাঠান
+                                    </label>
+                                </div>
+                                <div class="sm:col-span-2">
                                     <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">
                                         নোটিশ সংরক্ষণ করুন
                                     </button>
@@ -1413,12 +1418,23 @@
                 if (idx > -1) appState.notices[idx] = payload;
             } else {
                 appState.notices.unshift(payload);
+                if (document.getElementById('adm-notice-push')?.checked) sendNoticePush(payload);
             }
 
             saveAppState();
             resetNoticeForm();
             refreshAdminDashboard();
             showAdminToast('নোটিশ সফলভাবে সংরক্ষিত হয়েছে!');
+        }
+
+        function sendNoticePush(n) {
+            if (!fbAuth || !fbAuth.currentUser) return;
+            fbAuth.currentUser.getIdToken().then(idToken => fetch('/api/send-notice', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ idToken, title: n.title, body: n.details })
+            })).then(r => r.json()).then(r => showAdminToast('নোটিফিকেশন পাঠানো হয়েছে: ' + (r.sent || 0) + ' জনকে'))
+              .catch(() => showAdminToast('নোটিশ সেভ হয়েছে, কিন্তু নোটিফিকেশন পাঠানো যায়নি'));
         }
 
         function editAdminNotice(id) {
