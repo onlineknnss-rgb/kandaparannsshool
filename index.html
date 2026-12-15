@@ -1893,6 +1893,7 @@
                 const v = snap.val();
                 if (v && v.json) {
                     try {
+                        try { window.__rawPopup = JSON.parse(v.json).popup || null; } catch (e) {}
                         appState = mergeState(JSON.parse(v.json));
                         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
                         renderAllPublicSections();
@@ -1911,6 +1912,7 @@
 
         function renderAllPublicSections() {
             try { if (typeof renderHomeSlider === 'function') renderHomeSlider(); } catch (e) { console.error(e); }
+            try { if (typeof renderSitePopup === 'function') renderSitePopup(); } catch (e) { console.error(e); }
             // Hero & Stats
             document.getElementById('hero-badge-text').textContent = appState.hero.badge;
             document.getElementById('hero-subheadline').textContent = appState.hero.subheadline;
@@ -3168,5 +3170,88 @@ select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1
         draw();
     })();
     </script>
+
+<!-- ===== হোম পপ আপ (অ্যাডমিন → পপ আপ থেকে নিয়ন্ত্রিত) ===== -->
+<style id="site-popup-css">
+#kpu-ov{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s ease}
+#kpu-ov.on{opacity:1}
+#kpu-card{width:100%;max-width:460px;max-height:92vh;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.35);transform:translateY(18px) scale(.97);transition:transform .25s ease;font-family:'Hind Siliguri','Baloo Da 2','Poppins',sans-serif}
+#kpu-ov.on #kpu-card{transform:none}
+#kpu-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 14px 20px}
+#kpu-title{margin:0;font-size:1.1rem;line-height:1.35;font-weight:700;color:#111827;word-break:break-word}
+#kpu-x{flex:none;width:44px;height:44px;border-radius:12px;border:1px solid #fecaca;background:#fff;color:#dc2626;font-size:26px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#kpu-x:active{background:#fee2e2}
+#kpu-body{padding:0 14px 16px}
+#kpu-body img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;border-radius:14px;background:#f3f4f6}
+#kpu-body a{display:block}
+html.kpu-lock,html.kpu-lock body{overflow:hidden}
+@media print{#kpu-ov{display:none!important}}
+</style>
+<script id="site-popup-js">
+(function () {
+    var KEY = 'knnss_popup_closed', shownV = null, el = null, timer = null, memClosed = null;
+    function closedV() { try { return localStorage.getItem(KEY); } catch (e) { return memClosed; } }
+    function setClosed(v) { memClosed = String(v); try { localStorage.setItem(KEY, String(v)); } catch (e) {} }
+    function cfg() {
+        var c = (typeof appState !== 'undefined' && appState && appState.popup) || window.__rawPopup;
+        return (c && typeof c === 'object') ? c : null;
+    }
+    function badUrl(u) { return /^\s*(javascript|data|vbscript):/i.test(u || ''); }
+    function onKey(e) { if (e.key === 'Escape') closePopup(); }
+    function removePopup() {
+        clearTimeout(timer);
+        if (el && el.parentNode) el.parentNode.removeChild(el);
+        el = null; shownV = null;
+        document.documentElement.classList.remove('kpu-lock');
+        document.removeEventListener('keydown', onKey);
+    }
+    function closePopup() {
+        var c = cfg();
+        setClosed((c && c.v) ? c.v : (shownV || '1'));   // বন্ধ করলে আর দেখাবে না
+        removePopup();
+    }
+    window.renderSitePopup = function () {
+        var c = cfg();
+        if (!c || c.enabled === false || !c.img) { if (el) removePopup(); return; }
+        var v = String(c.v || '1');
+        if (closedV() === v) { if (el) removePopup(); return; }
+        if (el && shownV === v) return;
+        if (el) removePopup();
+        shownV = v;
+
+        var ov = document.createElement('div'); ov.id = 'kpu-ov';
+        ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+        var card = document.createElement('div'); card.id = 'kpu-card';
+        var head = document.createElement('div'); head.id = 'kpu-head';
+        var h = document.createElement('h3'); h.id = 'kpu-title'; h.textContent = c.title || '';
+        var x = document.createElement('button'); x.id = 'kpu-x'; x.type = 'button';
+        x.setAttribute('aria-label', 'বন্ধ করুন'); x.innerHTML = '&times;';
+        x.addEventListener('click', closePopup);
+        if (c.title) head.appendChild(h); else head.style.justifyContent = 'flex-end';
+        head.appendChild(x);
+        var body = document.createElement('div'); body.id = 'kpu-body';
+        var img = document.createElement('img'); img.alt = c.title || 'বিজ্ঞপ্তি'; img.decoding = 'async';
+        img.addEventListener('error', removePopup);
+        img.src = c.img;
+        if (c.link && !badUrl(c.link)) {
+            var a = document.createElement('a'); a.href = c.link;
+            if (c.newTab) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.addEventListener('click', function () { if (!c.newTab) closePopup(); });
+            a.appendChild(img); body.appendChild(a);
+        } else { body.appendChild(img); }
+        card.appendChild(head); card.appendChild(body); ov.appendChild(card);
+        ov.addEventListener('click', function (e) { if (e.target === ov) closePopup(); });
+        timer = setTimeout(function () {
+            if (shownV !== v) return;
+            document.body.appendChild(ov); el = ov;
+            document.documentElement.classList.add('kpu-lock');
+            document.addEventListener('keydown', onKey);
+            requestAnimationFrame(function () { requestAnimationFrame(function () { ov.classList.add('on'); }); });
+        }, 600);
+    };
+    function boot() { try { window.renderSitePopup(); } catch (e) { console.error(e); } }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
 </body>
 </html>

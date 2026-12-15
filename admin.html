@@ -232,6 +232,9 @@
                     <button type="button" onclick="switchAdminTab('slider', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         হোম স্লাইডার
                     </button>
+                    <button type="button" onclick="switchAdminTab('popup', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
+                        পপ আপ
+                    </button>
                     <button type="button" onclick="switchAdminTab('about', this)" class="admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer">
                         পরিচিতি ও প্রধান শিক্ষক
                     </button>
@@ -644,6 +647,36 @@
                         </div>
                     </div>
 
+                    <!-- TAB: হোম পপ আপ -->
+                    <div id="admin-tab-popup" class="admin-tab-panel hidden space-y-6">
+                        <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
+                            <h4 class="font-serif-bn text-lg font-bold text-brand-900">ওয়েবসাইট পপ আপ</h4>
+                            <p class="text-xs text-brand-700 leading-relaxed">ভিজিটর ওয়েবসাইটে ঢুকলে এই পপ আপ দেখাবে। ভিজিটর ✕ চাপলে ওই ফোন/ব্রাউজারে আর দেখাবে না। আপনি নতুন করে "সংরক্ষণ করুন" চাপলে সবাই আবার একবার দেখবে।</p>
+                            <form onsubmit="savePopup(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <label class="sm:col-span-2 inline-flex items-center gap-2 text-sm font-bold text-brand-900"><input type="checkbox" id="adm-pd-enabled" class="w-4 h-4"> পপ আপ চালু রাখুন</label>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">উপরের শিরোনাম (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-pd-title" maxlength="120" placeholder="যেমন: ভর্তি চলছে — আজই আবেদন করুন" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <div class="sm:col-span-2 space-y-2">
+                                    <label class="block text-xs font-bold text-brand-900">পপ আপের ছবি * <span class="font-normal text-brand-600">(প্রস্তাবিত চওড়া ছবি, যেমন ১২০০×৮০০ px)</span></label>
+                                    <input type="file" accept="image/*" onchange="pdUpload(event)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+                                    <input type="text" id="adm-pd-img" oninput="pdPreview()" placeholder="অথবা ছবির সরাসরি লিংক (https://...)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                    <div id="adm-pd-prev-wrap" class="hidden"><img id="adm-pd-prev" alt="" class="w-full max-h-64 object-contain rounded-xl border border-brand-200 bg-brand-50"></div>
+                                    <div id="adm-pd-size" class="text-[11px] font-bold text-brand-700"></div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-brand-900 mb-1">ছবিতে ক্লিক করলে যে লিংকে যাবে (ঐচ্ছিক)</label>
+                                    <input type="text" id="adm-pd-link" placeholder="#admission-apply, #notices বা https://..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                </div>
+                                <label class="inline-flex items-center gap-2 text-xs font-bold text-brand-900 self-end pb-2"><input type="checkbox" id="adm-pd-newtab"> লিংক নতুন ট্যাবে খুলুন</label>
+                                <div class="sm:col-span-2">
+                                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm cursor-pointer">পপ আপ সংরক্ষণ করুন</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
                     <!-- TAB 5: ABOUT, HERO & HEAD TEACHER -->
                     <div id="admin-tab-about" class="admin-tab-panel hidden space-y-6">
                         <form onsubmit="saveAdminAbout(event)" class="space-y-6">
@@ -938,6 +971,7 @@
                 const v = snap.val();
                 if (v && v.json) {
                     try {
+                        try { window.__rawPopup = JSON.parse(v.json).popup || null; } catch (e) {}
                         appState = mergeState(JSON.parse(v.json));
                         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
                     } catch (err) { console.error('Remote data parse error:', err); }
@@ -953,6 +987,7 @@
 
         // সংরক্ষণ: লোকাল ক্যাশ + অনলাইন ডাটাবেস (শুধু লগইন করা অ্যাডমিন লিখতে পারে)
         function saveAppState() {
+            try { if (!appState.popup && window.__rawPopup) appState.popup = window.__rawPopup; } catch (e) {}
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (err) {
@@ -1276,6 +1311,7 @@
 
             // Home Slider
             renderAdminSlider();
+            try { renderAdminPopup(); } catch (e) { console.error(e); }
 
             // Gallery List
             document.getElementById('admin-gallery-list').innerHTML = appState.gallery.map(g => `
@@ -1842,6 +1878,77 @@
             it.visible = it.visible === false;
             saveAppState();
             renderAdminSlider();
+        }
+
+        // --- Home Popup (ওয়েবসাইট পপ আপ) ---
+        function popupCfg() {
+            if (!appState.popup || typeof appState.popup !== 'object') appState.popup = window.__rawPopup || { enabled: false, title: '', img: '', link: '', newTab: false, v: 0 };
+            return appState.popup;
+        }
+        function renderAdminPopup() {
+            if (!document.getElementById('adm-pd-enabled')) return;
+            const c = popupCfg();
+            document.getElementById('adm-pd-enabled').checked = c.enabled !== false && !!c.img;
+            document.getElementById('adm-pd-title').value = c.title || '';
+            document.getElementById('adm-pd-img').value = c.img || '';
+            document.getElementById('adm-pd-link').value = c.link || '';
+            document.getElementById('adm-pd-newtab').checked = !!c.newTab;
+            pdPreview();
+        }
+        function pdPreview() {
+            const u = document.getElementById('adm-pd-img').value.trim();
+            const wrap = document.getElementById('adm-pd-prev-wrap');
+            const im = document.getElementById('adm-pd-prev');
+            wrap.classList.toggle('hidden', !u);
+            if (u) im.src = u; else im.removeAttribute('src');
+            const kb = Math.round(u.length / 1024);
+            const sz = document.getElementById('adm-pd-size');
+            sz.textContent = u.startsWith('data:') ? ('ছবির আকার ≈ ' + kb + ' KB' + (kb > 600 ? ' — একটু বেশি, ছোট ছবি বা লিংক ব্যবহার করুন' : '')) : '';
+            sz.className = 'text-[11px] font-bold ' + (kb > 600 ? 'text-red-600' : 'text-brand-700');
+        }
+        function pdUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const MAX = 1100;
+                    let w = img.width, h = img.height;
+                    if (Math.max(w, h) > MAX) { const r = MAX / Math.max(w, h); w = Math.round(w * r); h = Math.round(h * r); }
+                    const cv = document.createElement('canvas');
+                    cv.width = w; cv.height = h;
+                    const ctx = cv.getContext('2d');
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    document.getElementById('adm-pd-img').value = cv.toDataURL('image/jpeg', 0.8);
+                    pdPreview();
+                    showAdminToast('ছবি আপলোড হয়েছে! এখন "পপ আপ সংরক্ষণ করুন" চাপুন।');
+                };
+                img.onerror = function () { showAdminToast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।'); };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+        function savePopup(e) {
+            e.preventDefault();
+            const link = document.getElementById('adm-pd-link').value.trim();
+            if (/^\s*(javascript|data|vbscript):/i.test(link)) { showAdminToast('এই ধরনের লিংক ব্যবহার করা যাবে না।'); return; }
+            const img = document.getElementById('adm-pd-img').value.trim();
+            const enabled = document.getElementById('adm-pd-enabled').checked;
+            if (enabled && !img) { showAdminToast('পপ আপের ছবি দিন।'); return; }
+            appState.popup = {
+                enabled: enabled,
+                title: document.getElementById('adm-pd-title').value.trim(),
+                img: img,
+                link: link,
+                newTab: document.getElementById('adm-pd-newtab').checked,
+                v: Date.now()
+            };
+            window.__rawPopup = appState.popup;
+            saveAppState();
+            showAdminToast(enabled ? 'পপ আপ সংরক্ষিত হয়েছে — এখন ওয়েবসাইটে দেখাবে।' : 'পপ আপ বন্ধ করা হয়েছে।');
         }
 
         // --- About & Head Teacher Save ---
