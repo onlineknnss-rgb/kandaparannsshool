@@ -138,32 +138,29 @@
     <div id="admin-panel-modal" class="fixed inset-0 z-50 bg-brand-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto">
 
         <!-- A. Admin Login View -->
-        <div id="admin-login-box" class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border-2 border-brand-500 my-auto">
-            <div class="bg-brand-900 px-6 py-5 text-white flex items-center justify-between border-b-2 border-brand-500">
-                <div class="flex items-center gap-3">
-                    <img data-school-logo="true" alt="Logo" class="w-10 h-10 object-contain">
-                    <div>
-                        <h3 class="font-serif-bn font-bold text-lg text-white">অ্যাডমিন প্যানেল লগইন</h3>
-                        <p class="text-xs text-brand-200">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeAdminPanel()" class="px-3.5 h-8 rounded-full text-xs font-bold bg-brand-800 hover:bg-brand-500 text-white flex items-center justify-center transition cursor-pointer">বন্ধ করুন</button>
+        <div id="admin-login-box" class="bd-login rounded-3xl max-w-md w-full overflow-hidden my-auto">
+            <div class="bd-lg-hero">
+                <span class="bd-lg-c1"></span><span class="bd-lg-c2"></span>
+                <button type="button" onclick="closeAdminPanel()" class="bd-lg-back" aria-label="ওয়েবসাইটে ফিরুন"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>ওয়েবসাইট</span></button>
+                <div class="bd-lg-logo"><img data-school-logo="true" alt="Logo"></div>
+                <h3 class="font-serif-bn">অ্যাডমিন প্যানেল</h3>
+                <p>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</p>
             </div>
-            <form onsubmit="handleAdminLogin(event)" class="p-6 space-y-4">
-                <div id="admin-login-error" class="hidden p-3 rounded-xl bg-brand-50 border border-brand-400 text-brand-700 text-xs font-bold">
-                    ভুল ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড! অনুগ্রহ করে আবার চেষ্টা করুন।
+            <form onsubmit="handleAdminLogin(event)" class="bd-lg-form">
+                <div id="admin-login-error" class="hidden bd-lg-err" role="alert"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg><span>ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ড ভুল। আবার চেষ্টা করুন।</span></div>
+                <label class="bd-lg-label" for="admin-login-user">ইমেইল অথবা মোবাইল নম্বর</label>
+                <div class="bd-lg-wrap">
+                    <span class="bd-lg-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+                    <input type="text" id="admin-login-user" required placeholder="ইমেইল বা মোবাইল নম্বর" autocapitalize="none" autocomplete="username" inputmode="email">
                 </div>
-                <div>
-                    <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">ইমেইল অথবা মোবাইল নম্বর</label>
-                    <input type="text" id="admin-login-user" required placeholder="ইমেইল বা মোবাইল নম্বর লিখুন" autocapitalize="none" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 outline-none text-sm">
+                <label class="bd-lg-label" for="admin-login-pass">পাসওয়ার্ড</label>
+                <div class="bd-lg-wrap">
+                    <span class="bd-lg-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <input type="password" id="admin-login-pass" required placeholder="পাসওয়ার্ড লিখুন" autocomplete="current-password">
+                    <button type="button" class="bd-lg-eye" onclick="toggleLoginPass(this)" aria-label="পাসওয়ার্ড দেখান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
                 </div>
-                <div>
-                    <label class="block text-xs sm:text-sm font-bold text-brand-900 mb-1">পাসওয়ার্ড</label>
-                    <input type="password" id="admin-login-pass" required placeholder="পাসওয়ার্ড লিখুন" class="w-full px-4 py-2.5 rounded-xl border border-brand-200 focus:border-brand-500 outline-none text-sm">
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-                    লগইন করুন
-                </button>
+                <button type="submit" class="bd-lg-btn"><span class="lbl">লগইন করুন</span><span class="sp" aria-hidden="true"></span></button>
+                <p class="bd-lg-foot"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>শুধু অনুমোদিত অ্যাডমিনদের জন্য</span></p>
             </form>
         </div>
 
@@ -967,12 +964,28 @@
             }
             if (!fbAuth) { document.getElementById('admin-login-error').classList.remove('hidden'); return; }
 
+            const sb = e.target && e.target.querySelector ? e.target.querySelector('button[type=submit]') : null;
+            if (sb) { sb.disabled = true; sb.classList.add('loading'); }
+            const done = () => { if (sb) { sb.disabled = false; sb.classList.remove('loading'); } };
             fbAuth.signInWithEmailAndPassword(u, p).then(() => {
                 document.getElementById('admin-login-error').classList.add('hidden');
                 recordAdminLogin();          // ড্যাশবোর্ড দেখানো হয় onAuthStateChanged থেকে
+                setTimeout(done, 1200);
             }).catch(() => {
+                done();
                 document.getElementById('admin-login-error').classList.remove('hidden');
+                showAdminToast('ইমেইল/মোবাইল বা পাসওয়ার্ড ভুল', 'error');
             });
+        }
+
+        function toggleLoginPass(btn) {
+            const i = document.getElementById('admin-login-pass'); if (!i) return;
+            const show = i.type === 'password';
+            i.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-label', show ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখান');
+            btn.innerHTML = show
+                ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="m1 1 22 22"/></svg>'
+                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
         }
 
         function adminLogout() {
@@ -1003,7 +1016,7 @@
                 bindSchoolLogos();
                 // শুধু প্রথমবার ফর্ম রিফ্রেশ করা হয়, যাতে লেখার সময় ফর্ম মুছে না যায়
                 if (first && fbAuth && fbAuth.currentUser) refreshAdminDashboard();
-            }, err => { console.error('Firebase read error:', err); hideAdminLoading(); showAdminToast('সাইটের তথ্য পড়া যায়নি — Rules-এ "site" পড়ার অনুমতি দিন।'); });
+            }, err => { console.error('Firebase read error:', err); hideAdminLoading(); showAdminToast('তথ্য পড়া যায়নি — Rules চেক করুন', 'error'); });
         }
 
         // সংরক্ষণ: লোকাল ক্যাশ + অনলাইন ডাটাবেস (শুধু লগইন করা অ্যাডমিন লিখতে পারে)
@@ -1032,20 +1045,20 @@
         }
         function pdfPrintFallback(title, sub, headers, rows, landscape, withSerial) {
             const w = window.open('', '_blank');
-            if (!w) { showAdminToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপের অনুমতি দিন।'); return; }
+            if (!w) { showAdminToast('পপ-আপ ব্লক — অনুমতি দিন', 'warn'); return; }
             w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>' + pdfEsc(title) + '</title><style>@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:10mm}body{font-family:"Hind Siliguri",sans-serif;color:#000}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:3px 5px;font-size:11px;text-align:left}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><div style="text-align:center"><h2 style="margin:0">' + PDF_SCHOOL + '</h2><div>' + pdfEsc(title) + '</div></div><br><table><thead><tr>' +
                 (withSerial ? '<th>ক্রম</th>' : '') + headers.map(h => '<th>' + pdfEsc(h) + '</th>').join('') + '</tr></thead><tbody>' +
                 rows.map((r, i) => '<tr>' + (withSerial ? '<td>' + (i + 1) + '</td>' : '') + r.map(c => '<td>' + pdfEsc(c) + '</td>').join('') + '</tr>').join('') +
                 '</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
             w.document.close();
-            showAdminToast('প্রিন্ট ডায়ালগ থেকে "Save as PDF" বেছে নিন।');
+            showAdminToast('প্রিন্ট থেকে Save as PDF দিন', 'info');
         }
         async function savePDF(fileName, title, headers, rows, opts) {
             opts = opts || {};
             const landscape = opts.landscape !== false && headers.length > 6;
             const withSerial = opts.serial !== false;
-            if (!rows.length) { showAdminToast('PDF করার মতো তথ্য নেই।'); return; }
-            showAdminToast('PDF তৈরি হচ্ছে… একটু অপেক্ষা করুন।');
+            if (!rows.length) { showAdminToast('PDF করার মতো তথ্য নেই', 'warn'); return; }
+            showAdminToast('PDF তৈরি হচ্ছে…', 'loading');
             const sub = (opts.sub ? opts.sub + ' · ' : '') + 'মোট ' + String(rows.length).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + 'টি · তারিখ: ' + new Date().toLocaleDateString('bn-BD');
             let holder;
             try {
@@ -1069,7 +1082,7 @@
                     pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (PW - w) / 2, 0, w, h);
                 }
                 pdf.save(fileName.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf');
-                showAdminToast('✓ PDF ডাউনলোড হয়েছে (' + String(rows.length).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + 'টি)।');
+                showAdminToast('PDF ডাউনলোড হয়েছে', 'success');
             } catch (err) {
                 console.error('PDF error:', err);
                 pdfPrintFallback(title, sub, headers, rows, landscape, withSerial);
@@ -1086,33 +1099,32 @@
                 console.error('State save error:', err);
             }
             if (!(SITE_REF && fbAuth && fbAuth.currentUser)) {
-                showAdminToast('লগইন করা নেই — অনলাইনে সেভ হয়নি!');
+                showAdminToast('লগইন করা নেই — সেভ হয়নি', 'error');
                 return Promise.resolve(false);
             }
             // ডাটাবেস থেকে আগের তথ্য আসার আগে সেভ করলে পুরনো তথ্য ডিফল্ট দিয়ে মুছে যেত
             if (!remoteLoaded) {
-                showAdminToast('ডাটাবেস থেকে তথ্য এখনো লোড হয়নি — কয়েক সেকেন্ড পর আবার সেভ করুন।');
+                showAdminToast('তথ্য লোড হচ্ছে, একটু পরে আবার সেভ করুন', 'warn');
                 return Promise.resolve(false);
             }
             const copy = Object.assign({}, appState);
             delete copy.adminAuth;
             const json = JSON.stringify(copy);
             if (json.length > 9000000) {
-                showAdminToast('ডাটা অনেক বড় (' + Math.round(json.length / 1048576) + ' MB) — গ্যালারি/স্লাইডারের বড় ছবি সরিয়ে লিংক ব্যবহার করুন।');
+                showAdminToast('ডাটা অনেক বড় — বড় ছবির বদলে লিংক দিন', 'warn');
                 return Promise.resolve(false);
             }
             return SITE_REF.update({
                 json: json,
                 updatedAt: firebase.database.ServerValue.TIMESTAMP
             }).then(() => {
-                showAdminToast('✓ অনলাইনে সংরক্ষিত হয়েছে।');
                 return true;
             }).catch(err => {
                 console.error('Online save error:', err);
                 const code = err && err.code ? err.code : '';
                 showAdminToast(/PERMISSION_DENIED/i.test(code + ' ' + (err && err.message || ''))
-                    ? 'সেভ হয়নি! Firebase Rules-এ "site" নোডে লগইন করা অ্যাডমিনের write অনুমতি দিন।'
-                    : 'অনলাইনে সেভ হয়নি! ইন্টারনেট ও Rules চেক করুন। (' + (code || 'error') + ')');
+                    ? 'সেভ হয়নি — Rules-এ অনুমতি নেই'
+                    : 'সেভ হয়নি — ইন্টারনেট/Rules দেখুন', 'error');
                 return false;
             });
         }
@@ -1258,11 +1270,51 @@
             }).catch(() => { box.innerHTML = '<p class="text-xs text-red-700">লগইন তালিকা পড়া যায়নি। Firebase Rules-এ loginLog যোগ করুন।</p>'; });
         }
 
-        function showAdminToast(msg = 'পরিবর্তন সফলভাবে সংরক্ষিত হয়েছে!') {
-            const t = document.getElementById('admin-toast');
-            t.textContent = msg;
-            t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 2800);
+        // ---------- ছোট 1:1 পপ-আপ (৩ সেকেন্ডে চলে যায়, আইকনসহ, ইমোজি নয়) ----------
+        const POP_SVG = (b) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + '</svg>';
+        const POP_ICONS = {
+            success: POP_SVG('<path d="M20 6 9 17l-5-5"/>'),
+            error: POP_SVG('<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>'),
+            warn: POP_SVG('<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>'),
+            info: POP_SVG('<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'),
+            loading: POP_SVG('<path d="M21 12a9 9 0 1 1-6.2-8.56"/>')
+        };
+        function popType(m) {
+            if (/তৈরি হচ্ছে|অপেক্ষা|লোড হচ্ছে/.test(m)) return 'loading';
+            if (/লোড হয়নি|ধীর|এখনো/.test(m)) return 'warn';
+            if (/হয়নি|ব্যর্থ|যায়নি|ত্রুটি|ভুল|PERMISSION|Rules|ব্লক|পারা/.test(m)) return 'error';
+            if (/নেই|দিন|দাও|দিতে|বাছাই|লিখুন|আগে|কমপক্ষে|ফাঁকা|বাতিল|আছে|হতে হবে|থাকতে হবে|নির্বাচন/.test(m)) return 'warn';
+            if (/হয়েছে|সংরক্ষিত|যোগ|আপডেট|সফল|মুছে|পাঠানো|সম্পন্ন|চালু|বন্ধ/.test(m)) return 'success';
+            return 'info';
+        }
+        function showAdminToast(msg, type) {
+            msg = String(msg == null ? 'সংরক্ষিত হয়েছে' : msg).replace(/[\p{Extended_Pictographic}\uFE0F\u200D\u2713\u2714\u2715\u2716\u2717\u2718]/gu, '').replace(/\s+/g, ' ').trim();
+            if (msg.length > 72) msg = msg.slice(0, 70).trim() + '…';
+            type = type || popType(msg);
+            let el = document.getElementById('bd-pop');
+            if (!el) {
+                const st = document.createElement('style');
+                st.textContent = '#bd-pop{position:fixed;left:50%;top:50%;width:156px;height:156px;aspect-ratio:1/1;margin:-78px 0 0 -78px;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px 12px 16px;box-sizing:border-box;border-radius:26px;background:var(--bd-card,#fff);color:var(--bd-text,#0f172a);border:1px solid var(--bd-border,#e2e8f0);box-shadow:0 20px 55px rgba(0,0,0,.4);text-align:center;opacity:0;transform:scale(.82);pointer-events:none;transition:opacity .18s ease,transform .22s cubic-bezier(.2,.9,.3,1.3);overflow:hidden;font-family:inherit}' +
+                    '#bd-pop.show{opacity:1;transform:scale(1)}' +
+                    '#bd-pop[data-type=success]{--pc:#10b981;--pb:rgba(16,185,129,.16)}#bd-pop[data-type=error]{--pc:#ef4444;--pb:rgba(239,68,68,.16)}#bd-pop[data-type=warn]{--pc:#f59e0b;--pb:rgba(245,158,11,.18)}#bd-pop[data-type=info],#bd-pop[data-type=loading]{--pc:#7c3aed;--pb:rgba(124,58,237,.16)}' +
+                    '#bd-pop .pi{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pb);color:var(--pc);flex-shrink:0}#bd-pop .pi svg{width:26px;height:26px}' +
+                    '#bd-pop[data-type=loading] .pi svg{animation:bdpopspin .8s linear infinite}@keyframes bdpopspin{to{transform:rotate(360deg)}}' +
+                    '#bd-pop .pt{font-size:12.5px;line-height:1.4;font-weight:600;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:100%}' +
+                    '#bd-pop .pb{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--pc);transform-origin:left center}' +
+                    '#bd-pop.show .pb{animation:bdpopbar 3s linear forwards}@keyframes bdpopbar{from{transform:scaleX(1)}to{transform:scaleX(0)}}';
+                document.head.appendChild(st);
+                el = document.createElement('div');
+                el.id = 'bd-pop'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+                el.innerHTML = '<div class="pi"></div><div class="pt"></div><div class="pb"></div>';
+                document.body.appendChild(el);
+            }
+            clearTimeout(window.__popTimer);
+            el.classList.remove('show'); void el.offsetWidth;
+            el.dataset.type = type;
+            el.querySelector('.pi').innerHTML = POP_ICONS[type] || POP_ICONS.info;
+            el.querySelector('.pt').textContent = msg;
+            el.classList.add('show');
+            window.__popTimer = setTimeout(() => el.classList.remove('show'), 3000);
         }
 
         function switchAdminTab(tabName, btn) {
@@ -4892,8 +4944,9 @@ function $(id){return document.getElementById(id);}
 var ORDER=['overview','studentlist','studentadd','admission','adm-apps','bf-attendance','bf-idcard','bf-guardian','bf-promotion','academics','bf-routine','bf-cocurricular','rm','admitgen','admithist','bf-testimonial','notices','bf-communication','teachers','employees','bf-committee','fee','bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-help'];
 var GROUPS={overview:'প্রধান',academics:'একাডেমিক',notices:'যোগাযোগ',teachers:'জনবল',fee:'অর্থ',about:'ওয়েবসাইট',settings:'সিস্টেম'};
 function navTab(b){
-  if(b.id&&b.id.indexOf('nav-')===0)return b.id.slice(4);
-  var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);return m?m[1]:'';
+  var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);
+  if(m)return m[1];
+  return (b.id&&b.id.indexOf('nav-')===0)?b.id.slice(4):'';
 }
 function navIcon(tab,label){
   var map={overview:'dash',studentlist:'users',studentadd:'userPlus',admission:'file','adm-apps':'clipboard',
@@ -5156,6 +5209,37 @@ else init();
 <!-- ===== /Biddalok-style UI layer ===== -->
 
 <!-- ===== Biddalok audit refine layer (design only) ===== -->
+<style id="bd-login-style">
+#admin-panel-modal{padding:12px!important}
+#admin-login-box.bd-login{max-width:420px;border-radius:26px!important;border:1px solid var(--bd-border)!important;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.bd-lg-hero{position:relative;overflow:hidden;text-align:center;color:#fff;padding:34px 22px 30px}
+.bd-lg-hero h3{font-size:22px;font-weight:700;margin:12px 0 2px;color:#fff;position:relative}
+.bd-lg-hero p{font-size:12.5px;opacity:.88;color:#fff;position:relative}
+.bd-lg-c1,.bd-lg-c2{position:absolute;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.bd-lg-c1{width:190px;height:190px;right:-60px;top:-70px}.bd-lg-c2{width:130px;height:130px;left:-40px;bottom:-60px}
+.bd-lg-logo{position:relative;width:72px;height:72px;margin:0 auto;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.25)}
+.bd-lg-logo img{width:50px;height:50px;object-fit:contain}
+.bd-lg-back{position:absolute;left:12px;top:12px;z-index:2;display:flex;align-items:center;gap:2px;padding:7px 12px 7px 8px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:700;border:none;cursor:pointer;backdrop-filter:blur(6px)}
+.bd-lg-back:hover{background:rgba(255,255,255,.28)}
+.bd-lg-form{padding:24px 22px 22px;display:flex;flex-direction:column;gap:8px}
+.bd-lg-label{font-size:12.5px;font-weight:700;color:var(--bd-muted)!important;margin-top:6px}
+.bd-lg-wrap{position:relative}
+.bd-lg-ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--bd-muted);display:flex;pointer-events:none}
+#admin-login-box .bd-lg-wrap input{padding:0 46px 0 44px!important;height:50px;font-size:14.5px;border-radius:14px!important}
+.bd-lg-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:10px;border:none;background:transparent;color:var(--bd-muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bd-lg-eye:hover{background:var(--bd-hover)}
+.bd-lg-err{display:flex;align-items:flex-start;gap:8px;padding:11px 12px;border-radius:14px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#ef4444;font-size:12.5px;font-weight:700;line-height:1.4}
+.bd-lg-err svg{flex-shrink:0;margin-top:1px}
+.bd-lg-err.hidden{display:none}
+.bd-lg-btn{position:relative;margin-top:14px;height:52px;border-radius:15px;border:none;background:var(--bd-grad);color:#fff;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 12px 28px rgba(109,40,217,.35);display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .15s,opacity .15s}
+.bd-lg-btn:active{transform:scale(.98)}
+.bd-lg-btn:disabled{opacity:.75;cursor:wait}
+.bd-lg-btn .sp{display:none;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:bdlgspin .7s linear infinite}
+.bd-lg-btn.loading .sp{display:inline-block}
+@keyframes bdlgspin{to{transform:rotate(360deg)}}
+.bd-lg-foot{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:10px;font-size:11.5px;color:var(--bd-muted)}
+@media(max-width:420px){.bd-lg-hero{padding:30px 16px 26px}.bd-lg-form{padding:20px 16px 18px}}
+</style>
 <style id="bd-refine-style">
 :root{--bd-grad:linear-gradient(120deg,#6d28d9 0%,#2563eb 52%,#0d9488 100%);
  --bd-violet:#a78bfa;--bd-emerald:#34d399;--bd-amber:#fbbf24;--bd-orange:#fb923c;
