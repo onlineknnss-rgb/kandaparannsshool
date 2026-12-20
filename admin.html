@@ -4569,77 +4569,126 @@ async function attPrint(){ await loadSchool(); const ck=$('bf-att-class').value,
 
 /* ---- আইডি কার্ড ---- */
 function idPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">আইডি কার্ড ডিজাইন ও প্রিন্ট (ID Card)</h3>
-<div class="bg-white border border-brand-200 rounded-2xl p-4 flex flex-wrap items-end gap-3">
-<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-id-class" class="${I} mt-1"><option value="">সব শ্রেণি</option>${clsOpts('')}</select></label>
+<div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-id-class" class="${I} mt-1" onchange="BF.idFill()"><option value="">সব শ্রেণি</option>${clsOpts('')}</select></label>
+<label class="text-xs font-bold text-brand-900">শিক্ষার্থী বাছাই<select id="bf-id-stu" class="${I} mt-1" onfocus="BF.idFill()"><option value="">সব শিক্ষার্থী</option></select></label>
 <label class="text-xs font-bold text-brand-900">সেশন/বছর<input id="bf-id-session" value="${new Date().getFullYear()}" class="${I} mt-1"></label>
 <label class="text-xs font-bold text-brand-900">কার্ডের পাশ<select id="bf-id-side" class="${I} mt-1"><option value="both">সামনে ও পেছনে</option><option value="front">শুধু সামনে</option><option value="back">শুধু পেছনের পাশ (১টি)</option></select></label>
+</div>
+<div class="flex flex-wrap gap-2">
 <button type="button" class="${MAIN}" onclick="BF.idRender()">কার্ড দেখুন</button>
-<button type="button" class="${BTN}" onclick="BF.idPrint()">প্রিন্ট করুন</button></div>
+<button type="button" class="${BTN}" onclick="BF.idPrint()">প্রিন্ট করুন</button>
+<button type="button" class="${BTN}" onclick="BF.idDownload()">⬇ PDF ডাউনলোড</button></div>
+<p class="text-xs text-brand-700">একজন শিক্ষার্থী বাছাই করলে শুধু তার কার্ডই দেখাবে, প্রিন্ট হবে ও ডাউনলোড হবে। কার্ডের সব লেখা ইংরেজিতে থাকবে।</p>
 <div id="bf-id-list" class="flex flex-wrap gap-3"></div>`; }
+function idFill(){ const sel=$('bf-id-stu'); if(!sel) return; const ck=$('bf-id-class').value, cur=sel.value;
+  const list=students().filter(s=>!ck||s.classKey===ck);
+  sel.innerHTML='<option value="">সব শিক্ষার্থী ('+bn(list.length)+' জন)</option>'+list.map(s=>`<option value="${esc(s.classKey)}|${esc(s.id)}">${ck?'':esc(clsLabel(s.classKey))+' · '}রোল ${bn(s.roll)} — ${esc(s.name)}</option>`).join('');
+  if(cur&&[...sel.options].some(o=>o.value===cur)) sel.value=cur; }
 const IDC_CSS = `<style>
 .idc-wrap{display:flex;flex-wrap:wrap;gap:6mm;align-items:flex-start}
 .idc-pair{display:inline-flex;gap:4mm;break-inside:avoid;page-break-inside:avoid}
 .idc,.idc *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.idc{position:relative;width:54mm;height:86mm;border-radius:3.2mm;overflow:hidden;background:#fff;font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",Arial,sans-serif;color:#10302b;box-shadow:0 1.2mm 4mm rgba(0,0,0,.28);border:.25mm solid #cfe3de;flex-shrink:0;text-align:center}
-.idc .hd{position:absolute;left:0;top:0;width:100%;height:31mm;background:linear-gradient(150deg,#073b36 0%,#0b6b5f 55%,#10907f 100%)}
-.idc .hd svg.pat{position:absolute;inset:0;width:100%;height:100%}
-.idc .hd-in{position:absolute;left:0;top:2.6mm;width:100%;display:flex;align-items:center;gap:1.6mm;padding:0 3mm;text-align:left}
-.idc .lg{width:11.5mm;height:11.5mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:.5mm solid #f2b705}
-.idc .lg img{width:9.2mm;height:9.2mm;object-fit:contain}
-.idc .sn{color:#fff;line-height:1.12}
-.idc .sn b{display:block;font-size:6.6pt;font-weight:700;letter-spacing:.1pt}
-.idc .sn span{display:block;font-size:4.6pt;opacity:.9;letter-spacing:.25pt;text-transform:uppercase;margin-top:.5mm}
-.idc .tag{position:absolute;left:50%;transform:translateX(-50%);top:16.2mm;background:#f2b705;color:#3b2a00;font-size:4.7pt;font-weight:800;letter-spacing:.7pt;padding:.55mm 3mm;border-radius:5mm;white-space:nowrap}
-.idc .wave{position:absolute;left:0;top:25mm;width:100%;height:8mm}
-.idc .ph{position:absolute;left:50%;top:21.2mm;transform:translateX(-50%);width:24mm;height:28mm;border-radius:2.6mm;background:#fff;padding:.9mm;box-shadow:0 .8mm 2.4mm rgba(0,0,0,.3);border:.4mm solid #f2b705}
-.idc .ph img,.idc .ph div{width:100%;height:100%;border-radius:1.8mm;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#e8f3f1;color:#6a8c86;font-size:5pt}
-.idc .bd{position:absolute;left:0;top:50.4mm;width:100%;padding:0 3mm}
-.idc .nm{font-weight:800;color:#073b36;line-height:1.15;margin-top:.4mm}
-.idc .cl{display:inline-block;margin-top:1mm;background:#e3f3ef;color:#0b6b5f;border:.2mm solid #9ed3c8;font-size:5.6pt;font-weight:700;padding:.4mm 2.6mm;border-radius:5mm}
-.idc .rows{margin-top:1.4mm;text-align:left;font-size:5.5pt;line-height:1.5}
-.idc .rows div{display:flex;gap:1mm;border-bottom:.15mm dashed #bcd6d0;padding:.05mm 0}
-.idc .rows i{font-style:normal;color:#5b7a74;min-width:11.5mm;flex-shrink:0}
-.idc .rows b{color:#10302b;font-weight:700;word-break:break-word}
-.idc .ft{position:absolute;left:0;bottom:0;width:100%;height:7.4mm;background:linear-gradient(90deg,#073b36,#0b6b5f);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 3mm;font-size:5pt}
-.idc .ft b{color:#f2b705;font-size:5.4pt;letter-spacing:.3pt}
-.idc .ft:before{content:"";position:absolute;left:0;top:-.8mm;width:100%;height:.8mm;background:#f2b705}
-.idc.back .hd{height:13mm}
-.idc.back .hd-in{top:2.4mm;justify-content:center;text-align:center}
-.idc.back .bk{position:absolute;left:0;top:15.5mm;width:100%;padding:0 3.4mm;text-align:left;font-size:5.4pt;line-height:1.5}
-.idc.back h5{margin:0 0 .8mm;font-size:6pt;color:#0b6b5f;border-bottom:.3mm solid #f2b705;display:inline-block;padding-bottom:.2mm}
-.idc.back ol{margin:0 0 1.6mm;padding-left:3mm}
-.idc.back .ct div{display:flex;gap:1mm}.idc.back .ct i{font-style:normal;color:#5b7a74;min-width:8mm}
-.idc.back .sg{position:absolute;left:0;bottom:9.5mm;width:100%;text-align:center;font-size:5pt}
-.idc.back .sg span{display:block;width:24mm;margin:0 auto .5mm;border-top:.25mm solid #333}
-.idc.back .sg em{display:block;font-style:normal;font-weight:700;font-size:5.6pt;color:#073b36}
-@media print{.idc{box-shadow:none;border:.2mm solid #9db8b2}@page{size:A4;margin:10mm}}
+.idc{position:relative;width:54mm;height:86mm;border-radius:3.4mm;overflow:hidden;background:#fff;font-family:"Segoe UI","Poppins",Arial,Helvetica,sans-serif;color:#2b2b33;box-shadow:0 1.2mm 4mm rgba(0,0,0,.25);flex-shrink:0}
+.idc>svg.bg{position:absolute;left:0;top:0;width:100%;height:100%}
+.idc .lg{position:absolute;left:50%;top:3.2mm;margin-left:-5.2mm;width:10.4mm;height:10.4mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 .4mm 1.2mm rgba(0,0,0,.3)}
+.idc .lg img{width:8.4mm;height:8.4mm;object-fit:contain}
+.idc .sn{position:absolute;left:0;top:14.6mm;width:100%;text-align:center;color:#fff;padding:0 3mm}
+.idc .sn b{display:block;font-size:6.1pt;font-weight:800;letter-spacing:.35pt;line-height:1.15;text-transform:uppercase}
+.idc .sn span{display:block;font-size:4.1pt;letter-spacing:.9pt;opacity:.92;margin-top:.5mm;text-transform:uppercase}
+.idc .ph{position:absolute;left:14mm;top:23.5mm;width:26mm;height:29mm;border-radius:4mm;background:#fff;padding:.9mm;box-shadow:0 .8mm 2.6mm rgba(0,0,0,.35)}
+.idc .ph img,.idc .ph div{width:100%;height:100%;border-radius:3.2mm;object-fit:cover;display:flex;align-items:center;justify-content:center;background:#eceff3;color:#8a93a0;font-size:5pt}
+.idc .nm{position:absolute;left:0;top:54.4mm;width:100%;text-align:center;font-weight:800;line-height:1.1;padding:0 2mm;letter-spacing:.2pt;text-transform:uppercase;color:#2b2b33}
+.idc .nm em{font-style:normal;color:#c1121f}
+.idc .sb{position:absolute;left:0;top:60.2mm;width:100%;text-align:center;font-size:5.3pt;color:#6b6b78;letter-spacing:.2pt}
+.idc .rows{position:absolute;left:5.2mm;right:4mm;top:64.6mm;font-size:5.2pt;line-height:1.42}
+.idc .rows div{display:flex}.idc .rows i{font-style:normal;color:#6b6b78;width:15mm;flex-shrink:0}.idc .rows b{font-weight:700;color:#2b2b33;word-break:break-word}
+.idc .rows i:after{content:"";}
+.idc .web{position:absolute;left:0;bottom:0;width:100%;height:4.2mm;background:linear-gradient(90deg,#5a0715,#c1121f);color:#fff;font-size:4.2pt;letter-spacing:.6pt;display:flex;align-items:center;justify-content:center}
+.idc.back .tp{position:absolute;left:0;top:4mm;width:100%;text-align:center}
+.idc.back .tp img{width:8mm;height:8mm;object-fit:contain;display:block;margin:0 auto 1mm}
+.idc.back .tp b{display:block;font-size:5.6pt;font-weight:800;color:#8c0d1f;letter-spacing:.3pt;text-transform:uppercase}
+.idc.back ul{position:absolute;left:5mm;right:4.6mm;top:18mm;margin:0;padding:0;list-style:none;font-size:5.2pt;line-height:1.35}
+.idc.back li{position:relative;padding-left:4mm;margin-bottom:1.7mm}
+.idc.back li:before{content:"";position:absolute;left:0;top:.35mm;width:2mm;height:2mm;border-radius:50%;background:#c1121f}
+.idc.back .vd{position:absolute;left:0;top:41mm;width:100%;text-align:center;color:#c1121f;font-size:5.6pt;font-weight:700;line-height:1.5}
+.idc.back .sg{position:absolute;left:4.5mm;top:39mm;width:20mm;text-align:center;font-size:5pt}
+.idc.back .sg span{display:block;border-top:.25mm solid #333;margin-bottom:.5mm}
+.idc.back .sg b{display:block;font-size:5.4pt}
+.idc.back .ct{position:absolute;right:3.4mm;bottom:3.2mm;width:33mm;text-align:right;color:#fff;font-size:4.8pt;line-height:1.5;word-break:break-word}
+.idc.back .ct b{display:block;font-size:5.4pt;letter-spacing:.3pt;margin-bottom:.4mm}
+@media print{.idc{box-shadow:none;border:.15mm solid #cfcfd6}@page{size:A4;margin:10mm}}
 </style>`;
-const IDC_PAT = '<svg class="pat" viewBox="0 0 54 31" preserveAspectRatio="none"><circle cx="49" cy="5" r="11" fill="#fff" opacity=".07"/><circle cx="4" cy="26" r="9" fill="#fff" opacity=".06"/><circle cx="44" cy="24" r="4" fill="#f2b705" opacity=".25"/><path d="M0 18 Q14 10 27 17 T54 14" stroke="#fff" stroke-opacity=".12" stroke-width=".5" fill="none"/></svg>';
-const IDC_WAVE = '<svg class="wave" viewBox="0 0 54 8" preserveAspectRatio="none"><path d="M0 0 Q13 8 27 3.5 T54 2 L54 8 L0 8Z" fill="#fff"/><path d="M0 0.6 Q13 8.4 27 4.1 T54 2.6" fill="none" stroke="#f2b705" stroke-width=".5"/></svg>';
-function idCards(){ const ck=$('bf-id-class').value, ses=$('bf-id-session').value, side=($('bf-id-side')||{}).value||'both';
+let IDC_N = 0;
+const IDC_FRONT_BG = () => { const n = ++IDC_N; return `<svg class="bg" viewBox="0 0 54 86" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="fa${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a0511"/><stop offset="1" stop-color="#b3122a"/></linearGradient>
+<linearGradient id="fb${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c1121f"/><stop offset="1" stop-color="#ff5d6c"/></linearGradient>
+<linearGradient id="fc${n}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3ba"/><stop offset="1" stop-color="#fff5f6"/></linearGradient></defs>
+<rect width="54" height="86" fill="#fff"/>
+<polygon points="54,21 54,53 20,53" fill="url(#fc${n})"/>
+<polygon points="0,0 54,0 54,21 0,51" fill="url(#fa${n})"/>
+<polygon points="0,39 54,9 54,16 0,46" fill="#7d0c1d" opacity=".55"/>
+<polygon points="0,46 54,16 54,23 0,53" fill="url(#fb${n})"/>
+<polygon points="0,53 54,23 54,25.4 0,55.4" fill="#4a0511"/>
+</svg>`; };
+const IDC_BACK_BG = () => { const n = ++IDC_N; return `<svg class="bg" viewBox="0 0 54 86" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs>
+<linearGradient id="ba${n}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#4a0511"/><stop offset="1" stop-color="#c1121f"/></linearGradient>
+<linearGradient id="bb${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5d6c"/><stop offset="1" stop-color="#c1121f"/></linearGradient>
+<linearGradient id="bc${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd0d4"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+<rect width="54" height="86" fill="#fff"/>
+<polygon points="0,47 34,69 0,69" fill="url(#bc${n})"/>
+<polygon points="0,78 54,38 54,86 0,86" fill="url(#ba${n})"/>
+<polygon points="0,72 54,32 54,38 0,78" fill="url(#bb${n})"/>
+<polygon points="0,69.4 54,29.4 54,32 0,72" fill="#4a0511"/>
+</svg>`; };
+function idCards(){ const ck=$('bf-id-class').value, pick=($('bf-id-stu')||{}).value||'', ses=$('bf-id-session').value, side=($('bf-id-side')||{}).value||'both';
   const logo=(document.querySelector('[data-school-logo]')||{}).src||'';
   const lg=logo?`<img src="${esc(logo)}" alt="">`:'';
+  const hasBn=v=>/[\u0980-\u09FF]/.test(String(v||''));
   const fixPhoto=u=>{ try{ return typeof normalizePhotoUrl==='function'?normalizePhotoUrl(u):u; }catch(e){ return u; } };
-  const front=s=>{ const p=fixPhoto(s.photo), nm=String(s.name||''), fs=nm.length>26?'7.4pt':nm.length>18?'8.4pt':'9.6pt';
-    const idNo='KNNSS-'+String(ses).slice(-2)+'-'+String(s.classKey||'').replace('c','').padStart(2,'0')+'-'+String(s.roll==null?'':s.roll).padStart(2,'0');
+  const SEC={'ক':'A','খ':'B','গ':'C','ঘ':'D'}, GRP={'বিজ্ঞান':'Science','ব্যবসায় শিক্ষা':'Business Studies','মানবিক':'Humanities','ব্যবসায়':'Business Studies'};
+  const clsEn=k=>'Class '+String(k||'').replace('c','');
+  const nameEnS=SCHOOL.nameEn||'Kandapara Nurunnesa Secondary School';
+  const addrEn=hasBn(SCHOOL.address)?'Kandapara, Bagerhat Sadar, Bagerhat':SCHOOL.address;
+  const headEn=hasBn(SCHOOL.head)?'':(SCHOOL.head||'');
+  const dt=v=>{ const m=en(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}/${m[2]}/${m[1]}`:en(v); };
+  const front=s=>{ const p=fixPhoto(s.photo), nm=String(s.nameEn||s.name||'').trim(), parts=nm.split(/\s+/), last=parts.length>1?parts.pop():'', first=parts.join(' ');
+    const fs=nm.length>26?'7pt':nm.length>18?'8pt':'9.4pt';
+    const idNo='KNNSS-'+String(ses).slice(-2)+'-'+String(s.classKey||'').replace('c','').padStart(2,'0')+'-'+String(s.roll==null?'':en(s.roll)).padStart(2,'0');
+    const sub=[clsEn(s.classKey), s.section?'Section '+(SEC[s.section]||s.section):'', s.group?(GRP[s.group]||(hasBn(s.group)?'':s.group)):''].filter(Boolean).join('  |  ');
     const row=(l,v)=>v?`<div><i>${l}</i><b>: ${esc(v)}</b></div>`:'';
-    return `<div class="idc"><div class="hd">${IDC_PAT}<div class="hd-in"><div class="lg">${lg}</div><div class="sn"><b>${esc(SCHOOL.nameBn)}</b><span>${esc(SCHOOL.nameEn)}</span></div></div><div class="tag">STUDENT IDENTITY CARD</div></div>${IDC_WAVE}
-      <div class="ph">${p?`<img src="${esc(p)}" referrerpolicy="no-referrer" alt="">`:'<div>ছবি নেই</div>'}</div>
-      <div class="bd"><div class="nm" style="font-size:${fs}">${esc(nm)}</div><div class="cl">${esc(clsLabel(s.classKey))}${s.section?' • শাখা '+esc(s.section):''}${s.group?' • '+esc(s.group):''}</div>
-      <div class="rows">${row('রোল নম্বর',bn(s.roll))}${row('পিতার নাম',s.father)}${row('রক্তের গ্রুপ',s.blood)}${row('জন্ম তারিখ',s.dob?bn(s.dob):'')}${row('মোবাইল',s.phone?bn(s.phone):'')}</div></div>
-      <div class="ft"><span>ID: <b>${esc(idNo)}</b></span><span>সেশন: <b>${bn(ses)}</b></span></div></div>`; };
-  const back=()=>`<div class="idc back"><div class="hd">${IDC_PAT}<div class="hd-in"><div class="sn" style="text-align:center"><b style="font-size:6.2pt">${esc(SCHOOL.nameBn)}</b><span>EIIN: ${bn(SCHOOL.eiin)} • ${esc(SCHOOL.address)}</span></div></div></div>
-      <div class="bk"><h5>নির্দেশনা</h5><ol><li>এই কার্ডটি সর্বদা সাথে রাখতে হবে।</li><li>কার্ডটি হস্তান্তরযোগ্য নয়।</li><li>হারিয়ে গেলে সাথে সাথে বিদ্যালয়ে জানাতে হবে।</li><li>কার্ডটি পেলে নিচের ঠিকানায় ফেরত দিন।</li></ol>
-      <h5>যোগাযোগ</h5><div class="ct"><div><i>ঠিকানা</i><b>: ${esc(SCHOOL.address)}</b></div><div><i>মোবাইল</i><b>: ${bn(SCHOOL.phone)}</b></div><div><i>ইমেইল</i><b>: ${esc(SCHOOL.email)}</b></div><div><i>ওয়েবসাইট</i><b>: ${esc(SCHOOL.website)}</b></div></div></div>
-      <div class="sg"><span></span><em>${esc(SCHOOL.head||'')}</em>প্রধান শিক্ষক</div>
-      <div class="ft" style="justify-content:center"><b>${esc(SCHOOL.nameEn)}</b></div></div>`;
-  const list=students().filter(s=>!ck||s.classKey===ck);
+    return `<div class="idc">${IDC_FRONT_BG()}<div class="lg">${lg}</div><div class="sn"><b>${esc(nameEnS)}</b><span>Student Identity Card</span></div>
+      <div class="ph">${p?`<img src="${esc(p)}" referrerpolicy="no-referrer" alt="">`:'<div>PHOTO</div>'}</div>
+      <div class="nm" style="font-size:${fs}">${esc(first)}${last?' <em>'+esc(last)+'</em>':''}</div><div class="sb">${esc(sub)}</div>
+      <div class="rows">${row('ID NO',idNo)}${row('Roll',en(s.roll))}${row('Father',hasBn(s.fatherEn||s.father)?'':(s.fatherEn||s.father))}${row('Blood Group',s.blood)}${row('DOB',s.dob?dt(s.dob):'')}${row('Mobile',s.phone?en(s.phone):'')}</div>
+      <div class="web">${esc(SCHOOL.website||'')}</div></div>`; };
+  const back=()=>`<div class="idc back">${IDC_BACK_BG()}<div class="tp">${lg}<b>${esc(nameEnS)}</b></div>
+      <ul><li>This card must be carried at all times within the school premises.</li><li>This card is non-transferable. If found, please return it to the address below.</li></ul>
+            <div class="sg"><span></span><b>${esc(headEn)}</b>Head Teacher</div>
+      <div class="ct"><b>CONTACT</b>Session: ${esc(en(ses))} | EIIN: ${esc(en(SCHOOL.eiin))}<br>${esc(addrEn)}<br>${esc(en(SCHOOL.phone))}<br>${esc(SCHOOL.email||'')}<br>${esc(SCHOOL.website||'')}</div></div>`;
+  let list=students().filter(s=>!ck||s.classKey===ck);
+  if(pick){ const [pk,pid]=pick.split('|'); list=list.filter(s=>s.classKey===pk&&String(s.id)===pid); }
   if(!list.length) return '<p class="text-sm text-gray-600">শিক্ষার্থী পাওয়া যায়নি।</p>';
-  const body=list.map(s=> side==='front'?front(s): side==='back'?back(): `<div class="idc-pair">${front(s)}${back()}</div>`);
   if(side==='back') return IDC_CSS+`<div class="idc-wrap">${back()}</div>`;
+  const body=list.map(s=> side==='front'?front(s): `<div class="idc-pair">${front(s)}${back()}</div>`);
   return IDC_CSS+`<div class="idc-wrap">${body.join('')}</div>`; }
-async function idRender(){ await loadSchool(); $('bf-id-list').innerHTML=idCards(); }
-async function idPrint(){ await loadSchool(); printHTML('আইডি কার্ড', idCards()); }
+async function idRender(){ await loadSchool(); idFill(); $('bf-id-list').innerHTML=idCards(); }
+async function idPrint(){ await loadSchool(); printHTML('ID Card', idCards()); }
+async function idDownload(){ await loadSchool(); const box=$('bf-id-list'); box.innerHTML=idCards(); const cards=[...box.querySelectorAll('.idc')];
+  if(!cards.length){ toast('কোনো শিক্ষার্থী পাওয়া যায়নি'); return; }
+  if(cards.length>80 && !confirm(cards.length+'টি কার্ড একসাথে ডাউনলোড হলে সময় লাগবে। চালিয়ে যাবেন?')) return;
+  toast('PDF তৈরি হচ্ছে…');
+  try{
+    await pdfLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>window.html2canvas);
+    await pdfLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF);
+    const pdf=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:[54,86]});
+    for(let i=0;i<cards.length;i++){ const c=cards[i], sh=c.style.boxShadow; c.style.boxShadow='none';
+      const cv=await window.html2canvas(c,{scale:5,backgroundColor:'#ffffff',useCORS:true}); c.style.boxShadow=sh;
+      if(i>0) pdf.addPage([54,86],'portrait'); pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,54,86); }
+    const sel=$('bf-id-stu'), nm=sel&&sel.value?sel.options[sel.selectedIndex].text.replace(/[^\w\u0980-\u09FF]+/g,'_').slice(0,40):'ID_Cards_'+($('bf-id-class').value||'All');
+    pdf.save('ID_Card_'+nm+'.pdf'); toast('PDF ডাউনলোড হয়েছে');
+  }catch(e){ console.error(e); toast('সরাসরি ডাউনলোড হয়নি — প্রিন্ট উইন্ডোতে "Save as PDF" বাছুন'); printHTML('ID Card', idCards()); }
+}
 
 /* ---- অভিভাবক ডিরেক্টরি ---- */
 function guardianPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">অভিভাবক ডিরেক্টরি (Guardian Directory)</h3>
@@ -4795,7 +4844,7 @@ function inject(){
 }
 window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint,
   attLoad, attSave, attPrint, attSet:(id,v)=>{attState[id]=v;attRender();}, attAll:v=>{Object.keys(attState).forEach(k=>attState[k]=v);attRender();},
-  idRender, idPrint, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
+  idRender, idPrint, idFill, idDownload, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
   promoLoad, promoApply, moveSelected, restoreStudent, permDelete,
   finSave, finReset, finRender, finEdit:finEditFn, finDelete, finCSV, finPrint,
   reportLoad, reportPrint, schoolSave };
