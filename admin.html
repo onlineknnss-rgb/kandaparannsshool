@@ -177,7 +177,7 @@
                     <div>
                         <h3 class="font-serif-bn font-bold text-base sm:text-lg text-white flex items-center gap-2">
                             ওয়েবসাইট অ্যাডমিন কন্ট্রোল প্যানেল
-                            <span class="px-2 py-0.5 rounded bg-brand-500 text-[10px] font-bold">LIVE</span>
+
                         </h3>
                         <p class="text-xs text-brand-300">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১)</p>
                     </div>
@@ -510,7 +510,7 @@
                             <div id="sl-summary" class="flex flex-wrap gap-1.5"></div>
                             <div id="sl-dupwarn"></div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" onclick="exportStudentsCSV()" class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer">⬇ CSV ডাউনলোড (ফিল্টার করা তালিকা)</button>
+                                <button type="button" onclick="exportStudentsPDF()" class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer">⬇ PDF ডাউনলোড (ফিল্টার করা তালিকা)</button>
                                 <button type="button" onclick="printStudentList()" class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer">🖨 তালিকা প্রিন্ট</button>
                                 <label class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer">⬆ CSV থেকে যোগ করুন<input type="file" accept=".csv,text/csv" class="hidden" onchange="importStudentsCSV(event)"></label>
                                 <button type="button" onclick="bulkDeleteStudents()" class="px-3 py-2 rounded-xl border border-red-600 text-xs font-bold text-red-700 hover:bg-red-600 hover:text-white cursor-pointer">নির্বাচিত মুছুন</button>
@@ -1003,10 +1003,81 @@
                 bindSchoolLogos();
                 // শুধু প্রথমবার ফর্ম রিফ্রেশ করা হয়, যাতে লেখার সময় ফর্ম মুছে না যায়
                 if (first && fbAuth && fbAuth.currentUser) refreshAdminDashboard();
-            }, err => { console.error('Firebase read error:', err); hideAdminLoading(); });
+            }, err => { console.error('Firebase read error:', err); hideAdminLoading(); showAdminToast('সাইটের তথ্য পড়া যায়নি — Rules-এ "site" পড়ার অনুমতি দিন।'); });
         }
 
         // সংরক্ষণ: লোকাল ক্যাশ + অনলাইন ডাটাবেস (শুধু লগইন করা অ্যাডমিন লিখতে পারে)
+        // ---------- PDF ডাউনলোড (বাংলা ঠিকভাবে দেখাতে পেজ ছবি করে PDF বানানো হয়) ----------
+        const PDF_SCHOOL = 'কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়';
+        function pdfLoadScript(url, test) {
+            return new Promise((res, rej) => {
+                if (test()) return res();
+                const s = document.createElement('script');
+                s.src = url; s.onload = () => res(); s.onerror = () => rej(new Error('load ' + url));
+                document.head.appendChild(s);
+            });
+        }
+        function pdfEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        function pdfPageHTML(title, sub, headers, rows, startIdx, pageNo, pages, landscape, withSerial) {
+            const w = landscape ? 1123 : 794;
+            const th = (withSerial ? ['ক্রম'] : []).concat(headers).map(h => '<th style="border:1px solid #444;background:#eee;padding:5px 6px;font-size:12px;text-align:left">' + pdfEsc(h) + '</th>').join('');
+            const body = rows.map((r, i) => '<tr>' + (withSerial ? '<td style="border:1px solid #666;padding:4px 6px;font-size:12px">' + (startIdx + i + 1).toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + '</td>' : '') +
+                r.map(c => '<td style="border:1px solid #666;padding:4px 6px;font-size:12px;vertical-align:top">' + pdfEsc(c) + '</td>').join('') + '</tr>').join('');
+            return '<div class="pdf-page" style="width:' + w + 'px;box-sizing:border-box;padding:28px 30px;background:#fff;color:#000;font-family:\'Hind Siliguri\',sans-serif">' +
+                '<div style="text-align:center;margin-bottom:10px"><div style="font-size:20px;font-weight:700">' + PDF_SCHOOL + '</div>' +
+                '<div style="font-size:14px;font-weight:600;margin-top:2px">' + pdfEsc(title) + '</div>' +
+                (sub ? '<div style="font-size:11px;color:#444;margin-top:2px">' + pdfEsc(sub) + '</div>' : '') + '</div>' +
+                '<table style="border-collapse:collapse;width:100%"><thead><tr>' + th + '</tr></thead><tbody>' + body + '</tbody></table>' +
+                '<div style="text-align:right;font-size:10px;color:#555;margin-top:6px">পৃষ্ঠা ' + String(pageNo).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + ' / ' + String(pages).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + '</div></div>';
+        }
+        function pdfPrintFallback(title, sub, headers, rows, landscape, withSerial) {
+            const w = window.open('', '_blank');
+            if (!w) { showAdminToast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপের অনুমতি দিন।'); return; }
+            w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>' + pdfEsc(title) + '</title><style>@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:10mm}body{font-family:"Hind Siliguri",sans-serif;color:#000}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:3px 5px;font-size:11px;text-align:left}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><div style="text-align:center"><h2 style="margin:0">' + PDF_SCHOOL + '</h2><div>' + pdfEsc(title) + '</div></div><br><table><thead><tr>' +
+                (withSerial ? '<th>ক্রম</th>' : '') + headers.map(h => '<th>' + pdfEsc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+                rows.map((r, i) => '<tr>' + (withSerial ? '<td>' + (i + 1) + '</td>' : '') + r.map(c => '<td>' + pdfEsc(c) + '</td>').join('') + '</tr>').join('') +
+                '</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
+            w.document.close();
+            showAdminToast('প্রিন্ট ডায়ালগ থেকে "Save as PDF" বেছে নিন।');
+        }
+        async function savePDF(fileName, title, headers, rows, opts) {
+            opts = opts || {};
+            const landscape = opts.landscape !== false && headers.length > 6;
+            const withSerial = opts.serial !== false;
+            if (!rows.length) { showAdminToast('PDF করার মতো তথ্য নেই।'); return; }
+            showAdminToast('PDF তৈরি হচ্ছে… একটু অপেক্ষা করুন।');
+            const sub = (opts.sub ? opts.sub + ' · ' : '') + 'মোট ' + String(rows.length).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + 'টি · তারিখ: ' + new Date().toLocaleDateString('bn-BD');
+            let holder;
+            try {
+                await pdfLoadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', () => window.html2canvas);
+                await pdfLoadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf && window.jspdf.jsPDF);
+                try { await document.fonts.ready; } catch (e) {}
+                const per = landscape ? 17 : 26;
+                const pages = Math.ceil(rows.length / per);
+                const pdf = new window.jspdf.jsPDF({ orientation: landscape ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });
+                const PW = pdf.internal.pageSize.getWidth(), PH = pdf.internal.pageSize.getHeight();
+                holder = document.createElement('div');
+                holder.style.cssText = 'position:fixed;left:-20000px;top:0;z-index:-1';
+                document.body.appendChild(holder);
+                for (let p = 0; p < pages; p++) {
+                    holder.innerHTML = pdfPageHTML(title, sub, headers, rows.slice(p * per, (p + 1) * per), p * per, p + 1, pages, landscape, withSerial);
+                    const el = holder.firstChild;
+                    const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+                    let w = PW, h = canvas.height * PW / canvas.width;
+                    if (h > PH) { w = PW * PH / h; h = PH; }
+                    if (p > 0) pdf.addPage();
+                    pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', (PW - w) / 2, 0, w, h);
+                }
+                pdf.save(fileName.replace(/[\\/:*?"<>|]+/g, '-') + '.pdf');
+                showAdminToast('✓ PDF ডাউনলোড হয়েছে (' + String(rows.length).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + 'টি)।');
+            } catch (err) {
+                console.error('PDF error:', err);
+                pdfPrintFallback(title, sub, headers, rows, landscape, withSerial);
+            } finally {
+                if (holder && holder.parentNode) holder.parentNode.removeChild(holder);
+            }
+        }
+
         function saveAppState() {
             try { if (!appState.popup && window.__rawPopup) appState.popup = window.__rawPopup; } catch (e) {}
             try {
@@ -1014,19 +1085,36 @@
             } catch (err) {
                 console.error('State save error:', err);
             }
-            if (SITE_REF && fbAuth && fbAuth.currentUser) {
-                const copy = Object.assign({}, appState);
-                delete copy.adminAuth;
-                SITE_REF.set({
-                    json: JSON.stringify(copy),
-                    updatedAt: firebase.database.ServerValue.TIMESTAMP
-                }).catch(err => {
-                    console.error('Online save error:', err);
-                    showAdminToast('অনলাইনে সেভ হয়নি! ইন্টারনেট/Rules চেক করুন।');
-                });
-            } else {
+            if (!(SITE_REF && fbAuth && fbAuth.currentUser)) {
                 showAdminToast('লগইন করা নেই — অনলাইনে সেভ হয়নি!');
+                return Promise.resolve(false);
             }
+            // ডাটাবেস থেকে আগের তথ্য আসার আগে সেভ করলে পুরনো তথ্য ডিফল্ট দিয়ে মুছে যেত
+            if (!remoteLoaded) {
+                showAdminToast('ডাটাবেস থেকে তথ্য এখনো লোড হয়নি — কয়েক সেকেন্ড পর আবার সেভ করুন।');
+                return Promise.resolve(false);
+            }
+            const copy = Object.assign({}, appState);
+            delete copy.adminAuth;
+            const json = JSON.stringify(copy);
+            if (json.length > 9000000) {
+                showAdminToast('ডাটা অনেক বড় (' + Math.round(json.length / 1048576) + ' MB) — গ্যালারি/স্লাইডারের বড় ছবি সরিয়ে লিংক ব্যবহার করুন।');
+                return Promise.resolve(false);
+            }
+            return SITE_REF.update({
+                json: json,
+                updatedAt: firebase.database.ServerValue.TIMESTAMP
+            }).then(() => {
+                showAdminToast('✓ অনলাইনে সংরক্ষিত হয়েছে।');
+                return true;
+            }).catch(err => {
+                console.error('Online save error:', err);
+                const code = err && err.code ? err.code : '';
+                showAdminToast(/PERMISSION_DENIED/i.test(code + ' ' + (err && err.message || ''))
+                    ? 'সেভ হয়নি! Firebase Rules-এ "site" নোডে লগইন করা অ্যাডমিনের write অনুমতি দিন।'
+                    : 'অনলাইনে সেভ হয়নি! ইন্টারনেট ও Rules চেক করুন। (' + (code || 'error') + ')');
+                return false;
+            });
         }
 
         // ---------- Menu editor (admin) ----------
@@ -2250,8 +2338,8 @@
                 const secBadge = r.section ? `<span class="ml-2 px-2 py-0.5 rounded-full bg-brand-500 text-white text-[11px] font-bold whitespace-nowrap">শাখা ${menuEsc(r.section)}</span>` : '';
                 const grpBadge = r.group ? `<span class="ml-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold whitespace-nowrap">${menuEsc(r.group)}</span>` : '';
                 const missBadges = [!r.phone && 'মোবাইল নেই', !photo && 'ছবি নেই', !r.dob && 'জন্ম তারিখ নেই'].filter(Boolean).map(t => `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">${t}</span>`).join(' ');
-                const callBtn = r.phone ? `<a href="tel:${menuEsc(stuEn(r.phone))}" class="${btn} inline-block" aria-label="অভিভাবককে কল করুন">📞 ${menuEsc(stuBn(r.phone))}</a>` : '';
                 const btn = 'px-3 py-1.5 rounded-lg border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer';
+                const callBtn = r.phone ? `<a href="tel:${menuEsc(stuEn(r.phone))}" class="${btn} inline-block" aria-label="অভিভাবককে কল করুন">📞 ${menuEsc(stuBn(r.phone))}</a>` : '';
                 return `
                 <div class="p-3 rounded-2xl border border-brand-200 bg-white shadow-xs flex items-center gap-3">
                     <input type="checkbox" class="sl-check w-4 h-4 flex-shrink-0" data-k="${r.classKey}" data-id="${r.id}" aria-label="নির্বাচন করুন" onchange="updateSlSelCount()">
@@ -2481,12 +2569,11 @@
         // ---------- CSV / প্রিন্ট তালিকা / বাল্ক (উন্নত সংস্করণে যোগ) ----------
         function updateSlSelCount() { const n = document.querySelectorAll('.sl-check:checked').length, el = sg('sl-selcount'); if (el) el.textContent = n ? `নির্বাচিত: ${stuBn(n)} জন` : ''; }
         const CSV_COLS = [['classKey','শ্রেণি কোড'],['classLabel','শ্রেণি'],['section','শাখা'],['roll','রোল'],['name','নাম'],['nameEn','Name (English)'],['gender','লিঙ্গ'],['group','বিভাগ'],['regNo','রেজিস্ট্রেশন/আইডি'],['father','পিতা'],['mother','মাতা'],['phone','অভিভাবকের মোবাইল'],['dob','জন্ম তারিখ'],['birthReg','জন্মনিবন্ধন'],['blood','রক্তের গ্রুপ'],['presentAddr','বর্তমান ঠিকানা']];
-        function exportStudentsCSV() {
+        function exportStudentsPDF() {
             const rows = window.__slRows || stuAll(); if (!rows.length) { showAdminToast('ডাউনলোডের মতো শিক্ষার্থী নেই।'); return; }
-            const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-            const lines = [CSV_COLS.map(c => q(c[1])).join(',')].concat(rows.map(r => CSV_COLS.map(([k]) => q(k === 'classLabel' ? clsOf(r.classKey).label : r[k])).join(',')));
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'students.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-            showAdminToast(stuBn(rows.length) + ' জনের CSV ডাউনলোড হয়েছে।');
+            const headers = ['নাম', 'শ্রেণি', 'শাখা/বিভাগ', 'রোল', 'লিঙ্গ', 'পিতা', 'মাতা', 'অভিভাবকের মোবাইল', 'জন্ম তারিখ'];
+            const data = rows.map(r => [r.name, clsOf(r.classKey).label, [r.section, r.group].filter(Boolean).join(' / '), stuBn(r.roll), r.gender || '', r.father || '', r.mother || '', stuBn(r.phone || ''), r.dob ? stuFmtDate(r.dob) : '']);
+            savePDF('students', 'শিক্ষার্থী তালিকা', headers, data, { landscape: true });
         }
         function printStudentList() {
             const rows = window.__slRows || stuAll(); if (!rows.length) { showAdminToast('প্রিন্টের মতো শিক্ষার্থী নেই।'); return; }
@@ -2958,7 +3045,7 @@
                 ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
                 <div class="col-span-2 sm:col-span-4 flex gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button></div></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             marks: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="me-sb" class="${I}" onchange="RM.open()"></select><input id="me-q" class="${I}" placeholder="নাম/রোল খুঁজুন" oninput="RM.q()"><button type="button" id="me-save" class="${M}" onclick="RM.save(1)">নম্বর সংরক্ষণ করুন</button></div><div id="me-st" class="text-xs font-bold text-amber-700"></div><div id="me-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div><div id="me-pg" class="flex gap-2 items-center text-xs"></div>`,
-            res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.csvRes()">⬇ রেজাল্ট CSV</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
+            res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.csvRes()">⬇ রেজাল্ট PDF</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
             print: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="pt-st" class="${I}" onchange="RM.pt()"></select><div class="sm:col-span-2 flex flex-wrap gap-2"><button type="button" class="${B}" onclick="RM.pt('mk')">মার্কশিট</button><button type="button" class="${B}" onclick="RM.pt('cl')">শ্রেণি ফলাফল শিট</button><button type="button" class="${B}" onclick="RM.pt('tb')">টেবুলেশন শিট</button><button type="button" class="${M}" onclick="RM.print()">প্রিন্ট / PDF</button></div></div><p class="text-xs text-gray-600">PDF: প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন। মার্কশিটে "সব শিক্ষার্থী" বাছাই করলে সবার মার্কশিট একসাথে প্রিন্ট হবে।</p><div id="pt-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
             arch: `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2"><input id="ar-y" class="${I}" placeholder="শিক্ষাবর্ষ" inputmode="numeric" oninput="RM.draw()"><select id="ar-c" class="${I}" onchange="RM.draw()"><option value="">সব শ্রেণি</option>${STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select></div><div id="ar-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             set: `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold">গ্রেডিং স্কেল (সর্বনিম্ন নম্বর % · গ্রেড · GPA)</h4><div id="st-scale" class="space-y-2"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-xs">GPA দশমিক ঘর<select id="st-dec" class="${I}">${[0, 1, 2, 3].map(n => `<option>${n}</option>`).join('')}</select></label><label class="text-xs">ঐচ্ছিক বিষয়: এই GPA-র ওপরের অংশ যোগ হবে<input id="st-bonus" class="${I}" inputmode="decimal"></label><label class="text-xs">স্বাক্ষরকারীর পদবি<input id="st-head" class="${I}"></label></div><p class="text-xs text-gray-600">আবশ্যিক বিষয়ে ফেল করলে ফলাফল Fail। বিষয়ের পাস মার্ক "২. বিষয়" ট্যাবে ঠিক হয়।</p><button type="button" class="${M}" onclick="RM.saveSet()">সেটিংস সংরক্ষণ</button></div>`
@@ -3158,13 +3245,12 @@
             async archRes() { const id = curId(); if (!need()) return; if (!S.meta[id]) return toast('আগে রেজাল্ট তৈরি করুন'); if (!confirm('আর্কাইভ করবেন? ফলাফল আর্কাইভ থেকে দেখা যাবে।')) return; await db().ref('rm/meta/' + id + '/status').set('archived'); audit('archive', id); toast('আর্কাইভ হয়েছে'); setTimeout(() => RM.status(), 400); },
             async csvRes() {
                 const eid = curId(); if (!need()) return; const c = await compute(eid);
-                if (!c.res.length) return toast('CSV করার মতো ফলাফল নেই — আগে নম্বর সম্পূর্ণ করুন');
+                if (!c.res.length) return toast('PDF করার মতো ফলাফল নেই — আগে নম্বর সম্পূর্ণ করুন');
                 const subs = []; c.res.forEach(r => r.subjects.forEach(x => { if (!subs.find(y => y.id === x.id)) subs.push({ id: x.id, name: x.name }); }));
-                const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
                 const head = ['পজিশন', 'রোল', 'নাম', 'শাখা'].concat(subs.map(x => x.name)).concat(['মোট', 'GPA', 'গ্রেড', 'ফলাফল']);
-                const lines = [head.map(q).join(',')].concat(c.res.map(r => [r.pass ? r.pos : '', r.roll, r.name, r.section].concat(subs.map(x => { const s = r.subjects.find(y => y.id === x.id); return !s ? '' : s.abs ? 'Absent' : s.obt; })).concat([r.total, g2(r.gpa), r.grade, r.pass ? 'Pass' : 'Fail']).map(q).join(',')));
-                const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'result-' + (c.e.name || 'exam') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-                audit('result_csv', eid); toast(bn(c.res.length) + ' জনের রেজাল্ট CSV ডাউনলোড হয়েছে');
+                const data = c.res.map(r => [r.pass ? bn(r.pos) : '', bn(r.roll), r.name, r.section || ''].concat(subs.map(x => { const s = r.subjects.find(y => y.id === x.id); return !s ? '' : s.abs ? 'Absent' : bn(s.obt); })).concat([bn(r.total), bn(g2(r.gpa)), r.grade, r.pass ? 'Pass' : 'Fail']));
+                audit('result_pdf', eid);
+                savePDF('result-' + (c.e.name || 'exam'), 'ফলাফল — ' + (c.e.name || ''), head, data, { landscape: true, serial: false });
             },
             // ---------- প্রিন্ট ----------
             async ptInit() {
@@ -4209,7 +4295,7 @@ function inject() {
   ${card('২. বেতন (প্রতি মাসে)', 'salary', grid('fm-sal') + `<button type="button" class="${MAIN}" onclick="FM.saveGrid('salary','fm-sal')">বেতন সংরক্ষণ</button>`)}
   ${card('৩. ফরম পূরণ ফি', 'form', grid('fm-frm') + `<button type="button" class="${MAIN}" onclick="FM.saveGrid('form','fm-frm')">ফরম পূরণ ফি সংরক্ষণ</button>`)}
   ${card('৪. অন্যান্য ফি', 'other', `<div id="fm-other-list" class="space-y-2"></div><div class="flex flex-wrap gap-2 items-end"><label class="text-xs font-bold text-brand-900 flex-1 min-w-[140px]">ফির নাম<input id="fm-oname" class="${I} mt-1" placeholder="যেমন: ক্রীড়া ফি"></label><label class="text-xs font-bold text-brand-900 w-28">টাকা<input id="fm-oamt" type="number" min="1" class="${I} mt-1"></label><button type="button" class="${MAIN}" onclick="FM.addOther()">যোগ করুন</button></div>`)}
-  <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900">পেমেন্টের তালিকা</h4><div class="flex gap-2"><select id="fm-ptype" class="${I} !w-auto" onchange="FM.renderPays()"><option value="">সব ধরন</option>${Object.keys(TN).map(k => `<option value="${k}">${TN[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.csv()">CSV</button></div></div><p id="fm-ptotal" class="text-sm font-bold text-brand-900"></p><div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm min-w-[620px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">শিক্ষার্থী</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">TrxID</th><th class="p-2">রশিদ</th></tr></thead><tbody id="fm-pbody"></tbody></table></div></div>
+  <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900">পেমেন্টের তালিকা</h4><div class="flex gap-2"><select id="fm-ptype" class="${I} !w-auto" onchange="FM.renderPays()"><option value="">সব ধরন</option>${Object.keys(TN).map(k => `<option value="${k}">${TN[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.csv()">PDF</button></div></div><p id="fm-ptotal" class="text-sm font-bold text-brand-900"></p><div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm min-w-[620px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">শিক্ষার্থী</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">TrxID</th><th class="p-2">রশিদ</th></tr></thead><tbody id="fm-pbody"></tbody></table></div></div>
   <div id="fm-pg" class="bg-white border-2 border-brand-500 rounded-2xl p-4 space-y-4"></div>`;
   host.append(d);
 }
@@ -4288,9 +4374,10 @@ window.FM = {
   async savePG() { try { await db().ref('feeSettings/page').set(pgClean(pg) || null); toast('পাতা সংরক্ষিত — সাইটে এখন থেকে নতুন লেখা দেখাবে'); } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ'); } },
   async resetPG() { if (!confirm('পাতার সব কাস্টম লেখা মুছে ডিফল্টে ফিরবে। নিশ্চিত?')) return; await db().ref('feeSettings/page').remove(); pg = { top: [], bottom: [] }; renderPG(); toast('ডিফল্টে ফেরানো হয়েছে'); },
   csv() {
-    const t = $('fm-ptype').value, L = pays.filter(x => !t || x.type === t), q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const rows = [['তারিখ', 'ধরন', 'নাম', 'শ্রেণি', 'রোল', 'বিবরণ', 'টাকা', 'TrxID', 'মাধ্যম']].concat(L.map(x => [new Date(x.at).toLocaleString('en-GB'), TN[x.type] || x.type, x.name, x.ck, x.roll, x.label, x.amount, x.trx, x.method]));
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' })); a.download = 'fee-payments.csv'; a.click();
+    const t = $('fm-ptype').value, L = pays.filter(x => !t || x.type === t);
+    const head = ['তারিখ', 'ধরন', 'নাম', 'শ্রেণি', 'রোল', 'বিবরণ', 'টাকা', 'TrxID', 'মাধ্যম'];
+    const rows = L.map(x => [new Date(x.at).toLocaleString('en-GB'), TN[x.type] || x.type, x.name || '', clsLabel(x.ck) || '', x.roll || '', x.label || '', x.amount || '', x.trx || '', x.method || '']);
+    savePDF('fee-payments', 'ফি পেমেন্টের তালিকা' + (t ? ' — ' + (TN[t] || t) : ''), head, rows, { landscape: true });
   }
 };
 inject();
@@ -4323,7 +4410,7 @@ let SCHOOL = Object.assign({}, SCHOOL_DEFAULT);
 async function loadSchool(){ try { const s = await db().ref('institutionInfo').once('value'); if (s.val()) SCHOOL = Object.assign({}, SCHOOL_DEFAULT, s.val()); } catch(e){} return SCHOOL; }
 const schoolHead = () => `<div style="text-align:center;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:14px"><h2 style="margin:0;font-size:22px">${esc(SCHOOL.nameBn)}</h2><div>${esc(SCHOOL.address)} | স্থাপিত: ${bn(SCHOOL.established)} | EIIN: ${bn(SCHOOL.eiin)}</div><div>মোবাইল: ${bn(SCHOOL.phone)} | ${esc(SCHOOL.email)} | ${esc(SCHOOL.website)}</div><div><i>“${esc(SCHOOL.motto)}”</i></div></div>`;
 function printHTML(title, body){ const w = window.open('', '_blank'); if(!w){ toast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপ অনুমতি দিন'); return; } w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px;font-size:13px;text-align:left}.card{display:inline-block;width:300px;border:2px solid #b91c1c;border-radius:14px;padding:14px;margin:8px;vertical-align:top;text-align:center}.card img{width:84px;height:100px;object-fit:cover;border:1px solid #ccc}@media print{button{display:none}}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`); w.document.close(); }
-function downloadCSV(name, rows){ const q = v => '"' + String(v==null?'':v).replace(/"/g,'""') + '"'; const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'})); a.download=name; a.click(); }
+function downloadPDF(name, rows){ const titles = { guardians: 'অভিভাবক ডিরেক্টরি', finance: 'অর্থ ও হিসাব' }; const base = name.replace(/\.(csv|pdf)$/, ''); savePDF(base, titles[base] || base, rows[0], rows.slice(1), { landscape: rows[0].length > 5, serial: true }); }
 
 /* ---- সাধারণ CRUD ইঞ্জিন ---- */
 const CRUD = {
@@ -4443,7 +4530,7 @@ async function idPrint(){ await loadSchool(); printHTML('আইডি কার�
 function guardianPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">অভিভাবক ডিরেক্টরি (Guardian Directory)</h3>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 flex flex-wrap gap-2 items-end">
 <input id="bf-g-search" oninput="BF.guardianRender()" placeholder="নাম/মোবাইল খুঁজুন…" class="${I} !w-56">
-<button type="button" class="${BTN}" onclick="BF.guardianCSV()">CSV ডাউনলোড</button></div>
+<button type="button" class="${BTN}" onclick="BF.guardianCSV()">PDF ডাউনলোড</button></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-g-list"></div></div>
 ${crudPanel('guardianextra')}`; }
 function guardianRows(){ return students().map(s=>({student:s.name, cls:clsLabel(s.classKey), roll:s.roll, father:s.father||'', mother:s.mother||'', phone:s.phone||'', addr:s.presentAddr||''})); }
@@ -4507,7 +4594,7 @@ function finPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bra
 <div class="flex flex-wrap gap-2 items-end"><button type="button" class="${MAIN}" onclick="BF.finSave()">সংরক্ষণ করুন</button>
 <button type="button" class="${BTN}" onclick="BF.finReset()">ফর্ম খালি করুন</button>
 <label class="text-xs font-bold text-brand-900">মাস অনুযায়ী<input id="bf-fin-month" type="month" onchange="BF.finRender()" class="${I} mt-1 !w-44"></label>
-<button type="button" class="${BTN}" onclick="BF.finCSV()">CSV</button><button type="button" class="${BTN}" onclick="BF.finPrint()">প্রিন্ট</button></div>
+<button type="button" class="${BTN}" onclick="BF.finCSV()">PDF</button><button type="button" class="${BTN}" onclick="BF.finPrint()">প্রিন্ট</button></div>
 <p id="bf-fin-summary" class="text-sm font-bold text-brand-900"></p></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-fin-list" class="text-sm text-gray-600">লোড হচ্ছে…</div></div>`; }
 async function finLoad(){ try{ const s=await db().ref('finance').once('value'); finData=[]; s.forEach(x=>finData.push(Object.assign({id:x.key},x.val()||{}))); finData.sort((a,b)=>(b.date||'').localeCompare(a.date||'')); finRender(); }catch(e){ err(e); $('bf-fin-list').textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
@@ -4521,7 +4608,7 @@ async function finSave(){ const payload={type:$('bf-fin-type').value,date:$('bf-
 function finReset(){ finEdit=null; ['bf-fin-cat','bf-fin-amount','bf-fin-note','bf-fin-voucher'].forEach(id=>$(id).value=''); $('bf-fin-date').value=today(); }
 function finEditFn(id){ const r=finData.find(x=>x.id===id); if(!r) return; finEdit=id; $('bf-fin-type').value=r.type; $('bf-fin-date').value=r.date||today(); $('bf-fin-cat').value=r.category||''; $('bf-fin-amount').value=r.amount||''; $('bf-fin-note').value=r.note||''; $('bf-fin-voucher').value=r.voucher||''; toast('এডিট মোড'); }
 async function finDelete(id){ if(!confirm('এই হিসাবটি মুছবেন?')) return; try{ await db().ref('finance/'+id).remove(); toast('মোছা হয়েছে'); finLoad(); }catch(e){ err(e); } }
-function finCSV(){ downloadCSV('finance.csv',[['তারিখ','ধরন','খাত','বিবরণ','টাকা','ভাউচার']].concat(finFiltered().map(r=>[r.date,r.type==='income'?'আয়':'ব্যয়',r.category,r.note,r.amount,r.voucher]))); }
+function finCSV(){ downloadPDF('finance',[['তারিখ','ধরন','খাত','বিবরণ','টাকা','ভাউচার']].concat(finFiltered().map(r=>[r.date,r.type==='income'?'আয়':'ব্যয়',r.category,r.note,r.amount,r.voucher]))); }
 async function finPrint(){ await loadSchool(); const rows=finFiltered();
   printHTML('অর্থ ও হিসাব', schoolHead()+`<h3 style="text-align:center">অর্থ ও হিসাব</h3><p>${esc($('bf-fin-summary').textContent)}</p><table><tr><th>তারিখ</th><th>ধরন</th><th>খাত</th><th>বিবরণ</th><th>টাকা</th></tr>${rows.map(r=>`<tr><td>${bn(r.date)}</td><td>${r.type==='income'?'আয়':'ব্যয়'}</td><td>${esc(r.category)}</td><td>${esc(r.note||'')}</td><td>৳${bn(r.amount)}</td></tr>`).join('')}</table>`); }
 
@@ -4559,7 +4646,7 @@ function helpPanel(){ const f=(k,l)=>`<label class="text-xs font-bold text-brand
 <p>• <b>আইডি কার্ড:</b> শ্রেণি বেছে কার্ড দেখুন ও প্রিন্ট করুন। ছবি স্টুডেন্ট তথ্য থেকে আসবে।</p>
 <p>• <b>TC / প্রশংসাপত্র:</b> ফর্ম পূরণ করে সংরক্ষণ করুন, তালিকা থেকে এডিট/প্রিন্ট/মুছুন।</p>
 <p>• <b>প্রমোশন:</b> বর্তমান ও নতুন শ্রেণি বেছে নির্বাচিতদের প্রমোশন দিন (দুইবার নিশ্চিতকরণ লাগবে)।</p>
-<p>• <b>অর্থ ও হিসাব:</b> আয়-ব্যয় লিখুন; মাস অনুযায়ী ফিল্টার, CSV ও প্রিন্ট পাবেন।</p>
+<p>• <b>অর্থ ও হিসাব:</b> আয়-ব্যয় লিখুন; মাস অনুযায়ী ফিল্টার, PDF ও প্রিন্ট পাবেন।</p>
 <p>• কোনো মডিউলে “তথ্য পড়া যায়নি” এলে Firebase Rules-এ নতুন পাথগুলোর অনুমতি দিতে হবে।</p>
 <p>• যোগাযোগ: ${bn(SCHOOL.phone)} • ${esc(SCHOOL.email)} • ${esc(SCHOOL.website)}</p></div>`; }
 async function schoolSave(){ const payload={}; Object.keys(SCHOOL_DEFAULT).forEach(k=>payload[k]=$('bf-school-'+k).value.trim());
@@ -4593,7 +4680,7 @@ function inject(){
 }
 window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint,
   attLoad, attSave, attPrint, attSet:(id,v)=>{attState[id]=v;attRender();}, attAll:v=>{Object.keys(attState).forEach(k=>attState[k]=v);attRender();},
-  idRender, idPrint, guardianRender, guardianCSV:()=>downloadCSV('guardians.csv',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
+  idRender, idPrint, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
   promoLoad, promoApply, moveSelected, restoreStudent, permDelete,
   finSave, finReset, finRender, finEdit:finEditFn, finDelete, finCSV, finPrint,
   reportLoad, reportPrint, schoolSave };
@@ -4884,6 +4971,7 @@ function buildChrome(){
     var next=document.documentElement.getAttribute('data-bd-theme')==='dark'?'light':'dark';
     document.documentElement.setAttribute('data-bd-theme',next);
     try{localStorage.setItem('bd-theme',next);}catch(e){}
+    try{var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',next==='dark'?'#0B0F14':'#F1F5F9');}catch(e){}
     paintTheme();
   };
   tools.appendChild(search);tools.appendChild(theme);
@@ -4986,7 +5074,7 @@ function buildOverview(){
   else ov.appendChild(wrap);
 }
 /* ---- 3-dot kebab menus ---- */
-var ACTION_RE=/এডিট|মুছ|প্রিন্ট|দেখুন|ডাউনলোড|রিপ্রিন্ট|আর্কাইভ|ফেরত|স্থায়ী|বিস্তারিত|নগদ|Edit|Delete|Print|View|CSV/;
+var ACTION_RE=/এডিট|মুছ|প্রিন্ট|দেখুন|ডাউনলোড|রিপ্রিন্ট|আর্কাইভ|ফেরত|স্থায়ী|বিস্তারিত|নগদ|Edit|Delete|Print|View|CSV|PDF/;
 function closeKebabs(except){
   document.querySelectorAll('.bd-kebab-menu.open').forEach(function(m){if(m!==except)m.classList.remove('open');});
 }
@@ -5208,7 +5296,7 @@ function actIcon(txt){
  if(/মুছ|Delete/.test(txt))return['trash',/স্থায়ী/.test(txt)];
  if(/এডিট|Edit/.test(txt))return['pencil',false];
  if(/প্রিন্ট|Print|রিপ্রিন্ট/.test(txt))return['printer',false];
- if(/ডাউনলোড|CSV|Download/.test(txt))return['download',false];
+ if(/ডাউনলোড|CSV|PDF|Download/.test(txt))return['download',false];
  if(/আর্কাইভ|Archive/.test(txt))return['archive',false];
  if(/ফেরত/.test(txt))return['rotate',false];
  return['eye',false];
@@ -5331,6 +5419,26 @@ function refineKebab(){
  });
 }
 /* help fab headset icon */
+/* login-page theme toggle (dark / white) */
+function loginThemeBtn(){
+  if($('bd-login-theme'))return;
+  var b=document.createElement('button');b.type='button';b.id='bd-login-theme';
+  b.setAttribute('aria-label','থিম বদলান');
+  b.style.cssText='position:fixed;top:14px;right:14px;z-index:70;width:42px;height:42px;border-radius:12px;border:1px solid var(--bd-border);background:var(--bd-card);color:var(--bd-text);display:none;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:var(--bd-shadow)';
+  function paint(){b.textContent=document.documentElement.getAttribute('data-bd-theme')==='dark'?'☀':'☾';}
+  paint();
+  b.onclick=function(){
+    var next=document.documentElement.getAttribute('data-bd-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-bd-theme',next);
+    try{localStorage.setItem('bd-theme',next);}catch(e){}
+    try{var mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute('content',next==='dark'?'#0B0F14':'#F1F5F9');}catch(e){}
+    paint();
+  };
+  document.body.appendChild(b);
+  setInterval(function(){var d=$('admin-dashboard-box');b.style.display=(d&&d.classList.contains('hidden'))?'flex':'none';paint();},400);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loginThemeBtn);else loginThemeBtn();
+
 function refineFab(){
  var fab=$('bd-fab');
  if(fab&&!fab.dataset.bdHead){fab.dataset.bdHead='1';fab.innerHTML=ico2('headset',26);}
