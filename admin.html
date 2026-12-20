@@ -173,7 +173,7 @@
                     <img data-school-logo="true" alt="Logo" class="w-10 h-10 object-contain">
                     <div>
                         <h3 class="font-serif-bn font-bold text-base sm:text-lg text-white flex items-center gap-2">
-                            ওয়েবসাইট অ্যাডমিন কন্ট্রোল প্যানেল
+                            অ্যাডমিন প্যানেল
 
                         </h3>
                         <p class="text-xs text-brand-300">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১)</p>
@@ -1440,12 +1440,12 @@
             document.getElementById('adm-ticker-input').value = appState.tickerText;
             document.getElementById('admin-notices-list').innerHTML = appState.notices.map(n => `
                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div>
+                    <div class="min-w-0 flex-1 break-words">
                         <span class="px-2 py-0.5 rounded bg-brand-100 text-brand-800 text-[11px] font-bold mr-2">${n.category}</span>
                         <span class="text-xs text-brand-700">${n.date}</span>
                         <div class="font-bold text-sm text-brand-950 mt-0.5">${n.title}</div>
                     </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
+                    <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="editAdminNotice(${n.id})" class="px-3 py-1.5 rounded-lg bg-brand-100 hover:bg-brand-500 text-brand-900 hover:text-white text-xs font-bold cursor-pointer">এডিট</button>
                         <button type="button" onclick="deleteAdminNotice(${n.id})" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
                     </div>
@@ -1454,13 +1454,13 @@
 
             // Teachers List
             document.getElementById('admin-teachers-list').innerHTML = appState.teachers.map(t => `
-                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex items-center justify-between gap-3">
-                    <div>
-                        <div class="font-bold text-sm text-brand-950">${t.name}</div>
-                        <div class="text-xs text-brand-600 font-semibold">${t.designation} • ${t.subject}</div>
+                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1 break-words">
+                        <div class="font-bold text-sm text-brand-950 break-words">${t.name}</div>
+                        <div class="text-xs text-brand-600 font-semibold break-words">${t.designation} • ${t.subject}</div>
                         <div class="text-xs text-brand-800">${t.phone}</div>
                     </div>
-                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <button type="button" onclick="editAdminTeacher(${t.id})" class="px-3 py-1.5 rounded-lg bg-brand-900 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">এডিট</button>
                         <button type="button" onclick="deleteAdminTeacher(${t.id})" class="px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-600 text-red-700 hover:text-white text-xs font-bold cursor-pointer">ডিলিট</button>
                     </div>
@@ -1719,17 +1719,17 @@
                 return;
             }
             box.innerHTML = list.map((e, i) => `
-                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
+                <div class="p-3.5 rounded-xl bg-brand-50/70 border border-brand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
                         ${/^(data:image\/|https?:\/\/)/i.test(e.photo || '')
                             ? `<img src="${menuEsc(e.photo)}" alt="" class="w-11 h-11 rounded-full object-cover border border-brand-200 flex-shrink-0">`
                             : `<div class="w-11 h-11 rounded-full bg-brand-950 text-brand-50 flex items-center justify-center font-bold flex-shrink-0">${menuEsc(String(e.name || '').charAt(0))}</div>`}
-                        <div class="min-w-0">
+                        <div class="min-w-0 flex-1">
                             <div class="font-bold text-sm text-brand-950 break-words">${menuEsc(e.name)}</div>
                             <div class="text-xs text-brand-600 font-semibold break-words">${menuEsc(e.designation)}${e.phone ? ' • ' + menuEsc(e.phone) : ''}</div>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-end gap-1.5 flex-shrink-0">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <button type="button" onclick="moveAdminEmployee(${e.id}, -1)" ${i === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-brand-100 hover:bg-brand-200 text-brand-900 text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">উপরে</button>
                         <button type="button" onclick="moveAdminEmployee(${e.id}, 1)" ${i === list.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-brand-100 hover:bg-brand-200 text-brand-900 text-xs font-bold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">নিচে</button>
                         <button type="button" onclick="editAdminEmployee(${e.id})" class="px-3 py-1.5 rounded-lg bg-brand-900 hover:bg-brand-700 text-white text-xs font-bold cursor-pointer">এডিট</button>
