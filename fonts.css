@@ -1,0 +1,16 @@
+/* Kalpurush (বাংলা) + Inter (English ও সংখ্যা) — ওয়েবসাইট ও অ্যাডমিন প্যানেলের জন্য একই ফন্ট */
+@font-face {
+  font-family: 'Kalpurush';
+  src: url('Kalpurush.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Inter ফন্ট Google Fonts থেকে আসে; পেজের <head>-এ এই লাইনটি থাকতে হবে:
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"> */
+
+/* Inter আগে (ইংরেজি অক্ষর ও 0-9), Inter-এ যে বাংলা অক্ষর নেই সেগুলো নিজে থেকে Kalpurush-এ যাবে */
+body, button, input, select, textarea,
+h1, h2, h3, h4, h5, h6, p, a, li, td, th, label, .font-serif-bn {
+  font-family: 'Inter', 'Kalpurush', sans-serif !important;
+}

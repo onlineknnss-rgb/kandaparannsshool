@@ -7,12 +7,18 @@
     <meta name="robots" content="noindex, nofollow">
     <title>অ্যাডমিন প্যানেল | কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</title>
 
-    <!-- Google Fonts: Hind Siliguri & Noto Serif Bengali -->
+    <!-- Fonts: Kalpurush (Bengali, self-hosted) + Inter (English & numbers) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@600;700&display=swap" rel="stylesheet">
-
-    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" href="Kalpurush.ttf" as="font" type="font/ttf" crossorigin>
+    <style>
+        @font-face { font-family: 'Kalpurush'; src: url('Kalpurush.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+    </style>
+    <script>
+        /* নতুন উইন্ডোতে (প্রিন্ট/PDF) একই ফন্ট লোড করার জন্য */
+        window.__knFonts = '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><style>@font-face{font-family:Kalpurush;src:url(' + location.origin + '/Kalpurush.ttf) format(truetype);font-weight:400;font-style:normal}</style>';
+    </script>
 
     <!-- Custom Color Palette Variables & Styling -->
     <style>
@@ -31,13 +37,13 @@
         }
 
         body {
-            font-family: 'Hind Siliguri', sans-serif;
+            font-family: 'Inter','Kalpurush', sans-serif;
             background-color: #ffffff;
             color: var(--color-950);
         }
 
         .font-serif-bn {
-            font-family: 'Noto Serif Bengali', serif;
+            font-family: 'Inter','Kalpurush',sans-serif;
         }
 
         /* Hero Deep Gradient & Geometric Pattern */
@@ -1036,7 +1042,7 @@
             const th = (withSerial ? ['ক্রম'] : []).concat(headers).map(h => '<th style="border:1px solid #444;background:#eee;padding:5px 6px;font-size:12px;text-align:left">' + pdfEsc(h) + '</th>').join('');
             const body = rows.map((r, i) => '<tr>' + (withSerial ? '<td style="border:1px solid #666;padding:4px 6px;font-size:12px">' + (startIdx + i + 1).toString().replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) + '</td>' : '') +
                 r.map(c => '<td style="border:1px solid #666;padding:4px 6px;font-size:12px;vertical-align:top">' + pdfEsc(c) + '</td>').join('') + '</tr>').join('');
-            return '<div class="pdf-page" style="width:' + w + 'px;box-sizing:border-box;padding:28px 30px;background:#fff;color:#000;font-family:\'Hind Siliguri\',sans-serif">' +
+            return '<div class="pdf-page" style="width:' + w + 'px;box-sizing:border-box;padding:28px 30px;background:#fff;color:#000;font-family:\'Inter\',\'Kalpurush\',sans-serif">' +
                 '<div style="text-align:center;margin-bottom:10px"><div style="font-size:20px;font-weight:700">' + PDF_SCHOOL + '</div>' +
                 '<div style="font-size:14px;font-weight:600;margin-top:2px">' + pdfEsc(title) + '</div>' +
                 (sub ? '<div style="font-size:11px;color:#444;margin-top:2px">' + pdfEsc(sub) + '</div>' : '') + '</div>' +
@@ -1046,7 +1052,7 @@
         function pdfPrintFallback(title, sub, headers, rows, landscape, withSerial) {
             const w = window.open('', '_blank');
             if (!w) { showAdminToast('পপ-আপ ব্লক — অনুমতি দিন', 'warn'); return; }
-            w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>' + pdfEsc(title) + '</title><style>@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:10mm}body{font-family:"Hind Siliguri",sans-serif;color:#000}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:3px 5px;font-size:11px;text-align:left}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><div style="text-align:center"><h2 style="margin:0">' + PDF_SCHOOL + '</h2><div>' + pdfEsc(title) + '</div></div><br><table><thead><tr>' +
+            w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>' + pdfEsc(title) + '</title>' + (window.__knFonts || '') + '<style>@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:10mm}body{font-family:"Inter","Kalpurush",sans-serif;color:#000}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:3px 5px;font-size:11px;text-align:left}th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}</style></head><body><div style="text-align:center"><h2 style="margin:0">' + PDF_SCHOOL + '</h2><div>' + pdfEsc(title) + '</div></div><br><table><thead><tr>' +
                 (withSerial ? '<th>ক্রম</th>' : '') + headers.map(h => '<th>' + pdfEsc(h) + '</th>').join('') + '</tr></thead><tbody>' +
                 rows.map((r, i) => '<tr>' + (withSerial ? '<td>' + (i + 1) + '</td>' : '') + r.map(c => '<td>' + pdfEsc(c) + '</td>').join('') + '</tr>').join('') +
                 '</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},400)}<\/script></body></html>');
@@ -2911,20 +2917,20 @@
             const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
             const ct = (typeof appState !== 'undefined' && appState.contact) || {};
             const cl = clsOf(c.classKey), nameEn = st.nameEn || '', RD = '#C82909', DK = '#701705', LT = '#FEEBE7';
-            const row = (l, v, i) => `<div style="display:flex;padding:1.5mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:' + LT + ';'}"><div style="width:40mm;font-weight:700;color:${DK};font-family:'Noto Serif Bengali',serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
+            const row = (l, v, i) => `<div style="display:flex;padding:1.5mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:' + LT + ';'}"><div style="width:40mm;font-weight:700;color:${DK};font-family:'Inter','Kalpurush',sans-serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
             const rows = [['শিক্ষার্থীর নাম', c.studentName], nameEn ? ['Name (English)', nameEn] : null, ['শ্রেণি', cl.label], c.section ? ['শাখা', c.section] : null, cl.grp && c.group ? ['বিভাগ', c.group] : null,
                 ['রোল নম্বর', stuBn(c.roll)], st.regNo ? ['রেজি./আইডি নম্বর', stuBn(st.regNo)] : null, ['পিতার নাম', st.father], ['মাতার নাম', st.mother]].filter(Boolean);
             const sub = (c.subjects || []).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 1.5mm;font-size:11.5pt;break-inside:avoid;border-bottom:1px dotted ${RD}"><span style="width:7mm;color:${RD};font-weight:700">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
             const ins = ['প্রবেশপত্রে কোনো ভুল থাকলে পরীক্ষার আগেই বিদ্যালয় অফিস থেকে সংশোধন করে নিতে হবে।', 'বিদ্যালয় নির্ধারিত দিন, তারিখ ও সময়সূচি অনুযায়ী পরীক্ষায় অংশগ্রহণ করতে হবে।', 'পরীক্ষা শুরুর আধা ঘণ্টা আগে পরীক্ষার্থীকে কক্ষে উপস্থিত থাকতে হবে।', 'প্রবেশপত্রে উল্লেখিত বিষয় কোড ও শিরোনাম ব্যতীত অন্য বিষয়ে পরীক্ষা দেওয়া যাবে না।', 'উত্তরপত্রে নির্দিষ্ট স্থানে প্রয়োজনীয় সব তথ্য নির্ভুলভাবে লিখতে হবে।', 'পরীক্ষার হলে মোবাইল ফোন বা কোনো ইলেকট্রনিক ডিভাইস আনা সম্পূর্ণ নিষিদ্ধ।', 'পরীক্ষার হলে প্রবেশপত্র ও প্রয়োজনীয় লেখার সামগ্রী ছাড়া অন্য কিছু রাখা যাবে না।', 'অসদুপায় অবলম্বন করলে তাৎক্ষণিক আইনানুগ ব্যবস্থা নেওয়া হবে।', 'প্রতিটি পরীক্ষায় মূল প্রবেশপত্র অবশ্যই সঙ্গে আনতে হবে।'];
             const pill = t => `<span style="display:inline-block;border:1.5px solid ${RD};color:${DK};border-radius:6mm;padding:1mm 7mm;font-weight:700;font-size:13pt;background:#fff">${t}</span>`;
             const corner = p => `<div style="position:absolute;${p};width:7mm;height:7mm;background:${RD};border:1mm solid #fff;outline:.5mm solid ${DK};box-sizing:border-box"></div>`;
-            return `<div class="adm-sheet adm-bord" style="font-family:'Hind Siliguri',sans-serif;height:277mm;box-sizing:border-box;position:relative;padding:5mm;border:1.6mm solid ${RD};outline:.5mm solid ${DK};outline-offset:-3mm">
+            return `<div class="adm-sheet adm-bord" style="font-family:'Inter','Kalpurush',sans-serif;height:277mm;box-sizing:border-box;position:relative;padding:5mm;border:1.6mm solid ${RD};outline:.5mm solid ${DK};outline-offset:-3mm">
               ${corner('top:0;left:0')}${corner('top:0;right:0')}${corner('bottom:0;left:0')}${corner('bottom:0;right:0')}
               <div style="background:#fff;height:100%;box-sizing:border-box;border:.6mm solid ${DK};position:relative;overflow:hidden;display:flex;flex-direction:column">
                 ${logo ? `<img src="${esc(logo)}" style="position:absolute;left:50%;top:52%;width:110mm;height:110mm;margin:-55mm 0 0 -55mm;object-fit:contain;opacity:.06" alt="">` : ''}
                 <div style="background:linear-gradient(135deg,#440E03 0%,#701705 55%,${RD} 100%);color:#fff;padding:4mm 5mm;display:flex;align-items:center;gap:4mm;text-align:center;position:relative">
                   ${logo ? `<div style="background:#fff;border-radius:50%;padding:1.2mm;width:23mm;height:23mm;box-sizing:border-box"><img src="${esc(logo)}" style="width:100%;height:100%;object-fit:contain" alt=""></div>` : '<div style="width:23mm"></div>'}
-                  <div style="flex:1"><div style="font-family:'Noto Serif Bengali',serif;font-size:19pt;font-weight:700;line-height:1.25">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
+                  <div style="flex:1"><div style="font-family:'Inter','Kalpurush',sans-serif;font-size:19pt;font-weight:700;line-height:1.25">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
                     <div style="font-size:10.5pt;opacity:.95">${esc(ct.address || 'কান্দাপাড়া, বাগেরহাট')}</div>
                     ${ct.phone || ct.email ? `<div style="font-size:10.5pt;opacity:.95">${ct.phone ? 'মোবাইল: ' + esc(stuBn(ct.phone)) : ''}${ct.phone && ct.email ? ' | ' : ''}${ct.email ? 'ইমেইল: ' + esc(ct.email) : ''}</div>` : ''}</div>
                   <div style="width:23mm"></div></div>
@@ -3155,7 +3161,7 @@
         // ---------- sheets ----------
         const logo = () => (document.querySelector('[data-school-logo]') || {}).src || '';
         const addr = () => ((typeof appState !== 'undefined' && appState.contact) || {}).address || 'কান্দাপাড়া, বাগেরহাট';
-        const head = e => `<div style="text-align:center;margin-bottom:3mm">${logo() ? `<img src="${esc(logo())}" style="height:18mm;float:left" alt="">` : ''}<div style="font-family:'Noto Serif Bengali',serif;font-size:17pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10pt">${esc(addr())}</div><div style="font-weight:700;font-size:12pt">${esc(e.name)} — শিক্ষাবর্ষ ${bn(e.year)}</div><div style="clear:both"></div></div>`;
+        const head = e => `<div style="text-align:center;margin-bottom:3mm">${logo() ? `<img src="${esc(logo())}" style="height:18mm;float:left" alt="">` : ''}<div style="font-family:'Inter','Kalpurush',sans-serif;font-size:17pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10pt">${esc(addr())}</div><div style="font-weight:700;font-size:12pt">${esc(e.name)} — শিক্ষাবর্ষ ${bn(e.year)}</div><div style="clear:both"></div></div>`;
         const g2 = n => (+n).toFixed(set().dec);
         const comp = s => s.abs ? '' : [['সৃ', s.cr], ['MCQ', s.mc], ['ব্য', s.pr]].filter(x => x[1] != null).map(x => `${x[0]}: ${bn(x[1])}`).join(' | ');
         function marksheet(r, e) {
@@ -3609,7 +3615,7 @@
             return p.join(' ');
         }
         const BR = 'var(--color-800,#701705)', BR2 = 'var(--color-600,#b45309)', TINT = 'var(--color-50,#fdf6ee)', LINE = 'var(--color-300,#c9b8a6)', DARK = 'var(--color-900,#431407)';
-        const PG = 'width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;position:relative;font-family:\'Noto Serif Bengali\',serif;color:#000;line-height:1.3';
+        const PG = 'width:210mm;height:296mm;box-sizing:border-box;padding:5mm;background:#fff;overflow:hidden;position:relative;font-family:\'Inter\',\'Kalpurush\',sans-serif;color:#000;line-height:1.3';
         const frame = (inner, wm) => `<div style="height:100%;box-sizing:border-box;border:1.3mm double ${BR};padding:1mm"><div style="height:100%;box-sizing:border-box;border:.3mm solid ${BR2};padding:3.5mm 6mm 3mm;position:relative;overflow:hidden">${wm}${inner}</div></div>`;
         const wmark = logo => logo ? `<img src="${esc(logo)}" alt="" style="position:absolute;left:50%;top:52%;width:105mm;height:105mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.06;pointer-events:none">` : '';
         function head(logo, tag) {
@@ -4140,11 +4146,11 @@ select.ns-native{position:absolute!important;left:0;bottom:0;width:100%;height:1
 
 <style id="kd-dp-css">
 .kd-date{cursor:pointer;caret-color:transparent;padding-right:2.5rem!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23857a77' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4.5' width='18' height='16.5' rx='3'/%3E%3Cpath d='M3 10h18M8 2.5v4M16 2.5v4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;background-size:1.15rem}
-.kd-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(24,5,1,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:kdf .15s ease-out;font-family:'Hind Siliguri',sans-serif;overscroll-behavior:contain}
+.kd-ov{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(24,5,1,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:kdf .15s ease-out;font-family:'Inter','Kalpurush',sans-serif;overscroll-behavior:contain}
 .kd-box{width:100%;max-width:332px;max-height:96vh;overflow:auto;background:#fff;color:var(--color-950);border-radius:22px;box-shadow:0 28px 70px -14px rgba(0,0,0,.5);animation:kdp .18s ease-out;outline:none}
 .kd-head{background:linear-gradient(135deg,var(--color-900),var(--color-700));color:#fff;padding:15px 20px 17px}
 .kd-cap{font-size:12px;opacity:.8;letter-spacing:.2px}
-.kd-big{font-family:'Noto Serif Bengali',serif;font-size:23px;font-weight:700;line-height:1.35;margin-top:3px}
+.kd-big{font-family:'Inter','Kalpurush',sans-serif;font-size:23px;font-weight:700;line-height:1.35;margin-top:3px}
 .kd-nav{display:flex;align-items:center;gap:6px;padding:12px 12px 4px}
 .kd-nb{width:38px;height:38px;flex:none;border:0;border-radius:12px;background:var(--color-50);color:var(--color-800);font-size:20px;line-height:1;cursor:pointer;transition:background .15s}
 .kd-nb:hover{background:var(--color-100)}
@@ -4464,11 +4470,11 @@ const students = () => { try { return stuAll().slice().sort((a,b)=> (a.classKey|
 const err = e => { console.error(e); toast('তথ্য পড়া/সংরক্ষণ যায়নি — Firebase Rules-এ নতুন পাথের অনুমতি আছে কিনা দেখুন'); };
 
 /* ---- স্কুলের তথ্য (ডিফল্ট, সম্পাদনাযোগ্য: institutionInfo/) ---- */
-const SCHOOL_DEFAULT = { nameBn:'কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়', nameEn:'Kandapara Nurunnesa Secondary School', established:'1941', address:'কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট', eiin:'114778', phone:'01309114778', email:'online.knnss@gmail.com', motto:'শিক্ষাই আলো, চরিত্রই শক্তি', head:'অদ্বৈত চন্দ্র মণ্ডল', website:'knnss.vercel.app' };
+const SCHOOL_DEFAULT = { nameBn:'কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়', nameEn:'Kandapara Nurunnesa Secondary School', established:'1941', address:'কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট', eiin:'114778', phone:'01309114778', email:'online.knnss@gmail.com', motto:'শিক্ষাই আলো, চরিত্রই শক্তি', head:'অদ্বৈত চন্দ্র মণ্ডল', website:'knnss.vercel.app', headSign:'' };
 let SCHOOL = Object.assign({}, SCHOOL_DEFAULT);
 async function loadSchool(){ try { const s = await db().ref('institutionInfo').once('value'); if (s.val()) SCHOOL = Object.assign({}, SCHOOL_DEFAULT, s.val()); } catch(e){} return SCHOOL; }
 const schoolHead = () => `<div style="text-align:center;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:14px"><h2 style="margin:0;font-size:22px">${esc(SCHOOL.nameBn)}</h2><div>${esc(SCHOOL.address)} | স্থাপিত: ${bn(SCHOOL.established)} | EIIN: ${bn(SCHOOL.eiin)}</div><div>মোবাইল: ${bn(SCHOOL.phone)} | ${esc(SCHOOL.email)} | ${esc(SCHOOL.website)}</div><div><i>“${esc(SCHOOL.motto)}”</i></div></div>`;
-function printHTML(title, body){ const w = window.open('', '_blank'); if(!w){ toast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপ অনুমতি দিন'); return; } w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px;font-size:13px;text-align:left}.card{display:inline-block;width:300px;border:2px solid #b91c1c;border-radius:14px;padding:14px;margin:8px;vertical-align:top;text-align:center}.card img{width:84px;height:100px;object-fit:cover;border:1px solid #ccc}@media print{button{display:none}}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`); w.document.close(); }
+function printHTML(title, body){ const w = window.open('', '_blank'); if(!w){ toast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপ অনুমতি দিন'); return; } w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title>${window.__knFonts||''}<style>body{font-family:Inter,Kalpurush,sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:6px;font-size:13px;text-align:left}.card{display:inline-block;width:300px;border:2px solid #b91c1c;border-radius:14px;padding:14px;margin:8px;vertical-align:top;text-align:center}.card img{width:84px;height:100px;object-fit:cover;border:1px solid #ccc}@media print{button{display:none}}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`); w.document.close(); }
 function downloadPDF(name, rows){ const titles = { guardians: 'অভিভাবক ডিরেক্টরি', finance: 'অর্থ ও হিসাব' }; const base = name.replace(/\.(csv|pdf)$/, ''); savePDF(base, titles[base] || base, rows[0], rows.slice(1), { landscape: rows[0].length > 5, serial: true }); }
 
 /* ---- সাধারণ CRUD ইঞ্জিন ---- */
@@ -4574,6 +4580,7 @@ function idPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bran
 <label class="text-xs font-bold text-brand-900">শিক্ষার্থী বাছাই<select id="bf-id-stu" class="${I} mt-1" onfocus="BF.idFill()"><option value="">সব শিক্ষার্থী</option></select></label>
 <label class="text-xs font-bold text-brand-900">সেশন/বছর<input id="bf-id-session" value="${new Date().getFullYear()}" class="${I} mt-1"></label>
 <label class="text-xs font-bold text-brand-900">কার্ডের পাশ<select id="bf-id-side" class="${I} mt-1"><option value="both">সামনে ও পেছনে</option><option value="front">শুধু সামনে</option><option value="back">শুধু পেছনের পাশ (QR সহ)</option></select></label>
+<label class="text-xs font-bold text-brand-900">প্রধান শিক্ষকের সই<select id="bf-id-sign" class="${I} mt-1"><option value="on">কার্ডে সই দেখাও</option><option value="off">সই ছাড়া</option></select><span class="block text-[11px] font-normal text-brand-700 mt-1">সইয়ের লিংক “প্রতিষ্ঠানের তথ্য” ট্যাবে দিন</span></label>
 </div>
 <div class="flex flex-wrap gap-2">
 <button type="button" class="${MAIN}" onclick="BF.idRender()">কার্ড দেখুন</button>
@@ -4652,7 +4659,7 @@ const IDC_CSS = `<style>
 .idc-wrap{display:flex;flex-wrap:wrap;gap:6mm;align-items:flex-start}
 .idc-pair{display:inline-flex;gap:4mm;break-inside:avoid;page-break-inside:avoid}
 .idc,.idc *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.idc{position:relative;width:54mm;height:86mm;border-radius:3.4mm;overflow:hidden;background:#fff;font-family:"Segoe UI","Poppins",Arial,Helvetica,sans-serif;color:#2b2b33;box-shadow:0 1.2mm 4mm rgba(0,0,0,.25);flex-shrink:0}
+.idc{position:relative;width:54mm;height:86mm;border-radius:3.4mm;overflow:hidden;background:#fff;font-family:"Inter","Kalpurush",Arial,Helvetica,sans-serif;color:#2b2b33;box-shadow:0 1.2mm 4mm rgba(0,0,0,.25);flex-shrink:0}
 .idc>svg.bg{position:absolute;left:0;top:0;width:100%;height:100%}
 .idc .lg{position:absolute;left:50%;top:3.2mm;margin-left:-5.2mm;width:10.4mm;height:10.4mm;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 .4mm 1.2mm rgba(0,0,0,.3)}
 .idc .lg img{width:8.4mm;height:8.4mm;object-fit:contain}
@@ -4678,6 +4685,9 @@ const IDC_CSS = `<style>
 .idc.back .sg{position:absolute;left:4.5mm;top:39mm;width:20mm;text-align:center;font-size:5pt}
 .idc.back .sg span{display:block;border-top:.25mm solid #333;margin-bottom:.5mm}
 .idc.back .sg b{display:block;font-size:5.4pt}
+.idc.back .sg.has{top:41.2mm}
+.idc.back .sg span{position:relative}
+.idc.back .sg span img{position:absolute;left:50%;bottom:.35mm;transform:translateX(-50%);max-width:17mm;max-height:6.2mm;width:auto;height:auto;object-fit:contain}
 .idc.back .qr{position:absolute;left:32.6mm;top:41.5mm;width:18mm;text-align:center}
 .idc.back .qb{width:18mm;height:18mm;background:#fff;border-radius:1.6mm;padding:1mm;box-shadow:0 .4mm 1.2mm rgba(0,0,0,.35)}
 .idc.back .qb svg{width:100%;height:100%;display:block}
@@ -4749,6 +4759,7 @@ function idCards(list){ const ses = $('bf-id-session').value, side = ($('bf-id-s
   const nameEnS = SCHOOL.nameEn || 'Kandapara Nurunnesa Secondary School';
   const addrEn = IDHAS_BN(SCHOOL.address) ? 'Kandapara, Bagerhat Sadar, Bagerhat' : SCHOOL.address;
   const headEn = IDHAS_BN(SCHOOL.head) ? '' : (SCHOOL.head || '');
+  const sgRaw = (($('bf-id-sign') || {}).value || 'on') === 'off' ? '' : String(SCHOOL.headSign || '').trim(), sgUrl = sgRaw ? (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(sgRaw) : sgRaw) : '';
   const site = 'https://' + String(SCHOOL.website || location.host).replace(/^https?:\/\//, '').replace(/\/+$/, '');
   const front = s => { const d = idData(s, ses), p = idPhoto(s) || (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(s.photo) : s.photo), parts = d.nm.split(/\s+/), last = parts.length > 1 ? parts.pop() : '', first = parts.join(' ');
     const fs = d.nm.length > 26 ? '7pt' : d.nm.length > 18 ? '8pt' : '9.4pt', sub = [d.cls, d.sec, d.grp].filter(Boolean).join('  |  ');
@@ -4761,7 +4772,7 @@ function idCards(list){ const ses = $('bf-id-session').value, side = ($('bf-id-s
   const back = s => { const tk = IDT[String(s.id)], qr = tk ? `<div class="qr"><div class="qb">${qrSvg(site + '/verify.html?t=' + tk, { quiet: 0 })}</div><span>SCAN TO VERIFY</span></div>` : '';
     return `<div class="idc back">${IDC_BACK_BG()}<div class="tp">${lg}<b>${esc(nameEnS)}</b></div>
       <ul><li>This card must be carried at all times within the school premises.</li><li>This card is non-transferable. If found, please return it to the address below.</li></ul>
-      <div class="sg"><span></span><b>${esc(headEn)}</b>Head Teacher</div>${qr}
+      <div class="sg${sgUrl ? ' has' : ''}"><span>${sgUrl ? `<img src="${esc(sgUrl)}" referrerpolicy="no-referrer" alt="">` : ''}</span><b>${esc(headEn)}</b>Head Teacher</div>${qr}
       <div class="ct"><b>CONTACT</b>Session: ${esc(en(ses))} | EIIN: ${esc(en(SCHOOL.eiin))}<br>${esc(addrEn)}<br>${esc(en(SCHOOL.phone))}<br>${esc(SCHOOL.email || '')}<br>${esc(SCHOOL.website || '')}</div></div>`; };
   if (!list.length) return '<p class="text-sm text-gray-600">শিক্ষার্থী পাওয়া যায়নি।</p>';
   const body = list.map(s => side === 'front' ? front(s) : side === 'back' ? back(s) : `<div class="idc-pair">${front(s)}${back(s)}</div>`);
@@ -4896,7 +4907,7 @@ async function reportPrint(){ await loadSchool(); printHTML('রিপোর্�
 function helpPanel(){ const f=(k,l)=>`<label class="text-xs font-bold text-brand-900">${l}<input id="bf-school-${k}" value="${esc(SCHOOL[k]||'')}" class="${I} mt-1"></label>`;
   return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">প্রতিষ্ঠানের তথ্য ও সাহায্য (Institution / Help & Support)</h3>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold text-brand-900">বিদ্যালয়ের তথ্য (প্রিন্ট/আইডি কার্ড/TC-তে ব্যবহৃত হবে)</h4>
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${f('nameBn','নাম (বাংলা)')}${f('nameEn','Name (English)')}${f('established','স্থাপিত')}${f('address','ঠিকানা')}${f('eiin','EIIN')}${f('phone','মোবাইল')}${f('email','ইমেইল')}${f('motto','মূলমন্ত্র')}${f('head','প্রধান শিক্ষক')}${f('website','ওয়েবসাইট')}</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${f('nameBn','নাম (বাংলা)')}${f('nameEn','Name (English)')}${f('established','স্থাপিত')}${f('address','ঠিকানা')}${f('eiin','EIIN')}${f('phone','মোবাইল')}${f('email','ইমেইল')}${f('motto','মূলমন্ত্র')}${f('head','প্রধান শিক্ষক')}${f('headSign','প্রধান শিক্ষকের সই (ছবির লিংক, ঐচ্ছিক)')}${f('website','ওয়েবসাইট')}</div>
 <button type="button" class="${MAIN}" onclick="BF.schoolSave()">তথ্য সংরক্ষণ করুন</button></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-2 text-sm text-brand-900">
 <h4 class="font-bold">সাহায্য</h4>
@@ -4963,7 +4974,7 @@ html[data-bd-theme="light"]{
   --bd-text:#0f172a;--bd-muted:#64748b;--bd-input:#ffffff;--bd-sidebar:#ffffff;--bd-topbar:rgba(255,255,255,.9);
   --bd-hover:#f1f5f9;--bd-shadow:0 10px 30px rgba(15,23,42,.08);
 }
-body{font-family:'Inter','Hind Siliguri',sans-serif!important;background:var(--bd-bg)!important;color:var(--bd-text)}
+body{font-family:'Inter','Kalpurush',sans-serif!important;background:var(--bd-bg)!important;color:var(--bd-text)}
 #admin-panel-modal{background:var(--bd-bg)!important;backdrop-filter:none!important;padding:0!important}
 #admin-panel-modal::before{content:"";position:fixed;inset:0;pointer-events:none;
   background:radial-gradient(600px 400px at 15% 0%,rgba(13,148,136,.14),transparent 60%),radial-gradient(700px 450px at 90% 10%,rgba(124,58,237,.16),transparent 60%)}
