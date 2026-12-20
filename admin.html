@@ -176,7 +176,7 @@
                             অ্যাডমিন প্যানেল
 
                         </h3>
-                        <p class="text-xs text-brand-300">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (স্থাপিতঃ ১৯৪১)</p>
+                        <p class="text-xs text-brand-300">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</p>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
@@ -4813,7 +4813,7 @@ html[data-bd-theme="light"] #admin-dashboard-box .text-brand-600{color:#0d9488!i
   border-bottom:1px solid var(--bd-border)!important;color:var(--bd-text)!important;position:sticky;top:0;z-index:40}
 #admin-dashboard-box>div:first-child h3{color:var(--bd-text)!important}
 #admin-dashboard-box>div:first-child p{color:var(--bd-muted)!important}
-.bd-logo-tile{width:42px;height:42px;border-radius:13px;background:var(--bd-grad);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;box-shadow:var(--bd-shadow)}
+.bd-logo-tile{width:42px;height:42px;border-radius:13px;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--bd-teal,#0f766e);flex-shrink:0;box-shadow:none}
 .bd-logo-tile img{width:34px;height:34px;object-fit:contain}
 .bd-icon-btn{width:40px;height:40px;border-radius:12px!important;display:inline-flex;align-items:center;justify-content:center;
   background:var(--bd-card2);border:1px solid var(--bd-border);color:var(--bd-text);cursor:pointer;flex-shrink:0}
@@ -5062,7 +5062,7 @@ function buildChrome(){
   /* bottom nav */
   if(!$('bd-bottom-nav')){
     var nav=document.createElement('nav');nav.id='bd-bottom-nav';
-    var items=[['overview','ড্যাশবোর্ড','dash'],['studentlist','শিক্ষার্থী','users'],['rm','পরীক্ষা','clipboard'],['academics','একাডেমিক','book'],['__menu','মেনু','menu']];
+    var items=[['overview','ড্যাশবোর্ড','dash'],['studentlist','শিক্ষার্থী','users'],['rm','পরীক্ষা','clipboard'],['bf-attendance','হাজিরা','calendar'],['__menu','মেনু','menu']];
     items.forEach(function(it){
       var b=document.createElement('button');b.type='button';b.dataset.tab=it[0];
       b.innerHTML=ico(it[2],21)+'<span>'+it[1]+'</span>';
