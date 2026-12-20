@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Student Verification | Kandapara Nurunnesa Secondary School</title>
+<style>
+:root{--red:#c1121f;--dark:#4a0511;--ink:#2b2b33;--mut:#6b6b78;--bg:#f6f1f2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);display:flex;justify-content:center;padding:18px 12px}
+.wrap{width:100%;max-width:440px}
+.hd{background:linear-gradient(150deg,#4a0511,#b3122a);color:#fff;border-radius:18px 18px 0 0;padding:20px 16px 56px;text-align:center}
+.hd b{display:block;font-size:15px;letter-spacing:.4px;text-transform:uppercase}
+.hd span{font-size:11px;letter-spacing:1.2px;opacity:.9;text-transform:uppercase}
+.card{background:#fff;border-radius:0 0 18px 18px;box-shadow:0 10px 30px rgba(74,5,17,.15);padding:0 18px 22px;margin-top:-1px}
+.photo{width:104px;height:120px;border-radius:16px;border:4px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.25);margin:-44px auto 10px;background:#eceff3;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#8a93a0;font-size:12px}
+.photo img{width:100%;height:100%;object-fit:cover}
+.badge{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px auto 12px;padding:8px 14px;border-radius:30px;font-weight:700;font-size:14px;width:max-content;max-width:100%}
+.ok{background:#e6f6ec;color:#0f7a3a;border:1px solid #9bd8b4}.bad{background:#fdecee;color:#b3122a;border:1px solid #f1a7af}
+h1{margin:0;text-align:center;font-size:20px;line-height:1.2}h1 em{font-style:normal;color:var(--red)}
+.sub{text-align:center;color:var(--mut);font-size:13px;margin:4px 0 14px}
+.row{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed #e2d3d6;font-size:14px}
+.row i{font-style:normal;color:var(--mut);width:112px;flex-shrink:0}.row b{word-break:break-word}
+.note{margin-top:14px;font-size:11.5px;color:var(--mut);text-align:center;line-height:1.5}
+.msg{text-align:center;padding:30px 10px;font-size:14px;color:var(--mut)}
+.spin{width:34px;height:34px;border:4px solid #f1d4d8;border-top-color:var(--red);border-radius:50%;margin:0 auto 12px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd"><b id="sch">Kandapara Nurunnesa Secondary School</b><span>Student Verification</span></div>
+  <div class="card" id="out"><div class="msg"><div class="spin"></div>Verifying…</div></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* Optional: only if the site's shared.js does NOT initialise Firebase on its own, paste the same firebaseConfig object here. */
+var VERIFY_FIREBASE_CONFIG = null;
+
+(function(){
+  var out = document.getElementById('out');
+  function show(html){ out.innerHTML = html; }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function invalid(msg){ show('<div class="badge bad" style="margin-top:22px">✖ NOT VERIFIED</div><div class="msg">'+esc(msg||'This QR code is invalid or is no longer active.')+'</div><div class="note">If you found this card, please return it to the school.</div>'); }
+  var t = (new URLSearchParams(location.search).get('t') || '').trim();
+  if (!/^[A-Z2-9]{20}$/.test(t)) { invalid('This QR code is not valid.'); return; }
+
+  function loadShared(cb){ var s = document.createElement('script'); s.src = 'shared.js'; s.onload = cb; s.onerror = cb; document.head.appendChild(s); }
+  function go(){
+    try{
+      if (!firebase.apps.length) { if (VERIFY_FIREBASE_CONFIG) firebase.initializeApp(VERIFY_FIREBASE_CONFIG); }
+      if (!firebase.apps.length) { invalid('Verification service is not configured yet.'); return; }
+      firebase.database().ref('verify/' + t).once('value').then(function(s){
+        var d = s.val();
+        if (!d || !d.n) { invalid(); return; }
+        var parts = String(d.n).trim().split(/\s+/), last = parts.length > 1 ? parts.pop() : '', first = parts.join(' ');
+        var sub = [d.c, d.sec, d.g].filter(Boolean).join('  |  ');
+        var rows = [['ID No', d.id], ['Roll', d.r], ['Session', d.ses], ['Father', d.f], ['Blood Group', d.b], ['Date of Birth', d.d], ['Mobile', d.p]]
+          .filter(function(r){ return r[1]; }).map(function(r){ return '<div class="row"><i>'+esc(r[0])+'</i><b>: '+esc(r[1])+'</b></div>'; }).join('');
+        var ph = /^https:\/\//i.test(d.ph || '') ? '<img src="'+esc(d.ph)+'" referrerpolicy="no-referrer" alt="">' : 'PHOTO';
+        var upd = d.at ? new Date(d.at).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'}) : '';
+        if (d.sch) document.getElementById('sch').textContent = d.sch;
+        show('<div class="photo">'+ph+'</div><div class="badge ok">✔ VERIFIED STUDENT</div>'
+          + '<h1>'+esc(first)+(last ? ' <em>'+esc(last)+'</em>' : '')+'</h1><div class="sub">'+esc(sub)+'</div>'
+          + rows + '<div class="note">This verification shows the details printed on the school ID card.'+(upd ? '<br>Record updated: '+esc(upd) : '')+'</div>');
+      }).catch(function(){ invalid('Could not verify right now. Please try again.'); });
+    }catch(e){ invalid('Could not verify right now. Please try again.'); }
+  }
+  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) go(); else if (VERIFY_FIREBASE_CONFIG) go(); else loadShared(go);
+})();
+</script>
+</body>
+</html>

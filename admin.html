@@ -4573,18 +4573,81 @@ function idPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bran
 <label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-id-class" class="${I} mt-1" onchange="BF.idFill()"><option value="">সব শ্রেণি</option>${clsOpts('')}</select></label>
 <label class="text-xs font-bold text-brand-900">শিক্ষার্থী বাছাই<select id="bf-id-stu" class="${I} mt-1" onfocus="BF.idFill()"><option value="">সব শিক্ষার্থী</option></select></label>
 <label class="text-xs font-bold text-brand-900">সেশন/বছর<input id="bf-id-session" value="${new Date().getFullYear()}" class="${I} mt-1"></label>
-<label class="text-xs font-bold text-brand-900">কার্ডের পাশ<select id="bf-id-side" class="${I} mt-1"><option value="both">সামনে ও পেছনে</option><option value="front">শুধু সামনে</option><option value="back">শুধু পেছনের পাশ (১টি)</option></select></label>
+<label class="text-xs font-bold text-brand-900">কার্ডের পাশ<select id="bf-id-side" class="${I} mt-1"><option value="both">সামনে ও পেছনে</option><option value="front">শুধু সামনে</option><option value="back">শুধু পেছনের পাশ (QR সহ)</option></select></label>
 </div>
 <div class="flex flex-wrap gap-2">
 <button type="button" class="${MAIN}" onclick="BF.idRender()">কার্ড দেখুন</button>
 <button type="button" class="${BTN}" onclick="BF.idPrint()">প্রিন্ট করুন</button>
-<button type="button" class="${BTN}" onclick="BF.idDownload()">⬇ PDF ডাউনলোড</button></div>
-<p class="text-xs text-brand-700">একজন শিক্ষার্থী বাছাই করলে শুধু তার কার্ডই দেখাবে, প্রিন্ট হবে ও ডাউনলোড হবে। কার্ডের সব লেখা ইংরেজিতে থাকবে।</p>
+<button type="button" class="${BTN}" onclick="BF.idDownload()">⬇ PDF ডাউনলোড</button>
+<button type="button" class="${DEL}" onclick="BF.idRevoke()">🚫 বাছাই করা শিক্ষার্থীর QR বাতিল</button></div>
+<p class="text-xs text-brand-700">কার্ডের পেছনের QR স্ক্যান করলে মূল ওয়েবসাইটের ভেরিফাই পেজে কার্ডের তথ্য (মোবাইল নম্বর আংশিক ঢাকা) দেখা যাবে; আইডি কার্ড দেখাবে না। এর জন্য প্রথমবার কার্ড দেখার সময় অ্যাডমিন লগইন থাকতে হবে। একজন শিক্ষার্থী বাছাই করলে শুধু তার কার্ডই দেখাবে, প্রিন্ট হবে ও ডাউনলোড হবে। কার্ডের সব লেখা ইংরেজিতে থাকবে।</p>
 <div id="bf-id-list" class="flex flex-wrap gap-3"></div>`; }
 function idFill(){ const sel=$('bf-id-stu'); if(!sel) return; const ck=$('bf-id-class').value, cur=sel.value;
   const list=students().filter(s=>!ck||s.classKey===ck);
   sel.innerHTML='<option value="">সব শিক্ষার্থী ('+bn(list.length)+' জন)</option>'+list.map(s=>`<option value="${esc(s.classKey)}|${esc(s.id)}">${ck?'':esc(clsLabel(s.classKey))+' · '}রোল ${bn(s.roll)} — ${esc(s.name)}</option>`).join('');
   if(cur&&[...sel.options].some(o=>o.value===cur)) sel.value=cur; }
+/* Minimal QR Code generator (byte mode, ECC level M, versions 1-10, auto mask). Returns {size, get(x,y)} */
+function qrMake(text){
+  const ECC=[10,16,26,18,24,16,18,22,22,26], BLK=[1,1,2,2,2,4,4,4,5,5];
+  const bytes=Array.from(new TextEncoder().encode(String(text)));
+  const rawMods=v=>{ let r=(16*v+128)*v+64; if(v>=2){ const a=Math.floor(v/7)+2; r-=(25*a-10)*a-55; if(v>=7) r-=36; } return r; };
+  let ver=0;
+  for(let v=1;v<=10;v++){ const cap=Math.floor(rawMods(v)/8)-ECC[v-1]*BLK[v-1]; const need=Math.ceil((4+(v<10?8:16)+8*bytes.length)/8); if(need<=cap){ ver=v; break; } }
+  if(!ver) throw new Error('QR text too long');
+  const size=ver*4+17, eccLen=ECC[ver-1], nBlk=BLK[ver-1];
+  const raw=Math.floor(rawMods(ver)/8), dataCw=raw-eccLen*nBlk;
+  let bits=[]; const put=(val,len)=>{ for(let i=len-1;i>=0;i--) bits.push((val>>>i)&1); };
+  put(4,4); put(bytes.length,ver<10?8:16); bytes.forEach(b=>put(b,8));
+  put(0,Math.min(4,dataCw*8-bits.length)); while(bits.length%8) bits.push(0);
+  for(let p=0xEC;bits.length<dataCw*8;p^=0xEC^0x11) put(p,8);
+  const data=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; data.push(b); }
+  /* Reed-Solomon */
+  const EXP=new Array(512), LOG=new Array(256); let x=1; for(let i=0;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=0x11D; } for(let i=255;i<512;i++) EXP[i]=EXP[i-255];
+  const mul=(a,b)=>(a&&b)?EXP[LOG[a]+LOG[b]]:0;
+  let gen=[1]; for(let i=0;i<eccLen;i++){ const ng=new Array(gen.length+1).fill(0); for(let j=0;j<gen.length;j++){ ng[j]^=gen[j]; ng[j+1]^=mul(gen[j],EXP[i]); } gen=ng; }
+  const rs=d=>{ const res=new Array(eccLen).fill(0); d.forEach(b=>{ const f=b^res.shift(); res.push(0); for(let i=0;i<eccLen;i++) res[i]^=mul(gen[i+1],f); }); return res; };
+  const nShort=nBlk-raw%nBlk, shortLen=Math.floor(raw/nBlk), blocks=[]; let k=0;
+  for(let i=0;i<nBlk;i++){ const dl=shortLen-eccLen+(i<nShort?0:1); const d=data.slice(k,k+dl); k+=dl; blocks.push({d,e:rs(d)}); }
+  const cw=[]; const maxD=shortLen-eccLen+1;
+  for(let i=0;i<maxD;i++) blocks.forEach(b=>{ if(i<b.d.length) cw.push(b.d[i]); });
+  for(let i=0;i<eccLen;i++) blocks.forEach(b=>cw.push(b.e[i]));
+  /* matrix */
+  const M=[],F=[]; for(let i=0;i<size;i++){ M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }
+  const setF=(xx,yy,dark)=>{ if(xx>=0&&xx<size&&yy>=0&&yy<size){ M[yy][xx]=dark; F[yy][xx]=true; } };
+  for(let i=0;i<size;i++){ setF(6,i,i%2===0); setF(i,6,i%2===0); }
+  const finder=(cx,cy)=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)); setF(cx+dx,cy+dy,d!==2&&d!==4); } };
+  finder(3,3); finder(size-4,3); finder(3,size-4);
+  if(ver>1){ const na=Math.floor(ver/7)+2, step=Math.ceil((ver*4+4)/(na*2-2))*2; const pos=[6]; for(let p=size-7;pos.length<na;p-=step) pos.splice(1,0,p);
+    for(let a=0;a<na;a++) for(let b=0;b<na;b++){ if((a===0&&b===0)||(a===0&&b===na-1)||(a===na-1&&b===0)) continue;
+      for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) setF(pos[a]+dx,pos[b]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); } }
+  const fmt=(mask)=>{ const d=(0<<3)|mask; let r=d; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const bitsF=((d<<10)|r)^0x5412; const g=i=>((bitsF>>>i)&1)!==0;
+    for(let i=0;i<=5;i++) setF(8,i,g(i)); setF(8,7,g(6)); setF(8,8,g(7)); setF(7,8,g(8)); for(let i=9;i<15;i++) setF(14-i,8,g(i));
+    for(let i=0;i<8;i++) setF(size-1-i,8,g(i)); for(let i=8;i<15;i++) setF(8,size-15+i,g(i)); setF(8,size-8,true); };
+  fmt(0);
+  if(ver>=7){ let r=ver; for(let i=0;i<12;i++) r=(r<<1)^((r>>>11)*0x1F25); const bv=(ver<<12)|r;
+    for(let i=0;i<18;i++){ const bit=((bv>>>i)&1)!==0, a=size-11+i%3, b=Math.floor(i/3); setF(a,b,bit); setF(b,a,bit); } }
+  /* data placement */
+  const dbits=[]; cw.forEach(b=>{ for(let i=7;i>=0;i--) dbits.push((b>>>i)&1); });
+  let bi=0; const fnMask=F.map(r=>r.slice());
+  for(let right=size-1;right>=1;right-=2){ if(right===6) right=5;
+    for(let vert=0;vert<size;vert++) for(let j=0;j<2;j++){ const xx=right-j, up=((right+1)&2)===0, yy=up?size-1-vert:vert;
+      if(!fnMask[yy][xx]&&bi<dbits.length){ M[yy][xx]=dbits[bi++]===1; } } }
+  const maskFn=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const applyMask=m=>{ for(let yy=0;yy<size;yy++) for(let xx=0;xx<size;xx++) if(!fnMask[yy][xx]&&maskFn[m](xx,yy)) M[yy][xx]=!M[yy][xx]; };
+  const penalty=()=>{ let p=0;
+    for(let t=0;t<2;t++){ for(let a=0;a<size;a++){ let run=1; for(let b=1;b<size;b++){ const c=t?M[b][a]:M[a][b], pr=t?M[b-1][a]:M[a][b-1]; if(c===pr){ run++; if(run===5) p+=3; else if(run>5) p++; } else run=1; } } }
+    for(let a=0;a<size-1;a++) for(let b=0;b<size-1;b++){ const c=M[a][b]; if(c===M[a][b+1]&&c===M[a+1][b]&&c===M[a+1][b+1]) p+=3; }
+    const pat=[true,false,true,true,true,false,true,false,false,false,false];
+    for(let t=0;t<2;t++) for(let a=0;a<size;a++) for(let b=0;b<=size-11;b++){ let m1=true,m2=true; for(let i=0;i<11;i++){ const c=t?M[b+i][a]:M[a][b+i]; if(c!==pat[i]) m1=false; if(c!==pat[10-i]) m2=false; if(!m1&&!m2) break; } if(m1) p+=40; if(m2) p+=40; }
+    let dark=0; M.forEach(r=>r.forEach(c=>{ if(c) dark++; })); p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10; return p; };
+  let best=0,bp=1e9; for(let m=0;m<8;m++){ applyMask(m); fmt(m); const p=penalty(); if(p<bp){ bp=p; best=m; } applyMask(m); }
+  applyMask(best); fmt(best);
+  return {size,get:(xx,yy)=>M[yy][xx]};
+}
+function qrSvg(text,opts){ const q=qrMake(text), quiet=(opts&&opts.quiet!=null)?opts.quiet:0; const n=q.size+quiet*2; let d='';
+  for(let y=0;y<q.size;y++){ let x=0; while(x<q.size){ if(q.get(x,y)){ let s=x; while(x<q.size&&q.get(x,y)) x++; d+='M'+(s+quiet)+' '+(y+quiet)+'h'+(x-s)+'v1h-'+(x-s)+'z'; } else x++; } }
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+n+' '+n+'" shape-rendering="crispEdges"><path d="'+d+'" fill="'+((opts&&opts.fg)||'#000')+'"/></svg>'; }
+
 const IDC_CSS = `<style>
 .idc-wrap{display:flex;flex-wrap:wrap;gap:6mm;align-items:flex-start}
 .idc-pair{display:inline-flex;gap:4mm;break-inside:avoid;page-break-inside:avoid}
@@ -4615,6 +4678,10 @@ const IDC_CSS = `<style>
 .idc.back .sg{position:absolute;left:4.5mm;top:39mm;width:20mm;text-align:center;font-size:5pt}
 .idc.back .sg span{display:block;border-top:.25mm solid #333;margin-bottom:.5mm}
 .idc.back .sg b{display:block;font-size:5.4pt}
+.idc.back .qr{position:absolute;left:32.6mm;top:41.5mm;width:18mm;text-align:center}
+.idc.back .qb{width:18mm;height:18mm;background:#fff;border-radius:1.6mm;padding:1mm;box-shadow:0 .4mm 1.2mm rgba(0,0,0,.35)}
+.idc.back .qb svg{width:100%;height:100%;display:block}
+.idc.back .qr span{display:block;margin-top:.6mm;color:#fff;font-size:3.7pt;letter-spacing:.6pt;font-weight:700}
 .idc.back .ct{position:absolute;right:3.4mm;bottom:3.2mm;width:33mm;text-align:right;color:#fff;font-size:4.8pt;line-height:1.5;word-break:break-word}
 .idc.back .ct b{display:block;font-size:5.4pt;letter-spacing:.3pt;margin-bottom:.4mm}
 @media print{.idc{box-shadow:none;border:.15mm solid #cfcfd6}@page{size:A4;margin:10mm}}
@@ -4641,40 +4708,67 @@ const IDC_BACK_BG = () => { const n = ++IDC_N; return `<svg class="bg" viewBox="
 <polygon points="0,72 54,32 54,38 0,78" fill="url(#bb${n})"/>
 <polygon points="0,69.4 54,29.4 54,32 0,72" fill="#4a0511"/>
 </svg>`; };
-function idCards(){ const ck=$('bf-id-class').value, pick=($('bf-id-stu')||{}).value||'', ses=$('bf-id-session').value, side=($('bf-id-side')||{}).value||'both';
-  const logo=(document.querySelector('[data-school-logo]')||{}).src||'';
-  const lg=logo?`<img src="${esc(logo)}" alt="">`:'';
-  const hasBn=v=>/[\u0980-\u09FF]/.test(String(v||''));
-  const fixPhoto=u=>{ try{ return typeof normalizePhotoUrl==='function'?normalizePhotoUrl(u):u; }catch(e){ return u; } };
-  const SEC={'ক':'A','খ':'B','গ':'C','ঘ':'D'}, GRP={'বিজ্ঞান':'Science','ব্যবসায় শিক্ষা':'Business Studies','মানবিক':'Humanities','ব্যবসায়':'Business Studies'};
-  const clsEn=k=>'Class '+String(k||'').replace('c','');
-  const nameEnS=SCHOOL.nameEn||'Kandapara Nurunnesa Secondary School';
-  const addrEn=hasBn(SCHOOL.address)?'Kandapara, Bagerhat Sadar, Bagerhat':SCHOOL.address;
-  const headEn=hasBn(SCHOOL.head)?'':(SCHOOL.head||'');
-  const dt=v=>{ const m=en(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m?`${m[3]}/${m[2]}/${m[1]}`:en(v); };
-  const front=s=>{ const p=fixPhoto(s.photo), nm=String(s.nameEn||s.name||'').trim(), parts=nm.split(/\s+/), last=parts.length>1?parts.pop():'', first=parts.join(' ');
-    const fs=nm.length>26?'7pt':nm.length>18?'8pt':'9.4pt';
-    const idNo='KNNSS-'+String(ses).slice(-2)+'-'+String(s.classKey||'').replace('c','').padStart(2,'0')+'-'+String(s.roll==null?'':en(s.roll)).padStart(2,'0');
-    const sub=[clsEn(s.classKey), s.section?'Section '+(SEC[s.section]||s.section):'', s.group?(GRP[s.group]||(hasBn(s.group)?'':s.group)):''].filter(Boolean).join('  |  ');
-    const row=(l,v)=>v?`<div><i>${l}</i><b>: ${esc(v)}</b></div>`:'';
+const IDHAS_BN = v => /[\u0980-\u09FF]/.test(String(v || ''));
+const ID_SEC = {'ক':'A','খ':'B','গ':'C','ঘ':'D'}, ID_GRP = {'বিজ্ঞান':'Science','ব্যবসায় শিক্ষা':'Business Studies','মানবিক':'Humanities','ব্যবসায়':'Business Studies'};
+const idClsEn = k => 'Class ' + String(k || '').replace('c', '');
+const idDate = v => { const m = en(v).match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}/${m[2]}/${m[1]}` : en(v); };
+const idMask = p => { const d = en(p).replace(/\D/g, ''); return d.length >= 7 ? d.slice(0, 3) + '*'.repeat(d.length - 5) + d.slice(-2) : ''; };
+function idData(s, ses){
+  const nm = String(s.nameEn || s.name || '').trim();
+  const father = IDHAS_BN(s.fatherEn || s.father) ? '' : String(s.fatherEn || s.father || '');
+  const sec = s.section ? 'Section ' + (ID_SEC[s.section] || s.section) : '';
+  const grp = s.group ? (ID_GRP[s.group] || (IDHAS_BN(s.group) ? '' : s.group)) : '';
+  return { nm, cls: idClsEn(s.classKey), sec, grp, roll: en(s.roll == null ? '' : s.roll), father, blood: String(s.blood || ''), dob: s.dob ? idDate(s.dob) : '', phone: s.phone ? en(s.phone) : '',
+    idNo: 'KNNSS-' + String(ses).slice(-2) + '-' + String(s.classKey || '').replace('c', '').padStart(2, '0') + '-' + String(s.roll == null ? '' : en(s.roll)).padStart(2, '0') };
+}
+/* ---- QR ভেরিফিকেশন: শুধু কার্ডে ছাপা তথ্যের কপি verify/<টোকেন> নোডে যায় (মোবাইল নম্বর আংশিক ঢাকা); মূল students ডাটা কখনো পাবলিক হয় না ---- */
+let IDT = {};
+const idTok = () => { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(20)); return Array.from(r).map(v => a[v % 32]).join(''); };
+const idPhoto = s => { try { const u = typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(s.photo) : s.photo; return /^https:\/\//i.test(u || '') ? u : ''; } catch (e) { return ''; } };
+function idList(){ const ck = $('bf-id-class').value, pick = ($('bf-id-stu') || {}).value || '';
+  let list = students().filter(s => !ck || s.classKey === ck);
+  if (pick) { const [pk, pid] = pick.split('|'); list = list.filter(s => s.classKey === pk && String(s.id) === pid); }
+  return list; }
+async function idPublish(list){
+  IDT = {}; const ses = $('bf-id-session').value;
+  if (!list.length) return;
+  try {
+    const ex = (await db().ref('idTokens').once('value')).val() || {}, upd = {}, TS = firebase.database.ServerValue.TIMESTAMP;
+    list.forEach(s => { const sid = String(s.id); let tk = ex[sid]; if (!tk) { tk = idTok(); upd['idTokens/' + sid] = tk; } IDT[sid] = tk;
+      const d = idData(s, ses);
+      upd['verify/' + tk] = { n: d.nm, c: d.cls, sec: d.sec, g: d.grp, r: d.roll, id: d.idNo, ses: String(en(ses)), f: d.father, b: d.blood, d: d.dob, p: idMask(d.phone), ph: idPhoto(s), sch: SCHOOL.nameEn || '', at: TS }; });
+    await db().ref().update(upd);
+  } catch (e) { console.error(e); IDT = {}; toast('QR তৈরি হয়নি — Firebase Rules-এ "verify" ও "idTokens" যোগ করে Publish করুন (সাহায্য পেজ দেখুন)'); }
+}
+async function idRevoke(){ const v = ($('bf-id-stu') || {}).value || ''; if (!v) { toast('আগে একজন শিক্ষার্থী বাছাই করুন'); return; }
+  const sid = v.split('|')[1]; if (!confirm('এই শিক্ষার্থীর পুরনো QR কোডের লিংক বাতিল হবে (পুরনো কার্ড স্ক্যান করলে "Invalid" দেখাবে)। নতুন কার্ড প্রিন্ট করলে নতুন QR তৈরি হবে। চালিয়ে যাবেন?')) return;
+  try { const tk = (await db().ref('idTokens/' + sid).once('value')).val(); const upd = { ['idTokens/' + sid]: null }; if (tk) upd['verify/' + tk] = null; await db().ref().update(upd); toast('QR বাতিল হয়েছে'); } catch (e) { err(e); } }
+function idCards(list){ const ses = $('bf-id-session').value, side = ($('bf-id-side') || {}).value || 'both';
+  const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
+  const lg = logo ? `<img src="${esc(logo)}" alt="">` : '';
+  const nameEnS = SCHOOL.nameEn || 'Kandapara Nurunnesa Secondary School';
+  const addrEn = IDHAS_BN(SCHOOL.address) ? 'Kandapara, Bagerhat Sadar, Bagerhat' : SCHOOL.address;
+  const headEn = IDHAS_BN(SCHOOL.head) ? '' : (SCHOOL.head || '');
+  const site = 'https://' + String(SCHOOL.website || location.host).replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  const front = s => { const d = idData(s, ses), p = idPhoto(s) || (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(s.photo) : s.photo), parts = d.nm.split(/\s+/), last = parts.length > 1 ? parts.pop() : '', first = parts.join(' ');
+    const fs = d.nm.length > 26 ? '7pt' : d.nm.length > 18 ? '8pt' : '9.4pt', sub = [d.cls, d.sec, d.grp].filter(Boolean).join('  |  ');
+    const row = (l, v) => v ? `<div><i>${l}</i><b>: ${esc(v)}</b></div>` : '';
     return `<div class="idc">${IDC_FRONT_BG()}<div class="lg">${lg}</div><div class="sn"><b>${esc(nameEnS)}</b><span>Student Identity Card</span></div>
-      <div class="ph">${p?`<img src="${esc(p)}" referrerpolicy="no-referrer" alt="">`:'<div>PHOTO</div>'}</div>
-      <div class="nm" style="font-size:${fs}">${esc(first)}${last?' <em>'+esc(last)+'</em>':''}</div><div class="sb">${esc(sub)}</div>
-      <div class="rows">${row('ID NO',idNo)}${row('Roll',en(s.roll))}${row('Father',hasBn(s.fatherEn||s.father)?'':(s.fatherEn||s.father))}${row('Blood Group',s.blood)}${row('DOB',s.dob?dt(s.dob):'')}${row('Mobile',s.phone?en(s.phone):'')}</div>
-      <div class="web">${esc(SCHOOL.website||'')}</div></div>`; };
-  const back=()=>`<div class="idc back">${IDC_BACK_BG()}<div class="tp">${lg}<b>${esc(nameEnS)}</b></div>
+      <div class="ph">${p ? `<img src="${esc(p)}" referrerpolicy="no-referrer" alt="">` : '<div>PHOTO</div>'}</div>
+      <div class="nm" style="font-size:${fs}">${esc(first)}${last ? ' <em>' + esc(last) + '</em>' : ''}</div><div class="sb">${esc(sub)}</div>
+      <div class="rows">${row('ID NO', d.idNo)}${row('Roll', d.roll)}${row('Father', d.father)}${row('Blood Group', d.blood)}${row('DOB', d.dob)}${row('Mobile', d.phone)}</div>
+      <div class="web">${esc(SCHOOL.website || '')}</div></div>`; };
+  const back = s => { const tk = IDT[String(s.id)], qr = tk ? `<div class="qr"><div class="qb">${qrSvg(site + '/verify.html?t=' + tk, { quiet: 0 })}</div><span>SCAN TO VERIFY</span></div>` : '';
+    return `<div class="idc back">${IDC_BACK_BG()}<div class="tp">${lg}<b>${esc(nameEnS)}</b></div>
       <ul><li>This card must be carried at all times within the school premises.</li><li>This card is non-transferable. If found, please return it to the address below.</li></ul>
-            <div class="sg"><span></span><b>${esc(headEn)}</b>Head Teacher</div>
-      <div class="ct"><b>CONTACT</b>Session: ${esc(en(ses))} | EIIN: ${esc(en(SCHOOL.eiin))}<br>${esc(addrEn)}<br>${esc(en(SCHOOL.phone))}<br>${esc(SCHOOL.email||'')}<br>${esc(SCHOOL.website||'')}</div></div>`;
-  let list=students().filter(s=>!ck||s.classKey===ck);
-  if(pick){ const [pk,pid]=pick.split('|'); list=list.filter(s=>s.classKey===pk&&String(s.id)===pid); }
-  if(!list.length) return '<p class="text-sm text-gray-600">শিক্ষার্থী পাওয়া যায়নি।</p>';
-  if(side==='back') return IDC_CSS+`<div class="idc-wrap">${back()}</div>`;
-  const body=list.map(s=> side==='front'?front(s): `<div class="idc-pair">${front(s)}${back()}</div>`);
-  return IDC_CSS+`<div class="idc-wrap">${body.join('')}</div>`; }
-async function idRender(){ await loadSchool(); idFill(); $('bf-id-list').innerHTML=idCards(); }
-async function idPrint(){ await loadSchool(); printHTML('ID Card', idCards()); }
-async function idDownload(){ await loadSchool(); const box=$('bf-id-list'); box.innerHTML=idCards(); const cards=[...box.querySelectorAll('.idc')];
+      <div class="sg"><span></span><b>${esc(headEn)}</b>Head Teacher</div>${qr}
+      <div class="ct"><b>CONTACT</b>Session: ${esc(en(ses))} | EIIN: ${esc(en(SCHOOL.eiin))}<br>${esc(addrEn)}<br>${esc(en(SCHOOL.phone))}<br>${esc(SCHOOL.email || '')}<br>${esc(SCHOOL.website || '')}</div></div>`; };
+  if (!list.length) return '<p class="text-sm text-gray-600">শিক্ষার্থী পাওয়া যায়নি।</p>';
+  const body = list.map(s => side === 'front' ? front(s) : side === 'back' ? back(s) : `<div class="idc-pair">${front(s)}${back(s)}</div>`);
+  return IDC_CSS + `<div class="idc-wrap">${body.join('')}</div>`; }
+async function idRender(){ await loadSchool(); idFill(); const list = idList(); await idPublish(list); $('bf-id-list').innerHTML = idCards(list); }
+async function idPrint(){ await loadSchool(); const list = idList(); await idPublish(list); printHTML('ID Card', idCards(list)); }
+async function idDownload(){ await loadSchool(); const list = idList(); await idPublish(list); const box = $('bf-id-list'); box.innerHTML = idCards(list); const cards = [...box.querySelectorAll('.idc')];
   if(!cards.length){ toast('কোনো শিক্ষার্থী পাওয়া যায়নি'); return; }
   if(cards.length>80 && !confirm(cards.length+'টি কার্ড একসাথে ডাউনলোড হলে সময় লাগবে। চালিয়ে যাবেন?')) return;
   toast('PDF তৈরি হচ্ছে…');
@@ -4687,7 +4781,7 @@ async function idDownload(){ await loadSchool(); const box=$('bf-id-list'); box.
       if(i>0) pdf.addPage([54,86],'portrait'); pdf.addImage(cv.toDataURL('image/png'),'PNG',0,0,54,86); }
     const sel=$('bf-id-stu'), nm=sel&&sel.value?sel.options[sel.selectedIndex].text.replace(/[^\w\u0980-\u09FF]+/g,'_').slice(0,40):'ID_Cards_'+($('bf-id-class').value||'All');
     pdf.save('ID_Card_'+nm+'.pdf'); toast('PDF ডাউনলোড হয়েছে');
-  }catch(e){ console.error(e); toast('সরাসরি ডাউনলোড হয়নি — প্রিন্ট উইন্ডোতে "Save as PDF" বাছুন'); printHTML('ID Card', idCards()); }
+  }catch(e){ console.error(e); toast('সরাসরি ডাউনলোড হয়নি — প্রিন্ট উইন্ডোতে "Save as PDF" বাছুন'); printHTML('ID Card', idCards(list)); }
 }
 
 /* ---- অভিভাবক ডিরেক্টরি ---- */
@@ -4844,7 +4938,7 @@ function inject(){
 }
 window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint,
   attLoad, attSave, attPrint, attSet:(id,v)=>{attState[id]=v;attRender();}, attAll:v=>{Object.keys(attState).forEach(k=>attState[k]=v);attRender();},
-  idRender, idPrint, idFill, idDownload, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
+  idRender, idPrint, idFill, idDownload, idRevoke, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
   promoLoad, promoApply, moveSelected, restoreStudent, permDelete,
   finSave, finReset, finRender, finEdit:finEditFn, finDelete, finCSV, finPrint,
   reportLoad, reportPrint, schoolSave };
