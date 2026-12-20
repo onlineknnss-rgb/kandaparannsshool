@@ -4538,12 +4538,17 @@ async function crudPrint(key,id){ await loadSchool(); const r=(crudData[key]||[]
 
 /* ---- হাজিরা (Attendance) ---- */
 let attState = {};
-const attList = ck => students().filter(s=>s.classKey===ck).sort((a,b)=> String(a.section||'').localeCompare(String(b.section||'')) || (+en(a.roll)||0)-(+en(b.roll)||0));
+const hasSec = ck => !!(typeof clsOf==='function' && clsOf(ck).sec);
+const secOpts = '<option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option>';
+const secWrap = (id, ck) => `<label id="${id}-w" class="text-xs font-bold text-brand-900 ${hasSec(ck)?'':'hidden'}">শাখা<select id="${id}" class="${I} mt-1" onchange="BF.${id==='bf-att-sec'?'attClr':'ahClr'}()">${secOpts}</select></label>`;
+const svgSearch = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+const attList = (ck, sec) => students().filter(s=>s.classKey===ck && (!sec || (s.section||'')===sec)).sort((a,b)=> String(a.section||'').localeCompare(String(b.section||'')) || (+en(a.roll)||0)-(+en(b.roll)||0));
 function attPanel(){ return attMainPanel()+attHistPanel(); }
 function attMainPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">শিক্ষার্থী হাজিরা (Student Attendance)</h3>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 flex flex-wrap items-end gap-3">
 <label class="text-xs font-bold text-brand-900">তারিখ<input id="bf-att-date" type="date" value="${today()}" class="${I} mt-1"></label>
-<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-att-class" class="${I} mt-1">${clsOpts('c6')}</select></label>
+<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-att-class" class="${I} mt-1" onchange="BF.attCls()">${clsOpts('c6')}</select></label>
+${secWrap('bf-att-sec','c6')}
 <button type="button" class="${MAIN}" onclick="BF.attLoad()">তালিকা আনুন</button>
 <button type="button" class="${BTN}" onclick="BF.attAll('P')">সবাই উপস্থিত</button>
 <button type="button" class="${MAIN}" onclick="BF.attSave()">হাজিরা সংরক্ষণ</button>
@@ -4551,15 +4556,16 @@ function attMainPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text
 <p id="bf-att-summary" class="text-sm font-bold text-brand-900 w-full"></p></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-att-list" class="text-sm text-gray-600">তারিখ ও শ্রেণি বেছে “তালিকা আনুন” চাপুন।</div></div>`; }
 async function attLoad(){
-  const date=$('bf-att-date').value, ck=$('bf-att-class').value;
+  const date=$('bf-att-date').value, ck=$('bf-att-class').value, sec=$('bf-att-sec').value;
+  if(hasSec(ck)&&!sec){ toast('এই শ্রেণির জন্য আগে শাখা বাছাই করুন'); attClr(); return; }
   let saved={}; try{ const s=await db().ref(`attendance/${date}/${ck}`).once('value'); saved=(s.val()||{}).entries||{}; }catch(e){ err(e); }
   attState={};
-  const list=attList(ck);
+  const list=attList(ck,sec);
   list.forEach(s=>attState[s.id]=saved[s.id]||'P');
   attRender(list);
 }
 function attRender(list){
-  list=list||attList($('bf-att-class').value);
+  list=list||attList($('bf-att-class').value,$('bf-att-sec').value);
   const el=$('bf-att-list');
   if(!list.length){ el.innerHTML='<p class="text-sm text-gray-600">এই শ্রেণিতে কোনো শিক্ষার্থী নেই। আগে স্টুডেন্ট লিস্টে যোগ করুন।</p>'; $('bf-att-summary').textContent=''; return; }
   const btn=(s,v,l,col)=>`<button type="button" onclick="BF.attSet('${s.id}','${v}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${attState[s.id]===v?col:'bg-white text-gray-600 border-gray-300'}">${l}</button>`;
@@ -4570,17 +4576,25 @@ function attRender(list){
   $('bf-att-summary').textContent=`মোট ${bn(vals.length)} জন • উপস্থিত ${bn(p)} • অনুপস্থিত ${bn(a)} • দেরি ${bn(l)} • উপস্থিতির হার ${bn(vals.length?Math.round((p+l)*100/vals.length):0)}%`;
 }
 async function attSave(){ const date=$('bf-att-date').value, ck=$('bf-att-class').value; if(!Object.keys(attState).length){ toast('আগে তালিকা আনুন'); return; }
-  try{ await db().ref(`attendance/${date}/${ck}`).set({entries:attState, updatedAt:Date.now()}); toast('হাজিরা সংরক্ষিত হয়েছে'); }catch(e){ err(e); } }
-async function attPrint(){ await loadSchool(); const ck=$('bf-att-class').value, date=$('bf-att-date').value;
-  const list=attList(ck), lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি'};
-  printHTML('হাজিরা', schoolHead()+`<h3 style="text-align:center">দৈনিক হাজিরা — ${clsLabel(ck)} — ${bn(date)}</h3><table><tr><th>রোল</th><th>নাম</th><th>অবস্থা</th></tr>${list.map(s=>`<tr><td>${bn(s.roll)}</td><td>${esc(s.name)}</td><td>${lab[attState[s.id]]||''}</td></tr>`).join('')}</table><p>${esc($('bf-att-summary').textContent)}</p>`); }
+  try{ const up={updatedAt:Date.now()}; Object.keys(attState).forEach(id=>up['entries/'+id]=attState[id]); await db().ref(`attendance/${date}/${ck}`).update(up); toast('হাজিরা সংরক্ষিত হয়েছে'); }catch(e){ err(e); } }
+async function attPrint(){ await loadSchool(); const ck=$('bf-att-class').value, date=$('bf-att-date').value, sec=$('bf-att-sec').value;
+  if(!Object.keys(attState).length){ toast('আগে তালিকা আনুন'); return; }
+  const list=attList(ck,sec), lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি'};
+  printSheet('হাজিরা', { title:'দৈনিক হাজিরা শিট', meta:[['শ্রেণি',clsLabel(ck)]].concat(sec?[['শাখা',sec]]:[]).concat([['তারিখ',bn(date)]]),
+    chips:$('bf-att-summary').textContent.split('•'), head:['রোল','নাম','অবস্থা'], widths:[12,56,32],
+    rows:list.map(s=>[bn(s.roll),esc(s.name),lab[attState[s.id]]||'']) }); }
 
+function attClr(){ attState={}; $('bf-att-list').innerHTML='তারিখ, শ্রেণি'+(hasSec($('bf-att-class').value)?' ও শাখা':'')+' বেছে “তালিকা আনুন” চাপুন।'; $('bf-att-summary').textContent=''; }
+function attCls(){ const ck=$('bf-att-class').value; $('bf-att-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-att-sec').value=''; attClr(); }
+function ahClr(){ ahRep=null; $('bf-ah-out').textContent='শ্রেণি'+(hasSec($('bf-ah-class').value)?', শাখা':'')+' ও সময় বেছে “খুঁজুন” চাপুন।'; $('bf-ah-summary').textContent=''; }
+function ahCls(){ const ck=$('bf-ah-class').value; $('bf-ah-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-ah-sec').value=''; ahClr(); }
 /* ---- হাজিরা খোঁজা (বিগত দিন / সর্বোচ্চ ৫ মাস) ---- */
 let ahRep = null;
 function attHistPanel(){ return `<div class="bg-white border border-brand-200 rounded-2xl p-4 mt-4 space-y-3">
-<h4 class="font-serif-bn text-lg font-bold text-brand-900">🔍 হাজিরা খুঁজুন (বিগত দিন বা সর্বোচ্চ ৫ মাস)</h4>
+<h4 class="font-serif-bn text-lg font-bold text-brand-900">${svgSearch} হাজিরা খুঁজুন (বিগত দিন বা সর্বোচ্চ ৫ মাস)</h4>
 <div class="flex flex-wrap items-end gap-3">
-<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-ah-class" class="${I} mt-1">${clsOpts('c6')}</select></label>
+<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-ah-class" class="${I} mt-1" onchange="BF.ahCls()">${clsOpts('c6')}</select></label>
+${secWrap('bf-ah-sec','c6')}
 <label class="text-xs font-bold text-brand-900">সময়<select id="bf-ah-mode" class="${I} mt-1" onchange="BF.ahMode()"><option value="day">নির্দিষ্ট একটি দিন</option><option value="m1">গত ১ মাস</option><option value="m2">গত ২ মাস</option><option value="m3">গত ৩ মাস</option><option value="m4">গত ৪ মাস</option><option value="m5">গত ৫ মাস</option><option value="custom">নিজে তারিখ বাছাই (সর্বোচ্চ ৫ মাস)</option></select></label>
 <label class="text-xs font-bold text-brand-900"><span id="bf-ah-l1">তারিখ</span><input id="bf-ah-from" type="date" value="${today()}" class="${I} mt-1"></label>
 <label id="bf-ah-w2" class="text-xs font-bold text-brand-900 hidden">পর্যন্ত<input id="bf-ah-to" type="date" value="${today()}" class="${I} mt-1"></label>
@@ -4591,7 +4605,8 @@ function attHistPanel(){ return `<div class="bg-white border border-brand-200 ro
 <div class="overflow-x-auto"><div id="bf-ah-out" class="text-sm text-gray-600">শ্রেণি ও সময় বেছে “খুঁজুন” চাপুন। রোল অনুযায়ী ছোট থেকে বড় ক্রমে নাম আসবে।</div></div></div>`; }
 function ahMode(){ const m=$('bf-ah-mode').value; $('bf-ah-w2').classList.toggle('hidden', m!=='custom'); $('bf-ah-from').closest('label').classList.toggle('hidden', m.charAt(0)==='m'); $('bf-ah-l1').textContent = m==='custom' ? 'শুরুর তারিখ' : 'তারিখ'; }
 async function ahSearch(){
-  const ck=$('bf-ah-class').value, m=$('bf-ah-mode').value; let from, to;
+  const ck=$('bf-ah-class').value, sec=$('bf-ah-sec').value, m=$('bf-ah-mode').value; let from, to;
+  if(hasSec(ck)&&!sec){ toast('এই শ্রেণির জন্য আগে শাখা বাছাই করুন'); return; }
   if(m==='day'){ from=to=$('bf-ah-from').value; }
   else if(m==='custom'){ from=$('bf-ah-from').value; to=$('bf-ah-to').value; }
   else { const d=new Date(); d.setMonth(d.getMonth()-(+m.slice(1))); from=d.toISOString().slice(0,10); to=today(); }
@@ -4600,11 +4615,11 @@ async function ahSearch(){
   const lim=new Date(from); lim.setMonth(lim.getMonth()+5); if(new Date(to)>lim){ toast('সর্বোচ্চ ৫ মাসের হাজিরা খোঁজা যাবে'); return; }
   const out=$('bf-ah-out'); out.textContent='খোঁজা হচ্ছে…';
   let data={}; try{ const s=await db().ref('attendance').orderByKey().startAt(from).endAt(to).once('value'); data=s.val()||{}; }catch(e){ err(e); out.textContent=''; return; }
-  const list=attList(ck), lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি'};
+  const list=attList(ck,sec), lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি'};
   const dates=Object.keys(data).filter(d=>data[d]&&data[d][ck]&&data[d][ck].entries).sort();
   const lbl=m==='day' ? bn(from) : bn(from)+' থেকে '+bn(to);
   if(!list.length){ out.innerHTML='<p>এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</p>'; $('bf-ah-summary').textContent=''; ahRep=null; return; }
-  if(!dates.length){ out.innerHTML='<p class="font-bold text-amber-800">এই সময়ে '+esc(clsLabel(ck))+'-এর কোনো হাজিরা সংরক্ষিত নেই।</p>'; $('bf-ah-summary').textContent=''; ahRep=null; return; }
+  if(!dates.length){ out.innerHTML='<p class="font-bold text-amber-800">এই সময়ে '+esc(clsLabel(ck)+(sec?' (শাখা '+sec+')':''))+'-এর কোনো হাজিরা সংরক্ষিত নেই।</p>'; $('bf-ah-summary').textContent=''; ahRep=null; return; }
   let head, rows, prow;
   if(m==='day'){
     const ent=data[dates[0]][ck].entries, col={P:'text-emerald-700',A:'text-red-700',L:'text-amber-600'};
@@ -4621,10 +4636,40 @@ async function ahSearch(){
     $('bf-ah-summary').textContent=`${lbl} • হাজিরা নেওয়া হয়েছে ${bn(dates.length)} দিন`;
   }
   out.innerHTML=`<table class="w-full text-xs sm:text-sm min-w-[560px]"><thead><tr class="text-left bg-brand-50">${head.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-brand-100">${r.map((c,i)=>`<td class="p-2${i===1?' font-bold':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  ahRep={ck,lbl,head,prow,sum:$('bf-ah-summary').textContent};
+  ahRep={ck,sec,lbl,head,prow,range:m!=='day',chips:m==='day'?$('bf-ah-summary').textContent.split('•'):['হাজিরা নেওয়া হয়েছে '+bn(dates.length)+' দিন','মোট শিক্ষার্থী '+bn(list.length)+' জন']};
 }
-async function ahPrint(){ if(!ahRep){ toast('আগে খুঁজুন'); return; } await loadSchool(); const r=ahRep;
-  printHTML('হাজিরা', schoolHead()+`<h3 style="text-align:center">হাজিরা — ${clsLabel(r.ck)} — ${r.lbl}</h3><table><tr>${r.head.map(h=>`<th>${h}</th>`).join('')}</tr>${r.prow.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table><p>${esc(r.sum)}</p>`); }
+async function ahPrint(){ if(!ahRep){ toast('আগে খুঁজুন'); return; } await loadSchool(); const r=ahRep, cut=x=>x.filter((_,i)=>i!==2);
+  printSheet('হাজিরা', { title:r.range?'হাজিরা সারসংক্ষেপ শিট':'দৈনিক হাজিরা শিট', meta:[['শ্রেণি',clsLabel(r.ck)]].concat(r.sec?[['শাখা',r.sec]]:[]).concat([[r.range?'সময়কাল':'তারিখ',r.lbl]]),
+    chips:r.chips, head:cut(r.head), widths:r.range?[9,37,11,11,11,10,11]:[12,56,32], rows:r.prow.map(cut) }); }
+
+
+/* ---- হাজিরা শিট প্রিন্ট (A4, একপাতায় ১০০+ জন) ---- */
+function printSheet(title, o){
+  const n=o.rows.length, two=n>45, half=two?Math.ceil(n/2):n;
+  const stCls=c=>c==='অনুপস্থিত'?'a':(c==='দেরি'?'l':'');
+  const tbl=rows=>`<table><colgroup>${o.widths.map(w=>`<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${o.head.map((h,i)=>`<th class="${i===1?'nm':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${i===1?'nm':''} ${stCls(String(c).replace(/<[^>]*>/g,''))}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  const body=`<div class="hd"><h1>${esc(SCHOOL.nameBn)}</h1><div>${esc(SCHOOL.address)} &nbsp;|&nbsp; স্থাপিত: ${bn(SCHOOL.established)} &nbsp;|&nbsp; EIIN: ${bn(SCHOOL.eiin)}</div><div>মোবাইল: ${bn(SCHOOL.phone)} &nbsp;|&nbsp; ${esc(SCHOOL.email)}</div></div>
+<div class="ttl">${esc(o.title)}</div>
+<div class="meta">${o.meta.map(([k,v])=>`<span>${k}: <b>${esc(v)}</b></span>`).join('')}</div>
+<div class="chips">${o.chips.map(c=>`<span>${esc(c.trim())}</span>`).join('')}</div>
+<div class="cols">${two?`<div>${tbl(o.rows.slice(0,half))}</div><div>${tbl(o.rows.slice(half))}</div>`:`<div>${tbl(o.rows)}</div>`}</div>
+<div class="sg"><div>শ্রেণি শিক্ষকের স্বাক্ষর</div><div>প্রধান শিক্ষক${SCHOOL.head?'<br>'+esc(SCHOOL.head):''}</div></div>
+<div class="ft">প্রিন্টের তারিখ: ${bn(new Date().toLocaleDateString('en-GB'))}</div>`;
+  const css=`@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box}body{margin:0;font-family:Inter,Kalpurush,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd{text-align:center;border-bottom:2.5px double #14532d;padding-bottom:2mm}.hd h1{margin:0;font-size:17pt;color:#14532d;line-height:1.25}.hd div{font-size:8pt;color:#333;line-height:1.4}
+.ttl{margin:2.5mm 0 2mm;background:#14532d;color:#fff;text-align:center;font-weight:700;font-size:10.5pt;padding:1mm 0;border-radius:1mm}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1mm 4mm;font-size:8.5pt;border:.3mm solid #14532d;padding:1mm 2mm;margin-bottom:1.5mm}.meta b{color:#14532d}
+.chips{display:flex;gap:1.5mm;margin-bottom:2mm}.chips span{flex:1;text-align:center;border:.3mm solid #b7c9bd;background:#f0f6f2;font-size:8pt;font-weight:700;padding:.7mm 0}
+.cols{display:flex;gap:3mm;align-items:flex-start}.cols>div{flex:1;min-width:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:.2mm solid #777;padding:0 1.2mm;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;line-height:1}
+td.nm,th.nm{text-align:left}th{background:#14532d;color:#fff;border-color:#14532d}tbody tr:nth-child(even){background:#f4f7f5}tr{break-inside:avoid}
+td.a{background:#fde2e2!important;color:#991b1b;font-weight:700}td.l{background:#fdf0cc!important;color:#92400e}
+${two?'th{height:4.6mm;font-size:7.5pt}td{height:4mm;font-size:7.5pt}':'th{height:7mm;font-size:9.5pt}td{height:6.2mm;font-size:10pt}'}
+.sg{display:flex;justify-content:space-between;margin-top:10mm;font-size:8.5pt}.sg div{width:55mm;text-align:center;border-top:.3mm solid #333;padding-top:1mm;line-height:1.3}
+.ft{margin-top:2mm;font-size:7pt;color:#666;text-align:center}@media screen{body{padding:8mm;max-width:210mm;margin:auto}}`;
+  const w=window.open('','_blank'); if(!w){ toast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপ অনুমতি দিন'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${esc(title)}</title>${window.__knFonts||''}<style>${css}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`); w.document.close();
+}
 
 /* ---- আইডি কার্ড ---- */
 function idPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">আইডি কার্ড ডিজাইন ও প্রিন্ট (ID Card)</h3>
@@ -4976,18 +5021,18 @@ async function schoolSave(){ const payload={}; Object.keys(SCHOOL_DEFAULT).forEa
 
 /* ---- ট্যাব তৈরি ---- */
 const TABS=[
- ['bf-attendance','📋 হাজিরা (Attendance)',attPanel,()=>{}],
- ['bf-idcard','🪪 আইডি কার্ড',idPanel,()=>{}],
- ['bf-tc','📄 ছাড়পত্র (TC)',()=>crudPanel('tc'),()=>{crudReset('tc');crudLoad('tc');}],
- ['bf-guardian','👨‍👩‍👧 অভিভাবক ডিরেক্টরি',guardianPanel,()=>{guardianRender();crudReset('guardianextra');crudLoad('guardianextra');}],
+ ['bf-attendance','হাজিরা (Attendance)',attPanel,()=>{}],
+ ['bf-idcard','আইডি কার্ড',idPanel,()=>{}],
+ ['bf-tc','ছাড়পত্র (TC)',()=>crudPanel('tc'),()=>{crudReset('tc');crudLoad('tc');}],
+ ['bf-guardian','অভিভাবক ডিরেক্টরি',guardianPanel,()=>{guardianRender();crudReset('guardianextra');crudLoad('guardianextra');}],
  ['bf-promotion','⬆️ প্রমোশন ও আর্কাইভ',promoPanel,()=>archiveLoad()],
- ['bf-cocurricular','🏆 সহ-পাঠ্যক্রমিক',()=>crudPanel('cocurricular'),()=>{crudReset('cocurricular');crudLoad('cocurricular');}],
- ['bf-testimonial','🎓 প্রশংসাপত্র',()=>crudPanel('testimonial'),()=>{crudReset('testimonial');crudLoad('testimonial');}],
- ['bf-communication','✉️ যোগাযোগ লগ',()=>crudPanel('communication'),()=>{crudReset('communication');crudLoad('communication');}],
- ['bf-committee','👥 পরিচালনা কমিটি',()=>crudPanel('committee'),()=>{crudLoad('committee');}],
- ['bf-finance','💰 অর্থ ও হিসাব',finPanel,()=>finLoad()],
- ['bf-reports','📊 রিপোর্ট ও বিশ্লেষণ',reportPanel,()=>reportLoad()],
- ['bf-routine','🕘 ক্লাস রুটিন',()=>crudPanel('routine'),()=>{crudLoad('routine');}],
+ ['bf-cocurricular','সহ-পাঠ্যক্রমিক',()=>crudPanel('cocurricular'),()=>{crudReset('cocurricular');crudLoad('cocurricular');}],
+ ['bf-testimonial','প্রশংসাপত্র',()=>crudPanel('testimonial'),()=>{crudReset('testimonial');crudLoad('testimonial');}],
+ ['bf-communication','যোগাযোগ লগ',()=>crudPanel('communication'),()=>{crudReset('communication');crudLoad('communication');}],
+ ['bf-committee','পরিচালনা কমিটি',()=>crudPanel('committee'),()=>{crudLoad('committee');}],
+ ['bf-finance','অর্থ ও হিসাব',finPanel,()=>finLoad()],
+ ['bf-reports','রিপোর্ট ও বিশ্লেষণ',reportPanel,()=>reportLoad()],
+ ['bf-routine','ক্লাস রুটিন',()=>crudPanel('routine'),()=>{crudLoad('routine');}],
  ['bf-help','ℹ️ প্রতিষ্ঠান ও সাহায্য',helpPanel,async()=>{await loadSchool(); const d=$('admin-tab-bf-help'); if(d) d.innerHTML=helpPanel();}]
 ];
 function inject(){
@@ -5001,7 +5046,7 @@ function inject(){
   loadSchool();
 }
 window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint,
-  attLoad, attSave, attPrint, ahMode, ahSearch, ahPrint, attSet:(id,v)=>{attState[id]=v;attRender();}, attAll:v=>{Object.keys(attState).forEach(k=>attState[k]=v);attRender();},
+  attLoad, attSave, attPrint, attCls, attClr, ahCls, ahClr, ahMode, ahSearch, ahPrint, attSet:(id,v)=>{attState[id]=v;attRender();}, attAll:v=>{Object.keys(attState).forEach(k=>attState[k]=v);attRender();},
   idRender, idPrint, idFill, idDownload, idRevoke, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
   promoLoad, promoApply, moveSelected, restoreStudent, permDelete,
   finSave, finReset, finRender, finEdit:finEditFn, finDelete, finCSV, finPrint,
