@@ -6022,6 +6022,9 @@ function tl(ic,col,s){return '<span class="bxa-tile" style="background:'+col+'26
 function navBar(list,cls,fn,ics){return '<div class="bxa-bar">'+list.map(function(x){return '<button type="button" data-k="'+x[0]+'" class="'+cls+' bxa-tab" onclick="'+fn+'(\''+x[0]+'\')">'+xi(ics[x[0]],16)+' '+x[1]+'</button>'}).join('')+'</div>'}
 var QUICK=[['খালি শিট','খালি নম্বর শিট প্রিন্ট','file','#6366f1','BX.blankSheet()'],['মেধা তালিকা','ফলাফল অনুযায়ী মেধাক্রম','trophy','#f59e0b','BX.show(\'reports\');BX.repTab(\'merit\')'],['টেবুলেশন/মার্কশিট','টেবুলেশন শিট ও মার্কশিট প্রিন্ট','printer','#0ea5e9','BX.show(\'reports\');BX.repTab(\'print\')'],['বিশ্লেষণ','পরিসংখ্যান ও বিশ্লেষণ','chart','#10b981','BX.show(\'reports\');BX.repTab(\'stats\')']];
 function actGridHTML(){var used={};var h=GROUPS.map(function(g){var ks=g[1].filter(function(k){return TOOLS[k]});ks.forEach(function(k){used[k]=1});return secHTML(g[0],ks)}).join('');var rest=Object.keys(TOOLS).filter(function(k){return !used[k]});if(rest.length)h+=secHTML('অন্যান্য',rest);return h}
+var SETS=[['exam','পরীক্ষা ও টার্ম তালিকা','পরীক্ষার নাম, শ্রেণি, তারিখ ও অবস্থা','calendar','#6366f1'],['subj','বিষয় (বোর্ড কোডসহ)','বিষয়, কোড, পূর্ণমান ও পাস মার্ক','book','#0ea5e9'],['set','গ্রেড নীতি','গ্রেডিং স্কেল ও GPA নিয়ম','percent','#f59e0b'],['ca','CA নীতি','ক্লাস টেস্ট, অ্যাসাইনমেন্ট ও উপস্থিতি %','check','#10b981'],['others','অন্যান্য নীতি','মেধাক্রম, ঐচ্ছিক বিষয় ও প্রমোশন','more','#d946ef']];
+function setCard(x){return '<button type="button" class="bxa-card" onclick="BX.setTab(\''+x[0]+'\')">'+tl(x[3],x[4],24)+'<span class="bxa-txt"><b>'+x[1]+'</b><span>'+x[2]+'</span></span><span class="bxa-go">'+xi('right',18)+'</span></button>'}
+function setGridHTML(){function sec(t,ks){return '<div class="bxa-sec"><div class="bxa-sec-h"><h5>'+t+'</h5><i></i></div><div class="bxa-grid">'+SETS.filter(function(x){return ks.indexOf(x[0])>=0}).map(setCard).join('')+'</div></div>'}return '<div id="bx-set-grid">'+sec('পরীক্ষা ও বিষয়',['exam','subj'])+sec('নীতি ও গ্রেডিং',['set','ca','others'])+'</div>'}
 function renderTool(){
  var box=$('bx-act-work');if(!box||!curAct)return;var T=TOOLS[curAct];if(window.ACX)ACX.stash();
  var h='<div class="bxa-head"><button type="button" class="bxa-back" onclick="BX.actGrid()">'+xi('left',16)+' সব কার্যক্রম</button>'+tile(curAct,22)+'<div class="bxa-txt"><b>'+T.t+'</b><span>'+T.d+'</span></div></div>';
@@ -6063,10 +6066,19 @@ function repHTML(kind,list){
 window.BX={
  show:function(sec){['overview','settings','activities','result','reports'].forEach(function(k){var e=$('bx-'+k);if(e)e.classList.toggle('hidden',k!==sec)});
   document.querySelectorAll('.bx-nav').forEach(function(b){var on=b.dataset.k===sec;b.classList.toggle('bg-brand-500',on);b.classList.toggle('text-white',on)});
-  if(sec==='overview')BX.overview();if(sec==='settings')BX.setTab(window.__bxSet||'exam');if(sec==='result')BX.resTab(window.__bxRes||'marks');if(sec==='reports')BX.repTab(window.__bxRep||'summary')},
- setTab:function(k){window.__bxSet=k;['exam','subj','set'].forEach(function(x){var p=$('rm-sp-'+x);if(p)p.classList.toggle('hidden',x!==k)});
+  if(sec==='overview')BX.overview();if(sec==='settings')BX.setGrid();if(sec==='result')BX.resTab(window.__bxRes||'marks');if(sec==='reports')BX.repTab(window.__bxRep||'summary')},
+ setTab:function(k){window.__bxSet=k;var g=$('bx-set-grid');if(g)g.classList.add('hidden');
+  ['exam','subj','set'].forEach(function(x){var p=$('rm-sp-'+x);if(p)p.classList.toggle('hidden',x!==k)});
   ['ca','others'].forEach(function(x){var p=$('bx-set-'+x);if(p)p.classList.toggle('hidden',x!==k)});
-  if(window.RM&&['exam','subj','set'].indexOf(k)>=0)RM.tab(k);document.querySelectorAll('.bx-setnav').forEach(function(b){b.classList.toggle('bg-brand-500',b.dataset.k===k);b.classList.toggle('text-white',b.dataset.k===k)})},
+  if(window.RM&&['exam','subj','set'].indexOf(k)>=0)RM.tab(k);
+  var st=SETS.filter(function(x){return x[0]===k})[0],h=$('bx-set-head');
+  if(h&&st){h.classList.remove('hidden');h.innerHTML='<div class="bxa-head"><button type="button" class="bxa-back" onclick="BX.setGrid()">'+xi('left',16)+' সব সেটিংস</button>'+tl(st[3],st[4],22)+'<div class="bxa-txt"><b>'+st[1]+'</b><span>'+st[2]+'</span></div></div>'}
+  var rc=$('bx-reset-card');if(rc)rc.classList.add('hidden')},
+ setGrid:function(){window.__bxSet='';var g=$('bx-set-grid');if(g)g.classList.remove('hidden');
+  var h=$('bx-set-head');if(h){h.classList.add('hidden');h.innerHTML=''}
+  ['exam','subj','set'].forEach(function(x){var p=$('rm-sp-'+x);if(p)p.classList.add('hidden')});
+  ['ca','others'].forEach(function(x){var p=$('bx-set-'+x);if(p)p.classList.add('hidden')});
+  var rc=$('bx-reset-card');if(rc)rc.classList.remove('hidden')},
  resTab:function(k){window.__bxRes=k;['marks','res'].forEach(function(x){var p=$('rm-sp-'+x);if(p)p.classList.toggle('hidden',x!==k)});if(window.RM)RM.tab(k);
   document.querySelectorAll('.bx-resnav').forEach(function(b){b.classList.toggle('bg-brand-500',b.dataset.k===k);b.classList.toggle('text-white',b.dataset.k===k)})},
  repTab:function(k){window.__bxRep=k;var extra=['summary','merit','promotion','stats','dist'].indexOf(k)>=0;
@@ -6124,7 +6136,7 @@ window.BX={
  blankSheet:function(){var k=prompt('শ্রেণি বাছুন: c6/c7/c8/c9/c10','c10');if(!k)return;var l=students(k).sort(function(a,b){return (+a.roll||0)-(+b.roll||0)});
   printHTML(head('খালি নম্বর শিট — '+clsL(k))+'<table><thead><tr><th>ক্রম</th><th>রোল</th><th>নাম</th><th>সৃজনশীল</th><th>MCQ</th><th>ব্যবহারিক</th><th>মোট</th><th>মন্তব্য</th></tr></thead><tbody>'
   +l.map(function(s,i){return '<tr><td>'+bn(i+1)+'</td><td>'+bn(s.roll)+'</td><td class="l">'+esc(s.name)+'</td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</tbody></table></div>',false,'Blank Sheet')},
- syncExam:function(v){var g=$('g-ex');if(g&&v){g.value=v;g.dispatchEvent(new Event('change'))}BX.mirror()},
+ syncExam:function(v){var g=$('g-ex');if(g&&v){g.value=v;g.dispatchEvent(new Event('change'))}BX.mirror();var sg=$('bx-set-grid');if(sg&&!sg.classList.contains('hidden'))BX.setGrid()},
  mirror:function(){var g=$('g-ex'),m=$('bx-ex-mirror');if(!g||!m)return;var v=g.value;m.innerHTML=g.innerHTML;m.value=v}
 };
 function transform(){
@@ -6139,7 +6151,7 @@ function transform(){
  +'<div class="flex gap-1"><button type="button" class="'+M+'">অভ্যন্তরীণ</button><button type="button" class="'+B+'" onclick="showAdminToast(\'Public/Other এই সংস্করণে নেই — শুধু অভ্যন্তরীণ পরীক্ষা\')">Public</button><button type="button" class="'+B+'" onclick="showAdminToast(\'Public/Other এই সংস্করণে নেই — শুধু অভ্যন্তরীণ পরীক্ষা\')">Other</button></div></div>'
  +navBar([['overview','সারসংক্ষেপ'],['settings','পরীক্ষার সেটিংস'],['activities','কার্যক্রম'],['result','ফলাফল প্রক্রিয়াকরণ'],['reports','রিপোর্ট']],'bx-nav','BX.show',{overview:'dash',settings:'sliders',activities:'layers',result:'award',reports:'chart'})
  +'<div id="bx-overview" class="space-y-4"><div id="bx-ov-stats" class="bxa-stats"></div><div class="bxa-chip">'+xi('book',16)+'<span id="bx-ov-subs">বিষয় কনফিগার করা: —</span></div><div id="bx-ov-cls" class="bxa-grid"></div><div class="bxa-seg"><button type="button" class="bxa-tab on" onclick="BX.show(\'result\')">'+xi('edit',16)+' নম্বর এন্ট্রি</button><button type="button" class="bxa-tab" onclick="BX.show(\'activities\')">'+xi('layers',16)+' কার্যক্রম</button><button type="button" class="bxa-tab" onclick="BX.show(\'reports\')">'+xi('chart',16)+' রিপোর্ট</button></div></div>'
- +'<div id="bx-settings" class="hidden space-y-4">'+navBar([['exam','পরীক্ষা ও টার্ম তালিকা'],['subj','বিষয় (বোর্ড কোডসহ)'],['set','গ্রেড নীতি'],['ca','CA নীতি'],['others','অন্যান্য']],'bx-setnav','BX.setTab',{exam:'calendar',subj:'book',set:'percent',ca:'check',others:'more'})
+ +'<div id="bx-settings" class="hidden space-y-4">'+setGridHTML()+'<div id="bx-set-head" class="hidden"></div>'
  +'<div id="bx-set-ca" class="hidden '+CARD+' space-y-3"><h4 class="font-bold">ধারাবাহিক মূল্যায়ন (CA) নীতি</h4><label class="text-sm flex gap-2"><input type="checkbox" id="bx-ca-on"> CA চালু করুন (বন্ধ থাকলে পুরনো GPA হিসাবে কোনো প্রভাব পড়বে না)</label><div class="grid grid-cols-3 gap-2"><label class="text-xs">ক্লাস টেস্ট %<input id="bx-ca-ct" class="'+I+'" value="১০"></label><label class="text-xs">অ্যাসাইনমেন্ট %<input id="bx-ca-as" class="'+I+'" value="৫"></label><label class="text-xs">উপস্থিতি %<input id="bx-ca-at" class="'+I+'" value="৫"></label></div><button type="button" class="'+M+'" onclick="BX.saveCA()">CA নীতি সংরক্ষণ</button></div>'
  +'<div id="bx-set-others" class="hidden '+CARD+' space-y-3"><h4 class="font-bold">অন্যান্য নীতি</h4><label class="text-xs">মেধাক্রমের ভিত্তি<input id="bx-ot-merit" class="'+I+'" value="পাস > GPA > মোট নম্বর > রোল"></label><label class="text-xs">ঐচ্ছিক বিষয়<input id="bx-ot-opt" class="'+I+'" value="ঐচ্ছিক ফেল হলে সামগ্রিক ফেল নয়; বোনাস = GPA − ২ (সর্বনিম্ন ০)"></label><label class="text-xs">প্রমোশন নিয়ম<input id="bx-ot-pro" class="'+I+'" value="সব আবশ্যিক বিষয়ে পাস"></label><button type="button" class="'+M+'" onclick="BX.saveOthers()">সংরক্ষণ</button></div></div>'
  +'<div id="bx-activities" class="hidden space-y-4"><div id="bx-act-grid">'+actGridHTML()+'</div><div id="bx-act-work" class="space-y-4"></div></div>'
