@@ -5966,7 +5966,7 @@ function head(title){var logo=(document.querySelector('[data-school-logo]')||{})
 var TOOLS={
  attendance:{t:'পরীক্ষার্থী হাজিরা',d:'পরীক্ষা/বিষয়ভিত্তিক উপস্থিতি',special:'att'},
  routine:{t:'পরীক্ষার রুটিন',d:'তারিখ, বিষয়, সময় ও কক্ষ',f:[['date','তারিখ','date'],['day','বার'],['subject','বিষয়'],['cls','শ্রেণি','cls'],['start','শুরু','time'],['end','শেষ','time'],['duration','সময়কাল'],['room','কক্ষ']]},
- admit:{t:'প্রবেশপত্র (Admit Card)',d:'শিক্ষার্থী অনুযায়ী প্রিভিউ ও প্রিন্ট',special:'admit'},
+ admit:{t:'প্রবেশপত্র (Admit Card)',d:'তৈরি, প্রিন্ট, ডাউনলোড ও প্রিন্টের তথ্য',special:'admit'},
  hall:{t:'হল সেটআপ / আসন বিন্যাস',d:'কক্ষ, বেঞ্চ ও আসন পরিকল্পনা',f:[['room','কক্ষ'],['mode','মোড (Alternate/Single)'],['leftCls','বাম শ্রেণি','cls'],['rightCls','ডান শ্রেণি','cls'],['benches','বেঞ্চ সংখ্যা','num'],['seats','প্রতি বেঞ্চে আসন','num'],['note','মন্তব্য']]},
  desk:{t:'ডেস্ক লেবেল',d:'নাম/রোল/কক্ষ/বেঞ্চ স্টিকার',special:'desk'},
  invigilator:{t:'পরিদর্শক সেটআপ',d:'ডিউটি: তারিখ, সেশন, কক্ষ, শিক্ষক',f:[['date','তারিখ','date'],['session','সেশন'],['room','কক্ষ'],['teacher','শিক্ষক'],['role','ভূমিকা']]},
@@ -5978,10 +5978,11 @@ function fieldHTML(f,val){var k=f[0],l=f[1],ty=f[2]||'text';
  if(ty==='cls')return '<label class="text-xs">'+l+'<select id="bx-f-'+k+'" class="'+I+'">'+CLS.map(function(c){return '<option value="'+c[0]+'"'+(val===c[0]?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select></label>';
  return '<label class="text-xs">'+l+'<input id="bx-f-'+k+'" type="'+(ty==='num'?'text':ty)+'" inputmode="'+(ty==='num'?'decimal':'')+'" class="'+I+'" value="'+esc(val==null?'':val)+'"></label>'}
 function renderTool(){
- var box=$('bx-act-work');if(!box||!curAct)return;var T=TOOLS[curAct];
+ var box=$('bx-act-work');if(!box||!curAct)return;var T=TOOLS[curAct];if(window.ACX)ACX.stash();
  var h='<div class="flex flex-wrap gap-2 items-center"><button type="button" class="'+B+'" onclick="BX.actGrid()">← সব কার্যক্রম</button><h4 class="font-bold text-brand-900">'+T.t+'</h4></div>';
  if(T.special==='att'){h+='<div class="'+CARD+' grid grid-cols-2 sm:grid-cols-4 gap-2"><label class="text-xs">তারিখ<input id="bx-att-date" type="date" class="'+I+'" value="'+new Date().toISOString().slice(0,10)+'"></label><label class="text-xs">শ্রেণি<select id="bx-att-cls" class="'+I+'" onchange="BX.attList()">'+CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select></label><label class="text-xs">বিষয়<input id="bx-att-sub" class="'+I+'" placeholder="বিষয়ের নাম"></label><div class="flex items-end gap-2"><button type="button" class="'+M+'" onclick="BX.attSave()">হাজিরা সংরক্ষণ</button><button type="button" class="'+B+'" onclick="BX.attPrint()">প্রিন্ট</button></div></div><div id="bx-att-list"></div><div id="bx-att-sum" class="text-sm font-bold"></div>';box.innerHTML=h;BX.attList();return}
- if(T.special==='admit'||T.special==='desk'){var isA=T.special==='admit';
+ if(T.special==='admit'){box.innerHTML=h+'<div id="bx-ac-host"></div>';if(window.ACX)ACX.mount();return}
+ if(T.special==='desk'){var isA=false;
   h+='<div class="'+CARD+' grid grid-cols-2 sm:grid-cols-4 gap-2"><label class="text-xs">শ্রেণি<select id="bx-p-cls" class="'+I+'" onchange="BX.preview()">'+CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select></label>'
   +(isA?'<label class="text-xs flex items-center gap-2"><input type="checkbox" id="bx-p-photo" checked onchange="BX.preview()"> ছবি</label><label class="text-xs flex items-center gap-2"><input type="checkbox" id="bx-p-routine" checked onchange="BX.preview()"> রুটিন</label><label class="text-xs flex items-center gap-2"><input type="checkbox" id="bx-p-sign" checked onchange="BX.preview()"> স্বাক্ষর</label><label class="text-xs sm:col-span-4">নির্দেশনা<input id="bx-p-ins" class="'+I+'" value="পরীক্ষা শুরুর ৩০ মিনিট আগে হলে উপস্থিত হতে হবে।" oninput="BX.preview()"></label>':'')
   +'<div><button type="button" class="'+M+'" onclick="BX.previewPrint()">সব প্রিন্ট করুন</button></div></div><div id="bx-preview"></div>';box.innerHTML=h;BX.preview();return}
@@ -6036,7 +6037,7 @@ window.BX={
   $('bx-ov-cls').innerHTML=CLS.map(function(c){var l=students(c[0]),secs={};l.forEach(function(s){secs[s.section||'—']=1});
    return '<div class="'+CARD+'"><h5 class="font-bold">'+c[1]+'</h5><p class="text-sm">শিক্ষার্থী: '+bn(l.length)+' · শাখা: '+bn(Object.keys(secs).length)+'</p><button type="button" class="'+B+' mt-2" onclick="BX.show(\'result\')">নম্বর এন্ট্রি</button></div>'}).join('');
   if(typeof firebase!=='undefined'&&window.fbAuth&&fbAuth.currentUser){db().ref('rm/subjects').once('value').then(function(s){var v=s.val()||{},n=Object.values(v).reduce(function(a,o){return a+Object.keys(o||{}).length},0);var e=$('bx-ov-subs');if(e)e.textContent='বিষয় কনফিগার করা: '+bn(n)}).catch(function(){})}},
- actGrid:function(){curAct='';editId='';$('bx-act-grid').classList.remove('hidden');$('bx-act-work').innerHTML=''},
+ actGrid:function(){curAct='';editId='';if(window.ACX)ACX.stash();$('bx-act-grid').classList.remove('hidden');$('bx-act-work').innerHTML=''},
  act:function(k){curAct=k;editId='';$('bx-act-grid').classList.add('hidden');listenActs();renderTool()},
  cancelEdit:function(){editId='';renderTool()},
  editRec:function(id){editId=id;renderTool()},
@@ -6116,5 +6117,60 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='nav-rm
 })();
 </script>
 
+
+<!-- ===== পরীক্ষা অংশে নিজের প্রবেশপত্র মডিউল (তৈরি / প্রিন্ট / ডাউনলোড / প্রিন্টের তথ্য) ===== -->
+<style>#nav-adm-gen,#nav-adm-hist{display:none!important}</style>
+<script>
+(function () {
+  function $(i) { return document.getElementById(i); }
+  var IDS = { gen: 'admin-tab-admitgen', hist: 'admin-tab-admithist' }, cur = 'gen', base = null;
+  var BTN = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white';
+  var BTNM = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+  function home() { var s = $('admin-tab-studentadd'); return s && s.parentNode; }
+  var ACX = window.ACX = {
+    stash: function () {
+      var h = home(); if (!h) return;
+      for (var k in IDS) { var p = $(IDS[k]); if (p && p.parentNode !== h) { p.classList.add('admin-tab-panel', 'hidden'); h.appendChild(p); } }
+    },
+    mount: function () {
+      var host = $('bx-ac-host'); if (!host) return;
+      host.innerHTML = '<div class="flex flex-wrap gap-2 mb-3"><button type="button" id="bx-ac-b-gen">প্রবেশপত্র তৈরি ও প্রিন্ট</button><button type="button" id="bx-ac-b-hist">প্রিন্টের তথ্য</button></div><div id="bx-ac-body"></div>';
+      var body = $('bx-ac-body');
+      for (var k in IDS) { var p = $(IDS[k]); if (p) { p.classList.remove('admin-tab-panel'); body.appendChild(p); } }
+      $('bx-ac-b-gen').onclick = function () { ACX.go('gen'); };
+      $('bx-ac-b-hist').onclick = function () { ACX.go('hist'); };
+      ACX.sub(cur);
+    },
+    sub: function (s) {
+      cur = s;
+      for (var k in IDS) { var p = $(IDS[k]); if (p) p.classList.toggle('hidden', k !== s); var b = $('bx-ac-b-' + k); if (b) b.className = (k === s ? BTNM : BTN); }
+    },
+    go: function (s) {
+      var nb = $(s === 'hist' ? 'nav-adm-hist' : 'nav-adm-gen');
+      if (nb && nb.onclick) nb.onclick(); else ACX.sub(s);
+    },
+    open: function (s) {
+      cur = s;
+      var rm = $('admin-tab-rm'), nav = $('nav-rm');
+      if (!rm || !nav) return;
+      if (!$('bx-act-work')) { nav.click(); setTimeout(function () { ACX.open(s); }, 300); return; }
+      if (rm.classList.contains('hidden') && base) base.call(window, 'rm', nav);
+      var host = $('bx-ac-host');
+      if (host && host.offsetParent !== null) { ACX.sub(s); return; }
+      if (window.BX) { BX.show('activities'); BX.act('admit'); }
+    }
+  };
+  function wrap() {
+    if (typeof window.switchAdminTab !== 'function' || window.switchAdminTab.__acx) return;
+    base = window.switchAdminTab;
+    var w = function (tab, btn) {
+      if (tab === 'admitgen' || tab === 'admithist') { ACX.open(tab === 'admithist' ? 'hist' : 'gen'); return; }
+      return base.apply(this, arguments);
+    };
+    w.__acx = true; window.switchAdminTab = w;
+  }
+  wrap();
+})();
+</script>
 </body>
 </html>
