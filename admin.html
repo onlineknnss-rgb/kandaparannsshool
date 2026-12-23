@@ -2940,9 +2940,11 @@
         async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
         const pubKeyOf = (ck, sec, roll, ex, ph) => sha([ck, sec || '', normRoll(roll), String(ex).trim(), normPhone(ph)].join('|'));
         async function publish(key, c) {
-            if (!c.vKey) c.vKey = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
-            await db().ref('publicAdmitCards/' + c.vKey).set({ name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, verify: true, updatedAt: Date.now() });
-            await db().ref('admitCards/' + key + '/vKey').set(c.vKey);
+            const vk = c.vKey || [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
+            const vs = stuFind(c.classKey, c.studentId) || {};
+            await db().ref('publicAdmitCards/' + vk).set({ photo: normalizePhotoUrl(vs.photo) || '', logo: (document.querySelector('[data-school-logo]') || {}).src || '', section: c.section || '', name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, verify: true, updatedAt: Date.now() });
+            await db().ref('admitCards/' + key + '/vKey').set(vk);
+            c.vKey = vk;
             const ph = normPhone((stuFind(c.classKey, c.studentId) || {}).phone), old = c.pubKey || '';
             const pk = /^01\d{9}$/.test(ph) ? await pubKeyOf(c.classKey, c.section, c.roll, c.exam, ph) : '';
             if (old && old !== pk) await db().ref().update({ ['publicAdmitCards/' + old]: null, ['publicAdmitHtml/' + old]: null });
@@ -3061,7 +3063,7 @@
                 db().ref('admitCardPrints/' + key).push({ event: 'print_initiated', at: now, by: uid() });
                 pending = key;
             } else pending = null;
-            if (!c.vKey) await publish(key, c).catch(e => { console.error(e); delete c.vKey; toast('QR তৈরি করা যায়নি — Firebase Rules দেখুন'); });
+            await publish(key, c).catch(e => { console.error(e); toast('QR তৈরি করা যায়নি — Firebase Rules দেখুন'); });
             const root = $('adm-print-root'); root.innerHTML = sheet(c);
             const wait = Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
             await Promise.race([wait, new Promise(r => setTimeout(r, 2500))]);
