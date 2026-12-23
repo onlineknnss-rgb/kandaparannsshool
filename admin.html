@@ -2872,6 +2872,17 @@
             if (refs.length || !uid()) return;
             const on = (path, fn) => { const r = db().ref(path); r.on('value', s => { fn(s.val() || {}); render(); }, e => { console.error(path, e); toast('ডাটাবেস রুলস-এ ' + path + ' যোগ করুন'); }); refs.push(r); };
             on('examConfig', v => { cfg = v; got.cfg = 1; migrate(); }); on('admitCards', v => cards = v);
+  // পরে যোগ/বদল করা ছবি ভেরিফাই পেজেও পাঠানো
+  const synced = {};
+  const timer = setInterval(() => Object.values(cards || {}).forEach(c => {
+    if (!c || !c.vKey) return;
+    const st = stuFind(c.classKey, c.studentId); if (!st) return;
+    const photo = normalizePhotoUrl(st.photo) || '';
+    if (!photo || synced[c.vKey] === photo) return;
+    synced[c.vKey] = photo;
+    db().ref('publicAdmitCards/' + c.vKey + '/photo').set(photo).catch(e => console.error(e));
+  }), 5000);
+  refs.push({ off: () => clearInterval(timer) });
             on('rm/subjects', v => { rsub = v; got.rs = 1; migrate(); fillSubList(); });
         }
         function unlisten() { refs.forEach(r => r.off()); refs = []; cfg = {}; cards = {}; rsub = {}; got = {}; }
@@ -6107,7 +6118,8 @@ function renderTool(){
  var h='<div class="bxa-head"><button type="button" class="bxa-back" onclick="BX.actGrid()">'+xi('left',16)+' সব কার্যক্রম</button>'+tile(curAct,22)+'<div class="bxa-txt"><b>'+T.t+'</b><span>'+T.d+'</span></div></div>';
  if(T.special==='att'){h+='<div class="'+CARD+' grid grid-cols-2 sm:grid-cols-4 gap-2"><label class="text-xs">তারিখ<input id="bx-att-date" type="date" class="'+I+'" value="'+new Date().toISOString().slice(0,10)+'"></label><label class="text-xs">শ্রেণি<select id="bx-att-cls" class="'+I+'" onchange="BX.attList()">'+CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select></label><label class="text-xs">বিষয়<input id="bx-att-sub" class="'+I+'" placeholder="বিষয়ের নাম"></label><div class="flex items-end gap-2"><button type="button" class="'+M+'" onclick="BX.attSave()">হাজিরা সংরক্ষণ</button><button type="button" class="'+B+'" onclick="BX.attPrint()">প্রিন্ট</button></div></div><div id="bx-att-list"></div><div id="bx-att-sum" class="text-sm font-bold"></div>';box.innerHTML=h;BX.attList();return}
  if(T.special==='admit'){box.innerHTML=h+'<div id="bx-ac-host"></div>';if(window.ACX)ACX.mount();return}
- if(T.special==='desk'){var isA=false;
+ if(curAct==='hall'||curAct==='desk'){if(curAct==='desk')HS.view='sticker';hsRender(box,h);return}
+if(T.special==='desk'){var isA=false;
   h+='<div class="'+CARD+' grid grid-cols-2 sm:grid-cols-4 gap-2"><label class="text-xs">শ্রেণি<select id="bx-p-cls" class="'+I+'" onchange="BX.preview()">'+CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>'}).join('')+'</select></label>'
   +(isA?'<label class="text-xs flex items-center gap-2"><input type="checkbox" id="bx-p-photo" checked onchange="BX.preview()"> ছবি</label><label class="text-xs flex items-center gap-2"><input type="checkbox" id="bx-p-routine" checked onchange="BX.preview()"> রুটিন</label><label class="text-xs flex items-center gap-2"><input type="checkbox" id="bx-p-sign" checked onchange="BX.preview()"> স্বাক্ষর</label><label class="text-xs sm:col-span-4">নির্দেশনা<input id="bx-p-ins" class="'+I+'" value="পরীক্ষা শুরুর ৩০ মিনিট আগে হলে উপস্থিত হতে হবে।" oninput="BX.preview()"></label>':'')
   +'<div><button type="button" class="'+M+'" onclick="BX.previewPrint()">সব প্রিন্ট করুন</button></div></div><div id="bx-preview"></div>';box.innerHTML=h;BX.preview();return}
@@ -6140,7 +6152,32 @@ function repHTML(kind,list){
   if(kind==='dist'){var bands={};list.forEach(function(r){bands[r.grade]=(bands[r.grade]||0)+1});return Object.entries(bands).map(function(e){return '<p class="text-sm">'+e[0]+': '+bn(e[1])+' জন ('+bn(Math.round(e[1]/list.length*100))+'%)</p>'}).join('')}
   return '<div class="overflow-x-auto bg-white border rounded-2xl"><table class="w-full text-sm" style="min-width:640px"><thead class="bg-brand-50"><tr>'+['বিষয়','অংশগ্রহণ','পাস','পাস %','সর্বোচ্চ','সর্বনিম্ন','গড়','A+'].map(function(x){return '<th class="p-2 text-left">'+x+'</th>'}).join('')+'</tr></thead><tbody>'+Object.entries(subs).map(function(e){var o=e[1];return '<tr class="border-t"><td class="p-2">'+esc(e[0])+'</td><td class="p-2">'+bn(o.n)+'</td><td class="p-2">'+bn(o.p)+'</td><td class="p-2">'+bn(o.n?Math.round(o.p/o.n*100):0)+'%</td><td class="p-2">'+bn(o.hi)+'</td><td class="p-2">'+bn(o.n?o.lo:0)+'</td><td class="p-2">'+bn(o.n?(o.sum/o.n).toFixed(1):0)+'</td><td class="p-2">'+bn(o.ap)+'</td></tr>'}).join('')+'</tbody></table></div>'}
  return ''}
+// হল সেটআপ ও ডেস্ক স্টিকার
+var HS={exam:'',room:'101',mode:'alt',l:'c6',r:'c7',benches:15,seats:2,ls:1,rs:1,view:'layout'};
+function hsSeats(){var n=function(v,max){return Math.max(0,Math.min(max,parseInt(en(v),10)||0))};
+var q=function(k,from){return students(k).slice().sort(function(a,b){return (+en(a.roll)||0)-(+en(b.roll)||0)}).slice(Math.max(0,n(from,2000)-1))};
+var L=q(HS.l,HS.ls),R=HS.mode==='alt'&&HS.r!==HS.l?q(HS.r,HS.rs):null,per=n(HS.seats,3)||1,out=[];
+for(var i=0;i<n(HS.benches,60);i++){var row=[];for(var j=0;j<per;j++){var right=R&&j%2===1,st=(right?R:L).shift();row.push(st?{s:st,k:right?HS.r:HS.l}:null)}out.push(row)}return out}
+function hsPos(j,per){return per===1?'':per===2?['বাম','ডান'][j]:['বাম','মাঝ','ডান'][j]}
+function hsHTML(){var g=hsSeats(),title=esc(HS.exam),room=esc(HS.room),h='';
+if(HS.view==='sticker'){g.forEach(function(row,i){row.forEach(function(c,j){if(!c)return;h+='<div style="border:1.5px solid #111;border-radius:8px;padding:8px;break-inside:avoid;background:#fff;color:#000;text-align:center"><b>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</b><div style="font-size:12px;border-bottom:1px solid #999">'+title+'</div><div style="font-size:12px">কক্ষ '+room+' · বেঞ্চ '+bn(i+1)+' '+hsPos(j,row.length)+'</div><div style="font-weight:700">'+esc(c.s.name)+'</div><div>'+clsL(c.k)+' · রোল '+bn(c.s.roll)+'</div></div>'})});
+return h?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+h+'</div>':'<p>এই শ্রেণিতে কোনো শিক্ষার্থী পাওয়া যায়নি।</p>'}
+g.forEach(function(row,i){h+='<div style="display:flex;gap:4px;margin-bottom:4px;break-inside:avoid;color:#000"><b style="width:52px;font-size:12px">বেঞ্চ '+bn(i+1)+'</b>'+row.map(function(c){return '<div style="flex:1;border:1px solid #555;border-radius:6px;padding:3px;font-size:12px;text-align:center;background:#fff">'+(c?esc(c.s.name)+'<br>'+clsL(c.k)+' · রোল '+bn(c.s.roll):'খালি')+'</div>'}).join('')+'</div>'});
+return '<p style="text-align:center;font-weight:700;color:#000">'+title+' · কক্ষ '+room+'<br>শিক্ষকের ডেস্ক (সামনে)</p>'+h}
+function hsRender(box,h){var ex=$('g-ex');if(!HS.exam&&ex&&ex.selectedIndex>=0&&ex.value)HS.exam=ex.options[ex.selectedIndex].text;
+var inp=function(k,l){return '<label class="text-xs">'+l+'<input class="'+I+'" value="'+esc(HS[k])+'" oninput="BX.hs(\''+k+'\',this.value)"></label>'};
+var sel=function(k,l,o){return '<label class="text-xs">'+l+'<select class="'+I+'" onchange="BX.hs(\''+k+'\',this.value)">'+o.map(function(x){return '<option value="'+x[0]+'"'+(String(HS[k])===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select></label>'};
+var saved=Object.entries(actData.hall||{}).map(function(e){return '<div class="flex gap-2 items-center mt-1"><button type="button" class="'+B+'" onclick="BX.hsLoad(\''+e[0]+'\')">কক্ষ '+esc(e[1].room)+' · '+clsL(e[1].leftCls)+(e[1].mode==='single'?'':' / '+clsL(e[1].rightCls))+'</button><button type="button" class="'+B+'" onclick="BX.hsDel(\''+e[0]+'\')">মুছুন</button></div>'}).join('');
+box.innerHTML=h+'<div class="'+CARD+' grid grid-cols-2 sm:grid-cols-4 gap-2">'+inp('exam','পরীক্ষা')+inp('room','কক্ষ')+sel('mode','বিন্যাস',[['alt','অল্টারনেট (দুই শ্রেণি)'],['single','এক শ্রেণি']])+sel('l','প্রথম শ্রেণি',CLS)+sel('r','দ্বিতীয় শ্রেণি',CLS)+inp('benches','বেঞ্চ সংখ্যা')+sel('seats','প্রতি বেঞ্চে আসন',[['1','১'],['2','২'],['3','৩']])+inp('ls','প্রথম শ্রেণি: কততম জন থেকে')+inp('rs','দ্বিতীয় শ্রেণি: কততম জন থেকে')
++'<div class="col-span-2 sm:col-span-4 flex flex-wrap gap-2"><button type="button" class="'+(HS.view==='layout'?M:B)+'" onclick="BX.hsView(\'layout\')">হল লেআউট</button><button type="button" class="'+(HS.view==='sticker'?M:B)+'" onclick="BX.hsView(\'sticker\')">স্টিকার</button><button type="button" class="'+M+'" onclick="BX.hsPrint()">প্রিন্ট / PDF</button><button type="button" class="'+B+'" onclick="BX.hsSave()">কক্ষ সংরক্ষণ</button></div></div>'
++(saved?'<div class="'+CARD+'"><b class="text-sm">সংরক্ষিত কক্ষ</b>'+saved+'</div>':'')+'<div id="bx-hs-out">'+hsHTML()+'</div>'}
 window.BX={
+hs:function(k,v){HS[k]=v;$('bx-hs-out').innerHTML=hsHTML()},
+hsView:function(v){HS.view=v;renderTool()},
+hsPrint:function(){printHTML('<div class="rm-sh">'+hsHTML()+'</div>',false,HS.view==='sticker'?'DeskStickers':'HallLayout')},
+hsSave:function(){db().ref('examActivities/hall').push({at:Date.now(),exam:HS.exam,room:HS.room,mode:HS.mode,leftCls:HS.l,rightCls:HS.r,benches:en(HS.benches),seats:en(HS.seats),ls:en(HS.ls),rs:en(HS.rs)}).then(function(){toast('কক্ষ সংরক্ষিত');renderTool()}).catch(function(e){toast('ব্যর্থ: '+e.message)})},
+hsLoad:function(id){var r=(actData.hall||{})[id];if(!r)return;Object.assign(HS,{exam:r.exam||HS.exam,room:r.room||'',mode:r.mode==='single'?'single':'alt',l:r.leftCls||'c6',r:r.rightCls||'c7',benches:r.benches||15,seats:r.seats||2,ls:r.ls||1,rs:r.rs||1});renderTool()},
+hsDel:function(id){if(confirm('এই কক্ষটি মুছবেন?'))db().ref('examActivities/hall/'+id).remove().then(function(){renderTool()})},
  show:function(sec){['overview','settings','activities','result','reports'].forEach(function(k){var e=$('bx-'+k);if(e)e.classList.toggle('hidden',k!==sec)});
   document.querySelectorAll('.bx-nav').forEach(function(b){var on=b.dataset.k===sec;b.classList.toggle('bg-brand-500',on);b.classList.toggle('text-white',on)});
   if(sec==='overview')BX.overview();if(sec==='settings')BX.setGrid();if(sec==='result')BX.resTab(window.__bxRes||'marks');if(sec==='reports')BX.repTab(window.__bxRep||'summary')},
