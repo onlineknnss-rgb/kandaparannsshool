@@ -379,6 +379,27 @@
                                     <label class="block text-xs font-bold text-brand-900 mb-1">বিস্তারিত বিবরণ *</label>
                                     <textarea id="adm-notice-details" rows="3" required placeholder="নোটিশের পূর্ণ বিবরণ লিখুন..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm"></textarea>
                                 </div>
+                                <div class="sm:col-span-2 space-y-2">
+                                    <label class="block text-xs font-bold text-brand-900" for="adm-notice-att">সংযুক্তি (ছবি বা PDF)</label>
+                                    <select id="adm-notice-att" onchange="noticeAttMode()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                        <option value="">কোনো ফাইল নেই</option>
+                                        <option value="upload">ফাইল আপলোড করুন</option>
+                                        <option value="link">লিংক দিন</option>
+                                    </select>
+                                    <div id="adm-notice-att-upload" class="hidden">
+                                        <input type="file" id="adm-notice-file" accept="image/*,application/pdf" class="w-full text-xs text-brand-900">
+                                        <p class="text-xs text-brand-700 mt-1">PDF সর্বোচ্চ ৫ MB। বড় ছবি নিজে থেকেই ছোট হয়ে যাবে।</p>
+                                    </div>
+                                    <div id="adm-notice-att-link" class="hidden space-y-2">
+                                        <input type="url" id="adm-notice-url" placeholder="https://... (Google Drive বা সরাসরি লিংক)" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
+                                        <select id="adm-notice-type" aria-label="লিংকের ফাইলের ধরন" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white">
+                                            <option value="pdf">লিংকটি PDF ফাইলের</option>
+                                            <option value="image">লিংকটি ছবির</option>
+                                        </select>
+                                        <p class="text-xs text-brand-700">Google Drive হলে শেয়ারিং "Anyone with the link" করে দিন।</p>
+                                    </div>
+                                    <p id="adm-notice-att-current" class="text-xs font-bold text-brand-700 break-words"></p>
+                                </div>
                                 <div class="sm:col-span-2">
                                     <label class="flex items-center gap-2 text-xs font-bold text-brand-900 cursor-pointer">
                                         <input type="checkbox" id="adm-notice-push" checked> নতুন নোটিশ হলে সবার ফোনে নোটিফিকেশন পাঠান
@@ -1613,9 +1634,52 @@
             showAdminToast('জরুরি নোটিশ টিকার আপডেট হয়েছে!');
         }
 
-        function saveAdminNotice(e) {
+        const NOTICE_MAX = 5 * 1024 * 1024;
+        let noticeSaving = false;
+
+        function noticeAttMode() {
+            const m = document.getElementById('adm-notice-att').value;
+            document.getElementById('adm-notice-att-upload').classList.toggle('hidden', m !== 'upload');
+            document.getElementById('adm-notice-att-link').classList.toggle('hidden', m !== 'link');
+        }
+
+        const readDataUrl = blob => new Promise((ok, no) => {
+            const r = new FileReader();
+            r.onload = () => ok(r.result); r.onerror = no;
+            r.readAsDataURL(blob);
+        });
+
+        // ছবি হলে ছোট করে JPEG বানায়, PDF হলে যেমন আছে তেমন রাখে
+        async function prepareNoticeFile(file) {
+            if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+                if (file.size > NOTICE_MAX) throw new Error('PDF ৫ MB-এর বেশি। বড় ফাইলের জন্য লিংক দিন।');
+                const data = (await readDataUrl(file)).replace(/^data:[^;]*;/, 'data:application/pdf;');
+                return { type: 'pdf', name: file.name, data };
+            }
+            if (!file.type.startsWith('image/')) throw new Error('শুধু ছবি বা PDF দেওয়া যাবে।');
+            const url = URL.createObjectURL(file);
+            try {
+                const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('ছবিটি পড়া যায়নি। JPG বা PNG দিন।')); i.src = url; });
+                const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+                const c = document.createElement('canvas');
+                c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                const x = c.getContext('2d');
+                x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+                x.drawImage(img, 0, 0, c.width, c.height);
+                return { type: 'image', name: file.name.replace(/\.[^.]+$/, '') + '.jpg', data: c.toDataURL('image/jpeg', 0.85) };
+            } finally { URL.revokeObjectURL(url); }
+        }
+
+        const dropNoticeFile = f => {
+            if (f && f.src === 'upload') firebase.database().ref('noticeFiles/' + f.key).remove().catch(e => console.error(e));
+        };
+
+        async function saveAdminNotice(e) {
             e.preventDefault();
+            if (noticeSaving) return;
             const idVal = document.getElementById('adm-notice-id').value;
+            const old = idVal ? appState.notices.find(n => n.id === Number(idVal)) : null;
+            const oldFile = old && old.file;
             const payload = {
                 id: idVal ? Number(idVal) : Date.now(),
                 title: document.getElementById('adm-notice-title').value.trim(),
@@ -1623,19 +1687,54 @@
                 date: document.getElementById('adm-notice-date').value.trim(),
                 details: document.getElementById('adm-notice-details').value.trim()
             };
+            const mode = document.getElementById('adm-notice-att').value;
+            const push = document.getElementById('adm-notice-push')?.checked;
+            const btn = e.target.querySelector('button[type="submit"]');
+            let newKey = null;
+            noticeSaving = true; btn.disabled = true;
+            try {
+                if (mode === 'link') {
+                    const url = document.getElementById('adm-notice-url').value.trim();
+                    if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) throw new Error('https:// দিয়ে শুরু হওয়া সঠিক লিংক দিন।');
+                    payload.file = { src: 'link', type: document.getElementById('adm-notice-type').value, url };
+                } else if (mode === 'upload') {
+                    const chosen = document.getElementById('adm-notice-file').files[0];
+                    if (chosen) {
+                        if (!fbAuth || !fbAuth.currentUser) throw new Error('আগে লগইন করুন।');
+                        showAdminToast('ফাইল আপলোড হচ্ছে...');
+                        const f = await prepareNoticeFile(chosen);
+                        const ref = firebase.database().ref('noticeFiles').push();
+                        await ref.set({ data: f.data, name: f.name }).catch(() => { throw new Error('ফাইল আপলোড হয়নি — Rules-এ "noticeFiles" যোগ করা আছে কি না দেখুন।'); });
+                        newKey = ref.key;
+                        payload.file = { src: 'upload', type: f.type, name: f.name, key: newKey };
+                    } else if (oldFile && oldFile.src === 'upload') {
+                        payload.file = oldFile;
+                    } else {
+                        throw new Error('একটি ফাইল বেছে নিন।');
+                    }
+                }
 
-            if (idVal) {
-                const idx = appState.notices.findIndex(n => n.id === Number(idVal));
+                const before = appState.notices.slice();
+                const idx = appState.notices.findIndex(n => n.id === payload.id);
                 if (idx > -1) appState.notices[idx] = payload;
-            } else {
-                appState.notices.unshift(payload);
-                if (document.getElementById('adm-notice-push')?.checked) sendNoticePush(payload);
-            }
+                else appState.notices.unshift(payload);
 
-            saveAppState();
-            resetNoticeForm();
-            refreshAdminDashboard();
-            showAdminToast('নোটিশ সফলভাবে সংরক্ষিত হয়েছে!');
+                if (!(await saveAppState())) {
+                    appState.notices = before;
+                    if (newKey) dropNoticeFile(payload.file);
+                    return;
+                }
+                if (oldFile && (!payload.file || payload.file.key !== oldFile.key)) dropNoticeFile(oldFile);
+                if (!idVal && push) sendNoticePush(payload);
+                resetNoticeForm();
+                refreshAdminDashboard();
+                showAdminToast('নোটিশ সফলভাবে সংরক্ষিত হয়েছে!');
+            } catch (err) {
+                console.error(err);
+                showAdminToast(err.message || 'নোটিশ সংরক্ষণ হয়নি', 'error');
+            } finally {
+                noticeSaving = false; btn.disabled = false;
+            }
         }
 
         function sendNoticePush(n) {
@@ -1656,6 +1755,13 @@
             document.getElementById('adm-notice-cat').value = n.category;
             document.getElementById('adm-notice-date').value = n.date;
             document.getElementById('adm-notice-details').value = n.details;
+            const f = n.file;
+            document.getElementById('adm-notice-att').value = f ? f.src : '';
+            document.getElementById('adm-notice-file').value = '';
+            document.getElementById('adm-notice-url').value = f && f.src === 'link' ? f.url : '';
+            document.getElementById('adm-notice-type').value = f ? f.type : 'pdf';
+            document.getElementById('adm-notice-att-current').textContent = f && f.src === 'upload' ? 'বর্তমান ফাইল: ' + f.name + ' (নতুন ফাইল না দিলে এটিই থাকবে)' : '';
+            noticeAttMode();
             document.getElementById('adm-notice-form-title').textContent = 'নোটিশ এডিট করুন';
             document.getElementById('adm-notice-cancel-btn').classList.remove('hidden');
         }
@@ -1665,15 +1771,26 @@
             document.getElementById('adm-notice-title').value = '';
             document.getElementById('adm-notice-date').value = '০৩ ডিসেম্বর, ২০২৬';
             document.getElementById('adm-notice-details').value = '';
+            document.getElementById('adm-notice-att').value = '';
+            document.getElementById('adm-notice-file').value = '';
+            document.getElementById('adm-notice-url').value = '';
+            document.getElementById('adm-notice-type').value = 'pdf';
+            document.getElementById('adm-notice-att-current').textContent = '';
+            noticeAttMode();
             document.getElementById('adm-notice-form-title').textContent = 'নতুন নোটিশ প্রকাশ করুন';
             document.getElementById('adm-notice-cancel-btn').classList.add('hidden');
         }
 
         function deleteAdminNotice(id) {
-            appState.notices = appState.notices.filter(n => n.id !== id);
-            saveAppState();
+            const before = appState.notices.slice();
+            const gone = before.find(n => n.id === id);
+            appState.notices = before.filter(n => n.id !== id);
+            saveAppState().then(ok => {
+                if (ok) dropNoticeFile(gone && gone.file);
+                else { appState.notices = before; refreshAdminDashboard(); }
+                if (ok) showAdminToast('নোটিশটি ডিলিট করা হয়েছে।');
+            });
             refreshAdminDashboard();
-            showAdminToast('নোটিশটি ডিলিট করা হয়েছে।');
         }
 
         // --- Teachers CRUD ---
