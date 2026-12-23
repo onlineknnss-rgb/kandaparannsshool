@@ -2982,6 +2982,14 @@
             } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ — রুলস/ইন্টারনেট দেখুন'); }
         }
 
+        // ---------- ধর্মীয় বিষয়: শিক্ষার্থীর ভর্তির ধর্ম অনুযায়ী ----------
+        const REL = [/ইসলাম|মুসলি|islam|muslim/i, /হিন্দু|সনাতন|hindu/i, /বৌদ্ধ|buddh/i, /খ্রি[সষ]্ট|christ/i];
+        function ownSubs(list, religion) {
+            const mine = REL.findIndex(r => r.test(religion || ''));
+            if (mine < 0) return list;
+            return list.filter(s => { const k = REL.findIndex(r => r.test(s.name || '')); return k < 0 || !/ধর্ম|নৈতিক|religio|moral|studies/i.test(s.name) || k === mine; });
+        }
+
         // ---------- card HTML ----------
         function sheet(c) {
             const st = stuFind(c.classKey, c.studentId) || {}, photo = normalizePhotoUrl(st.photo);
@@ -2991,7 +2999,7 @@
             const row = (l, v, i) => `<div style="display:flex;padding:1.5mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:' + LT + ';'}"><div style="width:40mm;font-weight:700;color:${DK};font-family:'Inter','Kalpurush',sans-serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
             const rows = [['শিক্ষার্থীর নাম', c.studentName], nameEn ? ['Name (English)', nameEn] : null, ['শ্রেণি', cl.label], c.section ? ['শাখা', c.section] : null, cl.grp && c.group ? ['বিভাগ', c.group] : null,
                 ['রোল নম্বর', stuBn(c.roll)], st.regNo ? ['রেজি./আইডি নম্বর', stuBn(st.regNo)] : null, ['পিতার নাম', st.father], ['মাতার নাম', st.mother]].filter(Boolean);
-            const sub = (c.subjects || []).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 1.5mm;font-size:11.5pt;break-inside:avoid;border-bottom:.25mm solid #D5E6E2"><span style="width:7mm;color:${RD};font-weight:700">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
+            const sub = ownSubs(c.subjects || [], st.religion).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 1.5mm;font-size:11.5pt;break-inside:avoid;border-bottom:.25mm solid #D5E6E2"><span style="width:7mm;color:${RD};font-weight:700">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
             const ins = ['প্রবেশপত্রে কোনো ভুল থাকলে পরীক্ষার আগেই বিদ্যালয় অফিস থেকে সংশোধন করে নিতে হবে।', 'বিদ্যালয় নির্ধারিত দিন, তারিখ ও সময়সূচি অনুযায়ী পরীক্ষায় অংশগ্রহণ করতে হবে।', 'পরীক্ষা শুরুর আধা ঘণ্টা আগে পরীক্ষার্থীকে কক্ষে উপস্থিত থাকতে হবে।', 'প্রবেশপত্রে উল্লেখিত বিষয় কোড ও শিরোনাম ব্যতীত অন্য বিষয়ে পরীক্ষা দেওয়া যাবে না।', 'উত্তরপত্রে নির্দিষ্ট স্থানে প্রয়োজনীয় সব তথ্য নির্ভুলভাবে লিখতে হবে।', 'পরীক্ষার হলে মোবাইল ফোন বা কোনো ইলেকট্রনিক ডিভাইস আনা সম্পূর্ণ নিষিদ্ধ।', 'পরীক্ষার হলে প্রবেশপত্র ও প্রয়োজনীয় লেখার সামগ্রী ছাড়া অন্য কিছু রাখা যাবে না।', 'অসদুপায় অবলম্বন করলে তাৎক্ষণিক আইনানুগ ব্যবস্থা নেওয়া হবে।', 'প্রতিটি পরীক্ষায় মূল প্রবেশপত্র অবশ্যই সঙ্গে আনতে হবে।'];
             const pill = t => `<span style="display:inline-block;background:${DK};color:#fff;border-bottom:.8mm solid ${RD};border-radius:2mm;padding:1mm 9mm;font-weight:700;font-size:12.5pt">${t}</span>`;
             const corner = p => `<div style="position:absolute;${p};width:7mm;height:7mm;background:${RD};border:1mm solid #fff;outline:.5mm solid ${DK};box-sizing:border-box"></div>`;
