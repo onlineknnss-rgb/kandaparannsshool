@@ -1115,6 +1115,7 @@
                 <div id="modal-notice-body" class="text-sm sm:text-base text-brand-950/90 leading-relaxed bg-brand-50 p-4 rounded-2xl border border-brand-200 whitespace-pre-line">
                     বিস্তারিত বিবরণ...
                 </div>
+                <div id="modal-notice-file" class="flex flex-wrap gap-2"></div>
                 <div class="pt-2 flex justify-between items-center text-xs text-brand-800 border-t border-brand-100">
                     <span>আদেশক্রমে: প্রধান শিক্ষক</span>
                     <button type="button" onclick="closeNoticeModal()" class="px-5 py-2 rounded-xl bg-brand-500 hover:bg-brand-700 text-white font-bold transition cursor-pointer">
@@ -2038,9 +2039,10 @@
                             ${notice.title}
                         </h3>
                     </div>
-                    <span class="text-xs font-bold text-brand-600 group-hover:text-brand-800 flex items-center gap-1 flex-shrink-0">
-                        বিস্তারিত 
-                    </span>
+                    <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+                        ${noticeFileButtons(notice)}
+                        <span class="text-xs font-bold text-brand-600 group-hover:text-brand-800">বিস্তারিত</span>
+                    </div>
                 </div>
             `).join('');
         }
@@ -2052,6 +2054,7 @@
             document.getElementById('modal-notice-date').textContent = notice.date;
             document.getElementById('modal-notice-title').textContent = notice.title;
             document.getElementById('modal-notice-body').textContent = notice.details;
+            document.getElementById('modal-notice-file').innerHTML = noticeFileButtons(notice);
             document.getElementById('notice-modal').classList.remove('hidden');
         }
 
@@ -3262,5 +3265,143 @@ html.kpu-lock,html.kpu-lock body{overflow:hidden}
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
+
+    <!-- নোটিশের সংযুক্তি (ছবি / PDF): প্রিভিউ ও ডাউনলোড -->
+    <style>
+        .kn-fbtn{font-size:12px;font-weight:700;line-height:1;padding:9px 14px;border-radius:10px;border:1px solid #64748b;cursor:pointer;background:#fff;color:#0f172a}
+        .kn-fbtn:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+        #kn-viewer{position:fixed;inset:0;z-index:100000;display:none;flex-direction:column;background:#0f172a}
+        #kn-viewer.open{display:flex}
+        #kn-bar{display:flex;gap:8px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;color:#fff}
+        #kn-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:14px}
+        #kn-body{flex:1;overflow:auto;padding:10px;text-align:center;color:#fff}
+        #kn-body img,#kn-body canvas{display:block;max-width:100%;height:auto;margin:0 auto 10px;background:#fff}
+        #kn-body iframe{width:100%;height:100%;border:0;background:#fff}
+    </style>
+    <div id="kn-viewer" role="dialog" aria-modal="true" aria-label="সংযুক্তি প্রিভিউ">
+        <div id="kn-bar">
+            <span id="kn-name"></span>
+            <button type="button" class="kn-fbtn" id="kn-dl">ডাউনলোড</button>
+            <button type="button" class="kn-fbtn" id="kn-close">বন্ধ করুন</button>
+        </div>
+        <div id="kn-body"></div>
+    </div>
+    <script>
+    (function () {
+        const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+        const cache = {};
+        let current = null, token = 0;
+        const $ = id => document.getElementById(id);
+        const driveId = u => (/drive\.google\.com/.test(u) && (u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/)) || [])[1];
+        const find = id => appState.notices.find(n => n.id === id);
+
+        window.noticeFileButtons = function (n) {
+            if (!n || !n.file) return '';
+            return `<button type="button" class="kn-fbtn" onclick="event.stopPropagation(); previewNoticeFile(${Number(n.id)})">প্রিভিউ</button>
+                    <button type="button" class="kn-fbtn" onclick="event.stopPropagation(); downloadNoticeFile(${Number(n.id)})">ডাউনলোড</button>`;
+        };
+
+        async function blobOf(f) {
+            if (!cache[f.key]) {
+                const v = (await firebase.database().ref('noticeFiles/' + f.key).once('value')).val();
+                if (!v || !v.data) throw new Error('missing');
+                cache[f.key] = await (await fetch(v.data)).blob();
+            }
+            return cache[f.key];
+        }
+
+        function save(blob, name) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+        }
+
+        window.downloadNoticeFile = async function (id) {
+            const f = (find(id) || {}).file;
+            if (!f) return;
+            const name = f.name || (f.type === 'pdf' ? 'notice.pdf' : 'notice.jpg');
+            try {
+                if (f.src === 'upload') return save(await blobOf(f), name);
+                const d = driveId(f.url);
+                if (d) return void location.assign('https://drive.google.com/uc?export=download&id=' + d);
+                const r = await fetch(f.url);
+                if (!r.ok) throw new Error(r.status);
+                save(await r.blob(), name);
+            } catch (e) {
+                // অন্য সাইট সরাসরি ডাউনলোড আটকালে লিংকটি নতুন ট্যাবে খোলে
+                if (f.src === 'link') { if (!window.open(f.url, '_blank')) location.assign(f.url); }
+                else alert('ফাইলটি আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+            }
+        };
+
+        function frame(src) {
+            const i = document.createElement('iframe');
+            i.src = src; i.title = 'নোটিশের ফাইল';
+            $('kn-body').replaceChildren(i);
+        }
+
+        function loadPdfJs() {
+            if (window.pdfjsLib) return Promise.resolve();
+            return new Promise((ok, no) => {
+                const s = document.createElement('script');
+                s.src = PDFJS + 'pdf.min.js';
+                s.onload = () => { pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(); };
+                s.onerror = () => { s.remove(); no(new Error('pdfjs')); };
+                document.head.appendChild(s);
+            });
+        }
+
+        async function showPdf(data, mine) {
+            await loadPdfJs();
+            const pdf = await pdfjsLib.getDocument(Object.assign({ isEvalSupported: false }, data)).promise;
+            if (mine !== token) return;
+            $('kn-body').replaceChildren();
+            for (let p = 1; p <= pdf.numPages && mine === token; p++) {
+                const page = await pdf.getPage(p), vp = page.getViewport({ scale: 1.6 });
+                const c = document.createElement('canvas');
+                c.width = vp.width; c.height = vp.height;
+                $('kn-body').appendChild(c);
+                await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            }
+        }
+
+        window.previewNoticeFile = async function (id) {
+            const n = find(id), f = n && n.file;
+            if (!f) return;
+            const mine = ++token;
+            current = id;
+            $('kn-name').textContent = f.name || n.title;
+            $('kn-body').textContent = 'লোড হচ্ছে...';
+            $('kn-viewer').classList.add('open');
+            try {
+                const d = f.src === 'link' && driveId(f.url);
+                if (d) return frame('https://drive.google.com/file/d/' + d + '/preview');
+                const blob = f.src === 'upload' ? await blobOf(f) : null;
+                if (mine !== token) return;
+                if (f.type === 'image') {
+                    const img = new Image();
+                    img.alt = n.title;
+                    img.onerror = () => { $('kn-body').textContent = 'ছবিটি দেখানো যাচ্ছে না। লিংকটি সঠিক কি না দেখুন।'; };
+                    img.src = blob ? URL.createObjectURL(blob) : f.url;
+                    $('kn-body').replaceChildren(img);
+                } else if (blob) {
+                    await showPdf({ data: new Uint8Array(await blob.arrayBuffer()) }, mine);
+                } else {
+                    try { await showPdf({ url: f.url }, mine); }
+                    catch (e) { if (mine === token) frame('https://docs.google.com/viewer?embedded=true&url=' + encodeURIComponent(f.url)); }
+                }
+            } catch (e) {
+                if (mine === token) $('kn-body').textContent = 'ফাইলটি দেখানো যাচ্ছে না। ডাউনলোড করে দেখুন।';
+            }
+        };
+
+        function close() { token++; $('kn-viewer').classList.remove('open'); $('kn-body').replaceChildren(); }
+        $('kn-close').onclick = close;
+        $('kn-dl').onclick = () => downloadNoticeFile(current);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+    })();
+    </script>
 </body>
 </html>
