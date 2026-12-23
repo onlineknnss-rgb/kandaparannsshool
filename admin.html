@@ -675,7 +675,7 @@
                     <div id="admin-tab-popup" class="admin-tab-panel hidden space-y-6">
                         <div class="bg-white rounded-2xl p-5 border border-brand-200 shadow-xs space-y-4">
                             <h4 class="font-serif-bn text-lg font-bold text-brand-900">ওয়েবসাইট পপ আপ</h4>
-                            <p class="text-xs text-brand-700 leading-relaxed">ভিজিটর ওয়েবসাইটে ঢুকলে বা পেজ রিফ্রেশ দিলে প্রতিবার এই পপ আপ দেখাবে। <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M18 6 6 18M6 6l12 12"/></svg> চাপলে শুধু তখনকার মতো বন্ধ হবে। আপনি এখানে "পপ আপ চালু রাখুন" টিক তুলে সংরক্ষণ না করা পর্যন্ত এটি দেখাতে থাকবে।</p>
+                            <p class="text-xs text-brand-700 leading-relaxed">ভিজিটর ওয়েবসাইটে ঢুকলে বা পেজ রিফ্রেশ দিলে প্রতিবার এই পপ আপ দেখাবে। ✕ চাপলে শুধু তখনকার মতো বন্ধ হবে। আপনি এখানে "পপ আপ চালু রাখুন" টিক তুলে সংরক্ষণ না করা পর্যন্ত এটি দেখাতে থাকবে।</p>
                             <form onsubmit="savePopup(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <label class="sm:col-span-2 inline-flex items-center gap-2 text-sm font-bold text-brand-900"><input type="checkbox" id="adm-pd-enabled" class="w-4 h-4"> পপ আপ চালু রাখুন</label>
                                 <div class="sm:col-span-2">
@@ -2379,7 +2379,7 @@
             const seen = {}, dups = [];
             stuAll().forEach(r => { const key = r.classKey + '|' + (r.section || '') + '|' + Number(r.roll); if (seen[key]) dups.push(r); else seen[key] = r; });
             const dw = sg('sl-dupwarn');
-            if (dw) dw.innerHTML = dups.length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-400 text-amber-900 text-xs font-bold"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18.5h.01"/></svg> ডুপ্লিকেট রোল পাওয়া গেছে (${stuBn(dups.length)}টি): ${dups.slice(0, 10).map(r => `${menuEsc(clsOf(r.classKey).label)}${r.section ? ' শাখা ' + menuEsc(r.section) : ''} রোল ${stuBn(r.roll)} (${menuEsc(r.name)})`).join('; ')} — এডিট করে ঠিক করুন।</div>` : '';
+            if (dw) dw.innerHTML = dups.length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-400 text-amber-900 text-xs font-bold">⚠ ডুপ্লিকেট রোল পাওয়া গেছে (${stuBn(dups.length)}টি): ${dups.slice(0, 10).map(r => `${menuEsc(clsOf(r.classKey).label)}${r.section ? ' শাখা ' + menuEsc(r.section) : ''} রোল ${stuBn(r.roll)} (${menuEsc(r.name)})`).join('; ')} — এডিট করে ঠিক করুন।</div>` : '';
             sg('sl-count').textContent = `মোট ${stuBn(rows.length)} জন শিক্ষার্থী (সর্বমোট ${stuBn(stuAll().length)} জন)`;
             const sc = sg('sl-selcount'); if (sc) sc.textContent = '';
             const box = sg('sl-list');
@@ -2721,12 +2721,31 @@
         const cardKey = (ck, sid, ex, se) => [ck, sid, b64(ex), b64(se)].join('~');
         const ST = { generated: 'তৈরি হয়েছে (প্রিন্ট হয়নি)', print_initiated: 'প্রিন্ট শুরু হয়েছে', dialog_closed_unconfirmed: 'প্রিন্ট ডায়ালগ বন্ধ — নিশ্চিত নয়' };
         const STC = { generated: 'bg-gray-100 text-gray-700', print_initiated: 'bg-amber-100 text-amber-800', dialog_closed_unconfirmed: 'bg-blue-100 text-blue-800' };
-        let cfg = {}, cards = {}, refs = [], cur = null, pending = null, oldTitle = '';
+        let rsub = {}, got = {}, cfg = {}, cards = {}, refs = [], cur = null, pending = null, oldTitle = '';
         const inp = 'w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white';
         const btn = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white';
         const btnM = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
         const fmt = t => t ? stuBn(new Date(t).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' })) : '–';
-        const subs = ck => ((cfg[ck] || {}).subjects || []).filter(Boolean);
+        // সব বিষয়ের একটাই তালিকা: rm/subjects (রেজাল্ট ও প্রবেশপত্র দুটোই এখান থেকে পড়ে)
+        const subs = ck => Object.entries(rsub[ck] || {}).map(([id, s]) => ({ id, name: s.name || '', code: s.code || '', group: s.group || '', ar: !!s.ar })).sort((a, b) => (+a.code || 0) - (+b.code || 0));
+        const newSub = s => ({ name: s.name, code: s.code, ar: !!s.ar, group: '', full: 100, pass: 33, theory: 0, mcq: 0, prac: 0, optional: false });
+        // আগে প্রবেশপত্রে আলাদা রাখা বিষয়গুলো একবার মূল তালিকায় আনা (পুরনো ডাটা মোছা হয় না)
+        function migrate() {
+            if (!got.rs || !got.cfg) return;
+            const up = {};
+            Object.keys(cfg).forEach(ck => {
+                if (cfg[ck].moved) return;
+                const have = Object.entries(rsub[ck] || {});
+                (cfg[ck].subjects || []).filter(Boolean).forEach(s => {
+                    const hit = have.find(([, x]) => x.name === s.name || x.code === s.code);
+                    if (!hit) up['rm/subjects/' + ck + '/' + db().ref('rm/subjects').push().key] = newSub(s);
+                    else if (s.ar) up['rm/subjects/' + ck + '/' + hit[0] + '/ar'] = true;
+                });
+                up['examConfig/' + ck + '/moved'] = true;
+                cfg[ck].moved = true;
+            });
+            if (Object.keys(up).length) db().ref().update(up).catch(e => { console.error(e); toast('পুরনো বিষয় আনা যায়নি — Firebase Rules দেখুন'); });
+        }
         const toast = m => showAdminToast(m);
 
         // ---------- UI injection ----------
@@ -2752,23 +2771,17 @@
             document.head.appendChild(css);
             const nav = $('nav-stu-add');
             const mk = (id, tab, label, icon) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = nav.className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = `<span>${icon}</span><span>${label}</span>`; b.onclick = () => { switchAdminTab(tab, b); render(); }; return b; };
-            const b1 = mk('nav-adm-gen', 'admitgen', 'প্রবেশপত্র তৈরি', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 17c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M15 10h4M15 14h4"/></svg>'), b2 = mk('nav-adm-hist', 'admithist', 'প্রবেশপত্র প্রিন্টের তথ্য', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>');
+            const b1 = mk('nav-adm-gen', 'admitgen', 'প্রবেশপত্র তৈরি', '🪪'), b2 = mk('nav-adm-hist', 'admithist', 'প্রবেশপত্র প্রিন্টের তথ্য', '🖨️');
             nav.after(b1); b1.after(b2);
             const host = $('admin-tab-studentadd').parentNode;
             const p1 = document.createElement('div'); p1.id = 'admin-tab-admitgen'; p1.className = 'admin-tab-panel hidden space-y-5';
             p1.innerHTML = `
               <h3 class="font-serif-bn text-xl font-bold text-brand-900">প্রবেশপত্র তৈরি</h3>
               <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
-                <h4 class="font-bold text-brand-900">১. শ্রেণিভিত্তিক পরীক্ষার বিষয় ও কোড</h4>
+                <h4 class="font-bold text-brand-900">১. শ্রেণিভিত্তিক বিষয় ও কোড (রেজাল্টের সাথে একই তালিকা)</h4>
                 <select id="ac-subcls" class="${inp}"></select>
                 <div id="ac-sublist" class="space-y-2"></div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <input id="ac-newname" class="${inp} col-span-2" placeholder="বিষয়ের নাম">
-                  <input id="ac-newcode" class="${inp}" placeholder="কোড" inputmode="numeric">
-                  <button type="button" class="${btn}" onclick="AC.addSub(false)">+ বিষয় যোগ</button>
-                </div>
-                <div class="flex flex-wrap gap-2"><button type="button" class="${btn}" onclick="AC.addSub(true)">+ আরবি (العربية) যোগ করুন</button><button type="button" class="${btnM}" onclick="AC.saveSubs()">বিষয় তালিকা সংরক্ষণ</button></div>
-                <p class="text-xs text-gray-600">আরবি শুধু সেই শ্রেণির প্রবেশপত্রে আসবে যেখানে এটি যোগ করা হয়েছে।</p>
+                <p class="text-xs text-gray-600">বিষয় যোগ, পরিবর্তন বা মুছতে: পরীক্ষা সেটিংস → বিষয়।</p>
               </div>
               <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
                 <h4 class="font-bold text-brand-900">২. প্রবেশপত্র তৈরি</h4>
@@ -2809,9 +2822,14 @@
         function listen() {
             if (refs.length || !uid()) return;
             const on = (path, fn) => { const r = db().ref(path); r.on('value', s => { fn(s.val() || {}); render(); }, e => { console.error(path, e); toast('ডাটাবেস রুলস-এ ' + path + ' যোগ করুন'); }); refs.push(r); };
-            on('examConfig', v => cfg = v); on('admitCards', v => cards = v);
+            on('examConfig', v => { cfg = v; got.cfg = 1; migrate(); }); on('admitCards', v => cards = v);
+            on('rm/subjects', v => { rsub = v; got.rs = 1; migrate(); fillSubList(); });
         }
-        function unlisten() { refs.forEach(r => r.off()); refs = []; cfg = {}; cards = {}; }
+        function unlisten() { refs.forEach(r => r.off()); refs = []; cfg = {}; cards = {}; rsub = {}; got = {}; }
+        function fillSubList() {
+            let d = $('kn-subjects'); if (!d) { d = document.createElement('datalist'); d.id = 'kn-subjects'; document.body.append(d); }
+            d.innerHTML = [...new Set(Object.keys(rsub).flatMap(k => subs(k).map(s => s.name)))].map(n => `<option value="${esc(n)}">`).join('');
+        }
 
         function render() {
             const opt = (arr, all) => `<option value="">${all}</option>` + arr.map(c => `<option value="${esc(c.k)}">${esc(c.l)}</option>`).join('');
@@ -2828,32 +2846,37 @@
 
         // ---------- subjects ----------
         function renderSubs() {
-            const ck = $('ac-subcls').value; $('ac-sublist').innerHTML = !ck ? '' : (subs(ck).map((s, i) => `
-              <div class="flex gap-2 items-center" data-i="${i}">
-                <input class="${inp} sn" value="${esc(s.name)}" ${s.ar ? 'data-ar="1"' : ''}><input class="${inp} sc" style="max-width:110px" value="${esc(s.code)}" inputmode="numeric">
-                ${s.ar ? '<span class="ar text-sm">العربية</span>' : ''}<button type="button" class="${btn}" onclick="AC.delSub(${i})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>`).join('') || '<p class="text-xs text-gray-500">এই শ্রেণির জন্য কোনো বিষয় নেই।</p>');
+            const ck = $('ac-subcls').value; $('ac-sublist').innerHTML = !ck ? '' : (subs(ck).map(s => `<div class="flex justify-between gap-2 text-sm border-b border-brand-200 py-1"><span>${esc(s.name)}${s.group ? ' (' + esc(s.group) + ')' : ''}</span><b>${esc(s.code)}</b></div>`).join('') || '<p class="text-xs text-gray-500">এই শ্রেণির কোনো বিষয় নেই — পরীক্ষা সেটিংস থেকে যোগ করুন।</p>');
             $('ac-subcls').dataset.dirty = '';
         }
         function readSubs() {
             const rows = [...$('ac-sublist').querySelectorAll('[data-i]')];
-            return rows.map(r => ({ name: r.querySelector('.sn').value.trim(), code: stuEn(r.querySelector('.sc').value).trim(), ar: !!r.querySelector('.sn').dataset.ar }));
+            return rows.map(r => ({ name: r.querySelector('.sn').value.trim(), code: stuEn(r.querySelector('.sc').value).trim(), ar: !!r.querySelector('.sn').dataset.ar, id: r.dataset.id, group: r.dataset.group || '' }));
         }
         function validSubs(list) {
             const codes = new Set();
             for (const s of list) {
                 if (!s.name || s.name.length > 60) { toast('বিষয়ের নাম সঠিক নয়'); return false; }
                 if (!/^[0-9A-Za-z\-]{1,10}$/.test(s.code)) { toast('"' + s.name + '" এর কোড সঠিক নয়'); return false; }
-                if (codes.has(s.code)) { toast('কোড ' + s.code + ' দুইবার আছে'); return false; }
-                codes.add(s.code);
+                const k = s.code + '|' + (s.group || '');
+                if (codes.has(k)) { toast('কোড ' + s.code + ' দুইবার আছে'); return false; }
+                codes.add(k);
             }
             return true;
         }
-        function persistSubs(ck, list) { return db().ref('examConfig/' + ck + '/subjects').set(list).then(() => toast('বিষয় তালিকা সংরক্ষিত হয়েছে')); }
+        function persistSubs(ck, list) {
+            const up = {};
+            list.forEach(s => {
+                if (!s.id) up[db().ref('rm/subjects').push().key] = newSub(s);
+                else { up[s.id + '/name'] = s.name; up[s.id + '/code'] = s.code; }
+            });
+            return db().ref('rm/subjects/' + ck).update(up).then(() => toast('বিষয় তালিকা সংরক্ষিত হয়েছে')).catch(e => { console.error(e); toast('সংরক্ষণ ব্যর্থ — Firebase Rules দেখুন'); });
+        }
 
         // ---------- students / generate ----------
         function onCls() { const c = clsOf($('ac-gcls').value); $('ac-gsec').classList.toggle('hidden', !c.sec); if (!c.sec) $('ac-gsec').value = ''; }
         function buildCard(r, ex, se) {
-            const ss = subs(r.classKey).map(s => ({ name: s.name, code: s.code, ar: !!s.ar }));
+            const ss = subs(r.classKey).filter(s => !s.group || !r.group || s.group === r.group).map(s => ({ name: s.name, code: s.code, ar: !!s.ar }));
             return { studentId: r.id, classKey: r.classKey, studentName: r.name || '', section: r.section || '', roll: r.roll || '', group: r.group || '', exam: ex, session: se, subjects: ss };
         }
         // ---------- হোমপেজে ডাউনলোডের জন্য পাবলিক কপি (শ্রেণি+শাখা+রোল+পরীক্ষা+মোবাইল এর হ্যাশ কী) ----------
@@ -2895,7 +2918,7 @@
             if (!ck) return toast('শ্রেণি বাছাই করুন');
             if (!all && !roll) return toast('রোল নম্বর দিন');
             if (!all && clsOf(ck).sec && !sec) return toast('শাখা বাছাই করুন');
-            if (!subs(ck).length) return toast('আগে এই শ্রেণির বিষয় যোগ করুন');
+            if (!subs(ck).length) return toast('পরীক্ষা সেটিংস থেকে এই শ্রেণির বিষয় যোগ করুন');
             try {
                 if (all) {
                     let rows = stuList(ck); if (clsOf(ck).sec && sec) rows = rows.filter(r => r.section === sec);
@@ -3030,10 +3053,11 @@
                 list.push({ name, code, ar: !!ar }); if (!validSubs(list)) return;
                 persistSubs(ck, list); $('ac-newname').value = ''; $('ac-newcode').value = '';
             },
-            delSub(i) { const ck = $('ac-subcls').value, l = readSubs(); l.splice(i, 1); persistSubs(ck, l); },
+            delSub(i) { const ck = $('ac-subcls').value, s = readSubs()[i]; if (s && confirm(s.name + ' মুছবেন? রেজাল্টের তালিকা থেকেও মুছে যাবে।')) db().ref('rm/subjects/' + ck + '/' + s.id).remove().then(() => toast('বিষয় মুছে ফেলা হয়েছে')); },
             saveSubs() { const ck = $('ac-subcls').value; if (!ck) return; const l = readSubs(); if (validSubs(l)) persistSubs(ck, l); }
         };
         inject();
+        document.addEventListener('focusin', e => { if (['bx-f-subject', 'bx-att-sub'].includes(e.target.id)) e.target.setAttribute('list', 'kn-subjects'); });
         $('ac-subcls').addEventListener('change', () => { $('ac-subcls').dataset.dirty = ''; renderSubs(); });
         if (fbAuth) fbAuth.onAuthStateChanged(u => u ? listen() : unlisten());
     })();
@@ -3110,7 +3134,7 @@
                 ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
                 <div class="col-span-2 sm:col-span-4 flex gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button></div></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             marks: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="me-sb" class="${I}" onchange="RM.open()"></select><input id="me-q" class="${I}" placeholder="নাম/রোল খুঁজুন" oninput="RM.q()"><button type="button" id="me-save" class="${M}" onclick="RM.save(1)">নম্বর সংরক্ষণ করুন</button></div><div id="me-st" class="text-xs font-bold text-amber-700"></div><div id="me-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div><div id="me-pg" class="flex gap-2 items-center text-xs"></div>`,
-            res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.csvRes()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> রেজাল্ট PDF</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
+            res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.csvRes()">⬇ রেজাল্ট PDF</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
             print: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="pt-st" class="${I}" onchange="RM.pt()"></select><div class="sm:col-span-2 flex flex-wrap gap-2"><button type="button" class="${B}" onclick="RM.pt('mk')">মার্কশিট</button><button type="button" class="${B}" onclick="RM.pt('cl')">শ্রেণি ফলাফল শিট</button><button type="button" class="${B}" onclick="RM.pt('tb')">টেবুলেশন শিট</button><button type="button" class="${M}" onclick="RM.print()">প্রিন্ট / PDF</button></div></div><p class="text-xs text-gray-600">PDF: প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন। মার্কশিটে "সব শিক্ষার্থী" বাছাই করলে সবার মার্কশিট একসাথে প্রিন্ট হবে।</p><div id="pt-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
             arch: `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2"><input id="ar-y" class="${I}" placeholder="শিক্ষাবর্ষ" inputmode="numeric" oninput="RM.draw()"><select id="ar-c" class="${I}" onchange="RM.draw()"><option value="">সব শ্রেণি</option>${STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select></div><div id="ar-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             set: `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold">গ্রেডিং স্কেল (সর্বনিম্ন নম্বর % · গ্রেড · GPA)</h4><div id="st-scale" class="space-y-2"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-xs">GPA দশমিক ঘর<select id="st-dec" class="${I}">${[0, 1, 2, 3].map(n => `<option>${n}</option>`).join('')}</select></label><label class="text-xs">ঐচ্ছিক বিষয়: এই GPA-র ওপরের অংশ যোগ হবে<input id="st-bonus" class="${I}" inputmode="decimal"></label><label class="text-xs">স্বাক্ষরকারীর পদবি<input id="st-head" class="${I}"></label></div><p class="text-xs text-gray-600">আবশ্যিক বিষয়ে ফেল করলে ফলাফল Fail। বিষয়ের পাস মার্ক "২. বিষয়" ট্যাবে ঠিক হয়।</p><button type="button" class="${M}" onclick="RM.saveSet()">সেটিংস সংরক্ষণ</button></div>`
@@ -3222,7 +3246,7 @@
             },
             editSub(id) { const e = curEx(), s = S.subs[e.classKey][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; toast('ফর্মে তথ্য এসেছে — বদলে "বিষয় সংরক্ষণ" চাপুন'); },
             async saveSub() {
-                const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked };
+                const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked, ar: /আরবি|আরবী|عرب/.test($('sb-n').value) || !!((S.subs[c] || {})[sbEd] || {}).ar };
                 if (!o.name || !o.code || !(o.full > 0) || isNaN(o.pass) || o.pass > o.full) return toast('নাম, কোড, পূর্ণমান ও সঠিক পাস মার্ক দিন');
                 const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('সৃজনশীল+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
                 if (Object.entries(S.subs[c] || {}).some(([id, s]) => id !== sbEd && s.code === o.code && (s.group || '') === o.group)) return toast('এই কোড আগেই আছে');
@@ -3273,7 +3297,7 @@
                 try {
                     const ks = Object.keys(up); for (let i = 0; i < ks.length; i += 400) { const part = {}; ks.slice(i, i + 400).forEach(k => part[k] = up[k]); await db().ref().update(part); }
                     if (fin) { ids.forEach(i => c.D[i].dirty = 0); if (S.meta[c.eid]) await db().ref('rm/meta/' + c.eid + '/stale').set(true); audit('marks_save', `${c.eid}/${c.sbid}: ${ids.length}`); toast(`${bn(ids.length)} জনের নম্বর সফলভাবে সংরক্ষিত হয়েছে`); RM.draw2(); }
-                    else $('me-st').textContent += ' — খসড়া সেভ হয়েছে';
+                    else $('me-st').textContent += ' ✓ খসড়া সেভ হয়েছে';
                 } catch (e) { fail(e); } finally { b.disabled = false; }
             },
             // ---------- রেজাল্ট ----------
@@ -3285,11 +3309,11 @@
                 const dist = {}; c.res.forEach(r => dist[r.grade] = (dist[r.grade] || 0) + 1);
                 const subFail = {}; c.res.forEach(r => r.subjects.forEach(x => { if (!x.pass && !x.opt) subFail[x.name] = (subFail[x.name] || 0) + 1; }));
                 const subFailHtml = Object.keys(subFail).length ? `<div class="bg-red-50 border border-red-200 rounded-2xl p-3 text-xs"><b>বিষয়ভিত্তিক ফেল:</b> ${Object.entries(subFail).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${esc(n)}: ${bn(v)} জন`).join(' · ')}</div>` : '';
-                const meritHtml = c.res.filter(r => r.pass).slice(0, 10).length ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs"><b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/></svg> মেধা তালিকা (শীর্ষ ${bn(Math.min(10, ps))}):</b><br>${c.res.filter(r => r.pass).slice(0, 10).map(r => `${bn(r.pos)}. ${esc(r.name)} (রোল ${bn(r.roll)}) — GPA ${bn(g2(r.gpa))}, মোট ${bn(r.total)}`).join('<br>')}</div>` : '';
+                const meritHtml = c.res.filter(r => r.pass).slice(0, 10).length ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs"><b>🏆 মেধা তালিকা (শীর্ষ ${bn(Math.min(10, ps))}):</b><br>${c.res.filter(r => r.pass).slice(0, 10).map(r => `${bn(r.pos)}. ${esc(r.name)} (রোল ${bn(r.roll)}) — GPA ${bn(g2(r.gpa))}, মোট ${bn(r.total)}`).join('<br>')}</div>` : '';
                 $('rs-out').innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${[['মোট শিক্ষার্থী', c.sts.length], ['নম্বর সম্পূর্ণ', c.res.length], ['অসম্পূর্ণ', c.miss.length], ['পাস', ps], ['ফেল', c.res.length - ps], ['পাসের হার %', passRate], ['GPA-5 পেয়েছে', gpa5], ['সর্বোচ্চ GPA', g2(hi)], ['সর্বোচ্চ নম্বর', hm]].map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-xl font-bold text-brand-700">${bn(s[1])}</div><div class="text-xs">${s[0]}</div></div>`).join('')}</div>
                   <div class="bg-white border border-brand-200 rounded-2xl p-3 text-xs"><b>গ্রেড বণ্টন:</b> ${Object.entries(dist).map(([g, v]) => `${g}: ${bn(v)} জন`).join(' · ') || '—'}</div>${subFailHtml}${meritHtml}
                   ${c.miss.length ? `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs"><b>নম্বর বাকি আছে (এদের জন্য রেজাল্ট তৈরি হবে না):</b><br>${c.miss.slice(0, 60).map(m => `${esc(m.st.name)} (রোল ${bn(m.st.roll)}): ${esc(m.m.join(', '))}`).join('<br>')}</div>` : ''}
-                  <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm"><thead class="bg-brand-50"><tr>${['পজিশন', 'রোল', 'নাম', 'মোট', 'GPA', 'গ্রেড', 'ফলাফল', 'বিষয়ভিত্তিক নম্বর'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>${c.res.map(r => `<tr class="border-t ${r.pass ? '' : 'bg-red-50'}"><td class="p-2">${r.pass ? bn(r.pos) : '–'}</td><td class="p-2">${bn(r.roll)}</td><td class="p-2">${esc(r.name)}</td><td class="p-2">${bn(r.total)}</td><td class="p-2">${bn(g2(r.gpa))}</td><td class="p-2">${r.grade}</td><td class="p-2">${r.pass ? 'পাস' : 'ফেল'}</td><td class="p-2"><details><summary class="cursor-pointer text-brand-700">দেখুন</summary><div class="text-[11px] leading-5 whitespace-nowrap">${r.subjects.map(x => `<span class="${!x.pass ? 'text-red-700 font-bold' : ''}">${esc(x.name)}: ${x.abs ? 'অনুপস্থিত' : bn(x.obt) + (comp(x) ? ' (' + comp(x) + ')' : '')} (${x.g})${!x.pass ? ' ফেল' : ''}</span>`).join('<br>')}</div></details></td></tr>`).join('')}</tbody></table></div>`;
+                  <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm"><thead class="bg-brand-50"><tr>${['পজিশন', 'রোল', 'নাম', 'মোট', 'GPA', 'গ্রেড', 'ফলাফল', 'বিষয়ভিত্তিক নম্বর'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>${c.res.map(r => `<tr class="border-t ${r.pass ? '' : 'bg-red-50'}"><td class="p-2">${r.pass ? bn(r.pos) : '–'}</td><td class="p-2">${bn(r.roll)}</td><td class="p-2">${esc(r.name)}</td><td class="p-2">${bn(r.total)}</td><td class="p-2">${bn(g2(r.gpa))}</td><td class="p-2">${r.grade}</td><td class="p-2">${r.pass ? 'পাস' : 'ফেল'}</td><td class="p-2"><details><summary class="cursor-pointer text-brand-700">দেখুন</summary><div class="text-[11px] leading-5 whitespace-nowrap">${r.subjects.map(x => `<span class="${!x.pass ? 'text-red-700 font-bold' : ''}">${esc(x.name)}: ${x.abs ? 'অনুপস্থিত' : bn(x.obt) + (comp(x) ? ' (' + comp(x) + ')' : '')} (${x.g})${!x.pass ? ' ✗ ফেল' : ''}</span>`).join('<br>')}</div></details></td></tr>`).join('')}</tbody></table></div>`;
             },
             async gen() {
                 const eid = curId(), o = $('gn-out'); if (!need()) return; if (!uid()) return toast('লগইন প্রয়োজন');
@@ -3543,7 +3567,7 @@
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.section ? ' | শাখা ' + esc(r.section) : ''}${r.group ? ' | ' + esc(r.group) : ''}${r.roll != null ? ' | রোল ' + stuBn(r.roll) : ''}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
                   <div class="text-gray-500">ভর্তির তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · ভর্তি নং: <b>${esc(knnssNo(r.id))}</b></div>
-                  <div class="mt-1 text-[11px] font-bold ${stuFind(r.classKey, r.id) ? 'text-green-700' : 'text-amber-700'}">${stuFind(r.classKey, r.id) ? 'স্টুডেন্ট লিস্টে যুক্ত আছে' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18.5h.01"/></svg> স্টুডেন্ট লিস্টে পাওয়া যায়নি — এডিট করে আবার সংরক্ষণ করুন'}</div>
+                  <div class="mt-1 text-[11px] font-bold ${stuFind(r.classKey, r.id) ? 'text-green-700' : 'text-amber-700'}">${stuFind(r.classKey, r.id) ? '✓ স্টুডেন্ট লিস্টে যুক্ত আছে' : '⚠ স্টুডেন্ট লিস্টে পাওয়া যায়নি — এডিট করে আবার সংরক্ষণ করুন'}</div>
                   <div class="flex gap-2 mt-2"><button type="button" class="${MAIN}" onclick="ADM.view('${r.id}')">ফরম / প্রিন্ট</button><button type="button" class="${BTN}" onclick="ADM.edit('${r.id}')">এডিট</button><button type="button" class="${BTN}" onclick="ADM.del('${r.id}')">মুছুন</button></div>
                 </div></div>`;
             }).join('');
@@ -3702,7 +3726,7 @@
         }
         function page2(r) {
             return `<div style="${PG}"><div style="display:flex;flex-direction:column;height:100%">${receipt(r, 'অফিস কপি', 'OFFICE COPY')}
-              <div style="height:14mm;display:flex;align-items:center;gap:3mm;color:#555;font-size:9pt"><span style="font-size:14pt"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5 20 20M8.5 15.5 20 4"/></svg></span><span style="flex:1;border-top:.4mm dashed #777"></span><span>এখান থেকে কাটুন / Cut Here</span><span style="flex:1;border-top:.4mm dashed #777"></span></div>
+              <div style="height:14mm;display:flex;align-items:center;gap:3mm;color:#555;font-size:9pt"><span style="font-size:14pt">✂</span><span style="flex:1;border-top:.4mm dashed #777"></span><span>এখান থেকে কাটুন / Cut Here</span><span style="flex:1;border-top:.4mm dashed #777"></span></div>
               ${receipt(r, 'স্টুডেন্ট কপি', 'STUDENT COPY')}</div></div>`;
         }
         const pages = (r, gap) => gap ? `<div style="display:flex;flex-direction:column;gap:6mm;width:210mm">${page1(r)}${page2(r)}</div>` : `<div style="break-after:page;page-break-after:always">${page1(r)}</div><div>${page2(r)}</div>`;
@@ -3710,17 +3734,17 @@
         function popup(r, ok) {
             let m = $('adm2-modal'); if (!m) { m = document.createElement('div'); m.id = 'adm2-modal'; m.addEventListener('click', ev => { if (ev.target === m) closePop(); }); document.body.appendChild(m); }
             const no = esc(knnssNo(r.id));
-            m.innerHTML = `<div class="adm2-card"><div class="adm2-head">${ok ? `<div style="font-size:34px;line-height:1"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M20 6 9 17l-5-5"/></svg></div><div style="font-size:17px;font-weight:700;margin-top:4px">ভর্তি সফল হয়েছে!</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)} — ${esc(clsOf(r.classKey).label || '')}${r.section ? ' (' + esc(r.section) + ')' : ''}</div><div style="font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.5px">আবেদন/ভর্তি নং: ${no}</div>` : `<div style="font-size:17px;font-weight:700">ভর্তি ফরম ও ফি রশিদ</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)}</div><div style="font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.5px">নং: ${no}</div>`}</div>
+            m.innerHTML = `<div class="adm2-card"><div class="adm2-head">${ok ? `<div style="font-size:34px;line-height:1">✅</div><div style="font-size:17px;font-weight:700;margin-top:4px">ভর্তি সফল হয়েছে!</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)} — ${esc(clsOf(r.classKey).label || '')}${r.section ? ' (' + esc(r.section) + ')' : ''}</div><div style="font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.5px">আবেদন/ভর্তি নং: ${no}</div>` : `<div style="font-size:17px;font-weight:700">ভর্তি ফরম ও ফি রশিদ</div><div style="font-size:13px;opacity:.9;margin-top:2px">${esc(r.name)}</div><div style="font-size:13px;font-weight:700;margin-top:4px;letter-spacing:.5px">নং: ${no}</div>`}</div>
               <div class="adm2-sub">${ok ? 'আবেদন ফরম ও ফি রশিদ (২ পৃষ্ঠা) দেখতে বা প্রিন্ট করতে নিচের বোতাম ব্যবহার করুন:' : 'ফরম ও রশিদের প্রিভিউ:'}</div>
               <div id="adm2-prev" class="adm2-prev" style="${ok ? 'display:none' : ''}"><div id="adm2-prev-in" style="transform-origin:top left;width:210mm">${formHTML(r)}</div></div>
-              <div class="adm2-act">${ok ? '<button type="button" id="adm2-btn-view" class="adm2-b" onclick="ADM.showForm()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg> আবেদন ফরম দেখুন</button>' : ''}<button type="button" class="adm2-b main" onclick="ADM.print()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> প্রিন্ট করুন</button><button type="button" class="adm2-b" onclick="ADM.close()">বন্ধ করুন</button></div></div>`;
+              <div class="adm2-act">${ok ? '<button type="button" id="adm2-btn-view" class="adm2-b" onclick="ADM.showForm()">📄 আবেদন ফরম দেখুন</button>' : ''}<button type="button" class="adm2-b main" onclick="ADM.print()">🖨️ প্রিন্ট করুন</button><button type="button" class="adm2-b" onclick="ADM.close()">বন্ধ করুন</button></div></div>`;
             m.classList.add('open'); cur = r; if (!ok) { fit(); setTimeout(fit, 60); }
         }
         function showForm() {
             const box = $('adm2-prev'), b = $('adm2-btn-view'); if (!box) return;
             const open = box.style.display === 'none';
             box.style.display = open ? '' : 'none';
-            if (b) b.innerHTML = open ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.9A16.6 16.6 0 0 0 2 12s3.5 7 10 7c1.5 0 2.9-.4 4.1-1"/></svg> ফরম লুকান' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg> আবেদন ফরম দেখুন';
+            if (b) b.textContent = open ? '🙈 ফরম লুকান' : '📄 আবেদন ফরম দেখুন';
             if (open) { fit(); setTimeout(fit, 60); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         }
         function fit() {
@@ -4353,7 +4377,7 @@ const sw = k => `<label class="flex items-center gap-2 text-xs font-bold text-br
 const card = (t, k, inner) => `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between gap-2"><h4 class="font-bold text-brand-900">${t}</h4>${sw(k)}</div>${inner}</div>`;
 function inject() {
   const nav = $('nav-rm') || $('nav-adm-hist') || $('nav-stu-add'), host = $('admin-tab-studentadd').parentNode;
-  const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-fee'; b.className = $('nav-stu-add').className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = '<span></span><span>ফি ব্যবস্থাপনা</span>';
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-fee'; b.className = $('nav-stu-add').className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = '<span>💳</span><span>ফি ব্যবস্থাপনা</span>';
   b.onclick = () => { switchAdminTab('fee', b); load(); }; nav.after(b);
   const d = document.createElement('div'); d.id = 'admin-tab-fee'; d.className = 'admin-tab-panel hidden space-y-4';
   d.innerHTML = `<h3 class="font-serif-bn text-xl font-bold text-brand-900">ফি ব্যবস্থাপনা (অনলাইন বিকাশ পেমেন্ট)</h3>
@@ -4390,11 +4414,11 @@ function renderPays() {
 // ---------- পেজ এডিটর (ওয়ার্ডপ্রেসের মতো): feeSettings/page ----------
 const PGC = [['exam', 'পরীক্ষার ফি'], ['salary', 'বেতন পরিশোধ'], ['form', 'ফরম পূরণ ফি'], ['other', 'অন্যান্য ফি']];
 const BT = { h: 'শিরোনাম', p: 'লেখা (ফরম্যাটসহ)', n: 'নোটিশ বক্স', b: 'বাটন / লিংক', i: 'ছবি', d: 'বিভাজক রেখা' };
-const tbar = () => '<div class="flex flex-wrap gap-1 mb-1">' + [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>'], ['insertUnorderedList', '• তালিকা'], ['insertOrderedList', '১. তালিকা'], ['createLink', ' লিংক'], ['removeFormat', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M18 6 6 18M6 6l12 12"/></svg>']].map(([c, l]) => `<button type="button" class="${BTN} !px-2 !py-1" onmousedown="event.preventDefault()" onclick="FM.cmd('${c}')">${l}</button>`).join('') + '</div>';
+const tbar = () => '<div class="flex flex-wrap gap-1 mb-1">' + [['bold', '<b>B</b>'], ['italic', '<i>I</i>'], ['underline', '<u>U</u>'], ['insertUnorderedList', '• তালিকা'], ['insertOrderedList', '১. তালিকা'], ['createLink', '🔗 লিংক'], ['removeFormat', '✖']].map(([c, l]) => `<button type="button" class="${BTN} !px-2 !py-1" onmousedown="event.preventDefault()" onclick="FM.cmd('${c}')">${l}</button>`).join('') + '</div>';
 const rich = (pos, i, h) => tbar() + `<div contenteditable="true" class="${I} min-h-[80px] leading-relaxed" oninput="FM.rich('${pos}',${i},this)">${h || ''}</div>`;
 const inp = (pos, i, f, v, ph) => `<input class="${I} mb-2" placeholder="${ph}" value="${esc(v || '')}" oninput="FM.bset('${pos}',${i},'${f}',this.value)">`;
 function blockHTML(pos, b, i, n) {
-  const head = `<div class="flex items-center justify-between gap-2 mb-2"><b class="text-xs text-brand-900">${BT[b.k] || b.k}</b><span class="flex gap-1"><button type="button" class="${BTN} !px-2 !py-1" ${i === 0 ? 'disabled' : ''} onclick="FM.mv('${pos}',${i},-1)">↑</button><button type="button" class="${BTN} !px-2 !py-1" ${i === n - 1 ? 'disabled' : ''} onclick="FM.mv('${pos}',${i},1)">↓</button><button type="button" class="${BTN} !px-2 !py-1" onclick="FM.rm('${pos}',${i})"></button></span></div>`;
+  const head = `<div class="flex items-center justify-between gap-2 mb-2"><b class="text-xs text-brand-900">${BT[b.k] || b.k}</b><span class="flex gap-1"><button type="button" class="${BTN} !px-2 !py-1" ${i === 0 ? 'disabled' : ''} onclick="FM.mv('${pos}',${i},-1)">↑</button><button type="button" class="${BTN} !px-2 !py-1" ${i === n - 1 ? 'disabled' : ''} onclick="FM.mv('${pos}',${i},1)">↓</button><button type="button" class="${BTN} !px-2 !py-1" onclick="FM.rm('${pos}',${i})">🗑</button></span></div>`;
   let f = '';
   if (b.k === 'h') f = inp(pos, i, 't', b.t, 'শিরোনামের লেখা');
   else if (b.k === 'p') f = rich(pos, i, b.h);
@@ -4407,13 +4431,13 @@ function blockHTML(pos, b, i, n) {
 const blocksUI = pos => { const L = pg[pos] || []; return `<div class="space-y-2">${L.map((b, i) => blockHTML(pos, b, i, L.length)).join('') || '<p class="text-xs text-gray-500">এখনো কোনো ব্লক নেই।</p>'}</div><div class="flex gap-2 mt-2"><select id="fm-add-${pos}" class="${I} !w-auto">${Object.keys(BT).map(k => `<option value="${k}">${BT[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.addBlock('${pos}')">+ ব্লক যোগ করুন</button></div>`; };
 function renderPG() {
   const c = pg.cards || {}, F = (id, l, v, ph) => `<label class="text-xs font-bold text-brand-900 block">${l}<input class="${I} mt-1" value="${esc(v || '')}" placeholder="${esc(ph)}" oninput="FM.pgf('${id}',this.value)"></label>`;
-  $('fm-pg').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900 text-lg"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg> পেজ এডিটর — "ফি পরিশোধ" পাতা</h4><div class="flex gap-2"><a class="${BTN}" href="/#fees" target="_blank" rel="noopener"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> পাতা দেখুন</a><button type="button" class="${MAIN}" onclick="FM.savePG()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg> সংরক্ষণ</button></div></div>
+  $('fm-pg').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900 text-lg">📝 পেজ এডিটর — "ফি পরিশোধ" পাতা</h4><div class="flex gap-2"><a class="${BTN}" href="/#fees" target="_blank" rel="noopener">👁️ পাতা দেখুন</a><button type="button" class="${MAIN}" onclick="FM.savePG()">💾 সংরক্ষণ</button></div></div>
   <p class="text-xs text-gray-600">ফাঁকা রাখলে স্বয়ংক্রিয় (ডিফল্ট) লেখা দেখাবে। পরিবর্তন করে <b>সংরক্ষণ</b> চাপলে সঙ্গে সঙ্গে সাইটে আসবে। মেনুর নাম বদলাতে "মেনু ব্যবস্থাপনা" ব্যবহার করুন।</p>
   <div class="grid sm:grid-cols-2 gap-3">${F('badge', 'ছোট ব্যাজ লেখা', pg.badge, 'অনলাইন ফি পরিশোধ')}${F('titleA', 'শিরোনাম (সাধারণ অংশ)', pg.titleA, 'বিদ্যালয়ের')}${F('titleB', 'শিরোনাম (রঙিন অংশ)', pg.titleB, 'ফি পরিশোধ')}${F('sub', 'শিরোনামের নিচের লাইন', pg.sub, 'বিকাশের মাধ্যমে নিরাপদে ফি পরিশোধ করুন…')}</div>
-  <div><h5 class="font-bold text-brand-900 text-sm mb-2">আইকন কার্ড (নাম, ছোট বিবরণ, আইকন)</h5><div class="space-y-2">${PGC.map(([k, d]) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border border-brand-200 rounded-xl p-2"><input class="${I}" placeholder="${d}" value="${esc((c[k] || {}).t || '')}" oninput="FM.card('${k}','t',this.value)"><input class="${I}" placeholder="ছোট বিবরণ (ঐচ্ছিক)" value="${esc((c[k] || {}).d || '')}" oninput="FM.card('${k}','d',this.value)"><input class="${I}" placeholder="আইকনের নাম (ঐচ্ছিক)" value="${esc((c[k] || {}).e || '')}" oninput="FM.card('${k}','e',this.value)"></div>`).join('')}</div></div>
-  <div><h5 class="font-bold text-brand-900 text-sm mb-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 19V5M5 12l7-7 7 7"/></svg> কার্ডের উপরের অংশ (নোটিশ, নির্দেশনা ইত্যাদি)</h5>${blocksUI('top')}</div>
-  <div><h5 class="font-bold text-brand-900 text-sm mb-2"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 5v14M19 12l-7 7-7-7"/></svg> কার্ডের নিচের অংশ (যোগাযোগ, নিয়মাবলি ইত্যাদি)</h5>${blocksUI('bottom')}</div>
-  <div class="flex flex-wrap gap-2"><button type="button" class="${MAIN}" onclick="FM.savePG()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/></svg> সংরক্ষণ</button><button type="button" class="${BTN}" onclick="FM.resetPG()">সব ডিফল্টে ফিরিয়ে নিন</button></div>`;
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">আইকন কার্ড (নাম, ছোট বিবরণ, ইমোজি আইকন)</h5><div class="space-y-2">${PGC.map(([k, d]) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border border-brand-200 rounded-xl p-2"><input class="${I}" placeholder="${d}" value="${esc((c[k] || {}).t || '')}" oninput="FM.card('${k}','t',this.value)"><input class="${I}" placeholder="ছোট বিবরণ (ঐচ্ছিক)" value="${esc((c[k] || {}).d || '')}" oninput="FM.card('${k}','d',this.value)"><input class="${I}" placeholder="ইমোজি, যেমন 🎓 (ঐচ্ছিক)" value="${esc((c[k] || {}).e || '')}" oninput="FM.card('${k}','e',this.value)"></div>`).join('')}</div></div>
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">⬆️ কার্ডের উপরের অংশ (নোটিশ, নির্দেশনা ইত্যাদি)</h5>${blocksUI('top')}</div>
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">⬇️ কার্ডের নিচের অংশ (যোগাযোগ, নিয়মাবলি ইত্যাদি)</h5>${blocksUI('bottom')}</div>
+  <div class="flex flex-wrap gap-2"><button type="button" class="${MAIN}" onclick="FM.savePG()">💾 সংরক্ষণ</button><button type="button" class="${BTN}" onclick="FM.resetPG()">সব ডিফল্টে ফিরিয়ে নিন</button></div>`;
 }
 const pgClean = o => {
   if (Array.isArray(o)) return o.map(pgClean).filter(x => x !== undefined);
@@ -4685,8 +4709,8 @@ function idPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bran
 <div class="flex flex-wrap gap-2">
 <button type="button" class="${MAIN}" onclick="BF.idRender()">কার্ড দেখুন</button>
 <button type="button" class="${BTN}" onclick="BF.idPrint()">প্রিন্ট করুন</button>
-<button type="button" class="${BTN}" onclick="BF.idDownload()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> PDF ডাউনলোড</button>
-<button type="button" class="${DEL}" onclick="BF.idRevoke()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M5.5 5.5l13 13"/></svg> বাছাই করা শিক্ষার্থীর QR বাতিল</button></div>
+<button type="button" class="${BTN}" onclick="BF.idDownload()">⬇ PDF ডাউনলোড</button>
+<button type="button" class="${DEL}" onclick="BF.idRevoke()">🚫 বাছাই করা শিক্ষার্থীর QR বাতিল</button></div>
 <p class="text-xs text-brand-700">কার্ডের পেছনের QR স্ক্যান করলে মূল ওয়েবসাইটের ভেরিফাই পেজে কার্ডের তথ্য (মোবাইল নম্বর আংশিক ঢাকা) দেখা যাবে; আইডি কার্ড দেখাবে না। এর জন্য প্রথমবার কার্ড দেখার সময় অ্যাডমিন লগইন থাকতে হবে। একজন শিক্ষার্থী বাছাই করলে শুধু তার কার্ডই দেখাবে, প্রিন্ট হবে ও ডাউনলোড হবে। কার্ডের সব লেখা ইংরেজিতে থাকবে।</p>
 <div id="bf-id-list" class="flex flex-wrap gap-3"></div>`; }
 function idFill(){ const sel=$('bf-id-stu'); if(!sel) return; const ck=$('bf-id-class').value, cur=sel.value;
@@ -5027,7 +5051,7 @@ const TABS=[
  ['bf-idcard','আইডি কার্ড',idPanel,()=>{}],
  ['bf-tc','ছাড়পত্র (TC)',()=>crudPanel('tc'),()=>{crudReset('tc');crudLoad('tc');}],
  ['bf-guardian','অভিভাবক ডিরেক্টরি',guardianPanel,()=>{guardianRender();crudReset('guardianextra');crudLoad('guardianextra');}],
- ['bf-promotion','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M12 19V5M5 12l7-7 7 7"/></svg> প্রমোশন ও আর্কাইভ',promoPanel,()=>archiveLoad()],
+ ['bf-promotion','⬆️ প্রমোশন ও আর্কাইভ',promoPanel,()=>archiveLoad()],
  ['bf-cocurricular','সহ-পাঠ্যক্রমিক',()=>crudPanel('cocurricular'),()=>{crudReset('cocurricular');crudLoad('cocurricular');}],
  ['bf-testimonial','প্রশংসাপত্র',()=>crudPanel('testimonial'),()=>{crudReset('testimonial');crudLoad('testimonial');}],
  ['bf-communication','যোগাযোগ লগ',()=>crudPanel('communication'),()=>{crudReset('communication');crudLoad('communication');}],
@@ -5035,7 +5059,7 @@ const TABS=[
  ['bf-finance','অর্থ ও হিসাব',finPanel,()=>finLoad()],
  ['bf-reports','রিপোর্ট ও বিশ্লেষণ',reportPanel,()=>reportLoad()],
  ['bf-routine','ক্লাস রুটিন',()=>crudPanel('routine'),()=>{crudLoad('routine');}],
- ['bf-help','<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg> প্রতিষ্ঠান ও সাহায্য',helpPanel,async()=>{await loadSchool(); const d=$('admin-tab-bf-help'); if(d) d.innerHTML=helpPanel();}]
+ ['bf-help','ℹ️ প্রতিষ্ঠান ও সাহায্য',helpPanel,async()=>{await loadSchool(); const d=$('admin-tab-bf-help'); if(d) d.innerHTML=helpPanel();}]
 ];
 function inject(){
   const host=$('admin-tab-studentadd').parentNode, aside=document.querySelector('#admin-dashboard-box aside');
@@ -5258,7 +5282,7 @@ var ICONS={
 };
 function ico(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.dash)+'</svg>';}
 function $(id){return document.getElementById(id);}
-var ORDER=['overview','studentlist','studentadd','admission','adm-apps','bf-attendance','bf-idcard','bf-guardian','bf-promotion','academics','bf-routine','bf-cocurricular','rm','admitgen','admithist','bf-testimonial','notices','bf-communication','teachers','employees','bf-committee','fee','bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-curriculum','bf-acadsetup','bf-hr','bf-system','bf-help'];
+var ORDER=['overview','studentlist','studentadd','admission','adm-apps','bf-attendance','bf-idcard','bf-guardian','bf-promotion','academics','bf-routine','bf-cocurricular','rm','admitgen','admithist','bf-testimonial','notices','bf-communication','teachers','employees','bf-committee','fee','bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-help'];
 var GROUPS={overview:'প্রধান',academics:'একাডেমিক',notices:'যোগাযোগ',teachers:'জনবল',fee:'অর্থ',about:'ওয়েবসাইট',settings:'সিস্টেম'};
 function navTab(b){
   var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);
@@ -5271,7 +5295,7 @@ function navIcon(tab,label){
    'bf-routine':'clock','bf-cocurricular':'trophy',rm:'clipboard',admitgen:'id',admithist:'file',
    'bf-testimonial':'award',notices:'bell','bf-communication':'mail',teachers:'users',employees:'briefcase',
    'bf-committee':'users',fee:'wallet','bf-finance':'wallet','bf-reports':'chart',about:'building',
-   gallery:'image',slider:'layers',popup:'mega',menubar:'menu',settings:'settings','bf-help':'help','bf-curriculum':'book','bf-acadsetup':'layers','bf-hr':'briefcase','bf-system':'settings'};
+   gallery:'image',slider:'layers',popup:'mega',menubar:'menu',settings:'settings','bf-help':'help'};
   return map[tab]||'dash';
 }
 function decorateNav(){
@@ -5279,7 +5303,7 @@ function decorateNav(){
   var btns=[].slice.call(aside.querySelectorAll('.admin-nav-btn'));
   btns.forEach(function(b){
     if(b.dataset.bdDone)return;b.dataset.bdDone='1';
-    var label=b.textContent.trim().replace(/^[\p{Extended_Pictographic}\uFE0F]+\s*/u,'');
+    var label=b.textContent.trim().replace(/^[\p{Extended_Pictographic}️⬆️ℹ️📋🪪📄👨‍👩‍👧🏆🎓✉️👥💰📊🕘]+\s*/u,'');
     b.innerHTML='<span class="bd-nav-ico">'+ico(navIcon(navTab(b),label),20)+'</span><span class="bd-label">'+label+'</span>';
     b.title=label;
   });
@@ -5788,7 +5812,7 @@ var GROUP_OF={overview:'CORE',studentlist:'CORE',studentadd:'CORE',admission:'CO
 var ORDER2=['overview','studentlist','studentadd','admission','adm-apps','bf-attendance','bf-idcard',
  'bf-guardian','bf-promotion','academics','bf-routine','bf-cocurricular','rm','admitgen','admithist',
  'bf-testimonial','notices','bf-communication','teachers','employees','bf-committee','fee',
- 'bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-curriculum','bf-acadsetup','bf-hr','bf-system','bf-help'];
+ 'bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-help'];
 function navTab2(b){
  if(b.id&&b.id.indexOf('nav-')===0)return b.id.slice(4);
  var m=(b.getAttribute('onclick')||'').match(/switchAdminTab\('([^']+)'/);return m?m[1]:'';
@@ -5900,7 +5924,7 @@ function loginThemeBtn(){
   var b=document.createElement('button');b.type='button';b.id='bd-login-theme';
   b.setAttribute('aria-label','থিম বদলান');
   b.style.cssText='position:fixed;top:14px;right:14px;z-index:70;width:42px;height:42px;border-radius:12px;border:1px solid var(--bd-border);background:var(--bd-card);color:var(--bd-text);display:none;align-items:center;justify-content:center;cursor:pointer;font-size:18px;box-shadow:var(--bd-shadow)';
-  function paint(){b.innerHTML=document.documentElement.getAttribute('data-bd-theme')==='dark'?'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg>':'<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>';}
+  function paint(){b.textContent=document.documentElement.getAttribute('data-bd-theme')==='dark'?'☀':'☾';}
   paint();
   b.onclick=function(){
     var next=document.documentElement.getAttribute('data-bd-theme')==='dark'?'light':'dark';
@@ -6315,277 +6339,6 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='nav-rm
     w.__acx = true; window.switchAdminTab = w;
   }
   wrap();
-})();
-</script>
-<!-- ===== Biddalok-complete layer: curriculum templates, HR, academic setup, system admin (SVG icons, no emoji) ===== -->
-<script>
-(function(){
-'use strict';
-var $=function(id){return document.getElementById(id);};
-var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
-var db=function(){return firebase.database();};
-var toast=function(m){if(typeof showAdminToast==='function')showAdminToast(m);};
-var bn=function(t){return String(t==null?'':t).replace(/\d/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});};
-var en=function(t){return String(t==null?'':t).replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c);});};
-var I='w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white';
-var BTN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white inline-flex items-center gap-2';
-var MAIN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white inline-flex items-center gap-2';
-var DEL='px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-red-50 text-red-700 border border-red-200';
-var ED='px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-brand-50 text-brand-700 border border-brand-200';
-var PATHS={book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
-brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
-layers:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
-gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
-save:'<path d="M5 3h11l5 5v13H5z"/><path d="M8 3v5h8V3M8 21v-7h8v7"/>',
-dl:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
-check:'<path d="M20 6 9 17l-5-5"/>'};
-function ico(n,s){return '<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px;flex-shrink:0">'+(PATHS[n]||PATHS.book)+'</svg>';}
-function err(e){console.error(e);toast('তথ্য পড়া/সংরক্ষণ যায়নি — Firebase Rules-এ নতুন পাথের অনুমতি আছে কিনা দেখুন');}
-var CLS=[['c6','৬ষ্ঠ শ্রেণি'],['c7','৭ম শ্রেণি'],['c8','৮ম শ্রেণি'],['c9','৯ম শ্রেণি'],['c10','১০ম শ্রেণি']];
-function clsOpts(sel){return CLS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===sel?' selected':'')+'>'+c[1]+'</option>';}).join('');}
-
-/* ---------- বাংলাদেশ কারিকুলাম বিষয় টেমপ্লেট ----------
-   [নাম, কোড, বিভাগ, পূর্ণমান, পাস, সৃজনশীল/CQ, MCQ, ব্যবহারিক, ঐচ্ছিক, নোট]
-   শ্রেণির কাজ (CW) + ক্লাস টেস্ট (CT) বিষয়ে সৃজনশীল ঘরে CW+CT মিলিয়ে বসে,
-   কারণ বর্তমান নম্বর-এন্ট্রিতে CQ/MCQ/ব্যবহারিক তিনটি ঘর আছে। সব মান সম্পাদনাযোগ্য। */
-function junior(rel){return [
- ['বাংলা ১ম পত্র','101','',100,33,70,30,0,0,''],
- ['বাংলা ২য় পত্র','102','',50,17,30,20,0,0,''],
- ['ইংরেজি ১ম পত্র','107','',100,33,0,0,0,0,'সরাসরি মোট নম্বর'],
- ['ইংরেজি ২য় পত্র','108','',50,17,0,0,0,0,'সরাসরি মোট নম্বর'],
- ['গণিত','109','',100,33,70,30,0,0,''],
- ['বিজ্ঞান','127','',100,33,70,30,0,0,''],
- ['বাংলাদেশ ও বিশ্বপরিচয়','150','',100,33,70,30,0,0,''],
- ['তথ্য ও যোগাযোগ প্রযুক্তি','154','',50,17,0,25,25,0,'MCQ + ব্যবহারিক'],
- [rel==='hindu'?'হিন্দুধর্ম ও নৈতিক শিক্ষা':rel==='buddhist'?'বৌদ্ধধর্ম ও নৈতিক শিক্ষা':rel==='christian'?'খ্রিষ্টধর্ম ও নৈতিক শিক্ষা':'ইসলাম ও নৈতিক শিক্ষা','111','',100,33,70,30,0,0,'শিক্ষার্থীর ধর্ম অনুযায়ী একটি'],
- ['শারীরিক শিক্ষা ও স্বাস্থ্য','133','',50,17,40,0,10,0,'CW+CT মিলিয়ে সৃজনশীল ঘরে, ব্যবহারিক আলাদা'],
- ['চারু ও কারুকলা','148','',50,17,40,0,10,0,'CW+CT মিলিয়ে সৃজনশীল ঘরে, ব্যবহারিক আলাদা'],
- ['কর্ম ও জীবনমুখী শিক্ষা','155','',50,17,40,0,10,0,'CW+CT মিলিয়ে সৃজনশীল ঘরে, ব্যবহারিক আলাদা']
-];}
-function senior(rel){return [
- ['বাংলা ১ম পত্র','101','',100,33,70,30,0,0,''],
- ['বাংলা ২য় পত্র','102','',100,33,70,30,0,0,''],
- ['ইংরেজি ১ম পত্র','107','',100,33,0,0,0,0,'সরাসরি মোট নম্বর'],
- ['ইংরেজি ২য় পত্র','108','',100,33,0,0,0,0,'সরাসরি মোট নম্বর'],
- ['গণিত','109','',100,33,70,30,0,0,''],
- ['তথ্য ও যোগাযোগ প্রযুক্তি','154','',50,17,0,25,25,0,'MCQ + ব্যবহারিক'],
- [rel==='hindu'?'হিন্দুধর্ম ও নৈতিক শিক্ষা':'ইসলাম ও নৈতিক শিক্ষা','111','',100,33,70,30,0,0,'শিক্ষার্থীর ধর্ম অনুযায়ী একটি'],
- ['বাংলাদেশ ও বিশ্বপরিচয়','150','বিজ্ঞান',100,33,70,30,0,0,'শুধু বিজ্ঞান বিভাগ'],
- ['পদার্থবিজ্ঞান','136','বিজ্ঞান',100,33,50,25,25,0,'CQ+MCQ+ব্যবহারিক'],
- ['রসায়ন','137','বিজ্ঞান',100,33,50,25,25,0,'CQ+MCQ+ব্যবহারিক'],
- ['জীববিজ্ঞান','138','বিজ্ঞান',100,33,50,25,25,0,'CQ+MCQ+ব্যবহারিক'],
- ['উচ্চতর গণিত','126','বিজ্ঞান',100,33,70,30,0,1,'ঐচ্ছিক (৪র্থ)'],
- ['সাধারণ বিজ্ঞান','127','মানবিক',100,33,70,30,0,0,''],
- ['সাধারণ বিজ্ঞান','127','ব্যবসায় শিক্ষা',100,33,70,30,0,0,''],
- ['ইতিহাস','153','মানবিক',100,33,70,30,0,0,''],
- ['ভূগোল ও পরিবেশ','110','মানবিক',100,33,70,30,0,0,''],
- ['পৌরনীতি ও নাগরিকতা','140','মানবিক',100,33,70,30,0,0,''],
- ['হিসাববিজ্ঞান','146','ব্যবসায় শিক্ষা',100,33,70,30,0,0,''],
- ['ফিন্যান্স ও ব্যাংকিং','152','ব্যবসায় শিক্ষা',100,33,70,30,0,0,''],
- ['ব্যবসায় উদ্যোগ','143','ব্যবসায় শিক্ষা',100,33,70,30,0,0,''],
- ['কৃষি শিক্ষা','134','',100,33,50,25,25,0,1,'ঐচ্ছিক (৪র্থ) হতে পারে'],
- ['শারীরিক শিক্ষা ও স্বাস্থ্য','133','',100,33,70,30,0,0,'']
-];}
-var tplRows=[];
-function tplPanel(){return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">'+ico('book',22)+' কারিকুলাম বিষয় টেমপ্লেট (বাংলাদেশ কারিকুলাম)</h3>'
-+'<p class="text-sm text-gray-600">শ্রেণি বেছে টেমপ্লেট আনুন, দরকার হলে মান বদলে নিন, তারপর বসান। আগে থেকে থাকা একই কোড+বিভাগের বিষয় বাদ যাবে — পুরনো বিষয়/নম্বর মুছবে না। বোর্ড কোড ও বিভাজন বসানোর আগে যাচাই করে নিন।</p>'
-+'<div class="bg-white border border-brand-200 rounded-2xl p-4 flex flex-wrap items-end gap-3">'
-+'<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bx-tpl-class" class="'+I+' mt-1">'+clsOpts('c6')+'</select></label>'
-+'<label class="text-xs font-bold text-brand-900">ধর্মীয় বিষয়<select id="bx-tpl-rel" class="'+I+' mt-1"><option value="islam">ইসলাম ও নৈতিক শিক্ষা</option><option value="hindu">হিন্দুধর্ম ও নৈতিক শিক্ষা</option><option value="buddhist">বৌদ্ধধর্ম ও নৈতিক শিক্ষা</option><option value="christian">খ্রিষ্টধর্ম ও নৈতিক শিক্ষা</option></select></label>'
-+'<button type="button" class="'+BTN+'" onclick="BX2.tplLoad()">টেমপ্লেট আনুন</button>'
-+'<button type="button" class="'+MAIN+'" onclick="BX2.tplApply()">'+ico('save')+' নির্বাচিত বিষয় বসান</button>'
-+'<p id="bx-tpl-msg" class="text-xs font-bold text-brand-700 w-full"></p></div>'
-+'<div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bx-tpl-list" class="text-sm text-gray-600">শ্রেণি বেছে “টেমপ্লেট আনুন” চাপুন।</div></div>';}
-function tplLoad(){
- var ck=$('bx-tpl-class').value, rel=$('bx-tpl-rel').value;
- tplRows=(ck==='c9'||ck==='c10')?senior(rel):junior(rel);
- var num=function(i,f,v){return '<input id="bx-tpl-'+i+'-'+f+'" value="'+bn(v)+'" inputmode="decimal" class="'+I+' !w-20 !px-2">';};
- $('bx-tpl-list').innerHTML='<table class="w-full text-xs sm:text-sm" style="min-width:900px"><thead><tr class="text-left bg-brand-50">'
- +['নিন','কোড','বিষয়','বিভাগ','পূর্ণ','পাস','সৃজনশীল','MCQ','ব্যবহারিক','ঐচ্ছিক','নোট'].map(function(h){return '<th class="p-2">'+h+'</th>';}).join('')
- +'</tr></thead><tbody>'+tplRows.map(function(r,i){
-   return '<tr class="border-t border-brand-100"><td class="p-2"><input type="checkbox" id="bx-tpl-'+i+'-on" checked></td>'
-   +'<td class="p-2">'+num(i,'code',r[1])+'</td>'
-   +'<td class="p-2"><input id="bx-tpl-'+i+'-name" value="'+esc(r[0])+'" class="'+I+' !w-52 !px-2"></td>'
-   +'<td class="p-2">'+esc(r[2]||'সব')+'</td>'
-   +'<td class="p-2">'+num(i,'full',r[3])+'</td><td class="p-2">'+num(i,'pass',r[4])+'</td>'
-   +'<td class="p-2">'+num(i,'th',r[5])+'</td><td class="p-2">'+num(i,'mc',r[6])+'</td><td class="p-2">'+num(i,'pr',r[7])+'</td>'
-   +'<td class="p-2"><input type="checkbox" id="bx-tpl-'+i+'-opt"'+(r[8]?' checked':'')+'></td>'
-   +'<td class="p-2 text-xs text-gray-600">'+esc(r[9]||'')+'</td></tr>';}).join('')
- +'</tbody></table>';
- $('bx-tpl-msg').textContent='টেমপ্লেট এসেছে — মান যাচাই করে “নির্বাচিত বিষয় বসান” চাপুন।';
-}
-async function tplApply(){
- if(!tplRows.length){toast('আগে টেমপ্লেট আনুন');return;}
- var ck=$('bx-tpl-class').value;
- var val=function(i,f){return +en(($('bx-tpl-'+i+'-'+f)||{}).value||'')||0;};
- var rows=[];
- for(var i=0;i<tplRows.length;i++){
-   if(!$('bx-tpl-'+i+'-on').checked)continue;
-   var o={name:($('bx-tpl-'+i+'-name').value||'').trim(),code:String(val(i,'code')||''),group:tplRows[i][2]||'',
-     full:val(i,'full'),pass:val(i,'pass'),theory:val(i,'th'),mcq:val(i,'mc'),prac:val(i,'pr'),
-     optional:$('bx-tpl-'+i+'-opt').checked};
-   if(!o.name||!o.code||o.full<=0||o.pass<=0||o.pass>o.full){toast('“'+(o.name||'বিষয়')+'”-এর নাম/কোড/পূর্ণমান/পাস ঠিক করুন');return;}
-   var cs=o.theory+o.mcq+o.prac;
-   if(cs&&cs!==o.full){toast('“'+o.name+'”: সৃজনশীল+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');return;}
-   rows.push(o);
- }
- if(!rows.length){toast('কোনো বিষয় নির্বাচিত নয়');return;}
- if(!confirm(rows.length+'টি বিষয় এই শ্রেণিতে বসাবেন? আগে থেকে থাকা একই কোড+বিভাগ বাদ যাবে।'))return;
- try{
-   var snap=await db().ref('rm/subjects/'+ck).once('value');
-   var exist={};snap.forEach(function(x){var v=x.val()||{};exist[String(v.code||'')+'|'+(v.group||'')]=1;});
-   var add=rows.filter(function(o){return !exist[o.code+'|'+o.group];});
-   var skip=rows.length-add.length;
-   for(var j=0;j<add.length;j++){await db().ref('rm/subjects/'+ck).push(add[j]);}
-   try{await db().ref('rm/audit').push({a:'curriculum-template',d:ck+' +'+add.length+' subjects',at:Date.now()});}catch(e){}
-   $('bx-tpl-msg').textContent='বসানো হয়েছে: '+bn(add.length)+'টি নতুন বিষয়'+(skip?' • আগে ছিল বলে বাদ: '+bn(skip)+'টি':'')+'। “ফলাফল ব্যবস্থাপনা → ২. বিষয়”-এ গিয়ে দেখুন।';
-   toast('কারিকুলাম বিষয় বসানো হয়েছে');
- }catch(e){err(e);}
-}
-
-/* ---------- সাধারণ CRUD (HR / একাডেমিক সেটআপ) ---------- */
-var CRUD={
- hr:{path:'hrRecords',title:'মানবসম্পদ (HR) — ছুটি, দায়িত্ব ও বেতন নোট',
-   fields:[['name','শিক্ষক/কর্মচারীর নাম *','text'],['type','ধরন (ছুটি/দায়িত্ব/বেতন/অন্যান্য) *','text'],['from','শুরু/তারিখ','date'],['to','শেষ','date'],['amount','টাকা (বেতন হলে)','text'],['status','অবস্থা (অনুমোদিত/অপেক্ষমাণ/সম্পন্ন)','text'],['note','বিবরণ','textarea']]},
- acad:{path:'academicSetup',title:'একাডেমিক সেটআপ — শ্রেণি, শাখা ও বিষয়-শিক্ষক',
-   fields:[['session','শিক্ষাবর্ষ *','text'],['classKey','শ্রেণি','class'],['section','শাখা','text'],['subject','বিষয় *','text'],['teacher','বিষয় শিক্ষক','text'],['room','কক্ষ','text'],['note','মন্তব্য','textarea']]}
-};
-var crudData={},crudEdit={};
-function crudPanel(key){
- var c=CRUD[key];
- var form=c.fields.map(function(f){
-   if(f[2]==='textarea')return '<label class="text-xs font-bold text-brand-900 sm:col-span-2">'+f[1]+'<textarea id="bx2-'+key+'-'+f[0]+'" rows="3" class="'+I+' mt-1"></textarea></label>';
-   if(f[2]==='class')return '<label class="text-xs font-bold text-brand-900">'+f[1]+'<select id="bx2-'+key+'-'+f[0]+'" class="'+I+' mt-1">'+clsOpts('c6')+'</select></label>';
-   return '<label class="text-xs font-bold text-brand-900">'+f[1]+'<input id="bx2-'+key+'-'+f[0]+'" type="'+f[2]+'" class="'+I+' mt-1"></label>';}).join('');
- return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">'+ico(key==='hr'?'brief':'layers',22)+' '+c.title+'</h3>'
- +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">'+form+'</div>'
- +'<div class="flex flex-wrap gap-2"><button type="button" class="'+MAIN+'" onclick="BX2.crudSave(\''+key+'\')">'+ico('save')+' সংরক্ষণ করুন</button>'
- +'<button type="button" class="'+BTN+'" onclick="BX2.crudReset(\''+key+'\')">ফর্ম খালি করুন</button>'
- +'<input id="bx2-'+key+'-search" oninput="BX2.crudRender(\''+key+'\')" placeholder="খুঁজুন…" class="'+I+' !w-48"></div></div>'
- +'<div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bx2-'+key+'-list" class="text-sm text-gray-600">লোড হচ্ছে…</div></div>';
-}
-async function crudLoad(key){
- try{var s=await db().ref(CRUD[key].path).once('value');crudData[key]=[];
-  s.forEach(function(x){var v=x.val()||{};v.id=x.key;crudData[key].push(v);});crudRender(key);}
- catch(e){err(e);var el=$('bx2-'+key+'-list');if(el)el.textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।';}
-}
-function crudRender(key){
- var c=CRUD[key],el=$('bx2-'+key+'-list');if(!el)return;
- var q=(($('bx2-'+key+'-search')||{}).value||'').trim().toLowerCase();
- var rows=(crudData[key]||[]).filter(function(r){return !q||JSON.stringify(r).toLowerCase().indexOf(q)>-1;});
- if(!rows.length){el.innerHTML='<p class="text-sm text-gray-600">কোনো তথ্য নেই। উপরের ফর্ম থেকে যোগ করুন।</p>';return;}
- var cols=c.fields.slice(0,6);
- var lbl=function(k){var f=CLS.filter(function(x){return x[0]===k;})[0];return f?f[1]:(k||'');};
- el.innerHTML='<table class="w-full text-xs sm:text-sm" style="min-width:640px"><thead><tr class="text-left bg-brand-50">'
- +cols.map(function(f){return '<th class="p-2">'+f[1].replace(' *','')+'</th>';}).join('')+'<th class="p-2">কাজ</th></tr></thead><tbody>'
- +rows.map(function(r){return '<tr class="border-t border-brand-100">'
-   +cols.map(function(f){return '<td class="p-2">'+esc(f[0]==='classKey'?lbl(r[f[0]]):(r[f[0]]||''))+'</td>';}).join('')
-   +'<td class="p-2 whitespace-nowrap"><button type="button" class="'+ED+'" onclick="BX2.crudEdit(\''+key+'\',\''+r.id+'\')">এডিট</button> '
-   +'<button type="button" class="'+DEL+'" onclick="BX2.crudDelete(\''+key+'\',\''+r.id+'\')">মুছুন</button></td></tr>';}).join('')
- +'</tbody></table>';
-}
-async function crudSave(key){
- var c=CRUD[key],payload={};
- c.fields.forEach(function(f){payload[f[0]]=(($('bx2-'+key+'-'+f[0])||{}).value||'').trim();});
- var missing=c.fields.filter(function(f){return f[1].indexOf('*')>-1&&!payload[f[0]];});
- if(missing.length){toast('আবশ্যক (*) ঘরগুলো পূরণ করুন');return;}
- payload.updatedAt=Date.now();
- try{var ref=db().ref(c.path);
-  if(crudEdit[key])await ref.child(crudEdit[key]).update(payload);else await ref.push(payload);
-  toast('সংরক্ষিত হয়েছে');crudReset(key);crudLoad(key);}catch(e){err(e);}
-}
-function crudReset(key){crudEdit[key]=null;CRUD[key].fields.forEach(function(f){var el=$('bx2-'+key+'-'+f[0]);if(el&&f[2]!=='class')el.value='';});}
-function crudEditFn(key,id){
- var r=(crudData[key]||[]).filter(function(x){return x.id===id;})[0];if(!r)return;
- crudEdit[key]=id;
- CRUD[key].fields.forEach(function(f){var el=$('bx2-'+key+'-'+f[0]);if(el)el.value=r[f[0]]||'';});
- window.scrollTo(0,0);toast('এডিট মোড — পরিবর্তন করে সংরক্ষণ করুন');
-}
-async function crudDelete(key,id){
- if(!confirm('এই তথ্যটি মুছে ফেলবেন?'))return;
- try{await db().ref(CRUD[key].path+'/'+id).remove();toast('মুছে ফেলা হয়েছে');crudLoad(key);}catch(e){err(e);}
-}
-
-/* ---------- সিস্টেম অ্যাডমিন ---------- */
-function sysPanel(){return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">'+ico('gear',22)+' সিস্টেম অ্যাডমিন (System Admin)</h3>'
-+'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold text-brand-900">প্রতিষ্ঠানের ধরন</h4>'
-+'<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">'
-+'<label class="text-xs font-bold text-brand-900">ধরন<select id="bx-sys-type" class="'+I+' mt-1"><option>Secondary</option><option>Higher Secondary</option><option>Primary</option></select></label>'
-+'<label class="text-xs font-bold text-brand-900">উপধরন<select id="bx-sys-sub" class="'+I+' mt-1"><option>MPO</option><option>Non-MPO</option><option>Government</option></select></label>'
-+'<div class="flex items-end"><button type="button" class="'+MAIN+'" onclick="BX2.sysSaveType()">'+ico('save')+' সংরক্ষণ</button></div></div>'
-+'<p class="text-xs text-gray-600">রেকর্ড অনুযায়ী: কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়, EIIN 114778, Secondary, MPO। বদলানোর আগে যাচাই করুন।</p></div>'
-+'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold text-brand-900">ডাটাবেজ ব্যাকআপ (JSON রপ্তানি)</h4>'
-+'<p class="text-xs text-gray-600">শিক্ষার্থী, পরীক্ষা/নম্বর/রেজাল্ট, হাজিরা, অর্থ, কমিটি, রুটিন, HR ও একাডেমিক সেটআপের অনুলিপি ডাউনলোড হবে। এটি শুধু পড়ে, কিছু বদলায় না।</p>'
-+'<button type="button" class="'+BTN+'" onclick="BX2.sysBackup()">'+ico('dl')+' ব্যাকআপ ডাউনলোড</button> '
-+'<span id="bx-sys-backup-msg" class="text-xs font-bold text-brand-700"></span></div>'
-+'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold text-brand-900">কার্যক্রমের লগ (Audit / Login)</h4>'
-+'<button type="button" class="'+BTN+'" onclick="BX2.sysLogs()">লগ দেখুন</button>'
-+'<div id="bx-sys-logs" class="text-sm text-gray-600 overflow-x-auto">“লগ দেখুন” চাপুন।</div></div>'
-+'<div class="bg-white border border-brand-200 rounded-2xl p-4 text-sm text-brand-900 space-y-1">'
-+'<h4 class="font-bold">সম্পর্কে</h4><p>অ্যাডমিন প্যানেল — কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয় (EIIN 114778), স্থাপিত ১৯৪১।</p>'
-+'<p>ডেভেলপড বাই : আহসান তাজ</p></div>';}
-async function sysLoadType(){
- try{var s=await db().ref('institutionInfo').once('value');var v=s.val()||{};
-  if(v.type&&$('bx-sys-type'))$('bx-sys-type').value=v.type;
-  if(v.subtype&&$('bx-sys-sub'))$('bx-sys-sub').value=v.subtype;}catch(e){}
-}
-async function sysSaveType(){
- try{await db().ref('institutionInfo').update({type:$('bx-sys-type').value,subtype:$('bx-sys-sub').value});
-  toast('প্রতিষ্ঠানের ধরন সংরক্ষিত হয়েছে');}catch(e){err(e);}
-}
-async function sysBackup(){
- var paths=['students','rm','attendance','finance','committee','routine','coCurricular','testimonials','communicationLog','tcRecords','guardianExtra','archivedStudents','trashStudents','institutionInfo','examActivities','hrRecords','academicSetup'];
- var out={exportedAt:new Date().toISOString(),school:'Kandapara Nurunnesa Secondary School',eiin:'114778',data:{}};
- $('bx-sys-backup-msg').textContent='ব্যাকআপ তৈরি হচ্ছে…';
- for(var i=0;i<paths.length;i++){
-   try{var s=await db().ref(paths[i]).once('value');out.data[paths[i]]=s.val();}
-   catch(e){out.data[paths[i]]={error:'permission'};}
- }
- var blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'});
- var a=document.createElement('a');a.href=URL.createObjectURL(blob);
- a.download='knnss-backup-'+new Date().toISOString().slice(0,10)+'.json';
- document.body.appendChild(a);a.click();a.remove();
- setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
- $('bx-sys-backup-msg').textContent='ব্যাকআপ ডাউনলোড হয়েছে। নিরাপদ জায়গায় রাখুন।';
-}
-async function sysLogs(){
- var el=$('bx-sys-logs');el.textContent='লোড হচ্ছে…';
- var rows=[];
- try{var a=await db().ref('rm/audit').limitToLast(50).once('value');
-  a.forEach(function(x){var v=x.val()||{};rows.push({at:v.at||0,txt:'পরীক্ষা: '+(v.a||'')+' '+(v.d||'')});});}catch(e){}
- try{var l=await db().ref('loginLog').limitToLast(50).once('value');
-  l.forEach(function(x){var v=x.val()||{};rows.push({at:v.at||v.time||0,txt:'লগইন: '+(v.email||v.uid||'')});});}catch(e){}
- rows.sort(function(x,y){return y.at-x.at;});
- el.innerHTML=rows.length?'<table class="w-full text-xs sm:text-sm" style="min-width:520px"><thead><tr class="text-left bg-brand-50"><th class="p-2">সময়</th><th class="p-2">কার্যক্রম</th></tr></thead><tbody>'
-  +rows.slice(0,50).map(function(r){return '<tr class="border-t border-brand-100"><td class="p-2 whitespace-nowrap">'+esc(r.at?new Date(r.at).toLocaleString('en-GB'):'')+'</td><td class="p-2">'+esc(r.txt)+'</td></tr>';}).join('')
-  +'</tbody></table>':'<p>কোনো লগ পাওয়া যায়নি (বা Rules-এ অনুমতি নেই)।</p>';
-}
-
-/* ---------- ট্যাব বসানো ---------- */
-var TABS=[
- ['bf-curriculum','কারিকুলাম বিষয়',tplPanel,function(){}],
- ['bf-acadsetup','একাডেমিক সেটআপ',function(){return crudPanel('acad');},function(){crudReset('acad');crudLoad('acad');}],
- ['bf-hr','মানবসম্পদ (HR)',function(){return crudPanel('hr');},function(){crudReset('hr');crudLoad('hr');}],
- ['bf-system','সিস্টেম অ্যাডমিন',sysPanel,function(){sysLoadType();}]
-];
-function inject(){
- var hostEl=$('admin-tab-studentadd');if(!hostEl)return;
- var host=hostEl.parentNode,aside=document.querySelector('#admin-dashboard-box aside');
- if(!aside)return;
- TABS.forEach(function(t){
-   if($('admin-tab-'+t[0]))return;
-   var b=document.createElement('button');b.type='button';b.id='nav-'+t[0];
-   b.className='admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer';
-   b.textContent=t[1];
-   b.onclick=(function(tab,open){return function(){switchAdminTab(tab,b);open();};})(t[0],t[3]);
-   aside.appendChild(b);
-   var d=document.createElement('div');d.id='admin-tab-'+t[0];
-   d.className='admin-tab-panel hidden space-y-4';d.innerHTML=t[2]();host.appendChild(d);
- });
-}
-window.BX2={tplLoad:tplLoad,tplApply:tplApply,crudSave:crudSave,crudReset:crudReset,crudRender:crudRender,
- crudEdit:crudEditFn,crudDelete:crudDelete,sysSaveType:sysSaveType,sysBackup:sysBackup,sysLogs:sysLogs};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inject);else inject();
 })();
 </script>
 </body>
