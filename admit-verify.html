@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>প্রবেশপত্র যাচাই</title>
+<style>body{font-family:sans-serif;background:#f1f5f9;margin:0;padding:24px}#r{max-width:420px;margin:auto;background:#fff;border-radius:16px;padding:22px;line-height:1.9;border-top:6px solid #64748b}</style></head>
+<body><div id="r">যাচাই করা হচ্ছে…</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="shared.js"></script>
+<script>
+(async()=>{
+  const r=document.getElementById('r'),k=new URLSearchParams(location.search).get('k')||'';
+  const show=(t,color,rows)=>{r.textContent='';r.style.borderTopColor=color;const h=document.createElement('h2');h.textContent=t;h.style.color=color;r.append(h);(rows||[]).forEach(x=>{const d=document.createElement('div');d.textContent=x;r.append(d)})};
+  if(!/^[0-9a-f]{64}$/.test(k))return show('❌ অবৈধ QR কোড','#dc2626');
+  try{
+    const d=(await firebase.database().ref('publicAdmitCards/'+k).once('value')).val();
+    if(!d||!d.verify)return show('❌ এই প্রবেশপত্রের কোনো রেকর্ড নেই','#dc2626');
+    show('✅ প্রবেশপত্র (Admit Card) সঠিক','#16a34a',['নাম: '+d.name,'রোল: '+d.roll,'পরীক্ষা: '+d.exam,'শিক্ষাবর্ষ: '+d.session,'কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়']);
+  }catch(e){console.error(e);show('যাচাই করা যায়নি, আবার চেষ্টা করুন','#d97706')}
+})();
+</script></body></html>

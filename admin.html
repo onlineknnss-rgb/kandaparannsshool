@@ -966,7 +966,8 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="shared.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="shared.js"></script>
     <script>bindSchoolLogos();</script>
 
     <script>
@@ -2939,6 +2940,9 @@
         async function sha(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
         const pubKeyOf = (ck, sec, roll, ex, ph) => sha([ck, sec || '', normRoll(roll), String(ex).trim(), normPhone(ph)].join('|'));
         async function publish(key, c) {
+            if (!c.vKey) c.vKey = [...crypto.getRandomValues(new Uint8Array(32))].map(x => x.toString(16).padStart(2, '0')).join('');
+            await db().ref('publicAdmitCards/' + c.vKey).set({ name: c.studentName || '', roll: String(c.roll || ''), exam: c.exam, session: String(c.session || ''), classKey: c.classKey, verify: true, updatedAt: Date.now() });
+            await db().ref('admitCards/' + key + '/vKey').set(c.vKey);
             const ph = normPhone((stuFind(c.classKey, c.studentId) || {}).phone), old = c.pubKey || '';
             const pk = /^01\d{9}$/.test(ph) ? await pubKeyOf(c.classKey, c.section, c.roll, c.exam, ph) : '';
             if (old && old !== pk) await db().ref().update({ ['publicAdmitCards/' + old]: null, ['publicAdmitHtml/' + old]: null });
@@ -2991,45 +2995,35 @@
         }
 
         // ---------- card HTML ----------
+        function qrSvg(c) {
+            if (!c.vKey || typeof qrcode !== 'function') return '';
+            const q = qrcode(0, 'M'); q.addData(new URL('admit-verify.html?k=' + c.vKey, location.href).href); q.make();
+            return q.createSvgTag({ cellSize: 2, margin: 2, scalable: true });
+        }
         function sheet(c) {
             const st = stuFind(c.classKey, c.studentId) || {}, photo = normalizePhotoUrl(st.photo);
             const logo = (document.querySelector('[data-school-logo]') || {}).src || '';
-            const ct = (typeof appState !== 'undefined' && appState.contact) || {};
-            const cl = clsOf(c.classKey), nameEn = st.nameEn || '', RD = '#B8892B', DK = '#0B3B36', LT = '#F1F7F5';
-            const row = (l, v, i) => `<div style="display:flex;padding:1.5mm 3mm;font-size:12pt;${i % 2 ? '' : 'background:' + LT + ';'}"><div style="width:40mm;font-weight:700;color:${DK};font-family:'Inter','Kalpurush',sans-serif">${l}</div><div style="flex:1">: ${v ? esc(v) : ''}</div></div>`;
-            const rows = [['শিক্ষার্থীর নাম', c.studentName], nameEn ? ['Name (English)', nameEn] : null, ['শ্রেণি', cl.label], c.section ? ['শাখা', c.section] : null, cl.grp && c.group ? ['বিভাগ', c.group] : null,
-                ['রোল নম্বর', stuBn(c.roll)], st.regNo ? ['রেজি./আইডি নম্বর', stuBn(st.regNo)] : null, ['পিতার নাম', st.father], ['মাতার নাম', st.mother]].filter(Boolean);
-            const sub = ownSubs(c.subjects || [], st.religion).map((s, i) => `<div style="display:flex;gap:2mm;padding:1mm 1.5mm;font-size:11.5pt;break-inside:avoid;border-bottom:.25mm solid #D5E6E2"><span style="width:7mm;color:${RD};font-weight:700">${stuBn(i + 1)}.</span><span style="flex:1">${esc(s.name)}${s.ar ? ` <span class="ar" lang="ar" dir="rtl">(العربية)</span>` : ''}</span><b style="width:16mm;text-align:right">${esc(stuBn(s.code))}</b></div>`).join('');
-            const ins = ['প্রবেশপত্রে কোনো ভুল থাকলে পরীক্ষার আগেই বিদ্যালয় অফিস থেকে সংশোধন করে নিতে হবে।', 'বিদ্যালয় নির্ধারিত দিন, তারিখ ও সময়সূচি অনুযায়ী পরীক্ষায় অংশগ্রহণ করতে হবে।', 'পরীক্ষা শুরুর আধা ঘণ্টা আগে পরীক্ষার্থীকে কক্ষে উপস্থিত থাকতে হবে।', 'প্রবেশপত্রে উল্লেখিত বিষয় কোড ও শিরোনাম ব্যতীত অন্য বিষয়ে পরীক্ষা দেওয়া যাবে না।', 'উত্তরপত্রে নির্দিষ্ট স্থানে প্রয়োজনীয় সব তথ্য নির্ভুলভাবে লিখতে হবে।', 'পরীক্ষার হলে মোবাইল ফোন বা কোনো ইলেকট্রনিক ডিভাইস আনা সম্পূর্ণ নিষিদ্ধ।', 'পরীক্ষার হলে প্রবেশপত্র ও প্রয়োজনীয় লেখার সামগ্রী ছাড়া অন্য কিছু রাখা যাবে না।', 'অসদুপায় অবলম্বন করলে তাৎক্ষণিক আইনানুগ ব্যবস্থা নেওয়া হবে।', 'প্রতিটি পরীক্ষায় মূল প্রবেশপত্র অবশ্যই সঙ্গে আনতে হবে।'];
-            const pill = t => `<span style="display:inline-block;background:${DK};color:#fff;border-bottom:.8mm solid ${RD};border-radius:2mm;padding:1mm 9mm;font-weight:700;font-size:12.5pt">${t}</span>`;
-            const corner = p => `<div style="position:absolute;${p};width:7mm;height:7mm;background:${RD};border:1mm solid #fff;outline:.5mm solid ${DK};box-sizing:border-box"></div>`;
-            return `<div class="adm-sheet adm-bord" style="font-family:'Inter','Kalpurush',sans-serif;height:277mm;box-sizing:border-box;position:relative;padding:5mm;border:1.6mm solid ${RD};outline:.5mm solid ${DK};outline-offset:-3mm">
-              ${corner('top:0;left:0')}${corner('top:0;right:0')}${corner('bottom:0;left:0')}${corner('bottom:0;right:0')}
-              <div style="background:#fff;height:100%;box-sizing:border-box;border:.6mm solid ${DK};position:relative;overflow:hidden;display:flex;flex-direction:column">
-                ${logo ? `<img src="${esc(logo)}" style="position:absolute;left:50%;top:52%;width:110mm;height:110mm;margin:-55mm 0 0 -55mm;object-fit:contain;opacity:.06" alt="">` : ''}
-                <div style="background:radial-gradient(circle at 88% -30%,#1C7A6B 0,transparent 55%),linear-gradient(120deg,#062521,#0B3B36 55%,#11574C);color:#fff;padding:4mm 5mm;display:flex;align-items:center;gap:4mm;text-align:center;position:relative">
-                  ${logo ? `<div style="background:#fff;border-radius:50%;padding:1.2mm;width:23mm;height:23mm;box-sizing:border-box"><img src="${esc(logo)}" style="width:100%;height:100%;object-fit:contain" alt=""></div>` : '<div style="width:23mm"></div>'}
-                  <div style="flex:1"><div style="font-family:'Inter','Kalpurush',sans-serif;font-size:19pt;font-weight:700;line-height:1.25">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
-                    <div style="font-size:10.5pt;opacity:.95">${esc(ct.address || 'কান্দাপাড়া, বাগেরহাট')}</div>
-                    ${ct.phone || ct.email ? `<div style="font-size:10.5pt;opacity:.95">${ct.phone ? 'মোবাইল: ' + esc(stuBn(ct.phone)) : ''}${ct.phone && ct.email ? ' | ' : ''}${ct.email ? 'ইমেইল: ' + esc(ct.email) : ''}</div>` : ''}</div>
-                  <div style="width:23mm"></div></div>
-                <div style="height:1.8mm;background:linear-gradient(90deg,#8A6418,#E9CB7A,#8A6418)"></div>
-                <div style="text-align:center;font-weight:700;font-size:15pt;color:${DK};margin:3mm 0 2mm;position:relative">${esc(c.exam)}</div>
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:0 6mm;margin-bottom:3mm;position:relative">
-                  <div style="width:48mm"></div>${pill('প্রবেশপত্র <span style="font-weight:600;font-size:11pt">(Admit Card)</span>')}
-                  <div style="width:48mm;border:1.2px solid ${RD};background:${LT};padding:1.2mm 3mm;font-size:12pt;font-weight:700;text-align:center">শিক্ষাবর্ষ: ${esc(stuBn(c.session))}</div></div>
-                <div style="display:flex;gap:4mm;padding:0 6mm;align-items:flex-start;position:relative">
-                  <div style="flex:1;border:.35mm solid #BFD8D2;border-radius:2.5mm;overflow:hidden">${rows.map((r, i) => row(r[0], r[1], i)).join('')}</div>
-                  <div style="width:34mm;flex-shrink:0;text-align:center"><div style="width:34mm;height:42mm;border:.8mm solid ${RD};border-radius:2.5mm;box-shadow:0 0 0 .8mm #fff,0 0 0 1.1mm ${DK};display:flex;align-items:center;justify-content:center;font-size:9pt;overflow:hidden;background:#fff">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div>
-                    <div style="font-weight:700;font-size:10pt;margin-top:2.5mm;color:#fff;background:${DK};border-radius:1.5mm;padding:.6mm 0">ID: ${esc(stuBn(st.regNo || c.roll))}</div></div></div>
-                <div style="text-align:center;margin:4mm 0 2mm;position:relative">${pill('বিষয় ও বিষয় কোড')}</div>
-                <div style="padding:0 8mm;columns:2;column-gap:10mm;position:relative">${sub}</div>
-                <div style="text-align:center;margin:4mm 0 1.5mm;position:relative">${pill('পরীক্ষার্থীদের জন্য নির্দেশাবলি')}</div>
-                <ol style="margin:0 6mm;padding:2mm 4mm 2mm 9mm;background:${LT};border-left:1mm solid ${RD};border-radius:2mm;font-size:9.5pt;line-height:1.42;position:relative">${ins.map(t => `<li>${t}</li>`).join('')}</ol>
-                <div style="margin-top:auto;padding:0 8mm 5mm;display:flex;justify-content:space-between;align-items:flex-end;font-size:11pt;position:relative">
-                  <div>প্রদানের তারিখ: ${fmt(c.generatedAt).split(',')[0] || stuBn(new Date().toLocaleDateString('en-GB'))}</div>
-                  <div style="display:flex;gap:10mm"><div style="width:46mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">শ্রেণি শিক্ষক</div><div style="width:46mm;border-top:1px solid #000;text-align:center;padding-top:1mm;font-weight:700">প্রধান শিক্ষক</div></div></div>
-              </div></div>`;
+            const ct = (typeof appState !== 'undefined' && appState.contact) || {}, cl = clsOf(c.classKey);
+            const subs = ownSubs(c.subjects || [], st.religion);
+            const f = (l, v, big) => `<div style="margin-bottom:2mm"><div style="font-size:8.5pt;color:#64748b">${l}</div><div style="font-weight:700;font-size:${big ? 14 : 10.5}pt">${esc(v || '–')}</div></div>`;
+            const box = 'border:.3mm solid #e2e8f0;border-radius:2mm;background:#f8fafc;padding:2.5mm 3mm;margin-top:3mm';
+            const grp = [cl.grp && c.group ? c.group : 'General', st.religion ? '(' + st.religion + ')' : ''].join(' ');
+            return `<div class="adm-sheet" style="font-family:'Inter','Kalpurush',sans-serif;box-sizing:border-box;border:.4mm solid #475569;border-radius:4mm;padding:5mm 6mm;color:#0f172a;background:#fff">
+              <div style="display:flex;align-items:center;gap:4mm;text-align:center;border-bottom:.4mm solid #475569;padding-bottom:3mm">
+                <div style="width:22mm;height:22mm">${logo ? `<img src="${esc(logo)}" style="width:100%;height:100%;object-fit:contain" alt="">` : ''}</div>
+                <div style="flex:1"><div style="font-size:16pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>
+                  <div style="font-size:9pt;color:#475569">${esc(ct.address || 'কান্দাপাড়া, বাগেরহাট')}</div>
+                  <div style="display:inline-block;background:#0f172a;color:#fff;border-radius:9mm;padding:.6mm 6mm;margin:1.5mm 0;font-size:9.5pt;font-weight:700">প্রবেশপত্র / ADMIT CARD</div>
+                  <div style="font-size:11.5pt;font-weight:700">${esc(c.exam)} - ${esc(c.session)}</div></div>
+                <div style="width:22mm;font-size:6.5pt;font-weight:700">${qrSvg(c)}${c.vKey ? 'প্রবেশপত্র যাচাই' : ''}</div></div>
+              <div style="display:flex;gap:5mm;margin-top:3mm">
+                <div style="flex:1">${f('শিক্ষার্থীর নাম:', c.studentName)}${f('শ্রেণি ও শাখা:', cl.label + (c.section ? ' (' + c.section + ')' : ''))}${f('বিভাগ / ধর্ম:', grp)}</div>
+                <div style="flex:1">${f('স্টুডেন্ট আইডি:', st.regNo || '')}${f('রোল নং:', stuBn(c.roll), true)}${f('শিক্ষাবর্ষ:', stuBn(c.session))}</div>
+                <div style="width:28mm;height:34mm;border:.3mm solid #cbd5e1;border-radius:2mm;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:9pt;color:#94a3b8">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover" alt="">` : 'ছবি'}</div></div>
+              <div style="${box}"><div style="font-weight:700;font-size:9.5pt;margin-bottom:1.5mm">নির্ধারিত বিষয়সমূহ (${stuBn(subs.length)}টি):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:1.5mm">${subs.map(x => `<span style="border:.3mm solid #cbd5e1;border-radius:1.5mm;background:#fff;padding:.5mm 2mm;font-size:9pt;white-space:nowrap"><b>${esc(stuBn(x.code))}:</b> ${esc(x.name)}${x.ar ? ' <span lang="ar" dir="rtl">(العربية)</span>' : ''}</span>`).join('')}</div></div>
+              <div style="${box};font-size:9pt;line-height:1.55"><b>নির্দেশনাবলী:</b><br>পরীক্ষা শুরুর অন্তত ৩০ মিনিট পূর্বে পরীক্ষার হলে উপস্থিত হতে হবে। প্রবেশপত্র ছাড়া পরীক্ষা কক্ষে প্রবেশ করতে দেওয়া হবে না। মোবাইল ফোন, স্মার্টওয়াচ বা কোনো ইলেকট্রনিক ডিভাইস আনা সম্পূর্ণ নিষিদ্ধ। প্রবেশপত্রে ঘষামাজা, কাটাকাটি বা তথ্য পরিবর্তন করা অবৈধ। শৃঙ্খলা ভঙ্গ করলে পরীক্ষা বাতিল বলে গণ্য হবে।</div>
+              <div style="display:flex;justify-content:space-between;margin-top:13mm;font-size:10pt;font-weight:700"><div style="width:40mm;border-top:.3mm solid #475569;text-align:center">শ্রেণি শিক্ষক</div><div style="width:40mm;border-top:.3mm solid #475569;text-align:center">প্রধান শিক্ষক</div></div></div>`;
         }
 
         // ---------- preview modal ----------
@@ -3067,6 +3061,7 @@
                 db().ref('admitCardPrints/' + key).push({ event: 'print_initiated', at: now, by: uid() });
                 pending = key;
             } else pending = null;
+            if (!c.vKey) await publish(key, c).catch(e => { console.error(e); delete c.vKey; toast('QR তৈরি করা যায়নি — Firebase Rules দেখুন'); });
             const root = $('adm-print-root'); root.innerHTML = sheet(c);
             const wait = Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
             await Promise.race([wait, new Promise(r => setTimeout(r, 2500))]);
