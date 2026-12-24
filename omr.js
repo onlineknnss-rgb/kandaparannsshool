@@ -13,7 +13,7 @@
     const toast = (m, t) => showAdminToast(m, t);
     const clsName = k => (STU_CLASSES.find(c => c.key === k) || {}).label || k;
     const round = n => Math.round(n * 100) / 100;
-    let exams = {}, keys = {}, log = {}, students = {}, view = 'dash', draft = null, editId = '', busy = false, error = '', unsub = [];
+    let exams = {}, keys = {}, log = {}, made = {}, students = {}, view = 'dash', draft = null, editId = '', busy = false, error = '', unsub = [];
 
     /* ---------- মেনু ও প্যানেল ---------- */
     const panel = document.createElement('div');
@@ -23,6 +23,7 @@
         <div class="o-tabs">
             <button type="button" class="o-btn" data-view="dash">OMR Dashboard</button>
             <button type="button" class="o-btn" data-view="exam">Create Examination</button>
+            <button type="button" class="o-btn" data-view="sheet">OMR Sheet Generator</button>
             <button type="button" class="o-btn" data-view="key">Answer Key Manager</button>
         </div><div id="omr-body"></div>`;
     main.appendChild(panel);
@@ -46,6 +47,7 @@
         };
         on(db().ref('omr/exams'), v => exams = v);
         on(db().ref('omr/keys'), v => keys = v);
+        on(db().ref('omr/generated'), v => made = v);
         on(db().ref('omr/audit').limitToLast(8), v => log = v);
         db().ref('students').once('value').then(s => { students = s.val() || {}; if (view === 'dash') render(); }).catch(e => console.error(e));
     }
@@ -78,7 +80,7 @@
         panel.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
         const body = $('omr-body');
         if (error) { body.innerHTML = `<div class="o-card" role="alert">${esc(error)}</div>`; return; }
-        ({ dash: dashboard, exam: examView, key: keyView })[view](body);
+        ({ dash: dashboard, exam: examView, key: keyView, sheet: b => OMRSheet.view(b, { exams, db, esc, toast, now, clsName }) })[view](body);
     }
 
     function dashboard(body) {
@@ -92,8 +94,9 @@
                 ${stat('মোট পরীক্ষা', list.length)}
                 ${stat('Answer Key সম্পূর্ণ', list.filter(x => ready(x[0])).length)}
                 ${stat('পরীক্ষার শ্রেণিগুলোর শিক্ষার্থী', candidates)}
+                ${stat('মোট OMR শিট তৈরি', Object.values(made).reduce((n, x) => n + x.count, 0))}
             </div>
-            <div class="o-card o-muted">OMR শিট ও স্ক্যানের হিসাব শিট জেনারেটর ও স্ক্যানার যুক্ত হলে এখানে দেখা যাবে।</div>
+            <div class="o-card o-muted">স্ক্যানের হিসাব স্ক্যানার যুক্ত হলে এখানে দেখা যাবে।</div>
             <div class="o-card"><h3>সর্বশেষ কার্যক্রম</h3>${acts.length ? acts.map(a => `<div class="o-q"><span>${esc(names[a.action] || a.action)}: ${esc(a.detail)}</span><span class="o-muted" style="margin-left:auto">${a.at ? new Date(a.at).toLocaleString('bn-BD') : ''}</span></div>`).join('') : '<p class="o-muted">এখনো কোনো কার্যক্রম নেই।</p>'}</div>`;
     }
 
