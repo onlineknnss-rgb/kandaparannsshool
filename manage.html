@@ -5463,7 +5463,7 @@ var ICONS={
 };
 function ico(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.dash)+'</svg>';}
 function $(id){return document.getElementById(id);}
-var ORDER=['overview','studentlist','studentadd','admission','adm-apps','bf-attendance','bf-idcard','bf-guardian','bf-promotion','academics','bf-routine','bf-cocurricular','rm','admitgen','admithist','bf-testimonial','notices','bf-communication','teachers','employees','bf-committee','fee','bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-help'];
+var ORDER=['overview','studentlist','studentadd','admission','adm-apps','bf-attendance','bf-idcard','bf-guardian','bf-promotion','academics','bf-routine','bf-cocurricular','rm','omr','admitgen','admithist','bf-testimonial','notices','bf-communication','teachers','employees','bf-committee','fee','bf-finance','bf-reports','about','gallery','slider','popup','menubar','settings','bf-help'];
 var GROUPS={overview:'প্রধান',academics:'একাডেমিক',notices:'যোগাযোগ',teachers:'জনবল',fee:'অর্থ',about:'ওয়েবসাইট',settings:'সিস্টেম'};
 function navTab(b){
   var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);
@@ -6570,5 +6570,8 @@ document.addEventListener('click',function(e){if(e.target&&e.target.id==='nav-rm
 #admin-panel-modal .admin-tab-panel tbody tr:hover{background:rgba(99,102,241,.08)}
 @media (prefers-reduced-motion:reduce){#admin-panel-modal *{transition:none!important;transform:none!important}}
 </style>
+    <!-- OMR Examination System -->
+    <link rel="stylesheet" href="omr.css?v=1">
+    <script src="omr.js?v=1"></script>
 </body>
 </html>

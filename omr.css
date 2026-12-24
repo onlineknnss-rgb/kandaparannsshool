@@ -1,0 +1,21 @@
+#admin-tab-omr{color:var(--bd-text,#0f172a);font-family:'Inter','Kalpurush',sans-serif}
+#admin-tab-omr .o-tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#admin-tab-omr .o-btn{min-height:42px;padding:8px 16px;border-radius:12px;border:1px solid var(--bd-border,#cbd5e1);background:var(--bd-card,#fff);color:var(--bd-text,#0f172a);font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+#admin-tab-omr .o-btn.on,#admin-tab-omr .o-btn.pri{background:var(--bd-grad,#4f46e5);color:#fff;border-color:transparent}
+#admin-tab-omr .o-btn.del{color:#f87171}
+#admin-tab-omr .o-btn:disabled{opacity:.5;cursor:default}
+#admin-tab-omr .o-card{background:var(--bd-card,#fff);border:1px solid var(--bd-border,#e2e8f0);border-radius:18px;padding:16px;margin-top:14px}
+#admin-tab-omr h3{font-size:17px;font-weight:800;margin-bottom:10px}
+#admin-tab-omr .o-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+#admin-tab-omr label{display:block;font-size:12px;font-weight:700;color:var(--bd-muted,#64748b)}
+#admin-tab-omr input,#admin-tab-omr select,#admin-tab-omr textarea{width:100%;margin-top:4px;min-height:42px;padding:8px 10px;border-radius:10px;border:1px solid var(--bd-border,#cbd5e1);background:var(--bd-input,#fff);color:var(--bd-text,#0f172a);font-size:15px}
+#admin-tab-omr .o-num{font-size:28px;font-weight:800}
+#admin-tab-omr .o-muted{color:var(--bd-muted,#64748b);font-size:13px}
+#admin-tab-omr .o-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#admin-tab-omr .o-q{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--bd-border,#e2e8f0)}
+#admin-tab-omr .o-q b{width:32px;font-size:13px}
+#admin-tab-omr .o-opt{width:36px;height:36px;border-radius:50%;border:2px solid var(--bd-border,#94a3b8);background:transparent;color:var(--bd-text,#0f172a);font-weight:800;cursor:pointer;flex-shrink:0}
+#admin-tab-omr .o-opt[aria-pressed="true"]{background:#059669;border-color:#059669;color:#fff}
+#admin-tab-omr .o-q input{width:58px;margin:0 0 0 auto;min-height:36px;padding:4px 6px;font-size:13px}
+#admin-tab-omr .o-qs{display:grid;column-gap:24px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+#admin-tab-omr .o-preview{font-family:'Inter',monospace;font-size:13px;line-height:2;word-spacing:6px}
