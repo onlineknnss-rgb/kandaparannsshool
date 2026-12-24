@@ -45,10 +45,21 @@
         lay.markers.forEach(m => square(m[0], m[1], lay.markerSize));
         square(...lay.orient);
 
-        if (logo) g.drawImage(logo, 16, 17, 17, 17);
-        text('Kandapara Nurunnessa Secondary School', 98, 20, 5.2, { bold: true, align: 'center', max: 125 });
-        text(exam.name, 98, 27, 4.4, { bold: true, align: 'center', max: 125 });
-        text(`Class: ${cls}    Subject: ${exam.subject}    Date: ${exam.date}`, 98, 33.5, 3.4, { align: 'center', max: 125 });
+        const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h); g.fillStyle = '#000'; };
+        box(34, 13.5, 130, 26, '#14284b');
+        if (logo) g.drawImage(logo, 14, 16, 18, 18);
+        g.fillStyle = '#fff';
+        text('Kandapara Nurunnessa Secondary School', 99, 19.5, 5.2, { bold: true, align: 'center', max: 124 });
+        text(exam.name, 99, 27, 4.2, { bold: true, align: 'center', max: 124 });
+        text(`Class: ${cls}  •  Subject: ${exam.subject}  •  Date: ${exam.date}`, 99, 34, 3.3, { align: 'center', max: 124 });
+        g.fillStyle = '#000';
+        text('OMR ANSWER SHEET', 99, 42.4, 3, { bold: true, align: 'center' });
+        [['Questions', exam.totalQuestions], ['Full Marks', exam.fullMarks], ['Per Question', exam.marksPerQuestion], ['Negative', exam.negativeMarks]].forEach(([k, v], i) => {
+            const y = 50 + i * 11;
+            box(166, y, 31, 10, '#eef1f7');
+            text(k, 181.5, y + 3, 2.5, { align: 'center' });
+            text(v, 181.5, y + 7.2, 3.8, { bold: true, align: 'center' });
+        });
 
         const q = qrcode(0, 'M');
         q.addData(['KNSSOMR', VERSION, exam.id, exam.totalQuestions, exam.options, st ? st.id : '-', sheetId].join('|'));
@@ -62,18 +73,29 @@
             if (v) text(v, 50, y, 4, { max: 75 });
             g.fillRect(49, y + 3, 78, 0.2);
         });
-        text('Fill one circle completely with a black or blue ball pen.', 14, 90, 3);
-        text(`বৃত্ত সম্পূর্ণ ভরাট করুন। একাধিক উত্তর ভরাট করা যাবে না।`, 14, 95, 3.4);
+        text('Use a black or blue ball pen.  সঠিক:', 14, 89, 3);
+        circle(70, 89, 2, '', true);
+        text('ভুল:', 78, 89, 3);
+        [87, 95, 103].forEach((x, i) => {
+            circle(x, 89, 2, '');
+            text(['✓', '✕', '•'][i], x, 89, 4, { align: 'center', bold: true });
+        });
+        text(exam.instructions || 'বৃত্ত সম্পূর্ণ ভরাট করুন। একাধিক উত্তর ভরাট করা যাবে না।', 14, 95, 3.3, { max: 116 });
         text(`Total: ${exam.totalQuestions}   Full Marks: ${exam.fullMarks}   Sheet: ${sheetId}   v${VERSION}`, 14, 101, 2.8, { max: 120 });
 
         const digits = st && st.roll != null && st.roll <= 999 ? String(st.roll).padStart(3, '0') : '';
         text('ROLL', 148, 45, 3.5, { bold: true, align: 'center' });
         lay.roll.forEach((col, d) => col.forEach((b, v) => circle(b.x, b.y, 2, v, digits[d] === String(v))));
 
-        lay.questions.forEach(qn => {
+        const colW = 182 / Math.ceil(exam.totalQuestions / lay.questions.filter(x => x.x === lay.questions[0].x).length);
+        lay.questions.forEach((qn, i) => {
+            const h = lay.questions[1] ? lay.questions[1].y - lay.questions[0].y : 8;
+            if (i % 10 < 5) box(qn.x, qn.y - h / 2, Math.min(colW - 2, 11 + exam.options * 8), h, '#eef1f7');
             text(qn.q, qn.x + 6, qn.y, Math.min(3.2, lay.r * 1.7), { align: 'right', bold: true });
             qn.bubbles.forEach((b, o) => circle(b.x, b.y, lay.r, L[o]));
         });
+        text('Student Signature: ______________', 24, 285.5, 3);
+        text('Invigilator Signature: ______________', 186, 285.5, 3, { align: 'right' });
         return c;
     }
 

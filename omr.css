@@ -19,3 +19,8 @@
 #admin-tab-omr .o-q input{width:58px;margin:0 0 0 auto;min-height:36px;padding:4px 6px;font-size:13px}
 #admin-tab-omr .o-qs{display:grid;column-gap:24px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 #admin-tab-omr .o-preview{font-family:'Inter',monospace;font-size:13px;line-height:2;word-spacing:6px}
+#admin-tab-omr .o-scan{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+#admin-tab-omr .o-scan canvas{width:100%;border-radius:10px}
+#admin-tab-omr .o-list{max-height:60vh;overflow:auto}
+#admin-tab-omr .o-q.flag{background:rgba(245,158,11,.18)}
+#admin-tab-omr input[type=checkbox]{width:20px;min-height:20px;margin:0}
