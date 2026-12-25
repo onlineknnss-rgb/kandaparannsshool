@@ -6346,7 +6346,7 @@ if(T.special==='desk'){var isA=false;
  if(curAct==='hall'&&recs.length){h+='<div class="'+CARD+'"><h5 class="font-bold mb-2">আসন গ্রিড (শিক্ষক ডেস্ক সামনে)</h5>'+recs.map(function(e){var r=e[1],bn2=+en(r.benches)||0,st=+en(r.seats)||0,g='';for(var i=0;i<Math.min(bn2,30);i++){g+='<div class="flex gap-1 mb-1"><span class="text-xs w-14">বেঞ্চ '+bn(i+1)+'</span>';for(var j=0;j<Math.min(st,6);j++)g+='<span class="border rounded px-2 py-1 text-xs">'+bn(j+1)+'</span>';g+='</div>'}return '<p class="text-sm font-bold mt-2">কক্ষ '+esc(r.room)+' ('+esc(clsL(r.leftCls))+' / '+esc(clsL(r.rightCls))+')</p>'+g}).join('')+'</div>'}
  box.innerHTML=h;
 }
-function listenActs(){if(actRefs.length||typeof firebase==='undefined'||!window.fbAuth||!fbAuth.currentUser)return;
+function listenActs(){var auth=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:(window.fbAuth||null);if(actRefs.length||typeof firebase==='undefined'||!auth||!auth.currentUser)return;
  Object.keys(TOOLS).forEach(function(k){var r=db().ref('examActivities/'+k);r.on('value',function(s){actData[k]=s.val()||{};if(curAct===k||curAct==='bill')renderTool()},function(e){console.error(k,e);toast('Firebase Rules-এ examActivities অনুমতি দিন')});actRefs.push(r)})}
 function results(cb){var eid=($('g-ex')||{}).value;if(!eid){cb([]);return}
  db().ref('rm/results/'+eid).once('value').then(function(s){cb(Object.values(s.val()||{}).sort(function(a,b){return (a.pos||999)-(b.pos||999)||a.roll-b.roll}))}).catch(function(){cb([])})}
@@ -6417,7 +6417,17 @@ hsDel:function(id){if(confirm('এই কক্ষটি মুছবেন?'))d
   $('bx-ov-cls').innerHTML=CLS.map(function(c){var l=students(c[0]),secs={};l.forEach(function(s){secs[s.section||'—']=1});
    return '<div class="bxa-cls"><div class="bxa-cls-h">'+tl('school','#8b5cf6',22)+'<div class="bxa-txt"><b>'+c[1]+'</b></div></div><div class="bxa-metas"><span class="bxa-meta">'+xi('users',15)+' শিক্ষার্থী: '+bn(l.length)+'</span><span class="bxa-meta">'+xi('layers',15)+' শাখা: '+bn(Object.keys(secs).length)+'</span></div><button type="button" class="bxa-tab" onclick="BX.show(\'result\')">'+xi('edit',15)+' নম্বর এন্ট্রি</button></div>'}).join('');
   BX.loadSubCount();},
- loadSubCount:function(){var e=$('bx-ov-subs');if(typeof firebase==='undefined'||!window.fbAuth)return;var run=function(){db().ref('rm/subjects').once('value').then(function(s){var v=s.val()||{},n=Object.values(v).reduce(function(a,o){return a+Object.keys(o||{}).length},0);var el=$('bx-ov-subs');if(el)el.textContent='বিষয় কনফিগার করা: '+bn(n)}).catch(function(){var el=$('bx-ov-subs');if(el)el.textContent='বিষয় সংখ্যা পড়া যায়নি — Rules দেখুন'})};if(fbAuth.currentUser)run();else if(e){e.textContent='বিষয় কনফিগার করা: লোড হচ্ছে…';var un=fbAuth.onAuthStateChanged(function(u){if(u){un();run()}})}},
+ loadSubCount:function(){var e=$('bx-ov-subs');if(e)e.textContent='বিষয় কনফিগার করা: লোড হচ্ছে…';
+  var g=$('g-ex');if(g&&!g.dataset.bxSubHook){g.dataset.bxSubHook='1';g.addEventListener('change',function(){BX.loadSubCount()})}
+  var auth=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:(window.fbAuth||null);
+  if(typeof firebase==='undefined'||!auth){if(e)e.textContent='বিষয় সংখ্যা পড়া যায়নি — লগইন অবস্থা দেখুন';return}
+  var run=function(){Promise.all([db().ref('rm/subjects').once('value'),db().ref('rm/exams').once('value')]).then(function(sn){
+    var subs=sn[0].val()||{},exams=sn[1].val()||{},eid=($('g-ex')||{}).value||'',ex=exams[eid],ck=ex&&ex.classKey;
+    var list=ck?Object.values(subs[ck]||{}):Object.values(subs).reduce(function(a,o){return a.concat(Object.values(o||{}))},[]);
+    var names=list.map(function(x){return x&&x.name}).filter(Boolean);
+    var el=$('bx-ov-subs');if(el)el.textContent='বিষয় কনফিগার করা: '+bn(list.length)+(ck?' ('+clsL(ck)+')':'')+(names.length?' — '+names.join(', '):'');
+   }).catch(function(){var el=$('bx-ov-subs');if(el)el.textContent='বিষয় সংখ্যা পড়া যায়নি — Rules দেখুন'})};
+  if(auth.currentUser)run();else{var un=auth.onAuthStateChanged(function(u){if(u){un();run()}})}},
  actGrid:function(){curAct='';editId='';if(window.ACX)ACX.stash();$('bx-act-grid').classList.remove('hidden');$('bx-act-work').innerHTML=''},
  act:function(k){curAct=k;editId='';$('bx-act-grid').classList.add('hidden');listenActs();renderTool()},
  cancelEdit:function(){editId='';renderTool()},
@@ -6460,12 +6470,12 @@ hsDel:function(id){if(confirm('এই কক্ষটি মুছবেন?'))d
  blankSheet:function(){var k=prompt('শ্রেণি বাছুন: c6/c7/c8/c9/c10','c10');if(!k)return;var l=students(k).sort(function(a,b){return (+a.roll||0)-(+b.roll||0)});
   printHTML(head('খালি নম্বর শিট — '+clsL(k))+'<table><thead><tr><th>ক্রম</th><th>রোল</th><th>নাম</th><th>সৃজনশীল</th><th>MCQ</th><th>ব্যবহারিক</th><th>মোট</th><th>মন্তব্য</th></tr></thead><tbody>'
   +l.map(function(s,i){return '<tr><td>'+bn(i+1)+'</td><td>'+bn(s.roll)+'</td><td class="l">'+esc(s.name)+'</td><td></td><td></td><td></td><td></td><td></td></tr>'}).join('')+'</tbody></table></div>',false,'Blank Sheet')},
- syncExam:function(v){var g=$('g-ex');if(g&&v){g.value=v;g.dispatchEvent(new Event('change'))}BX.mirror();var sg=$('bx-set-grid');if(sg&&!sg.classList.contains('hidden'))BX.setGrid()},
+ syncExam:function(v){var g=$('g-ex');if(g&&v){g.value=v;g.dispatchEvent(new Event('change'))}BX.mirror();BX.loadSubCount();var sg=$('bx-set-grid');if(sg&&!sg.classList.contains('hidden'))BX.setGrid()},
  mirror:function(){var g=$('g-ex'),m=$('bx-ex-mirror');if(!g||!m)return;var v=g.value;m.innerHTML=g.innerHTML;m.value=v}
 };
 function transform(){
  var host=$('admin-tab-rm');if(!host||done)return;done=true;
- var nav=$('nav-rm');if(nav)nav.textContent='পরীক্ষা (Internal Exam)';
+ var nav=$('nav-rm');if(nav){var lab=nav.querySelector('.bd-label');if(lab)lab.textContent='পরীক্ষা (Internal Exam)';else nav.innerHTML='<span class="bd-nav-ico">'+xi('award',20)+'</span><span class="bd-label">পরীক্ষা (Internal Exam)</span>';nav.title='পরীক্ষা (Internal Exam)'}
  host.querySelectorAll('.rm-tab').forEach(function(b){if(b.parentNode)b.parentNode.classList.add('hidden')});
  var title=host.querySelector('h3');if(title)title.textContent='পরীক্ষা — অভ্যন্তরীণ (Internal Exam)';
  var shell=document.createElement('div');shell.className='space-y-4';
