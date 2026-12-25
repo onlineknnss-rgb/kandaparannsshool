@@ -5518,6 +5518,18 @@ catch(e){document.documentElement.setAttribute('data-bd-theme','dark');}
 var ICONS={
  dash:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.4c1.6.7 2.7 2.2 3 4.6"/>',
+ id:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.5-1.8 1.7-2.5 3-2.5s2.5.7 3 2.5M14 9.5h5M14 13h5"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m4 18 5-5 3 3 4-4 4 4"/>',
+ sliders:'<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
+ layers:'<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',
+ archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ mega:'<path d="m3 11 14-6v14L3 13v-2z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5M20 9a4 4 0 0 1 0 6"/>',
+ grad:'<path d="m2 9 10-5 10 5-10 5L2 9z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/>',
+ trophy:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/>',
+ building:'<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h3a1 1 0 0 1 1 1v11M2 21h20M8 7h2m-2 4h2m-2 4h2m4-8h0m0 4h0m0 4h0"/>',
+ chevL:'<path d="m14.5 5.5-6 6.5 6 6.5"/>',
+ chevR:'<path d="m9.5 5.5 6 6.5-6 6.5"/>',
  userPlus:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M19 5v6M16 8h6"/>',
  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
  trophy:'<path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0V4z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/>',
@@ -6792,18 +6804,31 @@ body.bd-drawer-open #bd-bottom-nav,body.bd-drawer-open #bd-fab{display:none!impo
   setInterval(sync,1200);
 })();
 </script>
-<!-- ===== v4 menu reorganization 31 -> 12 hubs ===== -->
+<!-- ===== v4 menu reorganization 31 -> 12 hubs; v5 hub card-list navigation ===== -->
 <style id="bd-v4-style">
 .bd-v4-orig,.bd-group-label{display:none!important}
 .bd-hub-badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
 .bd-hub-badge:empty{display:none}
-#bd-hub-tabs{display:none;gap:6px;overflow-x:auto;padding:6px;margin:0 auto 14px;max-width:1280px;background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;scrollbar-width:none}
-#bd-hub-tabs.show{display:flex}
-#bd-hub-tabs::-webkit-scrollbar{display:none}
-.bd-hub-tab{border:none!important;background:transparent;color:var(--bd-muted);padding:9px 15px;border-radius:11px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px}
-.bd-hub-tab:hover{background:var(--bd-hover);color:var(--bd-text)}
-.bd-hub-tab.on{background:#7c3aed;color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
-.bd-hub-tab .bd-hub-badge{margin-left:2px}
+#bd-hub-tabs{display:none;margin:0 auto 14px;max-width:1280px}
+#bd-hub-tabs.show{display:block}
+.bd-back-chip{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--bd-border);background:var(--bd-card);color:var(--bd-text);font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:var(--bd-shadow)}
+.bd-back-chip:hover{border-color:rgba(124,58,237,.55);color:#a78bfa}
+.bd-back-chip:active{transform:scale(.98)}
+#bd-hub-home{display:none;margin:0 auto;max-width:1100px}
+#bd-hub-home.show{display:block}
+.bd-hub-home-h{font-size:21px;font-weight:800;color:var(--bd-text);margin:2px 2px 4px}
+.bd-hub-home-s{font-size:13px;color:var(--bd-muted);margin:0 2px 16px}
+.bd-hub-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:768px){.bd-hub-grid{grid-template-columns:repeat(2,1fr)}}
+.bd-hub-grid .bxa-card{min-height:78px;padding:15px 16px}
+.bd-hub-grid .bxa-txt b{font-size:15.5px}
+.bd-hub-grid .bxa-card .bd-hub-badge{margin-left:0}
+.bxa-bar,.bd-segmented{scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.bxa-bar::-webkit-scrollbar,.bd-segmented::-webkit-scrollbar{display:none}
+#admin-dashboard-box div:has(>.rm-tab){scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#admin-dashboard-box div:has(>.rm-tab)::-webkit-scrollbar{display:none}
+.rm-tab{flex:none!important}
+@media print{#bd-hub-tabs,#bd-hub-home{display:none!important}}
 .bd-today-grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media(min-width:640px){.bd-today-grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1024px){.bd-today-grid{grid-template-columns:repeat(4,1fr)}}
@@ -6818,7 +6843,6 @@ body.bd-drawer-open #bd-bottom-nav,body.bd-drawer-open #bd-fab{display:none!impo
 .bd-quick-btn:active{transform:scale(.98)}
 #bd-bottom-nav button{position:relative}
 #bd-bottom-nav .bd-hub-badge{position:absolute;top:4px;right:calc(50% - 24px);margin:0}
-@media print{#bd-hub-tabs{display:none!important}}
 </style>
 <script id="bd-v4">
 (function(){
@@ -6845,20 +6869,20 @@ var ICON={
 function ico(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[n]||ICON.dash)+'</svg>';}
 /* 12 hubs; tabs reuse existing section keys */
 var HUBS=[
- {id:'dash',label:'ড্যাশবোর্ড',icon:'dash',tabs:[['overview','ড্যাশবোর্ড']]},
- {id:'students',label:'শিক্ষার্থী',icon:'users',tabs:[['studentlist','তালিকা'],['studentadd','নতুন যোগ করুন'],['bf-guardian','অভিভাবক ডিরেক্টরি'],['bf-idcard','আইডি কার্ড'],['bf-promotion','প্রমোশন ও আর্কাইভ'],['bf-tc','ছাড়পত্র (TC)'],['bf-testimonial','প্রশংসাপত্র']]},
- {id:'admission',label:'ভর্তি',icon:'file',tabs:[['adm-apps','আবেদনসমূহ'],['admission','ভর্তি সেটিংস']]},
- {id:'attendance',label:'হাজিরা',icon:'calendar',tabs:[['bf-attendance','হাজিরা']]},
- {id:'exam',label:'পরীক্ষা ও ফলাফল',icon:'award',tabs:[['rm','পরীক্ষা'],['omr','OMR']]},
- {id:'academic',label:'একাডেমিক',icon:'book',tabs:[['academics','একাডেমিক তথ্য'],['bf-routine','ক্লাস রুটিন'],['bf-cocurricular','সহ-পাঠ্যক্রমিক']]},
- {id:'notice',label:'নোটিশ ও যোগাযোগ',icon:'bell',tabs:[['notices','নোটিশ ও টিকার'],['bf-communication','যোগাযোগ লগ']]},
- {id:'staff',label:'জনবল',icon:'briefcase',tabs:[['teachers','শিক্ষকমণ্ডলী'],['employees','কর্মচারী তালিকা'],['bf-committee','পরিচালনা কমিটি']]},
- {id:'finance',label:'অর্থ',icon:'wallet',tabs:[['fee','ফি ব্যবস্থাপনা'],['bf-finance','অর্থ ও হিসাব']]},
- {id:'reports',label:'রিপোর্ট ও বিশ্লেষণ',icon:'chart',tabs:[['bf-reports','রিপোর্ট ও বিশ্লেষণ']]},
- {id:'website',label:'ওয়েবসাইট',icon:'globe',tabs:[['about','পরিচিতি ও প্রধান শিক্ষক'],['gallery','ফটো গ্যালারি'],['slider','হোম স্লাইডার'],['popup','পপ আপ'],['menubar','মেনুবার']]},
- {id:'settings',label:'সেটিংস',icon:'settings',tabs:[['settings','যোগাযোগ, মেনু ও সেটিংস'],['bf-help','প্রতিষ্ঠান ও সাহায্য']]}
+ {id:'dash',label:'ড্যাশবোর্ড',icon:'dash',tabs:[['overview','ড্যাশবোর্ড','আজকের কাজ ও সারসংক্ষেপ','dash','#7c3aed']]},
+ {id:'students',label:'শিক্ষার্থী',icon:'users',tabs:[['studentlist','তালিকা','শিক্ষার্থী খোঁজা, দেখা ও ব্যবস্থাপনা','users','#3b82f6'],['studentadd','নতুন যোগ করুন','নতুন শিক্ষার্থীর তথ্য যোগ করুন','userPlus','#10b981'],['bf-guardian','অভিভাবক ডিরেক্টরি','অভিভাবকের নাম ও মোবাইল নম্বর','users','#0ea5e9'],['bf-idcard','আইডি কার্ড','শিক্ষার্থীর আইডি কার্ড তৈরি ও প্রিন্ট','id','#38bdf8'],['bf-promotion','প্রমোশন ও আর্কাইভ','পরের শ্রেণিতে তোলা ও পুরোনো রেকর্ড','archive','#f59e0b'],['bf-tc','ছাড়পত্র (TC)','ছাড়পত্র তৈরি ও প্রিন্ট','file','#a855f7'],['bf-testimonial','প্রশংসাপত্র','প্রশংসাপত্র তৈরি ও ডাউনলোড','award','#ec4899']]},
+ {id:'admission',label:'ভর্তি',icon:'file',tabs:[['adm-apps','আবেদনসমূহ','জমাকৃত আবেদন দেখুন ও অনুমোদন করুন','file','#e11d48'],['admission','ভর্তি সেটিংস','ভর্তি ফরম ও তথ্য সাজান','sliders','#6366f1']]},
+ {id:'attendance',label:'হাজিরা',icon:'calendar',tabs:[['bf-attendance','হাজিরা','প্রতিদিনের উপস্থিতি ও সারসংক্ষেপ','calendar','#0ea5e9']]},
+ {id:'exam',label:'পরীক্ষা ও ফলাফল',icon:'award',tabs:[['rm','পরীক্ষা','নম্বর এন্ট্রি, GPA, মার্কশিট ও টেবুলেশন','award','#7c3aed'],['omr','OMR','OMR শিট যাচাই ও নম্বর তোলা','layers','#14b8a6']]},
+ {id:'academic',label:'একাডেমিক',icon:'book',tabs:[['academics','একাডেমিক তথ্য','শ্রেণি, শাখা ও শিক্ষাবর্ষের তথ্য','book','#6366f1'],['bf-routine','ক্লাস রুটিন','শ্রেণিভিত্তিক ক্লাসের সময়সূচি','calendar','#0ea5e9'],['bf-cocurricular','সহ-পাঠ্যক্রমিক','খেলাধুলা ও সহ-পাঠ্যক্রমিক কার্যক্রম','trophy','#f59e0b']]},
+ {id:'notice',label:'নোটিশ ও যোগাযোগ',icon:'bell',tabs:[['notices','নোটিশ ও টিকার','নোটিশ ও টিকার প্রকাশ করুন','mega','#f43f5e'],['bf-communication','যোগাযোগ লগ','অভিভাবক ও অন্যদের সঙ্গে যোগাযোগের হিসাব','mail','#10b981']]},
+ {id:'staff',label:'জনবল',icon:'briefcase',tabs:[['teachers','শিক্ষকমণ্ডলী','শিক্ষকদের তথ্য ও ছবি সাজান','briefcase','#3b82f6'],['employees','কর্মচারী তালিকা','কর্মচারীদের তথ্য সাজান','users','#14b8a6'],['bf-committee','পরিচালনা কমিটি','কমিটির সদস্যদের তথ্য','users','#a855f7']]},
+ {id:'finance',label:'অর্থ',icon:'wallet',tabs:[['fee','ফি ব্যবস্থাপনা','ফি নির্ধারণ ও পেমেন্ট নেওয়া','wallet','#f59e0b'],['bf-finance','অর্থ ও হিসাব','আয়-ব্যয়, ব্যালেন্স ও রিপোর্ট','chart','#10b981']]},
+ {id:'reports',label:'রিপোর্ট ও বিশ্লেষণ',icon:'chart',tabs:[['bf-reports','রিপোর্ট ও বিশ্লেষণ','সংখ্যা, হাজিরা ও অর্থের সারসংক্ষেপ','chart','#6366f1']]},
+ {id:'website',label:'ওয়েবসাইট',icon:'globe',tabs:[['about','পরিচিতি ও প্রধান শিক্ষক','স্কুলের পরিচিতি ও প্রধান শিক্ষকের বার্তা','building','#0ea5e9'],['gallery','ফটো গ্যালারি','ওয়েবসাইটের ছবি যোগ ও সাজান','image','#ec4899'],['slider','হোম স্লাইডার','হোমপেজের স্লাইডার ছবি','layers','#7c3aed'],['popup','পপ আপ','ওয়েবসাইটে পপ আপ বার্তা দেখান','mega','#f43f5e'],['menubar','মেনুবার','ওয়েবসাইটের মেনু সাজান','menu','#64748b']]},
+ {id:'settings',label:'সেটিংস',icon:'settings',tabs:[['settings','যোগাযোগ, মেনু ও সেটিংস','যোগাযোগের তথ্য ও সিস্টেম সেটিংস','settings','#64748b'],['bf-help','প্রতিষ্ঠান ও সাহায্য','প্রতিষ্ঠানের তথ্য ও সাহায্য','building','#14b8a6']]}
 ];
-var TAB2HUB={},lastTab={},curHub='dash',curTab='overview',origBtn={},hubBtn={},done=false;
+var TAB2HUB={},lastTab={},curHub='dash',curTab='overview',origBtn={},hubBtn={},done=false,homeOpen=false;
 HUBS.forEach(function(h){lastTab[h.id]=h.tabs[0][0];h.tabs.forEach(function(t){TAB2HUB[t[0]]=h.id;});});
 try{var saved=JSON.parse(sessionStorage.getItem('bd-v4-last')||'{}');Object.keys(saved).forEach(function(k){if(lastTab[k]&&TAB2HUB[saved[k]]===k)lastTab[k]=saved[k];});}catch(e){}
 function navTab(b){var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);if(m)return m[1];return (b.id&&b.id.indexOf('nav-')===0)?b.id.slice(4):'';}
@@ -6878,40 +6902,74 @@ function goSection(key){
   if(typeof window.switchAdminTab==='function'&&$('admin-tab-'+key)){window.switchAdminTab(key,hubBtn[TAB2HUB[key]]||hubBtn.dash);return true;}
   return false;
 }
-function renderTabs(){
-  var bar=$('bd-hub-tabs');if(!bar)return;
-  var hub=HUBS.filter(function(h){return h.id===curHub;})[0];
-  if(!hub||hub.tabs.length<2){bar.className='';bar.innerHTML='';return;}
-  bar.className='show';
-  bar.innerHTML='';
-  hub.tabs.forEach(function(t){
-    var b=document.createElement('button');b.type='button';
-    b.className='bd-hub-tab'+(t[0]===curTab?' on':'');
-    b.innerHTML='<span>'+t[1]+'</span>'+(t[0]==='adm-apps'?'<span class="bd-hub-badge bd-v4-badge"></span>':'');
-    b.onclick=function(){goSection(t[0]);};
-    bar.appendChild(b);
-  });
-  syncBadges();
-}
-function syncHub(tab){
-  var hubId=TAB2HUB[tab];
-  if(!hubId){ /* admitgen/admithist live inside exam; keep exam hub */
-    if(tab==='admitgen'||tab==='admithist')hubId='exam';else return;
-  }
-  curHub=hubId;curTab=tab;lastTab[hubId]=tab;
-  try{sessionStorage.setItem('bd-v4-last',JSON.stringify(lastTab));}catch(e){}
+function hubById(id){return HUBS.filter(function(h){return h.id===id;})[0];}
+function setActiveHub(hubId){
   HUBS.forEach(function(h){
     var b=hubBtn[h.id];if(!b)return;
     var on=h.id===hubId;
     b.classList.toggle('bg-brand-500',on);b.classList.toggle('text-white',on);
     b.classList.toggle('text-brand-100',!on);
   });
-  renderTabs();
-  var bottomMap={overview:'overview','bf-attendance':'bf-attendance','adm-apps':'adm-apps',admission:'adm-apps'};
-  var bk=bottomMap[tab]||(hubId==='students'?'studentlist':null);
+  var bk={dash:'overview',students:'studentlist',attendance:'bf-attendance',admission:'adm-apps'}[hubId]||null;
   document.querySelectorAll('#bd-bottom-nav button').forEach(function(b){
     b.classList.toggle('on',!!bk&&b.dataset.tab===bk);
   });
+}
+function renderTabs(){ /* v5: back chip instead of overlapping tab bar */
+  var bar=$('bd-hub-tabs');if(!bar)return;
+  var hub=hubById(curHub);
+  if(homeOpen||!hub||hub.tabs.length<2){bar.className='';bar.innerHTML='';return;}
+  bar.className='show';bar.innerHTML='';
+  var b=document.createElement('button');b.type='button';b.className='bd-back-chip';
+  b.innerHTML=ico('chevL',16)+'<span>'+hub.label+'</span>';
+  b.setAttribute('aria-label',hub.label+' অপশনগুলোতে ফিরুন');
+  b.onclick=function(){showHubHome(hub.id);};
+  bar.appendChild(b);
+}
+function sectionIcon(t){
+  var ob=origBtn[t[0]];
+  if(ob){var svg=ob.querySelector('.bd-nav-ico svg');if(svg)return svg.outerHTML;}
+  return ico(t[3]||'dash',24);
+}
+function showHubHome(hubId){
+  var hub=hubById(hubId);if(!hub)return;
+  if(hub.tabs.length<2){goSection(hub.tabs[0][0]);return;}
+  var home=$('bd-hub-home');if(!home){goSection(lastTab[hubId]||hub.tabs[0][0]);return;}
+  curHub=hubId;homeOpen=true;
+  document.querySelectorAll('.admin-tab-panel').forEach(function(p){p.classList.add('hidden');});
+  home.innerHTML='<h3 class="bd-hub-home-h">'+hub.label+'</h3>'
+    +'<p class="bd-hub-home-s">যে অপশনে যেতে চান, সেটিতে চাপুন</p>'
+    +'<div class="bd-hub-grid"></div>';
+  var grid=home.querySelector('.bd-hub-grid');
+  hub.tabs.forEach(function(t){
+    var col=t[4]||'#7c3aed';
+    var c=document.createElement('button');c.type='button';c.className='bxa-card';
+    c.innerHTML='<span class="bxa-tile" style="background:'+col+'26;color:'+col+'">'+sectionIcon(t)+'</span>'
+      +'<span class="bxa-txt"><b>'+t[1]+'</b><span>'+(t[2]||'')+'</span></span>'
+      +(t[0]==='adm-apps'?'<span class="bd-hub-badge bd-v4-badge"></span>':'')
+      +'<span class="bxa-go">'+ico('chevR',18)+'</span>';
+    c.onclick=function(){goSection(t[0]);};
+    grid.appendChild(c);
+  });
+  home.classList.add('show');
+  setActiveHub(hubId);
+  renderTabs();syncBadges();
+  var box=$('admin-dashboard-box');
+  if(box){box.classList.remove('bd-drawer-open');document.body.classList.remove('bd-drawer-open');}
+  var main=box?box.querySelector('main'):null;
+  if(main)main.scrollTop=0;
+  window.scrollTo(0,0);
+}
+function syncHub(tab){
+  var hubId=TAB2HUB[tab];
+  if(!hubId){ /* admitgen/admithist live inside exam; keep exam hub */
+    if(tab==='admitgen'||tab==='admithist')hubId='exam';else return;
+  }
+  curHub=hubId;curTab=tab;lastTab[hubId]=tab;homeOpen=false;
+  var home=$('bd-hub-home');if(home)home.classList.remove('show');
+  try{sessionStorage.setItem('bd-v4-last',JSON.stringify(lastTab));}catch(e){}
+  setActiveHub(hubId);
+  renderTabs();
 }
 function buildSidebar(aside){
   var foot=aside.querySelector('.bd-side-foot');
@@ -6921,7 +6979,7 @@ function buildSidebar(aside){
     b.title=h.label;b.dataset.bdDone='1'; /* keep badge: decorateNav must not re-decorate hub buttons */
     b.innerHTML='<span class="bd-nav-ico">'+ico(h.icon,20)+'</span><span class="bd-label">'+h.label+'</span>'
       +(h.id==='admission'?'<span class="bd-hub-badge bd-v4-badge"></span>':'');
-    b.onclick=function(){goSection(lastTab[h.id]||h.tabs[0][0]);};
+    b.onclick=function(){showHubHome(h.id);};
     aside.insertBefore(b,foot||null);
     hubBtn[h.id]=b;
   });
@@ -6936,6 +6994,8 @@ function buildBottomNav(){
     if(it[0]==='overview')b.classList.add('on');
     b.onclick=function(){
       if(it[0]==='__menu'){var box=$('admin-dashboard-box');if(box){box.classList.add('bd-drawer-open');document.body.classList.add('bd-drawer-open');}return;}
+      if(it[0]==='studentlist'){showHubHome('students');return;}
+      if(it[0]==='adm-apps'){showHubHome('admission');return;}
       goSection(it[0]);
     };
     nav.appendChild(b);
@@ -7023,6 +7083,8 @@ function init(){
   if(main&&!$('bd-hub-tabs')){
     var bar=document.createElement('div');bar.id='bd-hub-tabs';
     main.insertBefore(bar,main.firstChild);
+    var home=document.createElement('div');home.id='bd-hub-home';
+    main.insertBefore(home,bar.nextSibling);
   }
   /* wrap switchAdminTab outermost for hub/tab/bottom active sync */
   if(typeof window.switchAdminTab==='function'&&!window.switchAdminTab.__bdV4){
@@ -7044,7 +7106,7 @@ function init(){
 }
 var iv=setInterval(function(){init();if(done)clearInterval(iv);},400);
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.BDV4={go:goSection,hubs:HUBS};
+window.BDV4={go:goSection,hubs:HUBS,showHub:showHubHome};
 })();
 </script>
 </body>
