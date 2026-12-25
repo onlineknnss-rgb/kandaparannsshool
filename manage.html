@@ -4834,74 +4834,220 @@ async function crudPrint(key,id){ await loadSchool(); const r=(crudData[key]||[]
 }
 
 /* ---- হাজিরা (Attendance) ---- */
-let attState = {};
+let attState = {}, attCache = [], attLoadedKey = null, attDirty = false, attSavedExists = false, attSavedMeta = null, attQuery = '', attAbsentOnly = false, attModalResolve = null, attLeaveOk = false;
 const hasSec = ck => !!(typeof clsOf==='function' && clsOf(ck).sec);
 const secOpts = '<option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option>';
-const secWrap = (id, ck) => `<label id="${id}-w" class="text-xs font-bold text-brand-900 ${hasSec(ck)?'':'hidden'}">শাখা<select id="${id}" class="${I} mt-1" onchange="BF.${id==='bf-att-sec'?'attClr':'ahClr'}()">${secOpts}</select></label>`;
+const secWrap = (id, ck) => `<label id="${id}-w" style="width:104px;max-width:34vw" class="text-xs font-bold text-brand-900 ${hasSec(ck)?'':'hidden'}">শাখা<select id="${id}" class="${I} mt-1" onchange="BF.${id==='bf-att-sec'?'attClr':'ahClr'}()">${secOpts}</select></label>`;
 const svgSearch = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
 const attList = (ck, sec) => students().filter(s=>s.classKey===ck && (!sec || (s.section||'')===sec)).sort((a,b)=> String(a.section||'').localeCompare(String(b.section||'')) || (+en(a.roll)||0)-(+en(b.roll)||0));
+const ATT_LAB = {P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি',V:'ছুটি'};
+const attRate = (p,l,total,v) => { const d=total-v; return d>0 ? Math.round((p+l)*100/d) : null; };
+const attRateTxt = r => r===null ? '—' : bn(r)+'%';
+function attCounts(){ const vals=Object.values(attState); return {total:vals.length,p:vals.filter(v=>v==='P').length,a:vals.filter(v=>v==='A').length,l:vals.filter(v=>v==='L').length,v:vals.filter(v=>v==='V').length}; }
+function attSummaryText(){ const c=attCounts(); return `মোট ${bn(c.total)} জন • উপস্থিত ${bn(c.p)} • অনুপস্থিত ${bn(c.a)} • দেরি ${bn(c.l)} • ছুটি ${bn(c.v)} • উপস্থিতির হার ${attRateTxt(attRate(c.p,c.l,c.total,c.v))}`; }
+function attSelKey(){ return [$('bf-att-date').value,$('bf-att-class').value,$('bf-att-sec').value].join('|'); }
+function attIsWeekend(date){ if(!date) return false; const d=new Date(date+'T12:00:00+06:00').getDay(); return d===5||d===6; }
+function attWeekendSync(){ const el=$('bf-att-weekend'); if(!el) return; const date=$('bf-att-date').value; el.classList.toggle('hidden',!attIsWeekend(date)); }
+function attMaskWho(who){ who=String(who||''); if(/^\d{7,}$/.test(who.replace(/[\s-]/g,''))) return who.slice(0,3)+'****'+who.slice(-3); return who; }
+function attBadgeSync(){
+  const el=$('bf-att-badge'); if(!el) return;
+  if(!attLoadedKey){ el.innerHTML=''; return; }
+  if(attDirty){ el.innerHTML='<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">অসংরক্ষিত পরিবর্তন আছে — সংরক্ষণ করুন</span>'; return; }
+  if(attSavedExists){
+    let extra='';
+    if(attSavedMeta&&attSavedMeta.savedAt){ try{ extra=' • '+bn(new Date(attSavedMeta.savedAt).toLocaleString('en-GB',{timeZone:'Asia/Dhaka',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})); }catch(e){} }
+    if(attSavedMeta&&attSavedMeta.savedBy) extra+=' • '+esc(attMaskWho(attSavedMeta.savedBy));
+    el.innerHTML='<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">সংরক্ষিত'+extra+'</span>';
+  } else {
+    el.innerHTML='<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-gray-100 text-gray-700 border border-gray-300">এখনো সংরক্ষণ হয়নি</span>';
+  }
+}
+function attBtnSync(){
+  const on=!!attLoadedKey && attCache.length>0;
+  ['bf-att-save','bf-att-print','bf-att-all','bf-att-sticky-save'].forEach(id=>{ const b=$(id); if(b) b.disabled=!on; });
+  const bar=$('bf-att-sticky'); if(bar) bar.classList.toggle('hidden',!on);
+  const tools=$('bf-att-tools'); if(tools) tools.classList.toggle('hidden',!on);
+  const st=$('bf-att-sticky-txt'); if(st&&on) st.textContent=attSummaryText();
+  attBadgeSync();
+}
+function attClr(msg){
+  attState={}; attCache=[]; attLoadedKey=null; attDirty=false; attSavedExists=false; attSavedMeta=null; attQuery=''; attAbsentOnly=false;
+  const q=$('bf-att-q'); if(q) q.value='';
+  const t=$('bf-att-absent-only'); if(t) t.checked=false;
+  const after=$('bf-att-after'); if(after){ after.classList.add('hidden'); after.innerHTML=''; }
+  const list=$('bf-att-list'); if(list) list.innerHTML=msg||'আবার তালিকা আনুন — তারিখ, শ্রেণি ও শাখা বেছে “তালিকা আনুন” চাপুন।';
+  const sum=$('bf-att-summary'); if(sum) sum.textContent='';
+  attWeekendSync(); attBtnSync();
+}
+function attDateChange(){
+  attWeekendSync();
+  const date=$('bf-att-date').value;
+  if(date&&date>today()){ toast('ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না'); attClr('ভবিষ্যতের তারিখ বাছা হয়েছে — আজ বা আগের তারিখ বেছে আবার তালিকা আনুন।'); return; }
+  if(attLoadedKey&&attLoadedKey!==attSelKey()) attClr();
+}
+function attCls(){ const ck=$('bf-att-class').value; $('bf-att-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-att-sec').value=''; attClr(); }
+function attConfirm(msg){
+  return new Promise(res=>{
+    attModalResolve=res;
+    const m=$('bf-att-modal'), t=$('bf-att-modal-txt');
+    if(!m||!t){ res(confirm(msg)); return; }
+    t.textContent=msg; m.classList.remove('hidden'); m.classList.add('flex');
+  });
+}
+function attModalDone(ok){
+  const m=$('bf-att-modal'); if(m){ m.classList.add('hidden'); m.classList.remove('flex'); }
+  if(attModalResolve){ const r=attModalResolve; attModalResolve=null; r(!!ok); }
+}
+function attOpen(){
+  const dateEl=$('bf-att-date'); if(!dateEl) return;
+  dateEl.max=today();
+  const ahFrom=$('bf-ah-from'), ahTo=$('bf-ah-to'); if(ahFrom) ahFrom.max=today(); if(ahTo) ahTo.max=today();
+  attWeekendSync(); attBtnSync();
+  if(attDirty||attLoadedKey) return;
+  let last=null; try{ last=JSON.parse(localStorage.getItem('knnss-att-last')||'null'); }catch(e){}
+  if(!last||!last.ck) return;
+  const ckEl=$('bf-att-class'); if(![...ckEl.options].some(o=>o.value===last.ck)) return;
+  ckEl.value=last.ck;
+  $('bf-att-sec-w').classList.toggle('hidden',!hasSec(last.ck));
+  $('bf-att-sec').value=hasSec(last.ck)?(last.sec||''):'';
+  if(hasSec(last.ck)&&!$('bf-att-sec').value) return;
+  setTimeout(()=>{ if(!attLoadedKey&&!attDirty) attLoad(); },350);
+}
 function attPanel(){ return attMainPanel()+attHistPanel(); }
 function attMainPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">শিক্ষার্থী হাজিরা (Student Attendance)</h3>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 flex flex-wrap items-end gap-3">
-<label class="text-xs font-bold text-brand-900">তারিখ<input id="bf-att-date" type="date" value="${today()}" class="${I} mt-1"></label>
-<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-att-class" class="${I} mt-1" onchange="BF.attCls()">${clsOpts('c6')}</select></label>
+<label style="width:168px;max-width:52vw" class="text-xs font-bold text-brand-900">তারিখ<input id="bf-att-date" type="date" value="${today()}" max="${today()}" onchange="BF.attDateChange()" class="${I} mt-1"></label>
+<label style="width:150px;max-width:44vw" class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-att-class" class="${I} mt-1" onchange="BF.attCls()">${clsOpts('c6')}</select></label>
 ${secWrap('bf-att-sec','c6')}
 <button type="button" class="${MAIN}" onclick="BF.attLoad()">তালিকা আনুন</button>
-<button type="button" class="${BTN}" onclick="BF.attAll('P')">সবাই উপস্থিত</button>
+<button type="button" id="bf-att-all" disabled class="${BTN}" onclick="BF.attAll('P')">সবাই উপস্থিত</button>
 <button type="button" id="bf-att-save" disabled class="${MAIN}" onclick="BF.attSave()">হাজিরা সংরক্ষণ</button>
 <button type="button" id="bf-att-print" disabled class="${BTN}" onclick="BF.attPrint()">প্রিন্ট</button>
-<p id="bf-att-summary" class="text-sm font-bold text-brand-900 w-full"></p></div>
-<div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-att-list" class="text-sm text-gray-600">তারিখ ও শ্রেণি বেছে “তালিকা আনুন” চাপুন।</div></div>`; }
+<div id="bf-att-badge" class="w-full"></div>
+<p id="bf-att-weekend" class="hidden w-full text-sm font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">আজ সাপ্তাহিক ছুটির দিন (শুক্র/শনিবার) — তবু হাজিরা নিতে চাইলে সংরক্ষণের সময় নিশ্চিত করতে হবে।</p>
+<p id="bf-att-summary" class="text-sm font-bold text-brand-900 w-full"></p>
+<p class="text-[11px] text-gray-500 w-full">উপস্থিতির হার = (উপস্থিত + দেরি) ÷ (মোট − ছুটি) × ১০০</p></div>
+<div id="bf-att-tools" class="hidden bg-white border border-brand-200 rounded-2xl p-3 flex flex-wrap items-center gap-3">
+<input id="bf-att-q" oninput="BF.attSearchFn(this.value)" placeholder="নাম বা রোল দিয়ে খুঁজুন…" class="${I} !w-56">
+<label class="text-sm font-bold text-brand-900 flex items-center gap-2 cursor-pointer"><input id="bf-att-absent-only" type="checkbox" onchange="BF.attAbsentOnlyFn(this.checked)" class="w-4 h-4"> শুধু অনুপস্থিত দেখুন</label>
+</div>
+<div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-att-list" class="text-sm text-gray-600">তারিখ ও শ্রেণি বেছে “তালিকা আনুন” চাপুন।</div></div>
+<div id="bf-att-after" class="hidden bg-white border border-brand-200 rounded-2xl p-4 space-y-2"></div>
+<div id="bf-att-sticky" class="hidden" style="position:sticky;bottom:84px;z-index:30;background:#312e81;color:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)">
+<div class="flex flex-wrap items-center gap-3"><p id="bf-att-sticky-txt" class="text-xs sm:text-sm font-bold flex-1 min-w-[220px]"></p>
+<button type="button" id="bf-att-sticky-save" disabled class="px-4 py-2 rounded-xl text-sm font-bold cursor-pointer bg-emerald-500 text-white border border-emerald-400" onclick="BF.attSave()">সংরক্ষণ</button></div></div>
+<div id="bf-att-modal" class="hidden fixed inset-0 z-[90] items-center justify-center p-4" style="background:rgba(0,0,0,.55)">
+<div class="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-xl">
+<p id="bf-att-modal-txt" class="text-sm font-bold text-brand-900"></p>
+<div class="flex gap-2 justify-end"><button type="button" class="${BTN}" onclick="BF.attModalDone(false)">বাতিল</button>
+<button type="button" class="${MAIN}" onclick="BF.attModalDone(true)">হ্যাঁ, এগিয়ে যান</button></div></div></div>`; }
 async function attLoad(){
   const date=$('bf-att-date').value, ck=$('bf-att-class').value, sec=$('bf-att-sec').value;
+  if(!date){ toast('তারিখ বাছাই করুন'); return; }
+  if(date>today()){ toast('ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না'); attClr('ভবিষ্যতের তারিখ বাছা হয়েছে — আজ বা আগের তারিখ বেছে আবার তালিকা আনুন।'); return; }
   if(hasSec(ck)&&!sec){ toast('এই শ্রেণির জন্য আগে শাখা বাছাই করুন'); attClr(); return; }
-  let saved={}; try{ const s=await db().ref(`attendance/${date}/${ck}`).once('value'); saved=(s.val()||{}).entries||{}; }catch(e){ err(e); }
+  let rec={}; try{ const s=await db().ref(`attendance/${date}/${ck}`).once('value'); rec=s.val()||{}; }catch(e){ err(e); }
+  const saved=rec.entries||{};
+  attCache=attList(ck,sec);
   attState={};
-  const list=attList(ck,sec);
-  list.forEach(s=>attState[s.id]=saved[s.id]||'P');
-  attRender(list);
+  attCache.forEach(s=>{ const v=saved[s.id]; attState[s.id]=(v==='P'||v==='A'||v==='L'||v==='V')?v:'P'; });
+  attSavedExists=attCache.some(s=>Object.prototype.hasOwnProperty.call(saved,s.id));
+  const meta=(rec.meta&&(rec.meta[sec||'all']))||null;
+  attSavedMeta=meta||((rec.savedAt||rec.updatedAt)?{savedAt:rec.savedAt||rec.updatedAt,savedBy:rec.savedBy||''}:null);
+  attLoadedKey=attCache.length?attSelKey():null;
+  attDirty=false;
+  try{ localStorage.setItem('knnss-att-last',JSON.stringify({ck,sec})); }catch(e){}
+  attWeekendSync();
+  attRender();
 }
-function attRender(list){
-  list=list||attList($('bf-att-class').value,$('bf-att-sec').value);
-  const el=$('bf-att-list');
-  if(!list.length){ el.innerHTML='<p class="text-sm text-gray-600">এই শ্রেণিতে কোনো শিক্ষার্থী নেই। আগে স্টুডেন্ট লিস্টে যোগ করুন।</p>'; $('bf-att-summary').textContent=''; attBtnSync(); return; }
-  const btn=(s,v,l,col)=>`<button type="button" onclick="BF.attSet('${s.id}','${v}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${attState[s.id]===v?col:'bg-white text-gray-600 border-gray-300'}">${l}</button>`;
-  el.innerHTML=`<table class="w-full text-xs sm:text-sm min-w-[560px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">রোল</th><th class="p-2">নাম</th><th class="p-2">শাখা/বিভাগ</th><th class="p-2">অবস্থা</th></tr></thead><tbody>`+
+function attRender(){
+  const el=$('bf-att-list'); if(!el) return;
+  if(!attCache.length){ el.innerHTML='<p class="text-sm text-gray-600">এই শ্রেণিতে কোনো শিক্ষার্থী নেই। আগে স্টুডেন্ট লিস্টে যোগ করুন।</p>'; $('bf-att-summary').textContent=''; attBtnSync(); return; }
+  const q=attQuery.trim().toLowerCase(), qEn=en(q);
+  const list=attCache.filter(s=>{
+    if(attAbsentOnly&&attState[s.id]!=='A') return false;
+    if(!q) return true;
+    return String(s.name||'').toLowerCase().includes(q)||String(en(s.roll||'')).includes(qEn)||String(s.roll||'').includes(q);
+  });
+  const btn=(s,v,l,col)=>`<button type="button" onclick="BF.attSet('${s.id}','${v}')" class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold border cursor-pointer ${attState[s.id]===v?col:'bg-white text-gray-600 border-gray-300'}">${l}</button>`;
+  el.innerHTML=list.length?`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">রোল</th><th class="p-2">নাম</th><th class="p-2">শাখা/বিভাগ</th><th class="p-2">অবস্থা</th></tr></thead><tbody>`+
    list.map(s=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(s.roll)}</td><td class="p-2 font-bold">${esc(s.name)}</td><td class="p-2">${esc(s.section||s.group||'')}</td>
-   <td class="p-2 whitespace-nowrap">${btn(s,'P','উপস্থিত','bg-emerald-600 text-white border-emerald-600')} ${btn(s,'A','অনুপস্থিত','bg-red-600 text-white border-red-600')} ${btn(s,'L','দেরি','bg-amber-500 text-white border-amber-500')}</td></tr>`).join('')+'</tbody></table>';
-  attBtnSync(); const vals=Object.values(attState), p=vals.filter(v=>v==='P').length, a=vals.filter(v=>v==='A').length, l=vals.filter(v=>v==='L').length;
-  $('bf-att-summary').textContent=`মোট ${bn(vals.length)} জন • উপস্থিত ${bn(p)} • অনুপস্থিত ${bn(a)} • দেরি ${bn(l)} • উপস্থিতির হার ${bn(vals.length?Math.round((p+l)*100/vals.length):0)}%`;
+   <td class="p-2 whitespace-nowrap">${btn(s,'P','উপস্থিত','bg-emerald-600 text-white border-emerald-600')} ${btn(s,'A','অনুপস্থিত','bg-red-600 text-white border-red-600')} ${btn(s,'L','দেরি','bg-amber-500 text-white border-amber-500')} ${btn(s,'V','ছুটি','bg-sky-600 text-white border-sky-600')}</td></tr>`).join('')+'</tbody></table>'
+   :'<p class="text-sm text-gray-600">খোঁজার সঙ্গে মিলে এমন শিক্ষার্থী নেই।</p>';
+  $('bf-att-summary').textContent=attSummaryText();
+  attBtnSync();
 }
-async function attSave(){ const date=$('bf-att-date').value, ck=$('bf-att-class').value; if(!Object.keys(attState).length){ toast('আগে তালিকা আনুন'); return; }
-  try{ const up={updatedAt:Date.now()}; Object.keys(attState).forEach(id=>up['entries/'+id]=attState[id]); await db().ref(`attendance/${date}/${ck}`).update(up); toast('হাজিরা সংরক্ষিত হয়েছে'); }catch(e){ err(e); } }
+function attSet(id,v){ if(attState[id]===v) return; attState[id]=v; attDirty=true; attRender(); }
+function attAll(v){ let changed=false; Object.keys(attState).forEach(k=>{ if(attState[k]!==v){ attState[k]=v; changed=true; } }); if(changed) attDirty=true; attRender(); }
+function attSearchFn(v){ attQuery=v||''; attRender(); }
+function attAbsentOnlyFn(on){ attAbsentOnly=!!on; attRender(); }
+async function attSave(){
+  const date=$('bf-att-date').value, ck=$('bf-att-class').value, sec=$('bf-att-sec').value;
+  if(!attLoadedKey||attLoadedKey!==attSelKey()){ toast('আগে আবার তালিকা আনুন'); return; }
+  if(date>today()){ toast('ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না'); return; }
+  const msgs=[];
+  if(attIsWeekend(date)) msgs.push('আজ সাপ্তাহিক ছুটির দিন (শুক্র/শনিবার)। তবু এই তারিখে হাজিরা সংরক্ষণ করবেন?');
+  if(attSavedExists) msgs.push('এই দিনের হাজিরা আগেই সংরক্ষিত আছে। নতুন করে সংরক্ষণ করলে আগের তথ্য বদলে যাবে। এগিয়ে যাবেন?');
+  if(msgs.length&&!(await attConfirm(msgs.join('\n')))) return;
+  const now=Date.now();
+  let who=''; try{ const u=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth.currentUser:null; who=u?(u.email||u.phoneNumber||u.uid||''):''; }catch(e){}
+  try{
+    const up={updatedAt:now,savedAt:now,savedBy:who};
+    Object.keys(attState).forEach(id=>up['entries/'+id]=attState[id]);
+    up['meta/'+(sec||'all')]={savedAt:now,savedBy:who};
+    await db().ref(`attendance/${date}/${ck}`).update(up);
+    attDirty=false; attSavedExists=true; attSavedMeta={savedAt:now,savedBy:who};
+    toast('হাজিরা সংরক্ষিত হয়েছে');
+    attAfterSave(date,ck,sec);
+    attRender();
+  }catch(e){ err(e); }
+}
+function attAfterSave(date,ck,sec){
+  const box=$('bf-att-after'); if(!box) return;
+  const absent=attCache.filter(s=>attState[s.id]==='A'), leave=attCache.filter(s=>attState[s.id]==='V');
+  const line=(t,rows)=>`<p class="text-sm text-brand-900"><b>${t} (${bn(rows.length)} জন):</b> ${rows.length?rows.map(s=>esc(s.name)+' (রোল '+bn(s.roll)+')').join(', '):'কেউ নেই'}</p>`;
+  box.innerHTML=`<h4 class="font-bold text-brand-900">সংরক্ষণ শেষ — সারসংক্ষেপ</h4><p class="text-sm font-bold text-brand-900">${esc(attSummaryText())}</p>${line('অনুপস্থিত',absent)}${line('ছুটি',leave)}
+  <button type="button" class="${BTN}" onclick="BF.attCopy()">অনুপস্থিত/ছুটির তালিকা কপি করুন</button>`;
+  box.classList.remove('hidden');
+  box.dataset.copyText=[`হাজিরা — ${clsLabel(ck)}${sec?' (শাখা '+sec+')':''}, তারিখ ${bn(date)}`,attSummaryText(),
+    'অনুপস্থিত: '+(absent.length?absent.map(s=>s.name+' (রোল '+bn(s.roll)+')').join(', '):'কেউ নেই'),
+    'ছুটি: '+(leave.length?leave.map(s=>s.name+' (রোল '+bn(s.roll)+')').join(', '):'কেউ নেই')].join('\n');
+}
+async function attCopy(){
+  const box=$('bf-att-after'), txt=box?box.dataset.copyText||'':'';
+  if(!txt){ toast('কপি করার মতো তালিকা নেই'); return; }
+  try{ await navigator.clipboard.writeText(txt); toast('তালিকা কপি হয়েছে'); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('তালিকা কপি হয়েছে'); }catch(e2){ toast('কপি করা যায়নি — তালিকাটি নিজে লিখে নিন'); }
+    ta.remove();
+  }
+}
 async function attPrint(){ await loadSchool(); const ck=$('bf-att-class').value, date=$('bf-att-date').value, sec=$('bf-att-sec').value;
-  if(!Object.keys(attState).length){ toast('আগে তালিকা আনুন'); return; }
-  const list=attList(ck,sec), lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি'};
+  if(!attLoadedKey||attLoadedKey!==attSelKey()){ toast('আগে আবার তালিকা আনুন'); return; }
   printSheet('হাজিরা', { title:'দৈনিক হাজিরা শিট', meta:[['শ্রেণি',clsLabel(ck)]].concat(sec?[['শাখা',sec]]:[]).concat([['তারিখ',bn(date)]]),
-    chips:$('bf-att-summary').textContent.split('•'), head:['রোল','নাম','অবস্থা'], widths:[12,56,32],
-    rows:list.map(s=>[bn(s.roll),esc(s.name),lab[attState[s.id]]||'']) }); }
-
-function attBtnSync(){ const on=Object.keys(attState).length>0; ['bf-att-save','bf-att-print'].forEach(id=>{ const b=$(id); if(b) b.disabled=!on; }); }
-function attClr(){ attState={}; attBtnSync(); $('bf-att-list').innerHTML='তারিখ, শ্রেণি'+(hasSec($('bf-att-class').value)?' ও শাখা':'')+' বেছে “তালিকা আনুন” চাপুন।'; $('bf-att-summary').textContent=''; }
-function attCls(){ const ck=$('bf-att-class').value; $('bf-att-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-att-sec').value=''; attClr(); }
-function ahClr(){ ahRep=null; $('bf-ah-out').textContent='শ্রেণি'+(hasSec($('bf-ah-class').value)?', শাখা':'')+' ও সময় বেছে “খুঁজুন” চাপুন।'; $('bf-ah-summary').textContent=''; }
+    chips:attSummaryText().split('•'), head:['রোল','নাম','অবস্থা'], widths:[12,56,32],
+    rows:attCache.map(s=>[bn(s.roll),esc(s.name),ATT_LAB[attState[s.id]]||'']) }); }
+function ahClr(){ ahRep=null; const out=$('bf-ah-out'); if(out) out.textContent='শ্রেণি'+(hasSec($('bf-ah-class').value)?', শাখা':'')+' ও সময় বেছে “খুঁজুন” চাপুন।'; const sum=$('bf-ah-summary'); if(sum) sum.textContent=''; const p=$('bf-ah-print'); if(p) p.disabled=true; }
 function ahCls(){ const ck=$('bf-ah-class').value; $('bf-ah-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-ah-sec').value=''; ahClr(); }
 /* ---- হাজিরা খোঁজা (বিগত দিন / সর্বোচ্চ ৫ মাস) ---- */
 let ahRep = null;
 function attHistPanel(){ return `<div class="bg-white border border-brand-200 rounded-2xl p-4 mt-4 space-y-3">
 <h4 class="font-serif-bn text-lg font-bold text-brand-900">${svgSearch} হাজিরা খুঁজুন (বিগত দিন বা সর্বোচ্চ ৫ মাস)</h4>
 <div class="flex flex-wrap items-end gap-3">
-<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-ah-class" class="${I} mt-1" onchange="BF.ahCls()">${clsOpts('c6')}</select></label>
+<label style="width:150px;max-width:44vw" class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-ah-class" class="${I} mt-1" onchange="BF.ahCls()">${clsOpts('c6')}</select></label>
 ${secWrap('bf-ah-sec','c6')}
-<label class="text-xs font-bold text-brand-900">সময়<select id="bf-ah-mode" class="${I} mt-1" onchange="BF.ahMode()"><option value="day">নির্দিষ্ট একটি দিন</option><option value="m1">গত ১ মাস</option><option value="m2">গত ২ মাস</option><option value="m3">গত ৩ মাস</option><option value="m4">গত ৪ মাস</option><option value="m5">গত ৫ মাস</option><option value="custom">নিজে তারিখ বাছাই (সর্বোচ্চ ৫ মাস)</option></select></label>
-<label class="text-xs font-bold text-brand-900"><span id="bf-ah-l1">তারিখ</span><input id="bf-ah-from" type="date" value="${today()}" class="${I} mt-1"></label>
-<label id="bf-ah-w2" class="text-xs font-bold text-brand-900 hidden">পর্যন্ত<input id="bf-ah-to" type="date" value="${today()}" class="${I} mt-1"></label>
+<label style="width:220px;max-width:70vw" class="text-xs font-bold text-brand-900">সময়<select id="bf-ah-mode" class="${I} mt-1" onchange="BF.ahMode()"><option value="day">নির্দিষ্ট একটি দিন</option><option value="m1">গত ১ মাস</option><option value="m2">গত ২ মাস</option><option value="m3">গত ৩ মাস</option><option value="m4">গত ৪ মাস</option><option value="m5">গত ৫ মাস</option><option value="custom">নিজে তারিখ বাছাই (সর্বোচ্চ ৫ মাস)</option></select></label>
+<label style="width:168px;max-width:52vw" class="text-xs font-bold text-brand-900"><span id="bf-ah-l1">তারিখ</span><input id="bf-ah-from" type="date" value="${today()}" max="${today()}" onchange="BF.ahClr()" class="${I} mt-1"></label>
+<label id="bf-ah-w2" style="width:168px;max-width:52vw" class="text-xs font-bold text-brand-900 hidden">পর্যন্ত<input id="bf-ah-to" type="date" value="${today()}" max="${today()}" onchange="BF.ahClr()" class="${I} mt-1"></label>
 <button type="button" class="${MAIN}" onclick="BF.ahSearch()">খুঁজুন</button>
-<button type="button" class="${BTN}" onclick="BF.ahPrint()">প্রিন্ট</button>
+<button type="button" id="bf-ah-print" disabled class="${BTN}" onclick="BF.ahPrint()">প্রিন্ট</button>
 </div>
 <p id="bf-ah-summary" class="text-sm font-bold text-brand-900"></p>
+<p class="text-[11px] text-gray-500">উপস্থিতির হার = (উপস্থিত + দেরি) ÷ (মোট দিন − ছুটি) × ১০০</p>
 <div class="overflow-x-auto"><div id="bf-ah-out" class="text-sm text-gray-600">শ্রেণি ও সময় বেছে “খুঁজুন” চাপুন। রোল অনুযায়ী ছোট থেকে বড় ক্রমে নাম আসবে।</div></div></div>`; }
-function ahMode(){ const m=$('bf-ah-mode').value; $('bf-ah-w2').classList.toggle('hidden', m!=='custom'); $('bf-ah-from').closest('label').classList.toggle('hidden', m.charAt(0)==='m'); $('bf-ah-l1').textContent = m==='custom' ? 'শুরুর তারিখ' : 'তারিখ'; }
+function ahMode(){ const m=$('bf-ah-mode').value; $('bf-ah-w2').classList.toggle('hidden', m!=='custom'); $('bf-ah-from').closest('label').classList.toggle('hidden', m.charAt(0)==='m'); $('bf-ah-l1').textContent = m==='custom' ? 'শুরুর তারিখ' : 'তারিখ'; ahClr(); }
 async function ahSearch(){
   const ck=$('bf-ah-class').value, sec=$('bf-ah-sec').value, m=$('bf-ah-mode').value; let from, to;
   if(hasSec(ck)&&!sec){ toast('এই শ্রেণির জন্য আগে শাখা বাছাই করুন'); return; }
@@ -4911,35 +5057,50 @@ async function ahSearch(){
   if(!from||!to){ toast('তারিখ বাছাই করুন'); return; }
   if(from>to){ toast('শুরুর তারিখ শেষ তারিখের আগে হতে হবে'); return; }
   const lim=new Date(from); lim.setMonth(lim.getMonth()+5); if(new Date(to)>lim){ toast('সর্বোচ্চ ৫ মাসের হাজিরা খোঁজা যাবে'); return; }
-  const out=$('bf-ah-out'); out.textContent='খোঁজা হচ্ছে…';
+  const out=$('bf-ah-out'); out.textContent='খোঁজা হচ্ছে…'; ahRep=null; const pb=$('bf-ah-print'); if(pb) pb.disabled=true;
   let data={}; try{ const s=await db().ref('attendance').orderByKey().startAt(from).endAt(to).once('value'); data=s.val()||{}; }catch(e){ err(e); out.textContent=''; return; }
-  const list=attList(ck,sec), lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি'};
+  const list=attList(ck,sec);
   const dates=Object.keys(data).filter(d=>data[d]&&data[d][ck]&&data[d][ck].entries).sort();
   const lbl=m==='day' ? bn(from) : bn(from)+' থেকে '+bn(to);
   if(!list.length){ out.innerHTML='<p>এই শ্রেণিতে কোনো শিক্ষার্থী নেই।</p>'; $('bf-ah-summary').textContent=''; ahRep=null; return; }
   if(!dates.length){ out.innerHTML='<p class="font-bold text-amber-800">এই সময়ে '+esc(clsLabel(ck)+(sec?' (শাখা '+sec+')':''))+'-এর কোনো হাজিরা সংরক্ষিত নেই।</p>'; $('bf-ah-summary').textContent=''; ahRep=null; return; }
   let head, rows, prow;
   if(m==='day'){
-    const ent=data[dates[0]][ck].entries, col={P:'text-emerald-700',A:'text-red-700',L:'text-amber-600'};
+    const ent=data[dates[0]][ck].entries, col={P:'text-emerald-700',A:'text-red-700',L:'text-amber-600',V:'text-sky-700'};
     head=['রোল','নাম','শাখা/বিভাগ','অবস্থা'];
-    rows=list.map(s=>[bn(s.roll),esc(s.name),esc(s.section||s.group||''),ent[s.id]?`<b class="${col[ent[s.id]]}">${lab[ent[s.id]]}</b>`:'<span class="text-gray-400">—</span>']);
-    prow=list.map(s=>[bn(s.roll),esc(s.name),esc(s.section||s.group||''),lab[ent[s.id]]||'—']);
-    const v=list.map(s=>ent[s.id]).filter(Boolean);
-    $('bf-ah-summary').textContent=`মোট ${bn(v.length)} জন • উপস্থিত ${bn(v.filter(x=>x==='P').length)} • অনুপস্থিত ${bn(v.filter(x=>x==='A').length)} • দেরি ${bn(v.filter(x=>x==='L').length)}`;
+    rows=list.map(s=>[bn(s.roll),esc(s.name),esc(s.section||s.group||''),ent[s.id]?`<b class="${col[ent[s.id]]||''}">${ATT_LAB[ent[s.id]]||'—'}</b>`:'<span class="text-gray-400">—</span>']);
+    prow=list.map(s=>[bn(s.roll),esc(s.name),esc(s.section||s.group||''),ATT_LAB[ent[s.id]]||'—']);
+    const v=list.map(s=>ent[s.id]).filter(x=>x==='P'||x==='A'||x==='L'||x==='V');
+    const p=v.filter(x=>x==='P').length,a=v.filter(x=>x==='A').length,l=v.filter(x=>x==='L').length,vv=v.filter(x=>x==='V').length;
+    $('bf-ah-summary').textContent=`মোট ${bn(v.length)} জন • উপস্থিত ${bn(p)} • অনুপস্থিত ${bn(a)} • দেরি ${bn(l)} • ছুটি ${bn(vv)} • উপস্থিতির হার ${attRateTxt(attRate(p,l,v.length,vv))}`;
   } else {
-    head=['রোল','নাম','শাখা/বিভাগ','মোট দিন','উপস্থিত','অনুপস্থিত','দেরি','হার'];
-    const st=list.map(s=>{ let P=0,A=0,L=0; const ab=[]; dates.forEach(d=>{ const v=data[d][ck].entries[s.id]; if(v==='P')P++; else if(v==='A'){A++;ab.push(d);} else if(v==='L')L++; }); const tot=P+A+L; return {s,P,A,L,tot,ab,rate:tot?Math.round((P+L)*100/tot):0}; });
-    rows=st.map(x=>[bn(x.s.roll),esc(x.s.name),esc(x.s.section||x.s.group||''),bn(x.tot),bn(x.P),`<span class="${x.A?'text-red-700 font-bold':''}">${bn(x.A)}</span>`+(x.A?`<details class="text-[11px] text-gray-500"><summary class="cursor-pointer">তারিখ</summary>${x.ab.map(bn).join('<br>')}</details>`:''),bn(x.L),bn(x.rate)+'%']);
-    prow=st.map(x=>[bn(x.s.roll),esc(x.s.name),esc(x.s.section||x.s.group||''),bn(x.tot),bn(x.P),bn(x.A),bn(x.L),bn(x.rate)+'%']);
+    head=['রোল','নাম','শাখা/বিভাগ','মোট দিন','উপস্থিত','অনুপস্থিত','দেরি','ছুটি','হার'];
+    const st=list.map(s=>{ let P=0,A=0,L=0,V=0; const ab=[],lv=[]; dates.forEach(d=>{ const v=data[d][ck].entries[s.id]; if(v==='P')P++; else if(v==='A'){A++;ab.push(d);} else if(v==='L')L++; else if(v==='V'){V++;lv.push(d);} }); const tot=P+A+L+V; return {s,P,A,L,V,tot,ab,lv,rate:attRate(P,L,tot,V)}; });
+    rows=st.map(x=>[bn(x.s.roll),esc(x.s.name),esc(x.s.section||x.s.group||''),bn(x.tot),bn(x.P),`<span class="${x.A?'text-red-700 font-bold':''}">${bn(x.A)}</span>`+(x.A?`<details class="text-[11px] text-gray-500"><summary class="cursor-pointer">তারিখ</summary>${x.ab.map(bn).join('<br>')}</details>`:''),bn(x.L),bn(x.V)+(x.V?`<details class="text-[11px] text-gray-500"><summary class="cursor-pointer">তারিখ</summary>${x.lv.map(bn).join('<br>')}</details>`:''),attRateTxt(x.rate)]);
+    prow=st.map(x=>[bn(x.s.roll),esc(x.s.name),esc(x.s.section||x.s.group||''),bn(x.tot),bn(x.P),bn(x.A),bn(x.L),bn(x.V),attRateTxt(x.rate)]);
     $('bf-ah-summary').textContent=`${lbl} • হাজিরা নেওয়া হয়েছে ${bn(dates.length)} দিন`;
   }
-  out.innerHTML=`<table class="w-full text-xs sm:text-sm min-w-[560px]"><thead><tr class="text-left bg-brand-50">${head.map(h=>`<th class="p-2">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-brand-100">${r.map((c,i)=>`<td class="p-2${i===1?' font-bold':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  out.innerHTML=`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50">${head.map(h=>`<th class="p-2"${h==='হার'?' style="position:sticky;right:0;background:var(--color-50,#f8fafc)"':''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-brand-100">${r.map((c,i)=>`<td class="p-2${i===1?' font-bold':''}"${head[i]==='হার'?' style="position:sticky;right:0;background:var(--color-50,#f8fafc);font-weight:700"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   ahRep={ck,sec,lbl,head,prow,range:m!=='day',chips:m==='day'?$('bf-ah-summary').textContent.split('•'):['হাজিরা নেওয়া হয়েছে '+bn(dates.length)+' দিন','মোট শিক্ষার্থী '+bn(list.length)+' জন']};
+  if(pb) pb.disabled=false;
 }
 async function ahPrint(){ if(!ahRep){ toast('আগে খুঁজুন'); return; } await loadSchool(); const r=ahRep, cut=x=>x.filter((_,i)=>i!==2);
   printSheet('হাজিরা', { title:r.range?'হাজিরা সারসংক্ষেপ শিট':'দৈনিক হাজিরা শিট', meta:[['শ্রেণি',clsLabel(r.ck)]].concat(r.sec?[['শাখা',r.sec]]:[]).concat([[r.range?'সময়কাল':'তারিখ',r.lbl]]),
-    chips:r.chips, head:cut(r.head), widths:r.range?[9,37,11,11,11,10,11]:[12,56,32], rows:r.prow.map(cut) }); }
-
+    chips:r.chips, head:cut(r.head), widths:r.range?[9,32,10,10,10,9,9,11]:[12,56,32], rows:r.prow.map(cut) }); }
+/* অসংরক্ষিত হাজিরা রেখে অন্য সেকশনে গেলে সতর্কতা */
+document.addEventListener('click',function(e){
+  if(!attDirty||attLeaveOk) return;
+  const panel=$('admin-tab-bf-attendance');
+  if(!panel||panel.classList.contains('hidden')) return;
+  const btn=e.target.closest?e.target.closest('button'):null;
+  if(!btn||panel.contains(btn)) return;
+  e.preventDefault(); e.stopPropagation();
+  attConfirm('হাজিরায় অসংরক্ষিত পরিবর্তন আছে। সংরক্ষণ না করে অন্য সেকশনে যাবেন?').then(ok=>{
+    if(!ok) return;
+    attLeaveOk=true; btn.click(); setTimeout(()=>{ attLeaveOk=false; },50);
+  });
+},true);
+window.addEventListener('beforeunload',function(e){ if(attDirty){ e.preventDefault(); e.returnValue=''; } });
 
 /* ---- হাজিরা শিট প্রিন্ট (A4, একপাতায় ১০০+ জন) ---- */
 function printSheet(title, o){
@@ -5287,7 +5448,7 @@ async function reportLoad(){ await loadSchool();
   const teachers=(typeof appState!=='undefined'&&Array.isArray(appState.teachers))?appState.teachers.length:0;
   const employees=(typeof appState!=='undefined'&&Array.isArray(appState.employees))?appState.employees.length:0;
   let attTxt='আজকের হাজিরা পাওয়া যায়নি', finTxt='হিসাব পাওয়া যায়নি';
-  try{ const s=await db().ref('attendance/'+today()).once('value'); const v=s.val()||{}; let p=0,t=0; Object.values(v).forEach(c=>Object.values(c.entries||{}).forEach(x=>{t++; if(x==='P'||x==='L')p++;})); if(t) attTxt=`আজ উপস্থিত ${bn(p)}/${bn(t)} (${bn(Math.round(p*100/t))}%)`; }catch(e){}
+  try{ const s=await db().ref('attendance/'+today()).once('value'); const v=s.val()||{}; let p=0,t=0; Object.values(v).forEach(c=>Object.values(c.entries||{}).forEach(x=>{if(x!=='V')t++; if(x==='P'||x==='L')p++;})); if(t) attTxt=`আজ উপস্থিত ${bn(p)}/${bn(t)} (${bn(Math.round(p*100/t))}%)`; }catch(e){}
   try{ const s=await db().ref('finance').once('value'); let inc=0,exp=0; s.forEach(x=>{const r=x.val()||{}; if(r.type==='income')inc+=+r.amount||0; else exp+=+r.amount||0;}); finTxt=`আয় ৳${bn(inc.toLocaleString('en-IN'))} • ব্যয় ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স ৳${bn((inc-exp).toLocaleString('en-IN'))}`; }catch(e){}
   const card=(t,v)=>`<div class="bg-white p-5 rounded-2xl border border-brand-200"><div class="text-xs font-bold text-brand-700">${t}</div><div class="text-lg font-bold text-brand-900 mt-1">${v}</div></div>`;
   $('bf-report-body').innerHTML=`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -5307,7 +5468,7 @@ function helpPanel(){ const f=(k,l)=>`<label class="text-xs font-bold text-brand
 <button type="button" class="${MAIN}" onclick="BF.schoolSave()">তথ্য সংরক্ষণ করুন</button></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-2 text-sm text-brand-900">
 <h4 class="font-bold">সাহায্য</h4>
-<p>• <b>হাজিরা:</b> তারিখ ও শ্রেণি বেছে তালিকা আনুন, উপস্থিত/অনুপস্থিত/দেরি চিহ্ন দিয়ে সংরক্ষণ করুন।</p>
+<p>• <b>হাজিরা:</b> তারিখ ও শ্রেণি বেছে তালিকা আনুন, উপস্থিত/অনুপস্থিত/দেরি/ছুটি চিহ্ন দিয়ে সংরক্ষণ করুন। হার = (উপস্থিত+দেরি) ÷ (মোট−ছুটি)।</p>
 <p>• <b>আইডি কার্ড:</b> শ্রেণি বেছে কার্ড দেখুন ও প্রিন্ট করুন। ছবি স্টুডেন্ট তথ্য থেকে আসবে।</p>
 <p>• <b>TC / প্রশংসাপত্র:</b> ফর্ম পূরণ করে সংরক্ষণ করুন, তালিকা থেকে এডিট/প্রিন্ট/মুছুন।</p>
 <p>• <b>প্রমোশন:</b> বর্তমান ও নতুন শ্রেণি বেছে নির্বাচিতদের প্রমোশন দিন (দুইবার নিশ্চিতকরণ লাগবে)।</p>
@@ -5319,7 +5480,7 @@ async function schoolSave(){ const payload={}; Object.keys(SCHOOL_DEFAULT).forEa
 
 /* ---- ট্যাব তৈরি ---- */
 const TABS=[
- ['bf-attendance','হাজিরা (Attendance)',attPanel,()=>{}],
+ ['bf-attendance','হাজিরা (Attendance)',attPanel,()=>attOpen()],
  ['bf-idcard','আইডি কার্ড',idPanel,()=>{}],
  ['bf-tc','ছাড়পত্র (TC)',()=>crudPanel('tc'),()=>{crudReset('tc');crudLoad('tc');}],
  ['bf-guardian','অভিভাবক ডিরেক্টরি',guardianPanel,()=>{guardianRender();crudReset('guardianextra');crudLoad('guardianextra');}],
@@ -5344,7 +5505,7 @@ function inject(){
   loadSchool();
 }
 window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint,
-  attLoad, attSave, attPrint, attCls, attClr, ahCls, ahClr, ahMode, ahSearch, ahPrint, attSet:(id,v)=>{attState[id]=v;attRender();}, attAll:v=>{Object.keys(attState).forEach(k=>attState[k]=v);attRender();},
+  attLoad, attSave, attPrint, attCls, attClr, attDateChange, attOpen, attSet, attAll, attSearchFn, attAbsentOnlyFn, attCopy, attModalDone, ahCls, ahClr, ahMode, ahSearch, ahPrint,
   idRender, idPrint, idFill, idDownload, idRevoke, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
   promoLoad, promoApply, moveSelected, restoreStudent, permDelete,
   finSave, finReset, finRender, finEdit:finEditFn, finDelete, finCSV, finPrint,
@@ -5762,15 +5923,15 @@ function kebabScan(){
   var main=document.querySelector('#admin-dashboard-box main');if(!main)return;
   var parents=new Set();
   main.querySelectorAll('button,a').forEach(function(b){
-    if(b.closest('.bd-kebab-menu')||b.closest('#bd-bottom-nav'))return;
+    if(b.closest('.bd-kebab-menu')||b.closest('#bd-bottom-nav')||b.closest('#bd-hub-home,.bd-hub-grid,.bxa-card,#bd-hub-tabs'))return;
     if(!ACTION_RE.test(b.textContent.trim()))return;
     if(b.parentNode)parents.add(b.parentNode);
   });
   parents.forEach(function(p){
     if(p.dataset.bdKebab)return;
-    if(p.classList.contains('stu-tools')||p.closest('aside')||p.closest('form')&&p.querySelector('input,select,textarea'))return;
+    if(p.classList.contains('stu-tools')||p.closest('aside')||p.closest('#bd-hub-home,.bd-hub-grid')||p.closest('form')&&p.querySelector('input,select,textarea'))return;
     var acts=[].slice.call(p.children).filter(function(c){
-      return (c.tagName==='BUTTON'||c.tagName==='A')&&ACTION_RE.test(c.textContent.trim());});
+      return (c.tagName==='BUTTON'||c.tagName==='A')&&!c.classList.contains('bxa-card')&&ACTION_RE.test(c.textContent.trim());});
     if(acts.length<3)return;
     p.dataset.bdKebab='1';
     var primary=acts.filter(function(c){return /দেখুন|View/.test(c.textContent);})[0]||acts[0];
@@ -6814,11 +6975,13 @@ body.bd-drawer-open #bd-bottom-nav,body.bd-drawer-open #bd-fab{display:none!impo
 .bd-back-chip{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid var(--bd-border);background:var(--bd-card);color:var(--bd-text);font-size:13.5px;font-weight:800;cursor:pointer;box-shadow:var(--bd-shadow)}
 .bd-back-chip:hover{border-color:rgba(124,58,237,.55);color:#a78bfa}
 .bd-back-chip:active{transform:scale(.98)}
-#bd-hub-home{display:none;margin:0 auto;max-width:1100px}
+#bd-hub-home{display:none;margin:0 auto;max-width:1100px;padding-bottom:96px}
 #bd-hub-home.show{display:block}
 .bd-hub-home-h{font-size:21px;font-weight:800;color:var(--bd-text);margin:2px 2px 4px}
 .bd-hub-home-s{font-size:13px;color:var(--bd-muted);margin:0 2px 16px}
-.bd-hub-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.bd-hub-grid{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
+.bd-hub-grid .bxa-card{width:100%;box-sizing:border-box}
+.bd-hub-grid .bxa-go{flex-shrink:0;display:inline-flex}
 @media(min-width:768px){.bd-hub-grid{grid-template-columns:repeat(2,1fr)}}
 .bd-hub-grid .bxa-card{min-height:78px;padding:15px 16px}
 .bd-hub-grid .bxa-txt b{font-size:15.5px}
@@ -6864,7 +7027,9 @@ var ICON={
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
- userPlus:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M19 5v6M16 8h6"/>'
+ userPlus:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M19 5v6M16 8h6"/>',
+ chevL:'<path d="m15 18-6-6 6-6"/>',
+ chevR:'<path d="m9 18 6-6-6-6"/>'
 };
 function ico(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[n]||ICON.dash)+'</svg>';}
 /* 12 hubs; tabs reuse existing section keys */
@@ -6952,6 +7117,8 @@ function showHubHome(hubId){
     grid.appendChild(c);
   });
   home.classList.add('show');
+  document.querySelectorAll('#admin-dashboard-box aside .admin-nav-btn.bd-v4-orig.bg-brand-500').forEach(function(x){x.classList.remove('bg-brand-500','text-white');x.classList.add('text-brand-100');});
+  var mn=$('bd-module-name');if(mn)mn.textContent=hub.label;
   setActiveHub(hubId);
   renderTabs();syncBadges();
   var box=$('admin-dashboard-box');
@@ -7048,7 +7215,7 @@ function refreshToday(){
   var attRef=today?dbRef('attendance/'+today):null;
   if(attRef)attRef.once('value').then(function(s){
     var v=s.val()||{},p=0,t=0;
-    Object.values(v).forEach(function(c){Object.values((c&&c.entries)||{}).forEach(function(x){t++;if(x==='P'||x==='L')p++;});});
+    Object.values(v).forEach(function(c){Object.values((c&&c.entries)||{}).forEach(function(x){if(x!=='V')t++;if(x==='P'||x==='L')p++;});});
     var el=$('bd-today-att');if(el)el.textContent=t?('উপস্থিত '+bn(p)+'/'+bn(t)+' ('+bn(Math.round(p*100/t))+'%)'):'আজ হাজিরা নেওয়া হয়নি';
   }).catch(function(){});
   var metaRef=dbRef('rm/meta');
