@@ -281,11 +281,11 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="adminLogout()" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
-                        লগআউট
-                    </button>
                     <button type="button" onclick="window.open('index.html', '_blank')" class="px-3.5 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
                         ওয়েবসাইট দেখুন
+                    </button>
+                    <button type="button" onclick="adminLogout()" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-700 text-brand-100 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        লগআউট
                     </button>
                     <button type="button" onclick="openStudents('list')" class="px-3.5 py-2 rounded-xl bg-brand-800 hover:bg-brand-500 text-white text-xs font-bold transition cursor-pointer">
                         স্টুডেন্ট দেখুন
@@ -352,18 +352,18 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
 
                     <!-- TAB 1: DASHBOARD OVERVIEW -->
                     <div id="admin-tab-overview" class="admin-tab-panel space-y-6">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bd-stat-grid grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                             <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
                                 <div class="text-xs font-bold text-brand-700">মোট নোটিশ</div>
-                                <div id="adm-stat-notices" class="text-2xl font-bold text-brand-600 mt-1">0</div>
+                                <div id="adm-stat-notices" class="text-2xl font-bold text-brand-600 mt-1">০</div>
                             </div>
                             <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
                                 <div class="text-xs font-bold text-brand-700">মোট শিক্ষক</div>
-                                <div id="adm-stat-teachers" class="text-2xl font-bold text-brand-600 mt-1">0</div>
+                                <div id="adm-stat-teachers" class="text-2xl font-bold text-brand-600 mt-1">০</div>
                             </div>
                             <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
                                 <div class="text-xs font-bold text-brand-700">গ্যালারি ছবি</div>
-                                <div id="adm-stat-gallery" class="text-2xl font-bold text-brand-600 mt-1">0</div>
+                                <div id="adm-stat-gallery" class="text-2xl font-bold text-brand-600 mt-1">০</div>
                             </div>
                             <div class="bg-white p-5 rounded-2xl border border-brand-200 shadow-xs">
                                 <div class="text-xs font-bold text-brand-700">মোট শিক্ষার্থী</div>
@@ -454,7 +454,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                                 </div>
                                 <div class="sm:col-span-2">
                                     <label class="flex items-center gap-2 text-xs font-bold text-brand-900 cursor-pointer">
-                                        <input type="checkbox" id="adm-notice-push" checked> নতুন নোটিশ হলে সবার ফোনে নোটিফিকেশন পাঠান
+                                        <input type="checkbox" id="adm-notice-push"> নতুন নোটিশ হলে সবার ফোনে নোটিফিকেশন পাঠান
                                     </label>
                                 </div>
                                 <div class="sm:col-span-2">
@@ -632,10 +632,10 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                                 <button type="button" onclick="exportStudentsPDF()" class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg><span>PDF ডাউনলোড</span></button>
                                 <button type="button" onclick="printStudentList()" class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg><span>তালিকা প্রিন্ট</span></button>
                                 <label class="px-3 py-2 rounded-xl border border-brand-500 text-xs font-bold text-brand-700 hover:bg-brand-500 hover:text-white cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9M7 14l5-5 5 5M5 3h14"/></svg><span>CSV থেকে যোগ</span><input type="file" accept=".csv,text/csv" class="hidden" onchange="importStudentsCSV(event)"></label>
-                                <button type="button" onclick="bulkDeleteStudents()" class="px-3 py-2 rounded-xl border border-red-600 text-xs font-bold text-red-700 hover:bg-red-600 hover:text-white cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>নির্বাচিত মুছুন</span></button>
+                                <button type="button" id="sl-bulk-del" disabled onclick="bulkDeleteStudents()" class="px-3 py-2 rounded-xl border border-red-600 text-xs font-bold text-red-700 hover:bg-red-600 hover:text-white cursor-pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span>নির্বাচিত মুছুন</span></button>
                                 <span id="sl-selcount" class="text-xs font-bold text-brand-700"></span>
                             </div>
-                            <p class="text-[11px] text-brand-700">CSV আমদানি: প্রথম সারিতে কলামের নাম থাকতে হবে — class (c6-c10 বা ৬ষ্ঠ-১০ম), roll, name আবশ্যক; section, group, nameEn, gender, phone, father, mother, dob, regNo ঐচ্ছিক। একই শ্রেণি/শাখায় একই রোল থাকলে সেই সারি বাদ যাবে।</p>
+                            <details class="text-[11px] text-brand-700"><summary class="cursor-pointer font-bold">কীভাবে করবেন?</summary><p class="mt-1">CSV আমদানি: প্রথম সারিতে কলামের নাম থাকতে হবে — class (c6-c10 বা ৬ষ্ঠ-১০ম), roll, name আবশ্যক; section, group, nameEn, gender, phone, father, mother, dob, regNo ঐচ্ছিক। একই শ্রেণি/শাখায় একই রোল থাকলে সেই সারি বাদ যাবে।</p></details>
                             <div id="sl-count" class="text-xs font-bold text-brand-700"></div>
                         </div>
                         <div id="sl-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
@@ -962,10 +962,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                                             <option value="enabled">চালু (হোমপেজে প্রবেশপত্র অনুসন্ধান ফর্ম খুলবে)</option>
                                         </select>
                                     </div>
-                                    <div>
-                                        <label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র লিংক (এখন আর ব্যবহার হয় না — ফাঁকা রাখতে পারেন)</label>
-                                        <input type="text" id="adm-set-admit-url" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm">
-                                    </div>
+                                    <input type="hidden" id="adm-set-admit-url">
                                 </div>
                             </div>
 
@@ -1569,9 +1566,9 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
         function refreshAdminDashboard() {
             loadMenuDraft();
             // Stats
-            document.getElementById('adm-stat-notices').textContent = appState.notices.length;
-            document.getElementById('adm-stat-teachers').textContent = appState.teachers.length;
-            document.getElementById('adm-stat-gallery').textContent = appState.gallery.length;
+            document.getElementById('adm-stat-notices').textContent = String(appState.notices.length).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+            document.getElementById('adm-stat-teachers').textContent = String(appState.teachers.length).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+            document.getElementById('adm-stat-gallery').textContent = String(appState.gallery.length).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
 
             const tUrl = appState.menuLinks.testimonialUrl || 'https://knnss.netlify.app';
             const ovTest = document.getElementById('adm-overview-testimonial-url');
@@ -2613,7 +2610,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             const dw = sg('sl-dupwarn');
             if (dw) dw.innerHTML = dups.length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-400 text-amber-900 text-xs font-bold">⚠ ডুপ্লিকেট রোল পাওয়া গেছে (${stuBn(dups.length)}টি): ${dups.slice(0, 10).map(r => `${menuEsc(clsOf(r.classKey).label)}${r.section ? ' শাখা ' + menuEsc(r.section) : ''} রোল ${stuBn(r.roll)} (${menuEsc(r.name)})`).join('; ')} — এডিট করে ঠিক করুন।</div>` : '';
             sg('sl-count').textContent = `মোট ${stuBn(rows.length)} জন শিক্ষার্থী (সর্বমোট ${stuBn(stuAll().length)} জন)`;
-            const sc = sg('sl-selcount'); if (sc) sc.textContent = '';
+            const sc = sg('sl-selcount'); if (sc) sc.textContent = ''; const bd0 = sg('sl-bulk-del'); if (bd0) bd0.disabled = true;
             const box = sg('sl-list');
             if (!rows.length) {
                 box.innerHTML = `<p class="text-xs sm:text-sm text-brand-700 lg:col-span-2 bg-white rounded-2xl p-5 border border-brand-200">${stuAll().length ? 'কাউকে পাওয়া যায়নি।' : 'এখনো কোনো শিক্ষার্থী যোগ করা হয়নি। "স্টুডেন্ট যোগ করুন" সেকশনে গিয়ে যোগ করো।'}</p>`;
@@ -2864,7 +2861,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
         }
 
         // ---------- CSV / প্রিন্ট তালিকা / বাল্ক (উন্নত সংস্করণে যোগ) ----------
-        function updateSlSelCount() { const n = document.querySelectorAll('.sl-check:checked').length, el = sg('sl-selcount'); if (el) el.textContent = n ? `নির্বাচিত: ${stuBn(n)} জন` : ''; }
+        function updateSlSelCount() { const n = document.querySelectorAll('.sl-check:checked').length, el = sg('sl-selcount'); if (el) el.textContent = n ? `নির্বাচিত: ${stuBn(n)} জন` : ''; const bd = sg('sl-bulk-del'); if (bd) bd.disabled = !n; }
         const CSV_COLS = [['classKey','শ্রেণি কোড'],['classLabel','শ্রেণি'],['section','শাখা'],['roll','রোল'],['name','নাম'],['nameEn','Name (English)'],['gender','লিঙ্গ'],['group','বিভাগ'],['regNo','রেজিস্ট্রেশন/আইডি'],['father','পিতা'],['mother','মাতা'],['phone','অভিভাবকের মোবাইল'],['dob','জন্ম তারিখ'],['birthReg','জন্মনিবন্ধন'],['blood','রক্তের গ্রুপ'],['presentAddr','বর্তমান ঠিকানা']];
         function exportStudentsPDF() {
             const rows = window.__slRows || stuAll(); if (!rows.length) { showAdminToast('ডাউনলোডের মতো শিক্ষার্থী নেই।'); return; }
@@ -4090,7 +4087,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.group ? ' | ' + esc(r.group) : ''}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
                   <div class="text-gray-500">আবেদনের তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · আবেদন নং: <b>${no}</b></div>
-                  <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="${MAIN}" onclick="ADM.approve('${r.id}')">অ্যাপ্রুভ করুন</button><button type="button" class="${DANGER}" onclick="ADM.reject('${r.id}')">আবেদন বাতিল করুন</button><button type="button" class="${BTN}" onclick="ADM.apView('${r.id}')">দেখুন</button><button type="button" class="${BTN}" onclick="ADM.apPrint('${r.id}')">প্রিন্ট করুন</button></div>
+                  <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="${BTN}" onclick="ADM.apView('${r.id}')">দেখুন</button><button type="button" class="${BTN}" onclick="ADM.apPrint('${r.id}')">প্রিন্ট করুন</button><button type="button" class="${BTN}" onclick="ADM.approve('${r.id}')">অ্যাপ্রুভ করুন</button><button type="button" class="${DANGER}" onclick="ADM.reject('${r.id}')">আবেদন বাতিল করুন</button></div>
                 </div></div>`;
             }).join('');
         }
@@ -4645,12 +4642,12 @@ const TN = { exam: 'পরীক্ষার ফি', salary: 'বেতন', fo
 const bn = t => String(t == null ? '' : t).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]), en = t => String(t == null ? '' : t).replace(/[০-৯]/g, c => '০১২৩৪৫৬৭৮৯'.indexOf(c));
 let cfg = {}, ex = {}, pays = [], pg = { top: [], bottom: [] };
 const num = id => { const n = +en($(id).value) || 0; return n > 0 ? n : null; };
-const grid = (pre) => '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + CLS.map(([k, l]) => `<label class="text-xs font-bold text-brand-900">${l}<input id="${pre}-${k}" type="number" min="0" class="${I} mt-1" placeholder="৳"></label>`).join('') + '</div>';
-const sw = k => `<label class="flex items-center gap-2 text-xs font-bold text-brand-900">এই ফি অনলাইনে<select id="fm-on-${k}" class="${I} !w-auto" onchange="FM.on('${k}')"><option value="0">বন্ধ</option><option value="1">চালু</option></select></label>`;
+const grid = (pre) => '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">' + CLS.map(([k, l]) => `<label class="text-xs font-bold text-brand-900">${l}<span class="bd-taka-wrap"><span class="bd-taka">৳</span><input id="${pre}-${k}" type="number" min="0" class="${I} mt-1 bd-taka-in" placeholder="০"></span></label>`).join('') + '</div>';
+const sw = k => `<label class="flex items-center gap-2 text-xs font-bold text-brand-900">এই ফি অনলাইনে<span class="bd-switch-wrap"><input type="checkbox" id="fm-on-${k}" class="bd-switch" onchange="FM.on('${k}')"><span class="bd-switch-ui" aria-hidden="true"></span><span class="bd-switch-txt" id="fm-on-txt-${k}">বন্ধ</span></span></label>`;
 const card = (t, k, inner) => `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="flex items-center justify-between gap-2"><h4 class="font-bold text-brand-900">${t}</h4>${sw(k)}</div>${inner}</div>`;
 function inject() {
   const nav = $('nav-rm') || $('nav-adm-hist') || $('nav-stu-add'), host = $('admin-tab-studentadd').parentNode;
-  const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-fee'; b.className = $('nav-stu-add').className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = '<span>💳</span><span>ফি ব্যবস্থাপনা</span>';
+  const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-fee'; b.className = $('nav-stu-add').className.replace('bg-brand-500 text-white', 'hover:bg-brand-800 text-brand-100'); b.innerHTML = '<span>ফি ব্যবস্থাপনা</span>';
   b.onclick = () => { switchAdminTab('fee', b); load(); }; nav.after(b);
   const d = document.createElement('div'); d.id = 'admin-tab-fee'; d.className = 'admin-tab-panel hidden space-y-4';
   d.innerHTML = `<h3 class="font-serif-bn text-xl font-bold text-brand-900">ফি ব্যবস্থাপনা (অনলাইন বিকাশ পেমেন্ট)</h3>
@@ -4670,7 +4667,7 @@ async function load() {
     pg = g.val() || {}; ['top', 'bottom'].forEach(k => { pg[k] = Array.isArray(pg[k]) ? pg[k].filter(Boolean) : []; });
     cfg = c.val() || {}; ex = e.val() || {}; pays = []; p.forEach(x => { pays.push(x.val()); }); pays.reverse();
     $('fm-session').value = cfg.session || new Date().getFullYear();
-    ['exam', 'salary', 'form', 'other'].forEach(k => $('fm-on-' + k).value = (cfg.on || {})[k] ? '1' : '0');
+    ['exam', 'salary', 'form', 'other'].forEach(k => { const onv = !!(cfg.on || {})[k]; $('fm-on-' + k).checked = onv; const t = $('fm-on-txt-' + k); if (t) t.textContent = onv ? 'চালু' : 'বন্ধ'; });
     set('fm-sal', cfg.salary); set('fm-frm', cfg.form); loadExam(); renderOther(); renderPays(); renderPG();
   } catch (e) { console.error(e); toast('ফি-র তথ্য পড়া যায়নি — Rules দেখুন'); }
 }
@@ -4704,13 +4701,13 @@ function blockHTML(pos, b, i, n) {
 const blocksUI = pos => { const L = pg[pos] || []; return `<div class="space-y-2">${L.map((b, i) => blockHTML(pos, b, i, L.length)).join('') || '<p class="text-xs text-gray-500">এখনো কোনো ব্লক নেই।</p>'}</div><div class="flex gap-2 mt-2"><select id="fm-add-${pos}" class="${I} !w-auto">${Object.keys(BT).map(k => `<option value="${k}">${BT[k]}</option>`).join('')}</select><button type="button" class="${BTN}" onclick="FM.addBlock('${pos}')">+ ব্লক যোগ করুন</button></div>`; };
 function renderPG() {
   const c = pg.cards || {}, F = (id, l, v, ph) => `<label class="text-xs font-bold text-brand-900 block">${l}<input class="${I} mt-1" value="${esc(v || '')}" placeholder="${esc(ph)}" oninput="FM.pgf('${id}',this.value)"></label>`;
-  $('fm-pg').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900 text-lg">📝 পেজ এডিটর — "ফি পরিশোধ" পাতা</h4><div class="flex gap-2"><a class="${BTN}" href="/#fees" target="_blank" rel="noopener">👁️ পাতা দেখুন</a><button type="button" class="${MAIN}" onclick="FM.savePG()">💾 সংরক্ষণ</button></div></div>
+  $('fm-pg').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h4 class="font-bold text-brand-900 text-lg">পেজ এডিটর — "ফি পরিশোধ" পাতা</h4><div class="flex gap-2"><a class="${BTN}" href="/#fees" target="_blank" rel="noopener">পাতা দেখুন</a><button type="button" class="${MAIN}" onclick="FM.savePG()">সংরক্ষণ</button></div></div>
   <p class="text-xs text-gray-600">ফাঁকা রাখলে স্বয়ংক্রিয় (ডিফল্ট) লেখা দেখাবে। পরিবর্তন করে <b>সংরক্ষণ</b> চাপলে সঙ্গে সঙ্গে সাইটে আসবে। মেনুর নাম বদলাতে "মেনু ব্যবস্থাপনা" ব্যবহার করুন।</p>
   <div class="grid sm:grid-cols-2 gap-3">${F('badge', 'ছোট ব্যাজ লেখা', pg.badge, 'অনলাইন ফি পরিশোধ')}${F('titleA', 'শিরোনাম (সাধারণ অংশ)', pg.titleA, 'বিদ্যালয়ের')}${F('titleB', 'শিরোনাম (রঙিন অংশ)', pg.titleB, 'ফি পরিশোধ')}${F('sub', 'শিরোনামের নিচের লাইন', pg.sub, 'বিকাশের মাধ্যমে নিরাপদে ফি পরিশোধ করুন…')}</div>
   <div><h5 class="font-bold text-brand-900 text-sm mb-2">আইকন কার্ড (নাম, ছোট বিবরণ, ইমোজি আইকন)</h5><div class="space-y-2">${PGC.map(([k, d]) => `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 border border-brand-200 rounded-xl p-2"><input class="${I}" placeholder="${d}" value="${esc((c[k] || {}).t || '')}" oninput="FM.card('${k}','t',this.value)"><input class="${I}" placeholder="ছোট বিবরণ (ঐচ্ছিক)" value="${esc((c[k] || {}).d || '')}" oninput="FM.card('${k}','d',this.value)"><input class="${I}" placeholder="ইমোজি, যেমন 🎓 (ঐচ্ছিক)" value="${esc((c[k] || {}).e || '')}" oninput="FM.card('${k}','e',this.value)"></div>`).join('')}</div></div>
-  <div><h5 class="font-bold text-brand-900 text-sm mb-2">⬆️ কার্ডের উপরের অংশ (নোটিশ, নির্দেশনা ইত্যাদি)</h5>${blocksUI('top')}</div>
-  <div><h5 class="font-bold text-brand-900 text-sm mb-2">⬇️ কার্ডের নিচের অংশ (যোগাযোগ, নিয়মাবলি ইত্যাদি)</h5>${blocksUI('bottom')}</div>
-  <div class="flex flex-wrap gap-2"><button type="button" class="${MAIN}" onclick="FM.savePG()">💾 সংরক্ষণ</button><button type="button" class="${BTN}" onclick="FM.resetPG()">সব ডিফল্টে ফিরিয়ে নিন</button></div>`;
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">কার্ডের উপরের অংশ (নোটিশ, নির্দেশনা ইত্যাদি)</h5>${blocksUI('top')}</div>
+  <div><h5 class="font-bold text-brand-900 text-sm mb-2">কার্ডের নিচের অংশ (যোগাযোগ, নিয়মাবলি ইত্যাদি)</h5>${blocksUI('bottom')}</div>
+  <div class="flex flex-wrap gap-2"><button type="button" class="${MAIN}" onclick="FM.savePG()">সংরক্ষণ</button><button type="button" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-red-600 text-red-700 bg-red-50 hover:bg-red-600 hover:text-white" onclick="FM.resetPG()">সব ডিফল্টে ফিরিয়ে নিন</button></div>`;
 }
 const pgClean = o => {
   if (Array.isArray(o)) return o.map(pgClean).filter(x => x !== undefined);
@@ -4720,7 +4717,7 @@ const pgClean = o => {
 };
 const grab = pre => { const o = {}; CLS.forEach(([k]) => { o[k] = num(pre + '-' + k); }); return o; };
 window.FM = {
-  async on(k) { try { await db().ref('feeSettings/config/on/' + k).set($('fm-on-' + k).value === '1'); (cfg.on = cfg.on || {})[k] = $('fm-on-' + k).value === '1'; toast(TN[k] + (cfg.on[k] ? ' চালু হয়েছে' : ' বন্ধ হয়েছে')); } catch (e) { console.error(e); toast('সংরক্ষণ ব্যর্থ'); } },
+  async on(k) { const v = $('fm-on-' + k).checked; const t = $('fm-on-txt-' + k); if (t) t.textContent = v ? 'চালু' : 'বন্ধ'; try { await db().ref('feeSettings/config/on/' + k).set(v); (cfg.on = cfg.on || {})[k] = v; toast(TN[k] + (v ? ' চালু হয়েছে' : ' বন্ধ হয়েছে')); } catch (e) { console.error(e); $('fm-on-' + k).checked = !v; if (t) t.textContent = !v ? 'চালু' : 'বন্ধ'; toast('সংরক্ষণ ব্যর্থ'); } },
   async saveSession() { const v = en($('fm-session').value).replace(/\D/g, ''); if (v.length !== 4) return toast('সেশন ৪ সংখ্যার বছর দিন'); await db().ref('feeSettings/config/session').set(v); cfg.session = v; toast('সেশন সংরক্ষিত'); },
   loadExam, async saveExam() { await db().ref('feeSettings/examFees').child($('fm-exam').value).set(grab('fm-ex')); ex[$('fm-exam').value] = grab('fm-ex'); toast('পরীক্ষার ফি সংরক্ষিত'); },
   async saveGrid(k, pre) { await db().ref('feeSettings/config/' + k).set(grab(pre)); cfg[k] = grab(pre); toast('সংরক্ষিত'); },
@@ -4850,8 +4847,8 @@ function attMainPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text
 ${secWrap('bf-att-sec','c6')}
 <button type="button" class="${MAIN}" onclick="BF.attLoad()">তালিকা আনুন</button>
 <button type="button" class="${BTN}" onclick="BF.attAll('P')">সবাই উপস্থিত</button>
-<button type="button" class="${MAIN}" onclick="BF.attSave()">হাজিরা সংরক্ষণ</button>
-<button type="button" class="${BTN}" onclick="BF.attPrint()">প্রিন্ট</button>
+<button type="button" id="bf-att-save" disabled class="${MAIN}" onclick="BF.attSave()">হাজিরা সংরক্ষণ</button>
+<button type="button" id="bf-att-print" disabled class="${BTN}" onclick="BF.attPrint()">প্রিন্ট</button>
 <p id="bf-att-summary" class="text-sm font-bold text-brand-900 w-full"></p></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-att-list" class="text-sm text-gray-600">তারিখ ও শ্রেণি বেছে “তালিকা আনুন” চাপুন।</div></div>`; }
 async function attLoad(){
@@ -4866,12 +4863,12 @@ async function attLoad(){
 function attRender(list){
   list=list||attList($('bf-att-class').value,$('bf-att-sec').value);
   const el=$('bf-att-list');
-  if(!list.length){ el.innerHTML='<p class="text-sm text-gray-600">এই শ্রেণিতে কোনো শিক্ষার্থী নেই। আগে স্টুডেন্ট লিস্টে যোগ করুন।</p>'; $('bf-att-summary').textContent=''; return; }
+  if(!list.length){ el.innerHTML='<p class="text-sm text-gray-600">এই শ্রেণিতে কোনো শিক্ষার্থী নেই। আগে স্টুডেন্ট লিস্টে যোগ করুন।</p>'; $('bf-att-summary').textContent=''; attBtnSync(); return; }
   const btn=(s,v,l,col)=>`<button type="button" onclick="BF.attSet('${s.id}','${v}')" class="px-2.5 py-1 rounded-lg text-xs font-bold border cursor-pointer ${attState[s.id]===v?col:'bg-white text-gray-600 border-gray-300'}">${l}</button>`;
   el.innerHTML=`<table class="w-full text-xs sm:text-sm min-w-[560px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">রোল</th><th class="p-2">নাম</th><th class="p-2">শাখা/বিভাগ</th><th class="p-2">অবস্থা</th></tr></thead><tbody>`+
    list.map(s=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(s.roll)}</td><td class="p-2 font-bold">${esc(s.name)}</td><td class="p-2">${esc(s.section||s.group||'')}</td>
    <td class="p-2 whitespace-nowrap">${btn(s,'P','উপস্থিত','bg-emerald-600 text-white border-emerald-600')} ${btn(s,'A','অনুপস্থিত','bg-red-600 text-white border-red-600')} ${btn(s,'L','দেরি','bg-amber-500 text-white border-amber-500')}</td></tr>`).join('')+'</tbody></table>';
-  const vals=Object.values(attState), p=vals.filter(v=>v==='P').length, a=vals.filter(v=>v==='A').length, l=vals.filter(v=>v==='L').length;
+  attBtnSync(); const vals=Object.values(attState), p=vals.filter(v=>v==='P').length, a=vals.filter(v=>v==='A').length, l=vals.filter(v=>v==='L').length;
   $('bf-att-summary').textContent=`মোট ${bn(vals.length)} জন • উপস্থিত ${bn(p)} • অনুপস্থিত ${bn(a)} • দেরি ${bn(l)} • উপস্থিতির হার ${bn(vals.length?Math.round((p+l)*100/vals.length):0)}%`;
 }
 async function attSave(){ const date=$('bf-att-date').value, ck=$('bf-att-class').value; if(!Object.keys(attState).length){ toast('আগে তালিকা আনুন'); return; }
@@ -4883,7 +4880,8 @@ async function attPrint(){ await loadSchool(); const ck=$('bf-att-class').value,
     chips:$('bf-att-summary').textContent.split('•'), head:['রোল','নাম','অবস্থা'], widths:[12,56,32],
     rows:list.map(s=>[bn(s.roll),esc(s.name),lab[attState[s.id]]||'']) }); }
 
-function attClr(){ attState={}; $('bf-att-list').innerHTML='তারিখ, শ্রেণি'+(hasSec($('bf-att-class').value)?' ও শাখা':'')+' বেছে “তালিকা আনুন” চাপুন।'; $('bf-att-summary').textContent=''; }
+function attBtnSync(){ const on=Object.keys(attState).length>0; ['bf-att-save','bf-att-print'].forEach(id=>{ const b=$(id); if(b) b.disabled=!on; }); }
+function attClr(){ attState={}; attBtnSync(); $('bf-att-list').innerHTML='তারিখ, শ্রেণি'+(hasSec($('bf-att-class').value)?' ও শাখা':'')+' বেছে “তালিকা আনুন” চাপুন।'; $('bf-att-summary').textContent=''; }
 function attCls(){ const ck=$('bf-att-class').value; $('bf-att-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-att-sec').value=''; attClr(); }
 function ahClr(){ ahRep=null; $('bf-ah-out').textContent='শ্রেণি'+(hasSec($('bf-ah-class').value)?', শাখা':'')+' ও সময় বেছে “খুঁজুন” চাপুন।'; $('bf-ah-summary').textContent=''; }
 function ahCls(){ const ck=$('bf-ah-class').value; $('bf-ah-sec-w').classList.toggle('hidden',!hasSec(ck)); $('bf-ah-sec').value=''; ahClr(); }
@@ -5260,12 +5258,12 @@ function finPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bra
 <div class="flex flex-wrap gap-2 items-end"><button type="button" class="${MAIN}" onclick="BF.finSave()">সংরক্ষণ করুন</button>
 <button type="button" class="${BTN}" onclick="BF.finReset()">ফর্ম খালি করুন</button>
 <label class="text-xs font-bold text-brand-900">মাস অনুযায়ী<input id="bf-fin-month" type="month" onchange="BF.finRender()" class="${I} mt-1 !w-44"></label>
-<button type="button" class="${BTN}" onclick="BF.finCSV()">PDF</button><button type="button" class="${BTN}" onclick="BF.finPrint()">প্রিন্ট</button></div>
+<button type="button" id="bf-fin-pdf" disabled class="${BTN}" onclick="BF.finCSV()">PDF</button><button type="button" id="bf-fin-print" disabled class="${BTN}" onclick="BF.finPrint()">প্রিন্ট</button></div>
 <p id="bf-fin-summary" class="text-sm font-bold text-brand-900"></p></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-fin-list" class="text-sm text-gray-600">লোড হচ্ছে…</div></div>`; }
 async function finLoad(){ try{ const s=await db().ref('finance').once('value'); finData=[]; s.forEach(x=>finData.push(Object.assign({id:x.key},x.val()||{}))); finData.sort((a,b)=>(b.date||'').localeCompare(a.date||'')); finRender(); }catch(e){ err(e); $('bf-fin-list').textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
 function finFiltered(){ const m=($('bf-fin-month')||{}).value||''; return finData.filter(r=>!m||(r.date||'').startsWith(m)); }
-function finRender(){ const rows=finFiltered(), inc=rows.filter(r=>r.type==='income').reduce((a,r)=>a+(+r.amount||0),0), exp=rows.filter(r=>r.type==='expense').reduce((a,r)=>a+(+r.amount||0),0);
+function finRender(){ const rows=finFiltered(); ['bf-fin-pdf','bf-fin-print'].forEach(id=>{ const b=$(id); if(b) b.disabled=!rows.length; }); inc=rows.filter(r=>r.type==='income').reduce((a,r)=>a+(+r.amount||0),0), exp=rows.filter(r=>r.type==='expense').reduce((a,r)=>a+(+r.amount||0),0);
   $('bf-fin-summary').textContent=`মোট আয়: ৳${bn(inc.toLocaleString('en-IN'))} • মোট ব্যয়: ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স: ৳${bn((inc-exp).toLocaleString('en-IN'))}`;
   $('bf-fin-list').innerHTML=rows.length?`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">খাত</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">কাজ</th></tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(r.date)}</td><td class="p-2">${r.type==='income'?'আয়':'ব্যয়'}</td><td class="p-2 font-bold">${esc(r.category)}</td><td class="p-2">${esc(r.note||'')}</td><td class="p-2">৳${bn((+r.amount||0).toLocaleString('en-IN'))}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${ED}" onclick="BF.finEdit('${r.id}')">এডিট</button> <button type="button" class="${DEL}" onclick="BF.finDelete('${r.id}')">মুছুন</button></td></tr>`).join('')}</tbody></table>`:'<p class="text-sm text-gray-600">কোনো হিসাব নেই।</p>'; }
 async function finSave(){ const payload={type:$('bf-fin-type').value,date:$('bf-fin-date').value,category:$('bf-fin-cat').value.trim(),amount:+en($('bf-fin-amount').value)||0,note:$('bf-fin-note').value.trim(),voucher:$('bf-fin-voucher').value.trim(),updatedAt:Date.now()};
@@ -5313,7 +5311,7 @@ function helpPanel(){ const f=(k,l)=>`<label class="text-xs font-bold text-brand
 <p>• <b>TC / প্রশংসাপত্র:</b> ফর্ম পূরণ করে সংরক্ষণ করুন, তালিকা থেকে এডিট/প্রিন্ট/মুছুন।</p>
 <p>• <b>প্রমোশন:</b> বর্তমান ও নতুন শ্রেণি বেছে নির্বাচিতদের প্রমোশন দিন (দুইবার নিশ্চিতকরণ লাগবে)।</p>
 <p>• <b>অর্থ ও হিসাব:</b> আয়-ব্যয় লিখুন; মাস অনুযায়ী ফিল্টার, PDF ও প্রিন্ট পাবেন।</p>
-<p>• কোনো মডিউলে “তথ্য পড়া যায়নি” এলে Firebase Rules-এ নতুন পাথগুলোর অনুমতি দিতে হবে।</p>
+<p>• কোনো মডিউলে “তথ্য পড়া যায়নি” এলে ইন্টারনেট সংযোগ দেখুন; তবু না হলে ওয়েবসাইটের দায়িত্বে থাকা ব্যক্তিকে জানান।</p>
 <p>• যোগাযোগ: ${bn(SCHOOL.phone)} • ${esc(SCHOOL.email)} • ${esc(SCHOOL.website)}</p></div>`; }
 async function schoolSave(){ const payload={}; Object.keys(SCHOOL_DEFAULT).forEach(k=>payload[k]=$('bf-school-'+k).value.trim());
   try{ await db().ref('institutionInfo').set(payload); SCHOOL=Object.assign({},SCHOOL_DEFAULT,payload); toast('বিদ্যালয়ের তথ্য সংরক্ষিত হয়েছে'); }catch(e){ err(e); } }
@@ -5731,9 +5729,9 @@ function buildOverview(){
     var a=ACCENTS[i%ACCENTS.length];
     var b=document.createElement('button');b.type='button';b.className='bd-shortcut';
     b.innerHTML='<span style="display:flex;align-items:flex-start"><span class="bd-tile" style="background:'+a[1]+';color:'+a[0]+'">'
-      +ico(s[3],23)+'</span><span class="bd-active-pill">● Active</span></span>'
+      +ico(s[3],23)+'</span></span>'
       +'<h5>'+s[1]+'</h5><p>'+s[2]+'</p>'
-      +'<span class="bd-foot"><span>Click to open</span>'+ico('chevR',17)+'</span>';
+      +'<span class="bd-foot"><span>খুলুন</span>'+ico('chevR',17)+'</span>';
     b.onclick=function(){if(!goTab(s[0]))goTab('notices');};
     grid.appendChild(b);
   });
@@ -6694,6 +6692,103 @@ var v={};F.forEach(function(f){var e=d.querySelector('#as-'+f[0]);v[f[0]]=f[2]==
 ref().set(v).then(function(){C=Object.assign({},D,v);m.textContent='সংরক্ষিত হয়েছে। তৈরি করা প্রবেশপত্র আবার তৈরি করুন।';}).catch(function(e){m.textContent='সংরক্ষণ হয়নি: '+e.message;});};
 d.showModal();}
 window.ADMSET={get:function(){return C;},open:open};
+})();
+</script>
+<!-- ===== v3 quick wins (design/UX) ===== -->
+<style id="bd-v3-style">
+/* disabled actions */
+#admin-dashboard-box button:disabled{opacity:.45!important;cursor:not-allowed!important;filter:grayscale(.4)}
+#admin-dashboard-box button:disabled:hover{background:inherit!important;color:inherit!important;transform:none!important;filter:grayscale(.4)}
+/* fee toggle switch */
+.bd-switch-wrap{display:inline-flex;align-items:center;gap:7px;cursor:pointer}
+.bd-switch{position:absolute;opacity:0;width:0;height:0}
+.bd-switch-ui{position:relative;width:42px;height:24px;border-radius:999px;background:#cbd5e1;transition:background .2s;flex-shrink:0}
+.bd-switch-ui::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:left .2s}
+.bd-switch:checked+.bd-switch-ui{background:#7c3aed}
+.bd-switch:checked+.bd-switch-ui::after{left:21px}
+.bd-switch:focus-visible+.bd-switch-ui{outline:2px solid #7c3aed;outline-offset:2px}
+.bd-switch-txt{min-width:28px}
+/* taka prefix */
+.bd-taka-wrap{position:relative;display:block}
+.bd-taka{position:absolute;left:12px;top:50%;transform:translateY(-38%);font-weight:800;color:var(--bd-muted,#64748b);pointer-events:none;z-index:1}
+.bd-taka-in{padding-left:30px!important}
+/* file upload button (Bangla label) */
+.bd-file-wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bd-file-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;border:1.5px solid #7c3aed;background:rgba(124,58,237,.12);color:#7c3aed;font-size:12.5px;font-weight:800;cursor:pointer}
+.bd-file-btn:hover{background:#7c3aed;color:#fff}
+html[data-bd-theme="dark"] .bd-file-btn{color:#c4b5fd;border-color:#a78bfa;background:rgba(124,58,237,.25)}
+html[data-bd-theme="dark"] .bd-file-btn:hover{background:#7c3aed;color:#fff}
+.bd-file-name{font-size:12px;color:var(--bd-muted,#64748b);word-break:break-all}
+.bd-file-wrap input[type=file]{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;overflow:hidden!important}
+/* dark contrast: placeholders + input borders */
+html[data-bd-theme="dark"] body input::placeholder,html[data-bd-theme="dark"] body textarea::placeholder{color:#a8b6c8!important;opacity:1}
+html[data-bd-theme="dark"] body #admin-dashboard-box input:not([type=checkbox]):not([type=radio]),
+html[data-bd-theme="dark"] body #admin-dashboard-box select,
+html[data-bd-theme="dark"] body #admin-dashboard-box textarea{border:1px solid rgba(148,163,184,.55)!important}
+/* drawer: hide bottom nav + fab while open; close button */
+body.bd-drawer-open #bd-bottom-nav,body.bd-drawer-open #bd-fab{display:none!important}
+#bd-drawer-close{display:none}
+@media(max-width:1023px){
+  #bd-drawer-close{display:flex;position:sticky;top:0;z-index:2;margin-left:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--bd-border,rgba(255,255,255,.2));background:var(--bd-card,#1e293b);color:var(--bd-text,#fff);align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+  /* help fab smaller, above bottom nav, less overlap */
+  #bd-fab{width:42px!important;height:42px!important;right:12px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important;opacity:.92}
+  #bd-fab svg{width:20px!important;height:20px!important}
+  /* content clears bottom nav */
+  #admin-dashboard-box main{padding-bottom:110px!important}
+  /* compact stat cards */
+  .bd-stat-grid .bd-stat,.bd-stat-grid>div{padding:14px!important}
+  .bd-stat-grid .bd-tile{width:36px!important;height:36px!important;border-radius:11px!important;margin-bottom:8px!important}
+  .bd-stat-grid [id^="adm-stat"]{font-size:24px!important}
+}
+/* hamburger only on mobile/tablet */
+@media(min-width:1024px){
+  #admin-dashboard-box .bd-icon-btn[aria-label="মেনু"]{display:none!important}
+}
+@media print{#bd-drawer-close,.bd-file-btn{display:none!important}}
+</style>
+<script id="bd-v3">
+(function(){
+  var BN='০১২৩৪৫৬৭৮৯';
+  window.bnNum=function(v){return String(v==null?'':v).replace(/\d/g,function(d){return BN[d];});};
+  function bnStats(){
+    ['adm-stat-notices','adm-stat-teachers','adm-stat-gallery','adm-stat-students'].forEach(function(id){
+      var el=document.getElementById(id);if(!el)return;
+      var t=el.textContent,v=window.bnNum(t);
+      if(v!==t)el.textContent=v;
+    });
+  }
+  function wrapFiles(){
+    document.querySelectorAll('#admin-dashboard-box input[type="file"]:not(.hidden)').forEach(function(inp){
+      if(inp.dataset.bdFile||inp.closest('.bd-file-wrap')||inp.closest('label'))return;
+      inp.dataset.bdFile='1';
+      var wrap=document.createElement('span');wrap.className='bd-file-wrap';
+      var btn=document.createElement('button');btn.type='button';btn.className='bd-file-btn';
+      btn.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span>ফাইল বাছাই করুন</span>';
+      var name=document.createElement('span');name.className='bd-file-name';name.textContent='কোনো ফাইল বাছাই হয়নি';
+      inp.parentNode.insertBefore(wrap,inp);
+      wrap.appendChild(btn);wrap.appendChild(name);wrap.appendChild(inp);
+      btn.onclick=function(){inp.click();};
+      inp.addEventListener('change',function(){
+        name.textContent=(inp.files&&inp.files.length)?inp.files[0].name:'কোনো ফাইল বাছাই হয়নি';
+      });
+    });
+  }
+  function drawerClose(){
+    var box=document.getElementById('admin-dashboard-box');if(!box)return;
+    var aside=box.querySelector('aside');if(!aside||document.getElementById('bd-drawer-close'))return;
+    var b=document.createElement('button');b.type='button';b.id='bd-drawer-close';
+    b.setAttribute('aria-label','মেনু বন্ধ করুন');
+    b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    b.onclick=function(){box.classList.remove('bd-drawer-open');document.body.classList.remove('bd-drawer-open');};
+    aside.insertBefore(b,aside.firstChild);
+  }
+  function sync(){
+    bnStats();wrapFiles();drawerClose();
+    var bd=document.getElementById('sl-bulk-del');
+    if(bd)bd.disabled=!document.querySelectorAll('.sl-check:checked').length;
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
+  setInterval(sync,1200);
 })();
 </script>
 </body>
