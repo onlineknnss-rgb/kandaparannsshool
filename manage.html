@@ -3574,6 +3574,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 const meritHtml = c.res.filter(r => r.pass).slice(0, 10).length ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs"><b>🏆 মেধা তালিকা (শীর্ষ ${bn(Math.min(10, ps))}):</b><br>${c.res.filter(r => r.pass).slice(0, 10).map(r => `${bn(r.pos)}. ${esc(r.name)} (রোল ${bn(r.roll)}) — GPA ${bn(g2(r.gpa))}, মোট ${bn(r.total)}`).join('<br>')}</div>` : '';
                 $('rs-out').innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${[['মোট শিক্ষার্থী', c.sts.length], ['নম্বর সম্পূর্ণ', c.res.length], ['অসম্পূর্ণ', c.miss.length], ['পাস', ps], ['ফেল', c.res.length - ps], ['পাসের হার %', passRate], ['GPA-5 পেয়েছে', gpa5], ['সর্বোচ্চ GPA', g2(hi)], ['সর্বোচ্চ নম্বর', hm]].map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-xl font-bold text-brand-700">${bn(s[1])}</div><div class="text-xs">${s[0]}</div></div>`).join('')}</div>
                   <div class="bg-white border border-brand-200 rounded-2xl p-3 text-xs"><b>গ্রেড বণ্টন:</b> ${Object.entries(dist).map(([g, v]) => `${g}: ${bn(v)} জন`).join(' · ') || '—'}</div>${subFailHtml}${meritHtml}
+                  <div class="bg-white border border-brand-200 rounded-2xl p-3 text-xs">উপরের পাস/ফেল বর্তমান নম্বর থেকে সরাসরি হিসাব করা। সংরক্ষিত/প্রকাশিত রেজাল্ট রিপোর্ট ট্যাবে দেখুন — কোনো বিষয়ের নম্বর বাকি থাকলে দুই জায়গার সংখ্যা মিলবে না, আগে নম্বর সম্পূর্ণ করে আবার রেজাল্ট তৈরি করুন।</div>
                   ${c.miss.length ? `<div class="bg-amber-50 border border-amber-300 rounded-2xl p-3 text-xs"><b>নম্বর বাকি আছে (এদের জন্য রেজাল্ট তৈরি হবে না):</b><br>${c.miss.slice(0, 60).map(m => `${esc(m.st.name)} (রোল ${bn(m.st.roll)}): ${esc(m.m.join(', '))}`).join('<br>')}</div>` : ''}
                   <div class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"><table class="w-full text-xs sm:text-sm"><thead class="bg-brand-50"><tr>${['পজিশন', 'রোল', 'নাম', 'মোট', 'GPA', 'গ্রেড', 'ফলাফল', 'বিষয়ভিত্তিক নম্বর'].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>${c.res.map(r => `<tr class="border-t ${r.pass ? '' : 'bg-red-50'}"><td class="p-2">${r.pass ? bn(r.pos) : '–'}</td><td class="p-2">${bn(r.roll)}</td><td class="p-2">${esc(r.name)}</td><td class="p-2">${bn(r.total)}</td><td class="p-2">${bn(g2(r.gpa))}</td><td class="p-2">${r.grade}</td><td class="p-2">${r.pass ? 'পাস' : 'ফেল'}</td><td class="p-2"><details><summary class="cursor-pointer text-brand-700">দেখুন</summary><div class="text-[11px] leading-5 whitespace-nowrap">${r.subjects.map(x => `<span class="${!x.pass ? 'text-red-700 font-bold' : ''}">${esc(x.name)}: ${x.abs ? 'অনুপস্থিত' : bn(x.obt) + (comp(x) ? ' (' + comp(x) + ')' : '')} (${x.g})${!x.pass ? ' ✗ ফেল' : ''}</span>`).join('<br>')}</div></details></td></tr>`).join('')}</tbody></table></div>`;
             },
@@ -6789,6 +6790,261 @@ body.bd-drawer-open #bd-bottom-nav,body.bd-drawer-open #bd-fab{display:none!impo
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();
   setInterval(sync,1200);
+})();
+</script>
+<!-- ===== v4 menu reorganization 31 -> 12 hubs ===== -->
+<style id="bd-v4-style">
+.bd-v4-orig,.bd-group-label{display:none!important}
+.bd-hub-badge{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.bd-hub-badge:empty{display:none}
+#bd-hub-tabs{display:none;gap:6px;overflow-x:auto;padding:6px;margin:0 auto 14px;max-width:1280px;background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;scrollbar-width:none}
+#bd-hub-tabs.show{display:flex}
+#bd-hub-tabs::-webkit-scrollbar{display:none}
+.bd-hub-tab{border:none!important;background:transparent;color:var(--bd-muted);padding:9px 15px;border-radius:11px;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:7px}
+.bd-hub-tab:hover{background:var(--bd-hover);color:var(--bd-text)}
+.bd-hub-tab.on{background:#7c3aed;color:#fff;box-shadow:0 6px 16px rgba(124,58,237,.35)}
+.bd-hub-tab .bd-hub-badge{margin-left:2px}
+.bd-today-grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.bd-today-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.bd-today-grid{grid-template-columns:repeat(4,1fr)}}
+.bd-today-card{display:block;width:100%;text-align:left;background:var(--bd-card);border:1px solid var(--bd-border);border-radius:18px;padding:16px;cursor:pointer;color:var(--bd-text);box-shadow:var(--bd-shadow)}
+.bd-today-card:hover{border-color:#7c3aed}
+.bd-today-card .t{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--bd-muted)}
+.bd-today-card .v{font-size:19px;font-weight:800;margin-top:6px;line-height:1.35}
+.bd-today-card .s{font-size:12.5px;color:var(--bd-muted);margin-top:3px}
+.bd-quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:1024px){.bd-quick-grid{grid-template-columns:repeat(4,1fr)}}
+.bd-quick-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:none;border-radius:16px;background:linear-gradient(120deg,#6d28d9,#2563eb 55%,#0d9488);color:#fff;font-size:14px;font-weight:800;cursor:pointer;padding:10px}
+.bd-quick-btn:active{transform:scale(.98)}
+#bd-bottom-nav button{position:relative}
+#bd-bottom-nav .bd-hub-badge{position:absolute;top:4px;right:calc(50% - 24px);margin:0}
+@media print{#bd-hub-tabs{display:none!important}}
+</style>
+<script id="bd-v4">
+(function(){
+'use strict';
+var BN='০১২৩৪৫৬৭৮৯';
+function bn(v){return String(v==null?'':v).replace(/\d/g,function(d){return BN[d];});}
+function $(id){return document.getElementById(id);}
+var ICON={
+ dash:'<path d="M3 11.5 12 4l9 7.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9.5 21v-5.5a2.5 2.5 0 0 1 5 0V21"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.3M18.5 15.4c1.6.7 2.7 2.2 3 4.6"/>',
+ file:'<path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/>',
+ award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/>',
+ book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+ wallet:'<path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v11a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.2"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+ settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/>',
+ menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ userPlus:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M19 5v6M16 8h6"/>'
+};
+function ico(n,s){return '<svg width="'+(s||20)+'" height="'+(s||20)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[n]||ICON.dash)+'</svg>';}
+/* 12 hubs; tabs reuse existing section keys */
+var HUBS=[
+ {id:'dash',label:'ড্যাশবোর্ড',icon:'dash',tabs:[['overview','ড্যাশবোর্ড']]},
+ {id:'students',label:'শিক্ষার্থী',icon:'users',tabs:[['studentlist','তালিকা'],['studentadd','নতুন যোগ করুন'],['bf-guardian','অভিভাবক ডিরেক্টরি'],['bf-idcard','আইডি কার্ড'],['bf-promotion','প্রমোশন ও আর্কাইভ'],['bf-tc','ছাড়পত্র (TC)'],['bf-testimonial','প্রশংসাপত্র']]},
+ {id:'admission',label:'ভর্তি',icon:'file',tabs:[['adm-apps','আবেদনসমূহ'],['admission','ভর্তি সেটিংস']]},
+ {id:'attendance',label:'হাজিরা',icon:'calendar',tabs:[['bf-attendance','হাজিরা']]},
+ {id:'exam',label:'পরীক্ষা ও ফলাফল',icon:'award',tabs:[['rm','পরীক্ষা'],['omr','OMR']]},
+ {id:'academic',label:'একাডেমিক',icon:'book',tabs:[['academics','একাডেমিক তথ্য'],['bf-routine','ক্লাস রুটিন'],['bf-cocurricular','সহ-পাঠ্যক্রমিক']]},
+ {id:'notice',label:'নোটিশ ও যোগাযোগ',icon:'bell',tabs:[['notices','নোটিশ ও টিকার'],['bf-communication','যোগাযোগ লগ']]},
+ {id:'staff',label:'জনবল',icon:'briefcase',tabs:[['teachers','শিক্ষকমণ্ডলী'],['employees','কর্মচারী তালিকা'],['bf-committee','পরিচালনা কমিটি']]},
+ {id:'finance',label:'অর্থ',icon:'wallet',tabs:[['fee','ফি ব্যবস্থাপনা'],['bf-finance','অর্থ ও হিসাব']]},
+ {id:'reports',label:'রিপোর্ট ও বিশ্লেষণ',icon:'chart',tabs:[['bf-reports','রিপোর্ট ও বিশ্লেষণ']]},
+ {id:'website',label:'ওয়েবসাইট',icon:'globe',tabs:[['about','পরিচিতি ও প্রধান শিক্ষক'],['gallery','ফটো গ্যালারি'],['slider','হোম স্লাইডার'],['popup','পপ আপ'],['menubar','মেনুবার']]},
+ {id:'settings',label:'সেটিংস',icon:'settings',tabs:[['settings','যোগাযোগ, মেনু ও সেটিংস'],['bf-help','প্রতিষ্ঠান ও সাহায্য']]}
+];
+var TAB2HUB={},lastTab={},curHub='dash',curTab='overview',origBtn={},hubBtn={},done=false;
+HUBS.forEach(function(h){lastTab[h.id]=h.tabs[0][0];h.tabs.forEach(function(t){TAB2HUB[t[0]]=h.id;});});
+try{var saved=JSON.parse(sessionStorage.getItem('bd-v4-last')||'{}');Object.keys(saved).forEach(function(k){if(lastTab[k]&&TAB2HUB[saved[k]]===k)lastTab[k]=saved[k];});}catch(e){}
+function navTab(b){var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);if(m)return m[1];return (b.id&&b.id.indexOf('nav-')===0)?b.id.slice(4):'';}
+function pendingCount(){
+  var b=origBtn['adm-apps'];if(!b)return 0;
+  var m=b.textContent.match(/\(([\d০-৯]+)\)/);if(!m)return 0;
+  var en=m[1].replace(/[০-৯]/g,function(d){return BN.indexOf(d);});
+  return parseInt(en,10)||0;
+}
+function syncBadges(){
+  var n=pendingCount(),txt=n?bn(n):'';
+  document.querySelectorAll('.bd-v4-badge').forEach(function(el){el.textContent=txt;});
+}
+function goSection(key){
+  var b=origBtn[key];
+  if(b){b.click();return true;}
+  if(typeof window.switchAdminTab==='function'&&$('admin-tab-'+key)){window.switchAdminTab(key,hubBtn[TAB2HUB[key]]||hubBtn.dash);return true;}
+  return false;
+}
+function renderTabs(){
+  var bar=$('bd-hub-tabs');if(!bar)return;
+  var hub=HUBS.filter(function(h){return h.id===curHub;})[0];
+  if(!hub||hub.tabs.length<2){bar.className='';bar.innerHTML='';return;}
+  bar.className='show';
+  bar.innerHTML='';
+  hub.tabs.forEach(function(t){
+    var b=document.createElement('button');b.type='button';
+    b.className='bd-hub-tab'+(t[0]===curTab?' on':'');
+    b.innerHTML='<span>'+t[1]+'</span>'+(t[0]==='adm-apps'?'<span class="bd-hub-badge bd-v4-badge"></span>':'');
+    b.onclick=function(){goSection(t[0]);};
+    bar.appendChild(b);
+  });
+  syncBadges();
+}
+function syncHub(tab){
+  var hubId=TAB2HUB[tab];
+  if(!hubId){ /* admitgen/admithist live inside exam; keep exam hub */
+    if(tab==='admitgen'||tab==='admithist')hubId='exam';else return;
+  }
+  curHub=hubId;curTab=tab;lastTab[hubId]=tab;
+  try{sessionStorage.setItem('bd-v4-last',JSON.stringify(lastTab));}catch(e){}
+  HUBS.forEach(function(h){
+    var b=hubBtn[h.id];if(!b)return;
+    var on=h.id===hubId;
+    b.classList.toggle('bg-brand-500',on);b.classList.toggle('text-white',on);
+    b.classList.toggle('text-brand-100',!on);
+  });
+  renderTabs();
+  var bottomMap={overview:'overview','bf-attendance':'bf-attendance','adm-apps':'adm-apps',admission:'adm-apps'};
+  var bk=bottomMap[tab]||(hubId==='students'?'studentlist':null);
+  document.querySelectorAll('#bd-bottom-nav button').forEach(function(b){
+    b.classList.toggle('on',!!bk&&b.dataset.tab===bk);
+  });
+}
+function buildSidebar(aside){
+  var foot=aside.querySelector('.bd-side-foot');
+  HUBS.forEach(function(h){
+    var b=document.createElement('button');b.type='button';
+    b.className='admin-nav-btn bd-hub-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer';
+    b.title=h.label;b.dataset.bdDone='1'; /* keep badge: decorateNav must not re-decorate hub buttons */
+    b.innerHTML='<span class="bd-nav-ico">'+ico(h.icon,20)+'</span><span class="bd-label">'+h.label+'</span>'
+      +(h.id==='admission'?'<span class="bd-hub-badge bd-v4-badge"></span>':'');
+    b.onclick=function(){goSection(lastTab[h.id]||h.tabs[0][0]);};
+    aside.insertBefore(b,foot||null);
+    hubBtn[h.id]=b;
+  });
+}
+function buildBottomNav(){
+  var nav=$('bd-bottom-nav');if(!nav)return;
+  nav.innerHTML='';
+  var items=[['overview','ড্যাশবোর্ড','dash'],['studentlist','শিক্ষার্থী','users'],['bf-attendance','হাজিরা','calendar'],['adm-apps','ভর্তি','file'],['__menu','মেনু','menu']];
+  items.forEach(function(it){
+    var b=document.createElement('button');b.type='button';b.dataset.tab=it[0];
+    b.innerHTML=ico(it[2],21)+'<span>'+it[1]+'</span>'+(it[0]==='adm-apps'?'<span class="bd-hub-badge bd-v4-badge"></span>':'');
+    if(it[0]==='overview')b.classList.add('on');
+    b.onclick=function(){
+      if(it[0]==='__menu'){var box=$('admin-dashboard-box');if(box){box.classList.add('bd-drawer-open');document.body.classList.add('bd-drawer-open');}return;}
+      goSection(it[0]);
+    };
+    nav.appendChild(b);
+  });
+}
+function fixTopbar(){
+  var box=$('admin-dashboard-box');if(!box)return;
+  var header=box.children[0];if(!header)return;
+  header.querySelectorAll('button').forEach(function(b){
+    if(/স্টুডেন্ট দেখুন|স্টুডেন্ট যোগ করুন/.test(b.textContent))b.remove();
+  });
+  var lo=header.querySelector('.bd-logout');
+  if(lo&&lo.parentNode)lo.parentNode.appendChild(lo);
+}
+function dbRef(path){
+  try{
+    var auth=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:(window.fbAuth||null);
+    if(typeof firebase==='undefined'||!auth||!auth.currentUser)return null;
+    return firebase.database().ref(path);
+  }catch(e){return null;}
+}
+function buildDashboard(){
+  var ov=$('admin-tab-overview');if(!ov||ov.dataset.bdV4)return;
+  var heads=ov.querySelectorAll('h4'),wrap=null;
+  heads.forEach(function(h){if(h.textContent.trim()==='মডিউলসমূহ')wrap=h.parentNode;});
+  if(!wrap)return;
+  ov.dataset.bdV4='1';
+  wrap.innerHTML='<h4 style="font-size:20px;font-weight:800;color:var(--bd-text);margin:4px 0 14px">আজকের কাজ</h4>'
+    +'<div class="bd-today-grid">'
+    +'<button type="button" class="bd-today-card" data-go="adm-apps"><div class="t">অপেক্ষমাণ ভর্তি আবেদন</div><div class="v" id="bd-today-apps">তথ্য নেই</div><div class="s">আবেদন দেখতে চাপুন</div></button>'
+    +'<button type="button" class="bd-today-card" data-go="bf-attendance"><div class="t">আজকের হাজিরা</div><div class="v" id="bd-today-att">তথ্য নেই</div><div class="s">হাজিরা নিতে চাপুন</div></button>'
+    +'<button type="button" class="bd-today-card" data-go="rm"><div class="t">রেজাল্টের অবস্থা</div><div class="v" id="bd-today-res">তথ্য নেই</div><div class="s">পরীক্ষা ও ফলাফলে যান</div></button>'
+    +'<button type="button" class="bd-today-card" data-go="fee"><div class="t">ফি সংগ্রহ</div><div class="v" id="bd-today-fee">তথ্য নেই</div><div class="s">ফি ব্যবস্থাপনায় যান</div></button>'
+    +'</div>'
+    +'<div class="bd-quick-grid" style="margin-top:14px">'
+    +'<button type="button" class="bd-quick-btn" data-go="bf-attendance">'+ico('calendar',19)+'<span>হাজিরা নিন</span></button>'
+    +'<button type="button" class="bd-quick-btn" data-go="notices">'+ico('bell',19)+'<span>নোটিশ দিন</span></button>'
+    +'<button type="button" class="bd-quick-btn" data-go="studentadd">'+ico('userPlus',19)+'<span>শিক্ষার্থী যোগ করুন</span></button>'
+    +'<button type="button" class="bd-quick-btn" data-go="adm-apps">'+ico('file',19)+'<span>আবেদন দেখুন</span></button>'
+    +'</div>';
+  wrap.querySelectorAll('[data-go]').forEach(function(b){
+    b.onclick=function(){goSection(b.getAttribute('data-go'));};
+  });
+  refreshToday();
+}
+function refreshToday(){
+  var apps=$('bd-today-apps');
+  if(apps){var n=pendingCount();apps.textContent=bn(n)+'টি আবেদন অপেক্ষমাণ';}
+  var today=(typeof window.bdToday==='function')?window.bdToday():null;
+  var attRef=today?dbRef('attendance/'+today):null;
+  if(attRef)attRef.once('value').then(function(s){
+    var v=s.val()||{},p=0,t=0;
+    Object.values(v).forEach(function(c){Object.values((c&&c.entries)||{}).forEach(function(x){t++;if(x==='P'||x==='L')p++;});});
+    var el=$('bd-today-att');if(el)el.textContent=t?('উপস্থিত '+bn(p)+'/'+bn(t)+' ('+bn(Math.round(p*100/t))+'%)'):'আজ হাজিরা নেওয়া হয়নি';
+  }).catch(function(){});
+  var metaRef=dbRef('rm/meta');
+  if(metaRef)metaRef.once('value').then(function(s){
+    var v=s.val()||{},vals=Object.values(v);
+    var unpub=vals.filter(function(m){return m&&m.status&&m.status!=='published'&&m.status!=='archived';}).length;
+    var stale=vals.filter(function(m){return m&&m.stale;}).length;
+    var el=$('bd-today-res');if(!el)return;
+    el.textContent=!vals.length?'তথ্য নেই':(unpub||stale)?(bn(unpub+stale)+'টি রেজাল্ট প্রকাশ/হালনাগাদ বাকি'):'সব রেজাল্ট প্রকাশিত';
+  }).catch(function(){});
+  var feeRef=dbRef('feePayments');
+  if(feeRef)feeRef.orderByChild('at').limitToLast(300).once('value').then(function(s){
+    var v=s.val()||{},sum=0,cnt=0;
+    Object.values(v).forEach(function(r){if(r){sum+=+r.amount||0;cnt++;}});
+    var el=$('bd-today-fee');if(el)el.textContent=cnt?('মোট সংগ্রহ ৳'+bn(sum.toLocaleString('en-IN'))):'তথ্য নেই';
+  }).catch(function(){});
+}
+function init(){
+  if(done)return;
+  var box=$('admin-dashboard-box');if(!box)return;
+  var aside=box.querySelector('aside');if(!aside)return;
+  var btns=[].slice.call(aside.querySelectorAll('.admin-nav-btn:not(.bd-hub-btn)'));
+  if(btns.length<20)return; /* injected sections not ready yet */
+  btns.forEach(function(b){var t=navTab(b);if(t&&!origBtn[t])origBtn[t]=b;});
+  done=true;
+  /* hide original 31 buttons + group labels; keep them as programmatic triggers */
+  btns.forEach(function(b){b.classList.add('bd-v4-orig');});
+  aside.querySelectorAll('.bd-group-label').forEach(function(g){g.remove();});
+  buildSidebar(aside);
+  /* tab bar at top of main */
+  var main=box.querySelector('main');
+  if(main&&!$('bd-hub-tabs')){
+    var bar=document.createElement('div');bar.id='bd-hub-tabs';
+    main.insertBefore(bar,main.firstChild);
+  }
+  /* wrap switchAdminTab outermost for hub/tab/bottom active sync */
+  if(typeof window.switchAdminTab==='function'&&!window.switchAdminTab.__bdV4){
+    var orig=window.switchAdminTab;
+    var wrapped=function(tabName,btn){
+      var r=orig.apply(this,arguments);
+      try{syncHub(tabName);}catch(e){}
+      return r;
+    };
+    wrapped.__bdV4=true;window.switchAdminTab=wrapped;
+  }
+  buildBottomNav();
+  fixTopbar();
+  buildDashboard();
+  syncHub(curTab);
+  syncBadges();
+  setInterval(function(){syncBadges();fixTopbar();buildDashboard();},2500);
+  setInterval(refreshToday,60000);
+}
+var iv=setInterval(function(){init();if(done)clearInterval(iv);},400);
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.BDV4={go:goSection,hubs:HUBS};
 })();
 </script>
 </body>
