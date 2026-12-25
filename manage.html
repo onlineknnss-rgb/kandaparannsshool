@@ -2969,12 +2969,13 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             .adm-bord{background-color:#F6EFDC;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M5 0L10 5L5 10L0 5Z' fill='none' stroke='%23F54927' stroke-width='.8'/%3E%3C/svg%3E")}
             .adm-sheet table{border-collapse:collapse;width:100%}
                         @media print{
-              @page{size:A4 portrait;margin:10mm}
+              @page{size:A4 portrait;margin:0}
               body.adm-printing > *:not(#adm-print-root){display:none!important}
               body.adm-printing #adm-print-root{display:block!important}
               body.adm-printing{background:#fff!important}
               #adm-print-root,#adm-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-              #adm-print-root .adm-sheet{margin:0 auto;page-break-inside:avoid}
+              #adm-print-root{box-sizing:border-box;padding:14mm 10mm 0}
+#adm-print-root .adm-sheet{margin:0 auto;min-height:266mm!important;page-break-inside:avoid}
             }`;
             document.head.appendChild(css);
             const nav = $('nav-stu-add');

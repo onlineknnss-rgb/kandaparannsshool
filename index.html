@@ -1239,12 +1239,13 @@
       .adm-sheet table{border-collapse:collapse;width:100%}
       #acp-print-root{display:none}
       @media print{
-        @page{size:A4 portrait;margin:10mm}
+        @page{size:A4 portrait;margin:0}
         body.acp-printing > *:not(#acp-print-root){display:none!important}
         body.acp-printing #acp-print-root{display:block!important}
         body.acp-printing{background:#fff!important}
         #acp-print-root,#acp-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-        #acp-print-root .adm-sheet{margin:0 auto;page-break-inside:avoid}
+        #acp-print-root{box-sizing:border-box;padding:14mm 10mm 0}
+#acp-print-root .adm-sheet{margin:0 auto;min-height:266mm!important;page-break-inside:avoid}
       }
     </style>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&display=swap" rel="stylesheet">
