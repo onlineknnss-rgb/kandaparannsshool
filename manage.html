@@ -3429,11 +3429,11 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 <label class="text-xs">শুরু<input type="date" id="ex-s" class="${I}"></label><label class="text-xs">শেষ<input type="date" id="ex-e" class="${I}"></label><label class="text-xs">ফল প্রকাশের তারিখ<input type="date" id="ex-p" class="${I}"></label>
                 <div class="sm:col-span-3 flex flex-wrap gap-2 items-center"><button type="button" class="${M}" onclick="RM.saveEx()">পরীক্ষা সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetEx()">নতুন ফর্ম</button><button type="button" class="${B}" onclick="RM.fillSched()">২০২৭ শিক্ষাপঞ্জির তারিখ বসান</button><span id="ex-sched-hint" class="text-xs font-bold text-brand-900"></span></div></div><div id="ex-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             subj: `<p id="sb-hint" class="text-sm font-bold text-brand-900"></p><div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="sb-n" class="${I} col-span-2" placeholder="বিষয়ের নাম"><input id="sb-code" class="${I}" placeholder="কোড"><select id="sb-g" class="${I}"><option value="">সব বিভাগ</option>${GRP.slice(1).map(g => `<option>${g}</option>`).join('')}</select>
-                ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
+                ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল/তত্ত্বীয় (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<input id="sb-note" class="${I} col-span-2" placeholder="সরকারি নম্বর বিভাজন (যেমন: সৃজনশীল ৫০ + সংক্ষিপ্ত ২০ + MCQ ৩০)"><label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
                 <select id="sb-kind" class="${I}"><option value="main">মূল বিষয় (মোট ও GPA-তে ধরবে)</option><option value="continuous">ধারাবাহিক মূল্যায়ন (মোট ও GPA-র বাইরে)</option></select>
                 <select id="sb-comb" class="${I}"><option value="">সম্মিলিত নয়</option><option value="bangla">বাংলা (সম্মিলিত) অংশ</option><option value="english">ইংরেজি (সম্মিলিত) অংশ</option></select>
                 <div class="col-span-2 sm:col-span-4 flex flex-wrap gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button><button type="button" class="${B}" onclick="RM.applyCurr()">কারিকুলাম টেমপ্লেট বসান (শ্রেণি অনুযায়ী)</button></div>
-                <p class="col-span-2 sm:col-span-4 text-xs text-gray-600">টেমপ্লেট: শ্রেণি অনুযায়ী বোর্ড কোডসহ বিষয় বসবে; আগের বিষয়/নম্বর মুছবে না। ধারাবাহিক বিষয় (কৃষি, শারীরিক, চারু, কারিগরি, আনন্দময়) মোট নম্বর ও GPA-তে ধরবে না।</p></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+                <p class="col-span-2 sm:col-span-4 text-xs text-gray-600">টেমপ্লেট: NCTB সরকারি নথি (জাতীয় শিক্ষাক্রম ২০১২, ২০২৫ থেকে কার্যকর) অনুযায়ী শ্রেণি অনুযায়ী বোর্ড কোড ও নম্বর বিভাজনসহ বিষয় বসবে; আগের বিষয়/নম্বর মুছবে না। আগের বিষয়ের বিভাজন বদলাতে হলে তালিকা দেখিয়ে আলাদা সম্মতি নেওয়া হবে। ধারাবাহিক বিষয় মোট নম্বর ও GPA-তে ধরবে না।</p></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             marks: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="me-sb" class="${I}" onchange="RM.open()"></select><input id="me-q" class="${I}" placeholder="নাম/রোল খুঁজুন" oninput="RM.q()"><button type="button" id="me-save" class="${M}" onclick="RM.save(1)">নম্বর সংরক্ষণ করুন</button></div><div id="me-st" class="text-xs font-bold text-amber-700"></div><div id="me-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div><div id="me-pg" class="flex gap-2 items-center text-xs"></div>`,
             res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.csvRes()">⬇ রেজাল্ট PDF</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
             print: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="pt-st" class="${I}" onchange="RM.pt()"></select><div class="sm:col-span-2 flex flex-wrap gap-2"><button type="button" class="${B}" onclick="RM.pt('mk')">মার্কশিট</button><button type="button" class="${B}" onclick="RM.pt('cl')">শ্রেণি ফলাফল শিট</button><button type="button" class="${B}" onclick="RM.pt('tb')">টেবুলেশন শিট</button><button type="button" class="${M}" onclick="RM.print()">প্রিন্ট / PDF</button></div></div><p class="text-xs text-gray-600">প্রিন্ট চাপলেই সরাসরি প্রিন্টের বাক্স খুলবে। রঙ আসতে প্রিন্টে "Background graphics" চালু রাখুন। PDF: প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন। মার্কশিটে "সব শিক্ষার্থী" বাছাই করলে সবার মার্কশিট একসাথে প্রিন্ট হবে।</p><div id="pt-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
@@ -3578,36 +3578,40 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             </div></div>`;
         }
         const CURR = (() => {
-            const B = (code, name, full, pass, th, mc, pr, extra) => Object.assign({ code: String(code), name, full, pass, theory: th, mcq: mc, prac: pr, group: '', optional: false, kind: 'main', combined: '' }, extra || {});
+            // NCTB সরকারি নথি: জাতীয় শিক্ষাক্রম ২০১২, ২০২৫ শিক্ষাবর্ষ থেকে কার্যকর (ষষ্ঠ-অষ্টম ও নবম-দশম)
+            const B = (code, name, full, pass, th, mc, pr, extra) => Object.assign({ code: String(code), name, full, pass, theory: th, mcq: mc, prac: pr, group: '', optional: false, kind: 'main', combined: '', splitNote: '' }, extra || {});
+            const TH100 = 'সৃজনশীল ৫০ + সংক্ষিপ্ত-উত্তর ২০ + MCQ ৩০';
             const common = ck => [
-                B(101, 'বাংলা ১ম পত্র', 100, 33, 70, 30, 0, { combined: 'bangla' }),
-                B(102, 'বাংলা ২য় পত্র', 50, 17, 35, 15, 0, { combined: 'bangla' }),
-                B(107, 'ইংরেজি ১ম পত্র', 100, 33, 100, 0, 0, { combined: 'english' }),
-                B(108, 'ইংরেজি ২য় পত্র', 50, 17, 50, 0, 0, { combined: 'english' }),
-                B(109, 'গণিত', 100, 33, 70, 30, 0),
-                B(111, 'ইসলাম শিক্ষা', 100, 33, 70, 30, 0),
-                B(112, 'হিন্দু ধর্ম শিক্ষা', 100, 33, 70, 30, 0),
-                B(150, 'বাংলাদেশ ও বিশ্বপরিচয়', 100, 33, 70, 30, 0),
-                B(154, 'তথ্য ও যোগাযোগ প্রযুক্তি', 50, 17, 0, 25, 25)
+                B(101, 'বাংলা ১ম পত্র', 100, 33, 70, 30, 0, { combined: 'bangla', splitNote: 'সৃজনশীল ৫০ + বর্ণনামূলক ২০ + MCQ ৩০' }),
+                B(102, 'বাংলা ২য় পত্র', 50, 17, 35, 15, 0, { combined: 'bangla', splitNote: 'নির্মিতি ৩৫ + MCQ ১৫' }),
+                B(107, 'ইংরেজি ১ম পত্র', 100, 33, 100, 0, 0, { combined: 'english', splitNote: 'Reading ৭০ + Writing ৩০' }),
+                B(108, 'ইংরেজি ২য় পত্র', 50, 17, 50, 0, 0, { combined: 'english', splitNote: 'Grammar ৩০ + Writing ২০' }),
+                B(109, 'গণিত', 100, 33, 70, 30, 0, { splitNote: TH100 }),
+                B(111, 'ইসলাম শিক্ষা', 100, 33, 70, 30, 0, { splitNote: TH100 + ' (ধর্ম যেকোনো একটি)' }),
+                B(112, 'হিন্দু ধর্ম শিক্ষা', 100, 33, 70, 30, 0, { splitNote: TH100 + ' (ধর্ম যেকোনো একটি)' }),
+                B(150, 'বাংলাদেশ ও বিশ্বপরিচয়', 100, 33, 70, 30, 0, { splitNote: TH100 }),
+                B(154, 'তথ্য ও যোগাযোগ প্রযুক্তি', 50, 17, 10, 15, 25, { splitNote: 'তত্ত্বীয় ২৫ (MCQ ১৫ + সংক্ষিপ্ত ১০) + ব্যবহারিক ২৫' })
             ];
-            const cont = (code, name) => B(code, name, 50, 20, 20, 20, 10, { kind: 'continuous' });
+            const cont = (code, name, note) => B(code, name, 50, 20, 20, 20, 10, { kind: 'continuous', splitNote: note || 'শ্রেণির কাজ (CW) ২০ + অনুসন্ধান/ব্যবহারিক ১০ + শ্রেণি অভীক্ষা (CT) ২০' });
             const junior = ck => common(ck).concat([
-                B(127, 'বিজ্ঞান', 100, 33, 70, 30, 0),
+                B(127, 'বিজ্ঞান', 100, 33, 70, 30, 0, { splitNote: TH100 }),
                 cont(134, 'কৃষিশিক্ষা'), cont(147, 'শারীরিক শিক্ষা ও স্বাস্থ্য'), cont(148, 'চারু ও কারুকলা'), cont(155, 'কর্ম ও জীবনমুখী শিক্ষা')
-            ]).concat(ck === 'c6' ? [cont(901, 'আমার কারিগরি শিক্ষা'), cont(902, 'আনন্দময় শিক্ষা')] : []);
+            ]).concat(ck === 'c6' ? [cont(901, 'আমার কারিগরি শিক্ষা', 'ধারাবাহিক ৫০, পাস ২০ (২০২৭-এর নতুন বই; ২০১২ নথিতে নেই)'), cont(902, 'আনন্দময় শিক্ষা', 'ধারাবাহিক ৫০, পাস ২০ (২০২৭-এর নতুন বই; ২০১২ নথিতে নেই)')] : []);
             const senior = () => common('c9').concat([
-                B(136, 'পদার্থবিজ্ঞান', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান' }),
-                B(137, 'রসায়ন', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান' }),
-                B(138, 'জীববিজ্ঞান', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান' }),
-                B(126, 'উচ্চতর গণিত', 100, 33, 70, 30, 0, { group: 'বিজ্ঞান', optional: true }),
-                B(153, 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 100, 33, 70, 30, 0, { group: 'মানবিক' }),
-                B(110, 'ভূগোল ও পরিবেশ', 100, 33, 70, 30, 0, { group: 'মানবিক' }),
-                B(141, 'পৌরনীতি ও নাগরিকতা', 100, 33, 70, 30, 0, { group: 'মানবিক' }),
-                B(146, 'হিসাববিজ্ঞান', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা' }),
-                B(143, 'ফিন্যান্স ও ব্যাংকিং', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা' }),
-                B(144, 'ব্যবসায় উদ্যোগ', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা' }),
-                B(134, 'কৃষিশিক্ষা', 100, 33, 50, 25, 25, { optional: true }),
-                B(151, 'গার্হস্থ্য বিজ্ঞান', 100, 33, 50, 25, 25, { optional: true }),
+                B(136, 'পদার্থবিজ্ঞান', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান', splitNote: 'সৃজনশীল ৫০ + MCQ ২৫ + ব্যবহারিক ২৫' }),
+                B(137, 'রসায়ন', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান', splitNote: 'সৃজনশীল ৫০ + MCQ ২৫ + ব্যবহারিক ২৫' }),
+                B(138, 'জীববিজ্ঞান', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান', splitNote: 'সৃজনশীল ৫০ + MCQ ২৫ + ব্যবহারিক ২৫' }),
+                B(127, 'বিজ্ঞান', 100, 33, 70, 30, 0, { group: 'মানবিক', splitNote: TH100 }),
+                B(127, 'বিজ্ঞান', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা', splitNote: TH100 }),
+                B(126, 'উচ্চতর গণিত', 100, 33, 70, 30, 0, { group: 'বিজ্ঞান', optional: true, splitNote: TH100 }),
+                B(153, 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 100, 33, 70, 30, 0, { group: 'মানবিক', splitNote: TH100 }),
+                B(110, 'ভূগোল ও পরিবেশ', 100, 33, 70, 30, 0, { group: 'মানবিক', splitNote: TH100 }),
+                B(141, 'পৌরনীতি ও নাগরিকতা', 100, 33, 70, 30, 0, { group: 'মানবিক', splitNote: TH100 }),
+                B(146, 'হিসাববিজ্ঞান', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা', splitNote: TH100 }),
+                B(143, 'ফিন্যান্স ও ব্যাংকিং', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা', splitNote: TH100 }),
+                B(144, 'ব্যবসায় উদ্যোগ', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা', splitNote: TH100 }),
+                B(134, 'কৃষিশিক্ষা', 100, 33, 50, 25, 25, { optional: true, splitNote: 'সৃজনশীল ৫০ + MCQ ২৫ + ব্যবহারিক ২৫' }),
+                B(151, 'গার্হস্থ্য বিজ্ঞান', 100, 33, 50, 25, 25, { optional: true, splitNote: 'সৃজনশীল ৫০ + MCQ ২৫ + ব্যবহারিক ২৫' }),
                 cont(147, 'শারীরিক শিক্ষা ও স্বাস্থ্য'), cont(148, 'চারু ও কারুকলা')
             ]);
             return { c6: junior('c6'), c7: junior('c7'), c8: junior('c8'), c9: senior(), c10: senior() };
@@ -3658,32 +3662,41 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 const up = {}; ['exams', 'marks', 'results', 'meta'].forEach(k => up[`rm/${k}/${id}`] = null); await db().ref().update(up); delete RES[id]; audit('exam_delete', id + ' ' + e.name); toast('মুছে ফেলা হয়েছে');
             },
             // ---------- বিষয় ----------
-            resetSub() { sbEd = ''; ['sb-n', 'sb-code', 'sb-full', 'sb-pass', 'sb-th', 'sb-mc', 'sb-pr'].forEach(i => $(i).value = ''); $('sb-opt').checked = false; $('sb-kind').value = 'main'; $('sb-comb').value = ''; },
+            resetSub() { sbEd = ''; ['sb-n', 'sb-code', 'sb-full', 'sb-pass', 'sb-th', 'sb-mc', 'sb-pr', 'sb-note'].forEach(i => $(i).value = ''); $('sb-opt').checked = false; $('sb-kind').value = 'main'; $('sb-comb').value = ''; },
             drawSub() {
                 const e = curEx(); $('sb-hint').textContent = e ? `${clsL(e.classKey)} এর বিষয়সমূহ (${e.name})` : 'আগে উপরে পরীক্ষা বাছাই করুন';
-                $('sb-list').innerHTML = !e ? '' : `<table class="w-full text-xs sm:text-sm" style="min-width:700px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'সৃজনশীল', 'MCQ', 'ব্যবহারিক', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + (subList(e.classKey).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${s.theory ? bn(s.theory) : '—'}</td><td class="p-2">${s.mcq ? bn(s.mcq) : '—'}</td><td class="p-2">${s.prac ? bn(s.prac) : '—'}</td><td class="p-2">${s.kind === 'continuous' ? 'ধারাবাহিক মূল্যায়ন' : s.optional ? 'ঐচ্ছিক' : (/ধর্ম|নৈতিক|ইসলাম শিক্ষা/.test(s.name || '') ? 'ধর্ম অনুযায়ী আবশ্যিক' : 'আবশ্যিক')}${s.combined ? ' · সম্মিলিত' : ''}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button type="button" class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') || '<tr><td colspan="10" class="p-3 text-gray-500">এখনো বিষয় নেই — উপরের ফর্মে যোগ করুন</td></tr>') + '</tbody></table>';
+                $('sb-list').innerHTML = !e ? '' : `<table class="w-full text-xs sm:text-sm" style="min-width:860px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'সৃজনশীল/তত্ত্বীয়', 'MCQ', 'ব্যবহারিক', 'সরকারি বিভাজন', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + (subList(e.classKey).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${s.theory ? bn(s.theory) : '—'}</td><td class="p-2">${s.mcq ? bn(s.mcq) : '—'}</td><td class="p-2">${s.prac ? bn(s.prac) : '—'}</td><td class="p-2 text-xs">${esc(s.splitNote || '—')}</td><td class="p-2">${s.kind === 'continuous' ? 'ধারাবাহিক মূল্যায়ন' : s.optional ? 'ঐচ্ছিক' : (/ধর্ম|নৈতিক|ইসলাম শিক্ষা/.test(s.name || '') ? 'ধর্ম অনুযায়ী আবশ্যিক' : 'আবশ্যিক')}${s.combined ? ' · সম্মিলিত' : ''}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button type="button" class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') || '<tr><td colspan="11" class="p-3 text-gray-500">এখনো বিষয় নেই — উপরের ফর্মে যোগ করুন</td></tr>') + '</tbody></table>';
             },
-            editSub(id) { const e = curEx(), s = S.subs[e.classKey][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; $('sb-kind').value = s.kind === 'continuous' ? 'continuous' : 'main'; $('sb-comb').value = s.combined || ''; toast('ফর্মে তথ্য এসেছে — বদলে "বিষয় সংরক্ষণ" চাপুন'); },
+            editSub(id) { const e = curEx(), s = S.subs[e.classKey][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; $('sb-kind').value = s.kind === 'continuous' ? 'continuous' : 'main'; $('sb-comb').value = s.combined || ''; if ($('sb-note')) $('sb-note').value = s.splitNote || ''; toast('ফর্মে তথ্য এসেছে — বদলে "বিষয় সংরক্ষণ" চাপুন'); },
             async saveSub() {
-                const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked, kind: $('sb-kind').value, combined: $('sb-comb').value, ar: /আরবি|আরবী|عرب/.test($('sb-n').value) || !!((S.subs[c] || {})[sbEd] || {}).ar };
+                const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked, kind: $('sb-kind').value, combined: $('sb-comb').value, splitNote: ($('sb-note') ? $('sb-note').value.trim() : ''), ar: /আরবি|আরবী|عرب/.test($('sb-n').value) || !!((S.subs[c] || {})[sbEd] || {}).ar };
                 if (!o.name || !o.code || !(o.full > 0) || isNaN(o.pass) || o.pass > o.full) return toast('নাম, কোড, পূর্ণমান ও সঠিক পাস মার্ক দিন');
-                const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('সৃজনশীল+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
+                const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('সৃজনশীল/তত্ত্বীয়+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
                 if (Object.entries(S.subs[c] || {}).some(([id, s]) => id !== sbEd && s.code === o.code && (s.group || '') === o.group)) return toast('এই কোড আগেই আছে');
                 await db().ref(`rm/subjects/${c}/${sbEd || db().ref('rm/subjects').push().key}`).set(o); audit('subject_save', c + ' ' + o.name); toast('বিষয় সংরক্ষিত'); RM.resetSub();
             },
             async delSub(id) { const e = need(); if (!e || !confirm('বিষয়টি মুছবেন? (আগের নম্বর অক্ষত থাকে)')) return; await db().ref(`rm/subjects/${e.classKey}/${id}`).remove(); audit('subject_delete', id); },
             async applyCurr() {
                 const e = need(); if (!e) return; const ck = e.classKey, tpl = CURR[ck] || [];
-                if (!confirm(clsL(ck) + ' এর কারিকুলাম টেমপ্লেট বসাবেন?\nআগের বিষয় ও নম্বর মুছবে না; মিলে যাওয়া বিষয়ে শুধু ধারাবাহিক/সম্মিলিত চিহ্ন বসবে। ধারাবাহিক বিষয় মোট নম্বর ও GPA-তে ধরবে না।')) return;
-                const cur = S.subs[ck] || {}, up = {}; let added = 0, upd = 0, skip = 0;
+                if (!confirm(clsL(ck) + ' এর NCTB সরকারি কারিকুলাম টেমপ্লেট বসাবেন?\nআগের বিষয় ও নম্বর মুছবে না। নতুন বিষয় সরকারি বিভাজনে তৈরি হবে; আগের বিষয়ের বিভাজন বদলাতে হলে পরের ধাপে তালিকা দেখিয়ে আলাদা সম্মতি নেওয়া হবে। ধারাবাহিক বিষয় মোট নম্বর ও GPA-তে ধরবে না।')) return;
+                const cur = S.subs[ck] || {}, up = {}, changes = []; let added = 0, upd = 0, skip = 0;
+                const F = [['full', 'পূর্ণমান'], ['pass', 'পাস'], ['theory', 'সৃজনশীল/তত্ত্বীয়'], ['mcq', 'MCQ'], ['prac', 'ব্যবহারিক'], ['kind', 'ধরন'], ['combined', 'সম্মিলিত'], ['splitNote', 'বিভাজন নোট']];
                 tpl.forEach(t => {
                     const ex = Object.entries(cur).find(([, x]) => String(x.code) === t.code && (x.group || '') === (t.group || ''));
-                    if (ex) { if ((ex[1].kind || 'main') !== t.kind || (ex[1].combined || '') !== t.combined) { up['rm/subjects/' + ck + '/' + ex[0] + '/kind'] = t.kind; up['rm/subjects/' + ck + '/' + ex[0] + '/combined'] = t.combined; upd++; } else skip++; }
-                    else { up['rm/subjects/' + ck + '/' + db().ref('rm/subjects').push().key] = t; added++; }
+                    if (!ex) { up['rm/subjects/' + ck + '/' + db().ref('rm/subjects').push().key] = t; added++; return; }
+                    const diffs = F.filter(([f]) => String(ex[1][f] ?? (f === 'kind' ? 'main' : '')) !== String(t[f] ?? ''));
+                    if (!diffs.length) { skip++; return; }
+                    changes.push({ id: ex[0], t, diffs, label: t.name + ' (' + t.code + '): ' + diffs.map(([f, lb]) => lb + ' ' + (ex[1][f] ?? '—') + ' → ' + (t[f] ?? '—')).join(', ') });
                 });
+                if (changes.length) {
+                    const list = changes.slice(0, 15).map(c => '• ' + c.label).join('\n') + (changes.length > 15 ? '\n…আরও ' + bn(changes.length - 15) + 'টি বিষয়' : '');
+                    if (confirm('আগের ' + bn(changes.length) + 'টি বিষয়ের বিভাজন সরকারি নথি অনুযায়ী বদলাবে (নম্বর মুছবে না):\n' + list + '\n\nবদলাতে সম্মতি দিলে OK, না দিলে শুধু নতুন বিষয় বসবে।')) {
+                        changes.forEach(c => { c.diffs.forEach(([f]) => { up['rm/subjects/' + ck + '/' + c.id + '/' + f] = c.t[f]; }); upd++; });
+                    } else skip += changes.length;
+                }
                 if (Object.keys(up).length) await db().ref().update(up);
                 audit('curriculum_template', ck + ' +' + added + ' ~' + upd);
-                toast('টেমপ্লেট বসেছে: নতুন ' + bn(added) + 'টি, চিহ্ন হালনাগাদ ' + bn(upd) + 'টি, আগেই ছিল ' + bn(skip) + 'টি');
+                toast('টেমপ্লেট বসেছে: নতুন ' + bn(added) + 'টি, বিভাজন হালনাগাদ ' + bn(upd) + 'টি, অপরিবর্তিত ' + bn(skip) + 'টি');
             },
             // ---------- নম্বর ----------
             pick() { const e = curEx(); keep('me-sb', e ? subList(e.classKey).map(([id, s]) => `<option value="${id}">${esc(s.name)} (পূর্ণ ${bn(s.full)})</option>`).join('') : ''); RM.open(); },
@@ -3701,9 +3714,9 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 const c = cur.me; if (!c) return; const PS = 30;
                 if (!c.list.length) { $('me-out').innerHTML = '<p class="p-3 text-sm">এই শ্রেণি/শাখায় কোনো শিক্ষার্থী পাওয়া যায়নি।</p>'; return; }
                 const rows = c.list.filter(s => !c.q || [s.name, s.nameEn, s.roll].some(v => en(v).toLowerCase().includes(c.q))), pages = Math.max(1, Math.ceil(rows.length / PS)); c.page = Math.min(c.page, pages - 1);
-                const _cont = c.sb.kind === 'continuous'; const cols = [['t', _cont ? 'শ্রেণির কাজ (CW) *' : 'সৃজনশীল *', +c.sb.theory], ['m', _cont ? 'শ্রেণি অভীক্ষা (CT) *' : 'MCQ *', +c.sb.mcq], ['p', 'ব্যবহারিক', +c.sb.prac]].filter(x => x[2] > 0);
+                const _cont = c.sb.kind === 'continuous'; const _tLab = _cont ? 'শ্রেণির কাজ (CW) *' : (String(c.sb.code) === '101' ? 'সৃজনশীল+বর্ণনামূলক *' : String(c.sb.code) === '102' ? 'নির্মিতি *' : String(c.sb.code) === '107' ? 'Reading+Writing *' : String(c.sb.code) === '108' ? 'Grammar+Writing *' : String(c.sb.code) === '154' ? 'সংক্ষিপ্ত-উত্তর *' : 'সৃজনশীল+সংক্ষিপ্ত *'); const cols = [['t', _tLab, +c.sb.theory], ['m', _cont ? 'শ্রেণি অভীক্ষা (CT) *' : 'MCQ *', +c.sb.mcq], ['p', _cont ? 'অনুসন্ধান/ব্যবহারিক' : 'ব্যবহারিক', +c.sb.prac]].filter(x => x[2] > 0);
                 const inp = (s, f) => `<input class="rm-in${c.flag && f === lack(c.D[s.id], c.sb) ? ' rm-bad' : ''}" data-f="${f}" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.D[s.id][f])}" ${c.D[s.id].ab ? 'disabled' : ''} ${f === 'o' && cols.length ? 'readonly title="সৃজনশীল/MCQ/ব্যবহারিক থেকে নিজে হিসাব হয়" style="background:#f1f5f9;font-weight:700"' : ''} oninput="RM.inp(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();const ins=[...document.querySelectorAll('#me-out .rm-in:not(:disabled)')];const i=ins.indexOf(this);if(ins[i+1]){ins[i+1].focus();ins[i+1].select();}}">`;
-                $('me-out').innerHTML = `<table class="w-full text-xs sm:text-sm" style="min-width:560px"><thead class="bg-brand-50"><tr><th class="p-2 text-left">রোল</th><th class="p-2 text-left">নাম / আইডি</th>${cols.map(x => `<th class="p-2 text-left">${x[1]} (${bn(x[2])})</th>`).join('')}<th class="p-2 text-left">প্রাপ্ত (পূর্ণ ${bn(c.sb.full)})</th><th class="p-2 text-left">উপস্থিতি</th></tr></thead><tbody>` + rows.slice(c.page * PS, (c.page + 1) * PS).map(s => `<tr data-s="${s.id}" class="border-t ${c.D[s.id].dirty ? 'rm-dirty' : ''}"><td class="p-2">${bn(s.roll)}</td><td class="p-2">${esc(s.name)}<div class="text-[10px] text-gray-500">${esc(bn(s.regNo || ''))}</div></td>${cols.map(x => `<td class="p-2">${inp(s, x[0])}</td>`).join('')}<td class="p-2">${inp(s, 'o')}</td><td class="p-2"><select class="${I}" style="width:105px" onchange="RM.ab(this)"><option value="0">উপস্থিত</option><option value="1" ${c.D[s.id].ab ? 'selected' : ''}>অনুপস্থিত</option></select></td></tr>`).join('') + '</tbody></table>';
+                $('me-out').innerHTML = (c.sb.splitNote ? `<p class="p-2 text-xs font-bold text-brand-900">সরকারি বিভাজন: ${esc(c.sb.splitNote)}</p>` : '') + `<table class="w-full text-xs sm:text-sm" style="min-width:560px"><thead class="bg-brand-50"><tr><th class="p-2 text-left">রোল</th><th class="p-2 text-left">নাম / আইডি</th>${cols.map(x => `<th class="p-2 text-left">${x[1]} (${bn(x[2])})</th>`).join('')}<th class="p-2 text-left">প্রাপ্ত (পূর্ণ ${bn(c.sb.full)})</th><th class="p-2 text-left">উপস্থিতি</th></tr></thead><tbody>` + rows.slice(c.page * PS, (c.page + 1) * PS).map(s => `<tr data-s="${s.id}" class="border-t ${c.D[s.id].dirty ? 'rm-dirty' : ''}"><td class="p-2">${bn(s.roll)}</td><td class="p-2">${esc(s.name)}<div class="text-[10px] text-gray-500">${esc(bn(s.regNo || ''))}</div></td>${cols.map(x => `<td class="p-2">${inp(s, x[0])}</td>`).join('')}<td class="p-2">${inp(s, 'o')}</td><td class="p-2"><select class="${I}" style="width:105px" onchange="RM.ab(this)"><option value="0">উপস্থিত</option><option value="1" ${c.D[s.id].ab ? 'selected' : ''}>অনুপস্থিত</option></select></td></tr>`).join('') + '</tbody></table>';
                 $('me-pg').innerHTML = `<button type="button" class="${B}" onclick="RM.pg(-1)">আগে</button> পৃষ্ঠা ${bn(c.page + 1)}/${bn(pages)} (${bn(rows.length)} জন) <button type="button" class="${B}" onclick="RM.pg(1)">পরে</button>`; RM.cnt();
             },
             pg(d) { cur.me.page = Math.max(0, cur.me.page + d); RM.draw2(); },
