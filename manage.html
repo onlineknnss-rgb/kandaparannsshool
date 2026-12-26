@@ -7820,5 +7820,196 @@ html[data-bd-theme="dark"] select option{background:var(--bd-card);color:var(--b
 button:disabled{opacity:.55;cursor:not-allowed!important}
 @media print{#bd-fab{display:none!important}}
 </style>
+<style id="bd-v14">
+/* ===== v14 Phase 1: premium dark refresh (Direction A) — visual only =====
+   Tokens: one primary (purple/indigo), teal = success/active/present only.
+   Print styles untouched (certificates stay white maroon/gold). */
+@media screen{
+:root{
+  --bd-primary:#7c3aed;--bd-primary-2:#4f46e5;
+  --bd-grad:linear-gradient(120deg,#7c3aed 0%,#4f46e5 100%);
+  --bd-success:#14b8a6;--bd-danger:#f87171;--bd-warn:#fbbf24;
+  --bd-r-card:16px;--bd-r-input:10px;--bd-r-pill:999px;
+  --bd-sp-1:4px;--bd-sp-2:8px;--bd-sp-3:12px;--bd-sp-4:16px;--bd-sp-6:24px;--bd-sp-8:32px;
+  --bd-fs-28:28px;--bd-fs-20:20px;--bd-fs-16:16px;--bd-fs-14:14px;--bd-fs-12:12.5px;
+  --bd-shadow:0 8px 24px rgba(2,6,17,.28);
+}
+html[data-bd-theme="dark"]{
+  color-scheme:dark;
+  --bd-bg:#0b1220;--bd-card:#111a2e;--bd-card2:#16213a;--bd-nested:#0d1626;--bd-input:#0d1626;
+  --bd-border:rgba(255,255,255,.08);--bd-text:#f4f7fb;--bd-muted:#aebdd0;--bd-dim:#8fa0b5;
+  --bd-sidebar:#0d1626;--bd-topbar:rgba(11,18,32,.92);--bd-hover:rgba(255,255,255,.06);
+  --bd-shadow:0 8px 24px rgba(2,6,17,.35);
+}
+html[data-bd-theme="light"]{
+  color-scheme:light;
+  --bd-bg:#f6f7f9;--bd-card:#ffffff;--bd-card2:#f1f4f8;--bd-nested:#f8fafc;--bd-input:#ffffff;
+  --bd-border:#e3e7ef;--bd-text:#101828;--bd-muted:#475a72;--bd-dim:#5b6b82;
+  --bd-sidebar:#ffffff;--bd-topbar:rgba(255,255,255,.94);--bd-hover:#eef2f7;
+  --bd-shadow:0 8px 24px rgba(16,24,40,.08);
+}
+#admin-dashboard-box{font-size:var(--bd-fs-14);line-height:1.6}
+#admin-dashboard-box p,#admin-dashboard-box li,#admin-dashboard-box td{line-height:1.6}
+#admin-dashboard-box h3{font-size:var(--bd-fs-20);line-height:1.35}
+#admin-dashboard-box h4{font-size:var(--bd-fs-16);line-height:1.4}
+#admin-dashboard-box .text-xs{font-size:var(--bd-fs-12)}
+/* wider content, no black void on large screens */
+@media(min-width:1024px){
+  #admin-dashboard-box main>.admin-tab-panel,#bd-hub-home{max-width:1440px!important;margin-inline:auto;width:100%}
+  #bd-hub-home{max-width:1100px!important}
+  .bd-hub-grid{max-width:1040px}
+}
+/* surfaces: one radius + one soft shadow, no glow */
+#admin-dashboard-box .rounded-2xl,.bxa-card,.bd-stat,.bd-today-card,.stu-row{border-radius:var(--bd-r-card)!important;box-shadow:var(--bd-shadow)!important}
+#admin-dashboard-box button{border-radius:var(--bd-r-input)}
+#admin-dashboard-box .rounded-full,.bd-hub-badge,.bd-count-badge,.stu-tag,.sc-badge{border-radius:var(--bd-r-pill)!important}
+/* hero: slimmer, informative */
+#admin-panel-modal .bd-ov-head{padding:18px 22px!important;border-radius:var(--bd-r-card)!important;
+  background:linear-gradient(120deg,#4c1d95,#3730a3 60%,#1e3a5f)!important;box-shadow:var(--bd-shadow)!important}
+#admin-panel-modal .bd-ov-head p.ux-hero{font-size:clamp(18px,2.4vw,24px)!important;line-height:1.35}
+.bd-hero-sub{font-size:var(--bd-fs-12);opacity:.92;margin-top:2px}
+/* KPI cards: big number + label + context */
+.bd-stat{padding:18px!important;min-height:0!important}
+.bd-stat .bd-tile{width:42px!important;height:42px!important;border-radius:12px!important;margin-bottom:10px!important}
+.bd-stat [id^="adm-stat"]{font-size:34px!important;font-weight:800!important;line-height:1.1;color:var(--bd-text)!important;font-variant-numeric:tabular-nums}
+.bd-stat .text-xs{font-size:var(--bd-fs-12)!important;color:var(--bd-muted)!important}
+.bd-kpi-ctx{font-size:var(--bd-fs-12);color:var(--bd-muted);margin-top:6px;line-height:1.5;min-height:18px}
+.bd-kpi-ctx b{color:var(--bd-success);font-weight:700}
+html[data-bd-theme="light"] .bd-kpi-ctx b{color:#0f766e}
+/* low-value dashboard blocks: quieter, collapsed feel */
+.bd-lowkey{padding:16px 20px!important;opacity:.92}
+.bd-lowkey h4,.bd-lowkey summary{font-size:var(--bd-fs-14)!important}
+/* theme-aware modals/dialogs — no white flash in dark mode */
+#stu-modal{background:rgba(3,7,17,.72)!important;backdrop-filter:blur(3px)}
+.stu-card{background:var(--bd-card)!important;color:var(--bd-text)!important;border:1px solid var(--bd-border);border-radius:var(--bd-r-card)!important;box-shadow:var(--bd-shadow)!important}
+.stu-card .sc-head{background:var(--bd-grad)!important;color:#fff;border-radius:var(--bd-r-card) var(--bd-r-card) 0 0!important}
+.stu-card .sc-sec{color:var(--bd-primary)!important;border-bottom-color:var(--bd-border)!important}
+html[data-bd-theme="dark"] .stu-card .sc-sec{color:#c4b5fd!important}
+.stu-card .sc-row b{color:var(--bd-muted)!important}
+.stu-card .sc-row span{color:var(--bd-text)}
+.stu-card .sc-btn{background:var(--bd-card2)!important;color:var(--bd-text)!important;border:1px solid var(--bd-border)!important;border-radius:var(--bd-r-input)!important}
+.stu-card .sc-btn.main{background:var(--bd-grad)!important;color:#fff!important;border-color:transparent!important}
+.stu-card .sc-btn.del{background:transparent!important;color:var(--bd-danger)!important;border-color:transparent!important}
+[role="dialog"]{color:var(--bd-text)}
+/* toast: bottom-centre, consistent */
+#bd-pop{top:auto!important;right:auto!important;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,16px)!important;border:1px solid var(--bd-border)!important;border-left:4px solid var(--pc)!important;
+  border-radius:12px!important;background:var(--bd-card)!important;color:var(--bd-text)!important;box-shadow:var(--bd-shadow)!important}
+#bd-pop.show{transform:translate(-50%,0)!important}
+@media(min-width:1024px){#bd-pop{bottom:24px}}
+/* skeleton shimmer */
+.bd-skel i{height:18px;border-radius:9px;background:linear-gradient(90deg,var(--bd-card2) 25%,var(--bd-hover) 50%,var(--bd-card2) 75%);background-size:200% 100%}
+.bd-skel i:first-child{height:26px;width:42%}
+/* empty states */
+.bd-empty,.bd-empty-v14{text-align:center;padding:28px 16px;color:var(--bd-muted)}
+.bd-empty-v14 svg{color:var(--bd-teal-ico,#2dd4bf);margin:0 auto 8px;display:block}
+.bd-empty-v14{font-weight:600;color:var(--bd-muted);font-size:var(--bd-fs-14)}
+/* hub count badges */
+.bd-count-badge{margin-left:auto;min-width:24px;height:24px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--bd-card2);border:1px solid var(--bd-border);color:var(--bd-muted);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.bd-hub-grid .bxa-card .bd-count-badge{margin-left:0}
+.bxa-card:hover{border-color:rgba(124,58,237,.55)!important;transform:translateY(-1px)}
+/* buttons hierarchy */
+#admin-dashboard-box .bg-brand-500{background:var(--bd-grad)!important;color:#fff!important}
+#admin-dashboard-box button:focus-visible,#admin-dashboard-box a:focus-visible,
+#admin-dashboard-box input:focus-visible,#admin-dashboard-box select:focus-visible,
+#admin-dashboard-box textarea:focus-visible{outline:2px solid var(--bd-primary)!important;outline-offset:2px}
+.stu-btn.stu-del,.stu-actions .stu-del{background:transparent!important;border-color:transparent!important;color:var(--bd-danger)!important;box-shadow:none!important}
+.stu-btn.stu-del:hover{background:rgba(248,113,113,.12)!important;border-color:rgba(248,113,113,.4)!important}
+/* inputs: consistent height/radius/focus, dark native controls */
+#admin-dashboard-box input,#admin-dashboard-box select,#admin-dashboard-box textarea,#admin-login-box input{
+  border-radius:var(--bd-r-input)!important;min-height:44px;padding-inline:12px}
+#admin-dashboard-box textarea{min-height:0;padding:10px 12px}
+#admin-dashboard-box input:focus,#admin-dashboard-box select:focus,#admin-dashboard-box textarea:focus{
+  border-color:var(--bd-primary)!important;box-shadow:0 0 0 3px rgba(124,58,237,.28)!important}
+html[data-bd-theme="dark"] select,html[data-bd-theme="dark"] input[type="date"],
+html[data-bd-theme="dark"] input[type="time"],html[data-bd-theme="dark"] input[type="month"]{color-scheme:dark}
+html[data-bd-theme="light"] select,html[data-bd-theme="light"] input[type="date"]{color-scheme:light}
+/* sticky save bar on long student form, above bottom nav, never covering fields */
+.bd-sticky-save{position:sticky;bottom:84px;z-index:30;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  background:var(--bd-card);border:1px solid var(--bd-border);border-radius:var(--bd-r-card);
+  padding:12px!important;box-shadow:var(--bd-shadow)}
+@media(min-width:1024px){.bd-sticky-save{bottom:16px}}
+#admin-tab-studentadd form{padding-bottom:var(--bd-sp-2)}
+/* sidebar/topbar polish */
+.admin-nav-btn{border-radius:var(--bd-r-input)!important}
+#bd-bottom-nav{border-top:1px solid var(--bd-border);background:var(--bd-topbar);backdrop-filter:blur(14px)}
+@media(max-width:767px){
+  .bd-stat{padding:14px!important}
+  .bd-stat [id^="adm-stat"]{font-size:28px!important}
+  #admin-panel-modal .bd-ov-head{padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){.bxa-card{transition:none}.bxa-card:hover{transform:none}}
+}
+@media print{#bd-pop{display:none!important}}
+</style>
+<script id="bd-v14-js">
+/* v14 visual helpers only — reads existing DOM text, writes no data */
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var EMPTY_ICO='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+function kpiContext(){
+  var map={'adm-stat-students':'bd-today-apps','adm-stat-teachers':null,'adm-stat-notices':null,'adm-stat-gallery':null};
+  var fixed={'adm-stat-teachers':'শিক্ষকমণ্ডলী তালিকায়','adm-stat-notices':'নোটিশ বোর্ডে প্রকাশিত','adm-stat-gallery':'ওয়েবসাইট গ্যালারিতে'};
+  Object.keys(map).forEach(function(id){
+    var el=$(id);if(!el||!el.parentNode)return;
+    var ctx=el.parentNode.querySelector('.bd-kpi-ctx');
+    if(!ctx){ctx=document.createElement('div');ctx.className='bd-kpi-ctx';el.parentNode.appendChild(ctx);}
+    var txt=fixed[id]||'';
+    if(map[id]){var src=$(map[id]);if(src&&src.textContent&&!/লোড হচ্ছে/.test(src.textContent))txt=src.textContent.trim();}
+    if(ctx.textContent!==txt)ctx.textContent=txt;
+  });
+  var head=document.querySelector('.bd-ov-head');
+  if(head){
+    var sub=head.querySelector('.bd-hero-sub');
+    if(!sub){sub=document.createElement('p');sub.className='bd-hero-sub';
+      var first=head.querySelector('p.ux-hero');
+      if(first&&first.parentNode)first.parentNode.appendChild(sub);}
+    var att=$('bd-today-att'),apps=$('bd-today-apps'),parts=[];
+    if(att&&att.textContent&&!/লোড হচ্ছে/.test(att.textContent))parts.push('আজকের হাজিরা: '+att.textContent.trim());
+    if(apps&&apps.textContent&&!/লোড হচ্ছে/.test(apps.textContent))parts.push(apps.textContent.trim());
+    var t=parts.join(' · ');
+    if(sub.textContent!==t)sub.textContent=t;
+  }
+  var ov=$('admin-tab-overview');
+  if(ov){ov.querySelectorAll(':scope > div, :scope > details').forEach(function(b){
+    if(/রিডাইরেক্ট লিংক|সর্বশেষ অ্যাডমিন লগইন/.test(b.textContent.slice(0,120)))b.classList.add('bd-lowkey');
+  });}
+}
+var HUB_COUNT={'তালিকা':'adm-stat-students','নোটিশ ও টিকার':'adm-stat-notices','শিক্ষকমণ্ডলী':'adm-stat-teachers','ফটো গ্যালারি':'adm-stat-gallery'};
+function hubBadges(){
+  document.querySelectorAll('.bd-hub-grid .bxa-card').forEach(function(card){
+    var labelEl=card.querySelector('.bxa-txt b');if(!labelEl)return;
+    var statId=HUB_COUNT[labelEl.textContent.trim()];if(!statId)return;
+    var stat=$(statId);if(!stat)return;
+    var val=(stat.textContent||'').trim();if(!val||val==='–'||val==='-')return;
+    var badge=card.querySelector('.bd-count-badge');
+    if(!badge){badge=document.createElement('span');badge.className='bd-count-badge';
+      badge.setAttribute('aria-label','মোট '+val);
+      var go=card.querySelector('.bxa-go');card.insertBefore(badge,go||null);}
+    if(badge.textContent!==val)badge.textContent=val;
+  });
+}
+function stickySave(){
+  var btn=$('sf-save');if(!btn||!btn.parentNode)return;
+  btn.parentNode.classList.add('bd-sticky-save');
+}
+function emptyStates(){
+  var main=document.querySelector('#admin-dashboard-box main');if(!main)return;
+  main.querySelectorAll('p').forEach(function(p){
+    if(p.dataset.bdEmptyV14||p.closest('.bd-empty,.bd-empty-v14,#bd-hub-home'))return;
+    var t=(p.textContent||'').trim();
+    if(/^(কোনো তথ্য নেই|তথ্য নেই|কোনো রেকর্ড নেই)/.test(t)&&t.length<90){
+      p.dataset.bdEmptyV14='1';p.classList.add('bd-empty-v14');
+      p.insertAdjacentHTML('afterbegin',EMPTY_ICO);
+    }
+  });
+}
+function tick(){try{kpiContext();hubBadges();stickySave();emptyStates();}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,2500);
+})();
+</script>
 </body>
 </html>
