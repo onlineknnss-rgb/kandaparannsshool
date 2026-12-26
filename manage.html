@@ -4836,12 +4836,12 @@ function certNextSerial(key, year){
   });
   return pre + '-' + y + '-' + String(max + 1).padStart(3, '0');
 }
-const certSerialIsAuto = (key, v) => !String(v || '').trim() || new RegExp('^' + CRUD[key].serialPrefix + '-\\d{4}-\\d+$').test(String(v).trim());
+const certSerialIsAuto = (key, v) => !String(v || '').trim() || new RegExp('^' + CRUD[key].serialPrefix + '-\\d{4}-\\d+$').test(en(String(v).trim()));
 function certSerialSync(key){
   if (!isCert(key) || crudEdit[key]) return;
   const el = $('bf-' + key + '-serial'); if (!el || !certSerialIsAuto(key, el.value)) return;
   const d = ($('bf-' + key + '-date') || {}).value || today();
-  el.value = certNextSerial(key, d.slice(0,4));
+  el.value = bn(certNextSerial(key, d.slice(0,4)));
 }
 function certConfirm(key, msg){
   return new Promise(res => {
@@ -4961,7 +4961,7 @@ function crudPanel(key){
       <p id="bf-${key}-pick-info" class="text-xs font-bold"></p>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${form}</div>
-    <div class="flex flex-wrap gap-2" style="position:sticky;bottom:84px;z-index:20;background:var(--bd-card,#fff);padding:8px 0">
+    <div class="flex flex-wrap gap-2" style="padding:8px 0 2px">
       <button type="button" class="${MAIN}" onclick="BF.crudSave('${key}')">সংরক্ষণ করুন</button>
       <button type="button" class="${BTN}" onclick="BF.crudReset('${key}')">ফর্ম খালি করুন</button>
     </div>
@@ -5033,6 +5033,7 @@ async function crudSave(key){
     payload.roll = en(payload.roll).replace(/[^0-9]/g, '');
     if (!payload.roll || +payload.roll < 1) { toast('সঠিক রোল নম্বর দিন (শুধু সংখ্যা)'); return; }
     if (!payload.date) payload.date = today();
+    payload.serial = en(payload.serial).trim();
     if (!payload.serial) payload.serial = certNextSerial(key, payload.date.slice(0,4));
     if (key === 'tc' && payload.reason === 'অন্যান্য') payload.reason = payload.reasonOther || 'অন্যান্য';
     if (key === 'testimonial' && !payload.session) payload.session = payload.date.slice(0,4);
@@ -5055,10 +5056,45 @@ async function crudSave(key){
   }
   payload.updatedAt=Date.now();
   if (isCert(key)) { if (crudEdit[key]) { payload.revised = true; payload.editedAt = Date.now(); } else payload.createdAt = Date.now(); }
-  try{ const ref=db().ref(c.path); if(crudEdit[key]) await ref.child(crudEdit[key]).update(payload); else await ref.push(payload);
-    toast('সংরক্ষিত হয়েছে'); crudReset(key); await crudLoad(key);
+  /* v12: Firebase undefined/null মান নেয় না — পাঠানোর আগে ছেঁটে ফেলুন।
+     সাফল্যের বার্তা শুধু লেখা নিশ্চিত ও পড়ে যাচাইয়ের পর; ব্যর্থ হলে
+     ফর্ম খোলা থাকবে, তথ্য হারাবে না। */
+  const cleanPayload = o => { const out = {}; Object.keys(o).forEach(k => { const v = o[k];
+    if (v === undefined || v === null) return;
+    if (typeof v === 'number' && !isFinite(v)) return;
+    out[k] = v; }); return out; };
+  const clean = cleanPayload(payload);
+  const saveBtns = document.querySelectorAll('#admin-tab-bf-' + key + ' button');
+  saveBtns.forEach(b => { if (b.textContent.trim() === 'সংরক্ষণ করুন') { b.disabled = true; b.dataset.orig = b.textContent; b.textContent = 'সংরক্ষণ হচ্ছে…'; } });
+  try{
+    const ref = db().ref(c.path);
+    let savedId = crudEdit[key] || null;
+    if (savedId && !(crudData[key] || []).some(r => r.id === savedId)) savedId = null; /* পুরোনো/মুছে-যাওয়া এডিট আইডি হলে নতুন রেকর্ড */
+    if (savedId) { await ref.child(savedId).update(clean); }
+    else { const nr = ref.push(); savedId = nr.key; await nr.set(clean); }
+    /* পড়ে যাচাই: রেকর্ড সত্যিই আছে কিনা */
+    const back = await ref.child(savedId).once('value');
+    const bv = back.val();
+    if (!bv || String(bv.name || '') !== String(clean.name || '')) {
+      throw new Error('লেখা যাচাই করা যায়নি — রেকর্ডটি ডাটাবেসে পাওয়া যায়নি');
+    }
+    crudEdit[key] = null;
+    await crudLoad(key);
+    if (!(crudData[key] || []).some(r => r.id === savedId)) {
+      throw new Error('সংরক্ষণের পর তালিকায় রেকর্ডটি দেখা যাচ্ছে না');
+    }
+    toast('সংরক্ষিত হয়েছে'); crudReset(key);
     if (isCert(key) && window.matchMedia && window.matchMedia('(max-width:639px)').matches) certToggleForm(key, false);
-  }catch(e){ err(e); }
+  }catch(e){
+    console.error(e);
+    const msg = $('bf-' + key + '-msg');
+    const txt = 'সংরক্ষণ হয়নি — তথ্য ফর্মেই আছে, আবার চেষ্টা করুন। কারণ: ' + (e && e.message ? e.message : 'অজানা ত্রুটি');
+    if (msg) msg.textContent = txt;
+    toast(txt);
+    if (isCert(key)) certToggleForm(key, true);
+  } finally {
+    saveBtns.forEach(b => { if (b.dataset && b.dataset.orig) { b.disabled = false; b.textContent = b.dataset.orig; delete b.dataset.orig; } });
+  }
 }
 function crudReset(key){
   crudEdit[key]=null;
@@ -5081,6 +5117,7 @@ function crudEditFn(key,id){
   CRUD[key].fields.forEach(([f])=>{
     const el=$('bf-'+key+'-'+f); if(!el) return;
     let v=r[f]==null?'':r[f];
+    if (f==='serial' && v) v=bn(v);
     if (f==='reason' && v && !CERT_REASONS.includes(v)) v='অন্যান্য';
     el.value=v;
     if (el.tagName==='SELECT' && v && el.value!==String(v)) {
@@ -5144,53 +5181,54 @@ function certHTML(key,r){
     ${infoGrid([['শিক্ষার্থীর নাম',r.name],['পিতার নাম',father],['মাতার নাম',mother],['শ্রেণি ও রোল',(r.classLabel||'')+(r.roll?' — রোল '+bn(r.roll):'')],['সেশন/শিক্ষাবর্ষ',bn(r.session)],['আচরণ',r.conduct]])}
     <p class="wish">আমি তার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীণ সাফল্য কামনা করি।</p>`;
   const signImg = SCHOOL.headSign ? `<img class="signimg" src="${esc(SCHOOL.headSign)}" alt="">` : '';
-  return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${title} — ${esc(r.name||'')}</title>${window.__knFonts||''}
+  return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — ${esc(r.name||'')}</title>${window.__knFonts||''}
 <style>
 *{box-sizing:border-box}body{margin:0;background:#e8e2d9;font-family:'Inter','Kalpurush',sans-serif;color:#2b1608}
-.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;padding:12px;background:#431407}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px;background:#431407}
 .bar button{font-family:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:10px 26px;cursor:pointer;background:linear-gradient(135deg,#701705,#b45309);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
 .bar .hint{color:#fde68a;font-size:13px;align-self:center}
-.wrap{overflow-x:auto;padding:22px 10px 34px}
-.page{width:210mm;min-height:296mm;margin:0 auto;background:#fffdf6;padding:9mm;box-shadow:0 14px 44px rgba(67,20,7,.35)}
-.frame{position:relative;height:100%;min-height:278mm;border:1.15mm double #701705;padding:1.6mm;background:linear-gradient(180deg,#fffdf6,#fdf6ee)}
-.frame2{position:relative;height:100%;min-height:274mm;border:.35mm solid #b45309;padding:6mm 10mm 5mm;overflow:hidden}
+.wrap{overflow:hidden;padding:18px 8px 28px}
+.scalebox{margin:0 auto;transform-origin:top center}
+.page{width:210mm;height:296mm;margin:0 auto;background:#fffdf6;padding:7mm;box-shadow:0 14px 44px rgba(67,20,7,.35);overflow:hidden}
+.frame{position:relative;height:100%;border:1.15mm double #701705;padding:1.4mm;background:linear-gradient(180deg,#fffdf6,#fdf6ee)}
+.frame2{position:relative;height:100%;border:.35mm solid #b45309;padding:5mm 9mm 4mm;overflow:hidden;display:flex;flex-direction:column}
 .corner{position:absolute;width:15mm;height:15mm;pointer-events:none}
 .corner.tl{top:2mm;left:2mm}.corner.tr{top:2mm;right:2mm;transform:scaleX(-1)}
 .corner.bl{bottom:2mm;left:2mm;transform:scaleY(-1)}.corner.br{bottom:2mm;right:2mm;transform:scale(-1,-1)}
 .wm{position:absolute;left:50%;top:55%;width:112mm;height:112mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.055;pointer-events:none}
-.head{position:relative;text-align:center;border-bottom:.6mm solid #701705;padding-bottom:3.5mm}
-.head img.logo{width:17mm;height:17mm;object-fit:contain}
-.head h1{margin:1mm 0 0;font-size:22pt;line-height:1.25;color:#701705;font-weight:700}
+.head{position:relative;text-align:center;border-bottom:.6mm solid #701705;padding-bottom:2.8mm}
+.head img.logo{width:14mm;height:14mm;object-fit:contain}
+.head h1{margin:.6mm 0 0;font-size:20pt;line-height:1.2;color:#701705;font-weight:700}
 .head .en{font-size:10.5pt;letter-spacing:1.6px;text-transform:uppercase;color:#92400e}
 .head .addr{font-size:11.5pt;margin-top:1mm}
 .head .meta{font-size:10.5pt;color:#57534e}
 .head .motto{font-size:11.5pt;font-style:italic;color:#b45309;margin-top:1.2mm}
-.titlerow{position:relative;text-align:center;margin-top:4mm}
-.titlerow h2{display:inline-block;margin:0;padding:1.5mm 14mm;font-size:24pt;line-height:1.3;color:#701705;border-top:.45mm solid #b45309;border-bottom:.45mm solid #b45309;background:rgba(253,246,238,.85)}
+.titlerow{position:relative;text-align:center;margin-top:3mm}
+.titlerow h2{display:inline-block;margin:0;padding:1.2mm 14mm;font-size:22pt;line-height:1.25;color:#701705;border-top:.45mm solid #b45309;border-bottom:.45mm solid #b45309;background:rgba(253,246,238,.85)}
 .titlerow .sub{font-size:10pt;letter-spacing:3px;text-transform:uppercase;color:#92400e;margin-top:1.5mm}
-.div{display:flex;align-items:center;gap:4mm;margin:4mm 18mm 0}.div span{flex:1;border-top:.3mm solid #d6b98a}
-.meta-row{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin-top:4mm;font-size:11.5pt}
-.photo{width:26mm;height:32mm;border:.45mm solid #701705;outline:.25mm solid #d6b98a;outline-offset:1mm;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;color:#a8a29e;font-size:10pt;overflow:hidden}
+.div{display:flex;align-items:center;gap:4mm;margin:3mm 18mm 0}.div span{flex:1;border-top:.3mm solid #d6b98a}
+.meta-row{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin-top:3mm;font-size:11.5pt}
+.photo{width:24mm;height:29mm;border:.45mm solid #701705;outline:.25mm solid #d6b98a;outline-offset:1mm;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;color:#a8a29e;font-size:10pt;overflow:hidden}
 .photo img{width:100%;height:100%;object-fit:cover}
-.body{position:relative;font-size:12.5pt;line-height:1.9;text-align:justify;margin:4mm 0 0}
+.body{position:relative;font-size:12pt;line-height:1.75;text-align:justify;margin:3mm 0 0}
 .cf{font-weight:700;color:#431407;border-bottom:.35mm dotted #b45309;padding:0 2mm}
 .cf.blank{display:inline-block}
-.info{position:relative;width:100%;border-collapse:collapse;margin-top:5mm;font-size:11.5pt}
-.info th,.info td{border:.3mm solid #d6b98a;padding:1.9mm 3mm;text-align:left;background:rgba(255,255,255,.55)}
+.info{position:relative;width:100%;border-collapse:collapse;margin-top:4mm;font-size:11.5pt}
+.info th,.info td{border:.3mm solid #d6b98a;padding:1.5mm 3mm;text-align:left;background:rgba(255,255,255,.55)}
 .info th{width:19%;color:#701705;background:rgba(253,246,238,.9)}
 .info .cf{border-bottom:0;padding:0}
-.wish{position:relative;text-align:center;font-size:12.5pt;font-style:italic;color:#701705;margin:5mm 0 0}
-.signs{position:relative;display:flex;justify-content:space-between;align-items:flex-end;margin-top:11mm;font-size:11.5pt;text-align:center}
+.wish{position:relative;text-align:center;font-size:12.5pt;font-style:italic;color:#701705;margin:4mm 0 0}
+.signs{position:relative;display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-top:6mm;font-size:11.5pt;text-align:center}
 .signs .col{width:52mm}
 .signs .line{border-top:.4mm solid #431407;padding-top:2mm}
-.signs .seal{width:30mm;height:30mm;border:.5mm dashed #b45309;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#b45309;font-size:10.5pt;margin:0 auto}
+.signs .seal{width:26mm;height:26mm;border:.5mm dashed #b45309;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#b45309;font-size:10.5pt;margin:0 auto}
 .signimg{max-height:14mm;max-width:48mm;object-fit:contain;display:block;margin:0 auto 1mm}
-.foot{position:relative;text-align:center;font-size:9.5pt;color:#78716c;margin-top:6mm;border-top:.3mm solid #d6b98a;padding-top:2.5mm}
+.foot{position:relative;text-align:center;font-size:9.5pt;color:#78716c;margin-top:4mm;border-top:.3mm solid #d6b98a;padding-top:2mm}
 @page{size:A4 portrait;margin:0}
-@media print{body{background:#fff}.bar{display:none}.wrap{padding:0;overflow:visible}.page{box-shadow:none;margin:0;width:210mm;min-height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{html,body{background:#fff;margin:0!important;padding:0!important}.bar{display:none!important}.wrap{padding:0;overflow:visible}.scalebox{transform:none!important;width:auto!important;height:auto!important}.page{box-shadow:none;margin:0;width:210mm;height:296mm;page-break-inside:avoid;break-inside:avoid;page-break-after:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style></head><body>
-<div class="bar"><button type="button" onclick="window.print()">প্রিন্ট / PDF সংরক্ষণ করুন</button><span class="hint">প্রিন্টের আগে এক পৃষ্ঠায় এসেছে কিনা দেখে নিন</span></div>
-<div class="wrap"><div class="page"><div class="frame"><div class="frame2">
+<div class="bar"><button type="button" onclick="window.print()">প্রিন্ট / PDF সংরক্ষণ করুন</button><span class="hint">প্রিন্টের বাক্স নিজে থেকে খুলবে — না খুললে এই বাটন চাপুন</span></div>
+<div class="wrap"><div class="scalebox" id="scalebox"><div class="page" id="certpage"><div class="frame"><div class="frame2">
 ${corner('tl')}${corner('tr')}${corner('bl')}${corner('br')}
 ${logo?`<img class="wm" src="${esc(logo)}" alt="">`:''}
 <div class="head">${logo?`<img class="logo" src="${esc(logo)}" alt="">`:''}
@@ -5207,7 +5245,16 @@ ${isTC?tcBody:testiBody}
 <div class="col">${signImg}<div class="line"><b>${esc(SCHOOL.head)}</b><br>প্রধান শিক্ষক<br>${esc(SCHOOL.nameBn)}</div></div>
 </div>
 <div class="foot">${esc(SCHOOL.nameBn)} • ${esc(SCHOOL.address)} • ${esc(SCHOOL.website||'')}</div>
-</div></div></div></div>
+</div></div></div></div></div>
+<script>
+function fitCert(){var pg=document.getElementById('certpage'),sb=document.getElementById('scalebox');if(!pg||!sb)return;
+ var w=pg.offsetWidth,h=pg.offsetHeight,avail=Math.min(window.innerWidth-16,900);
+ var sc=Math.min(1,avail/w);sb.style.transform='scale('+sc+')';sb.style.width=w+'px';sb.style.height=(h*sc)+'px';}
+window.addEventListener('resize',fitCert);
+window.addEventListener('load',function(){fitCert();
+ var go=function(){fitCert();setTimeout(function(){window.print();},350);};
+ if(document.fonts&&document.fonts.ready){document.fonts.ready.then(go);}else{go();}});
+<\/script>
 </body></html>`;
 }
 async function crudPrint(key,id){ await loadSchool(); const r=(crudData[key]||[]).find(x=>x.id===id); if(!r) return;
