@@ -49,6 +49,37 @@
                 try { return (d || new Date()).toLocaleDateString('bn-BD', { timeZone: 'Asia/Dhaka', day: '2-digit', month: 'long', year: 'numeric' }); }
                 catch (e) { return window.bdToday(d); }
             };
+            /* ২০২৭ শিক্ষাপঞ্জি (শিক্ষা মন্ত্রণালয়ের প্রজ্ঞাপন, ২১ ডিসেম্বর ২০২৬) — তারিখ বদলালে এখানেই সম্পাদনা করুন।
+               চাঁদ দেখার ওপর নির্ভরশীল ধর্মীয় ছুটির তারিখ বদলাতে পারে। */
+            window.BD_HOLIDAYS_2027 = [
+                { date: '2027-01-06', name: 'শব-ই-মিরাজ' }, { date: '2027-01-24', name: 'শব-ই-বরাত' },
+                { date: '2027-02-11', name: 'সরস্বতী পূজা' }, { date: '2027-02-21', name: 'শহীদ দিবস' },
+                { from: '2027-02-24', to: '2027-03-13', name: 'রমজান ও ঈদুল ফিতর' },
+                { date: '2027-03-22', name: 'দোলযাত্রা' }, { date: '2027-03-28', name: 'ইস্টার সানডে' },
+                { date: '2027-04-12', name: 'বৈসাবি' }, { date: '2027-04-13', name: 'চৈত্র সংক্রান্তি' },
+                { date: '2027-04-14', name: 'বাংলা নববর্ষ' },
+                { from: '2027-05-16', to: '2027-05-27', name: 'ঈদুল আজহা ও গ্রীষ্মকালীন অবকাশ' },
+                { date: '2027-06-16', name: 'আশুরা' }, { date: '2027-07-28', name: 'আখেরি চাহার সোম্বা' },
+                { date: '2027-08-05', name: 'জুলাই গণ-অভ্যুত্থান দিবস' }, { date: '2027-08-15', name: 'ঈদ-ই-মিলাদুন্নবী' },
+                { date: '2027-08-25', name: 'জন্মাষ্টমী' }, { date: '2027-09-13', name: 'ফাতেহা-ই-ইয়াজদাহম' },
+                { from: '2027-10-07', to: '2027-10-11', name: 'দুর্গাপূজা' },
+                { date: '2027-10-14', name: 'লক্ষ্মীপূজা/প্রবারণা পূর্ণিমা' }, { date: '2027-10-28', name: 'শ্যামাপূজা' },
+                { date: '2027-11-07', name: 'জাতীয় বিপ্লব ও সংহতি দিবস' },
+                { from: '2027-12-14', to: '2027-12-28', name: 'শীতকালীন অবকাশ, বিজয় দিবস ও বড়দিন' }
+            ];
+            window.bdHoliday = function (date) {
+                if (!date) return null;
+                for (var i = 0; i < window.BD_HOLIDAYS_2027.length; i++) {
+                    var h = window.BD_HOLIDAYS_2027[i];
+                    if (h.date ? h.date === date : (date >= h.from && date <= h.to)) return h.name;
+                }
+                return null;
+            };
+            window.BD_EXAM_SCHEDULE_2027 = [
+                { key: 'half', name: 'অর্ধবার্ষিক ও প্রাক্-নির্বাচনী', match: ['অর্ধবার্ষিক', 'প্রাক্-নির্বাচনী', 'প্রাক-নির্বাচনী'], start: '2027-06-24', end: '2027-07-11', pub: '2027-07-27', label: '২৪ জুন–১১ জুলাই ২০২৭', pubLabel: '২৭ জুলাই ২০২৭' },
+                { key: 'test', name: 'নির্বাচনী', match: ['নির্বাচনী'], start: '2027-10-13', end: '2027-11-01', pub: '2027-11-10', label: '১৩ অক্টোবর–১ নভেম্বর ২০২৭', pubLabel: '১০ নভেম্বর ২০২৭' },
+                { key: 'annual', name: 'বার্ষিক', match: ['বার্ষিক'], start: '2027-11-18', end: '2027-12-05', pub: '2027-12-29', label: '১৮ নভেম্বর–৫ ডিসেম্বর ২০২৭', pubLabel: '২৯ ডিসেম্বর ২০২৭' }
+            ];
         })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -3388,10 +3419,10 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
         const curId = () => $('g-ex').value, curEx = () => S.exams[curId()];
         const need = () => { const e = curEx(); if (!e) toast('আগে "১. পরীক্ষা" ট্যাবে পরীক্ষা তৈরি করে উপরে বাছাই করুন'); return e; };
         const SP = {
-            exam: `<div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="ex-name" class="${I}" placeholder="পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা)"><input id="ex-year" class="${I}" placeholder="শিক্ষাবর্ষ (যেমন: ২০২৬)" inputmode="numeric"><select id="ex-type" class="${I}">${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
+            exam: `<div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="ex-name" oninput="RM.schedHint()" class="${I}" placeholder="পরীক্ষার নাম (যেমন: বার্ষিক পরীক্ষা)"><input id="ex-year" oninput="RM.schedHint()" class="${I}" placeholder="শিক্ষাবর্ষ (যেমন: ২০২৭)" inputmode="numeric"><select id="ex-type" onchange="RM.schedHint()" class="${I}">${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
                 <select id="ex-cls" class="${I}">${STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select><select id="ex-sec" class="${I}"><option value="">সব শাখা</option><option>ক</option><option>খ</option></select><select id="ex-stat" class="${I}"><option>চলমান</option><option>সমাপ্ত</option></select>
                 <label class="text-xs">শুরু<input type="date" id="ex-s" class="${I}"></label><label class="text-xs">শেষ<input type="date" id="ex-e" class="${I}"></label><label class="text-xs">ফল প্রকাশের তারিখ<input type="date" id="ex-p" class="${I}"></label>
-                <div class="sm:col-span-3 flex gap-2"><button type="button" class="${M}" onclick="RM.saveEx()">পরীক্ষা সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetEx()">নতুন ফর্ম</button></div></div><div id="ex-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+                <div class="sm:col-span-3 flex flex-wrap gap-2 items-center"><button type="button" class="${M}" onclick="RM.saveEx()">পরীক্ষা সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetEx()">নতুন ফর্ম</button><button type="button" class="${B}" onclick="RM.fillSched()">২০২৭ শিক্ষাপঞ্জির তারিখ বসান</button><span id="ex-sched-hint" class="text-xs font-bold text-brand-900"></span></div></div><div id="ex-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             subj: `<p id="sb-hint" class="text-sm font-bold text-brand-900"></p><div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="sb-n" class="${I} col-span-2" placeholder="বিষয়ের নাম"><input id="sb-code" class="${I}" placeholder="কোড"><select id="sb-g" class="${I}"><option value="">সব বিভাগ</option>${GRP.slice(1).map(g => `<option>${g}</option>`).join('')}</select>
                 ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
                 <div class="col-span-2 sm:col-span-4 flex gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button></div></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
@@ -3485,8 +3516,11 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             exCh() { cur = {}; showSub(tab); },
             work(id) { $('g-ex').value = id; cur = {}; showSub('subj'); },
             // ---------- পরীক্ষা ----------
-            resetEx() { edId = ''; ['ex-name', 'ex-year', 'ex-s', 'ex-e', 'ex-p'].forEach(i => $(i).value = ''); },
-            editEx(id) { const e = S.exams[id]; edId = id; $('ex-name').value = e.name; $('ex-year').value = e.year; $('ex-type').value = e.type; $('ex-cls').value = e.classKey; $('ex-sec').value = e.section || ''; $('ex-stat').value = e.status === 'archived' ? 'সমাপ্ত' : e.status; $('ex-s').value = e.start || ''; $('ex-e').value = e.end || ''; $('ex-p').value = e.pub || ''; toast('ফর্মে তথ্য এসেছে — বদলে "পরীক্ষা সংরক্ষণ" চাপুন'); },
+            schedMatch() { const nm = ($('ex-name').value || '') + ' ' + ($('ex-type').value || ''), yr = en($('ex-year').value || '').trim(); if (yr !== '2027' || !window.BD_EXAM_SCHEDULE_2027) return null; return window.BD_EXAM_SCHEDULE_2027.find(x => x.match.some(m => nm.includes(m))) || null; },
+            schedHint() { const el = $('ex-sched-hint'); if (!el) return; const m = RM.schedMatch(); el.textContent = m ? ('শিক্ষাপঞ্জি ২০২৭: ' + m.name + ' ' + m.label + ' · ফলাফল ' + m.pubLabel) : ''; },
+            fillSched() { const m = RM.schedMatch(); if (!m) return toast('নাম/ধরনে অর্ধবার্ষিক, নির্বাচনী বা বার্ষিক লিখুন এবং শিক্ষাবর্ষ ২০২৭ দিন'); const cur = [$('ex-s').value, $('ex-e').value, $('ex-p').value]; if ((cur[0] || cur[1] || cur[2]) && (cur[0] !== m.start || cur[1] !== m.end || cur[2] !== m.pub) && !confirm('ফর্মে আগেই তারিখ বসানো আছে। শিক্ষাপঞ্জির তারিখ (' + m.label + ') দিয়ে বদলে দেবেন?')) return; $('ex-s').value = m.start; $('ex-e').value = m.end; $('ex-p').value = m.pub; RM.schedHint(); toast('শিক্ষাপঞ্জির তারিখ বসেছে — সংরক্ষণ চাপলে তবেই সেভ হবে'); },
+            resetEx() { edId = ''; ['ex-name', 'ex-year', 'ex-s', 'ex-e', 'ex-p'].forEach(i => $(i).value = ''); RM.schedHint(); },
+            editEx(id) { const e = S.exams[id]; edId = id; $('ex-name').value = e.name; $('ex-year').value = e.year; $('ex-type').value = e.type; $('ex-cls').value = e.classKey; $('ex-sec').value = e.section || ''; $('ex-stat').value = e.status === 'archived' ? 'সমাপ্ত' : e.status; $('ex-s').value = e.start || ''; $('ex-e').value = e.end || ''; $('ex-p').value = e.pub || ''; RM.schedHint(); toast('ফর্মে তথ্য এসেছে — বদলে "পরীক্ষা সংরক্ষণ" চাপুন'); },
             async saveEx() {
                 const o = { name: $('ex-name').value.trim(), year: en($('ex-year').value).trim(), type: $('ex-type').value, classKey: $('ex-cls').value, section: $('ex-sec').value, status: $('ex-stat').value, start: $('ex-s').value, end: $('ex-e').value, pub: $('ex-p').value };
                 if (!o.name || !/^\d{4}$/.test(o.year)) return toast('পরীক্ষার নাম ও ৪ সংখ্যার শিক্ষাবর্ষ দিন'); if (o.start && o.end && o.end < o.start) return toast('শেষ তারিখ শুরুর আগে হতে পারে না');
@@ -4847,7 +4881,11 @@ function attCounts(){ const vals=Object.values(attState); return {total:vals.len
 function attSummaryText(){ const c=attCounts(); return `মোট ${bn(c.total)} জন • উপস্থিত ${bn(c.p)} • অনুপস্থিত ${bn(c.a)} • দেরি ${bn(c.l)} • ছুটি ${bn(c.v)} • উপস্থিতির হার ${attRateTxt(attRate(c.p,c.l,c.total,c.v))}`; }
 function attSelKey(){ return [$('bf-att-date').value,$('bf-att-class').value,$('bf-att-sec').value].join('|'); }
 function attIsWeekend(date){ if(!date) return false; const d=new Date(date+'T12:00:00+06:00').getDay(); return d===5||d===6; }
-function attWeekendSync(){ const el=$('bf-att-weekend'); if(!el) return; const date=$('bf-att-date').value; el.classList.toggle('hidden',!attIsWeekend(date)); }
+function attWeekendSync(){ const dateEl=$('bf-att-date'); if(!dateEl) return; const date=dateEl.value;
+  const el=$('bf-att-weekend'); if(el) el.classList.toggle('hidden',!attIsWeekend(date));
+  const hol=$('bf-att-holiday'); if(hol){ const name=(typeof window.bdHoliday==='function')?window.bdHoliday(date):null;
+    hol.classList.toggle('hidden',!name);
+    if(name) hol.textContent=(date===today()?'আজ':'বাছাই করা তারিখে')+' সরকারি ছুটি: '+name+' — তবু হাজিরা নিতে চাইলে সংরক্ষণের সময় নিশ্চিত করতে হবে।'; } }
 function attMaskWho(who){ who=String(who||''); if(/^\d{7,}$/.test(who.replace(/[\s-]/g,''))) return who.slice(0,3)+'****'+who.slice(-3); return who; }
 function attBadgeSync(){
   const el=$('bf-att-badge'); if(!el) return;
@@ -4925,8 +4963,10 @@ ${secWrap('bf-att-sec','c6')}
 <button type="button" id="bf-att-print" disabled class="${BTN}" onclick="BF.attPrint()">প্রিন্ট</button>
 <div id="bf-att-badge" class="w-full"></div>
 <p id="bf-att-weekend" class="hidden w-full text-sm font-bold text-amber-900 bg-amber-50 border border-amber-300 rounded-xl px-3 py-2">আজ সাপ্তাহিক ছুটির দিন (শুক্র/শনিবার) — তবু হাজিরা নিতে চাইলে সংরক্ষণের সময় নিশ্চিত করতে হবে।</p>
+<p id="bf-att-holiday" class="hidden w-full text-sm font-bold text-rose-900 bg-rose-50 border border-rose-300 rounded-xl px-3 py-2"></p>
 <p id="bf-att-summary" class="text-sm font-bold text-brand-900 w-full"></p>
-<p class="text-[11px] text-gray-500 w-full">উপস্থিতির হার = (উপস্থিত + দেরি) ÷ (মোট − ছুটি) × ১০০</p></div>
+<p class="text-[11px] text-gray-500 w-full">উপস্থিতির হার = (উপস্থিত + দেরি) ÷ (মোট − ছুটি) × ১০০</p>
+<p class="text-[11px] text-gray-500 w-full">২০২৭ শিক্ষাপঞ্জি অনুযায়ী সরকারি ছুটির দিনে সতর্কবার্তা আসবে; চাঁদ দেখার ওপর নির্ভরশীল ধর্মীয় ছুটির তারিখ বদলাতে পারে। ছুটির দিনে হাজিরা সংরক্ষিত না থাকলে তা হারের হিসাবে আসবে না।</p></div>
 <div id="bf-att-tools" class="hidden bg-white border border-brand-200 rounded-2xl p-3 flex flex-wrap items-center gap-3">
 <input id="bf-att-q" oninput="BF.attSearchFn(this.value)" placeholder="নাম বা রোল দিয়ে খুঁজুন…" class="${I} !w-56">
 <label class="text-sm font-bold text-brand-900 flex items-center gap-2 cursor-pointer"><input id="bf-att-absent-only" type="checkbox" onchange="BF.attAbsentOnlyFn(this.checked)" class="w-4 h-4"> শুধু অনুপস্থিত দেখুন</label>
@@ -4987,6 +5027,8 @@ async function attSave(){
   if(date>today()){ toast('ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না'); return; }
   const msgs=[];
   if(attIsWeekend(date)) msgs.push('আজ সাপ্তাহিক ছুটির দিন (শুক্র/শনিবার)। তবু এই তারিখে হাজিরা সংরক্ষণ করবেন?');
+  const holName=(typeof window.bdHoliday==='function')?window.bdHoliday(date):null;
+  if(holName) msgs.push((date===today()?'আজ':'এই তারিখে')+' সরকারি ছুটি: '+holName+'। তবু এই তারিখে হাজিরা সংরক্ষণ করবেন?');
   if(attSavedExists) msgs.push('এই দিনের হাজিরা আগেই সংরক্ষিত আছে। নতুন করে সংরক্ষণ করলে আগের তথ্য বদলে যাবে। এগিয়ে যাবেন?');
   if(msgs.length&&!(await attConfirm(msgs.join('\n')))) return;
   const now=Date.now();
@@ -6588,6 +6630,7 @@ hsDel:function(id){if(confirm('এই কক্ষটি মুছবেন?'))d
   $('bx-ov-stats').innerHTML=[['মোট শিক্ষার্থী',total,'users','#8b5cf6'],['পরীক্ষা/টার্ম',exN,'calendar','#6366f1'],['শ্রেণি',5,'school','#0ea5e9'],['কার্যক্রম টুল',9,'layers','#10b981']].map(function(x){return '<div class="bxa-stat">'+tl(x[2],x[3],22)+'<div><b>'+bn(x[1])+'</b><span class="l">'+x[0]+'</span></div></div>'}).join('');
   $('bx-ov-cls').innerHTML=CLS.map(function(c){var l=students(c[0]),secs={};l.forEach(function(s){secs[s.section||'—']=1});
    return '<div class="bxa-cls"><div class="bxa-cls-h">'+tl('school','#8b5cf6',22)+'<div class="bxa-txt"><b>'+c[1]+'</b></div></div><div class="bxa-metas"><span class="bxa-meta">'+xi('users',15)+' শিক্ষার্থী: '+bn(l.length)+'</span><span class="bxa-meta">'+xi('layers',15)+' শাখা: '+bn(Object.keys(secs).length)+'</span></div><button type="button" class="bxa-tab" onclick="BX.show(\'result\')">'+xi('edit',15)+' নম্বর এন্ট্রি</button></div>'}).join('');
+  var sc=$('bx-exam-schedule');if(sc&&window.BD_EXAM_SCHEDULE_2027){sc.innerHTML='<div class="'+CARD+' space-y-2"><h5 class="font-bold">২০২৭ শিক্ষাপঞ্জি — পরীক্ষার সময়সূচি</h5>'+window.BD_EXAM_SCHEDULE_2027.map(function(x){return '<p class="text-sm"><b>'+x.name+':</b> '+x.label+' · ফলাফল প্রকাশ '+x.pubLabel+'</p>'}).join('')+'<p class="text-xs text-gray-600">অভ্যন্তরীণ পরীক্ষার প্রশ্ন নিজ বিদ্যালয়কেই তৈরি করতে হবে, বাইরে থেকে আনা যাবে না। পরীক্ষার তারিখ বদলাতে মাউশির পূর্বানুমতি লাগবে। বার্ষিক পরীক্ষার উত্তরপত্র অন্তত ১ বছর সংরক্ষণ করতে হবে। পরীক্ষা তৈরির ফর্মে নাম ও শিক্ষাবর্ষ ২০২৭ মিললে “২০২৭ শিক্ষাপঞ্জির তারিখ বসান” বাটনে এক চাপে তারিখ বসবে।</p></div>'}
   BX.loadSubCount();},
  loadSubCount:function(){var e=$('bx-ov-subs');if(e)e.textContent='বিষয় কনফিগার করা: লোড হচ্ছে…';
   var g=$('g-ex');if(g&&!g.dataset.bxSubHook){g.dataset.bxSubHook='1';g.addEventListener('change',function(){BX.loadSubCount()})}
@@ -6656,7 +6699,7 @@ function transform(){
  +'<label class="text-xs flex-1">পরীক্ষা (Examination)<select id="bx-ex-mirror" class="'+I+'" onchange="BX.syncExam(this.value)"></select></label>'
  +'<div class="flex gap-1"><button type="button" class="'+M+'">অভ্যন্তরীণ</button><button type="button" class="'+B+'" onclick="showAdminToast(\'Public/Other এই সংস্করণে নেই — শুধু অভ্যন্তরীণ পরীক্ষা\')">Public</button><button type="button" class="'+B+'" onclick="showAdminToast(\'Public/Other এই সংস্করণে নেই — শুধু অভ্যন্তরীণ পরীক্ষা\')">Other</button></div></div>'
  +navBar([['overview','সারসংক্ষেপ'],['settings','পরীক্ষার সেটিংস'],['activities','কার্যক্রম'],['result','ফলাফল প্রক্রিয়াকরণ'],['reports','রিপোর্ট']],'bx-nav','BX.show',{overview:'dash',settings:'sliders',activities:'layers',result:'award',reports:'chart'})
- +'<div id="bx-overview" class="space-y-4"><div id="bx-ov-stats" class="bxa-stats"></div><div class="bxa-chip">'+xi('book',16)+'<span id="bx-ov-subs">বিষয় কনফিগার করা: —</span></div><div id="bx-ov-cls" class="bxa-grid"></div><div class="bxa-seg"><button type="button" class="bxa-tab on" onclick="BX.show(\'result\')">'+xi('edit',16)+' নম্বর এন্ট্রি</button><button type="button" class="bxa-tab" onclick="BX.show(\'activities\')">'+xi('layers',16)+' কার্যক্রম</button><button type="button" class="bxa-tab" onclick="BX.show(\'reports\')">'+xi('chart',16)+' রিপোর্ট</button></div></div>'
+ +'<div id="bx-overview" class="space-y-4"><div id="bx-ov-stats" class="bxa-stats"></div><div class="bxa-chip">'+xi('book',16)+'<span id="bx-ov-subs">বিষয় কনফিগার করা: —</span></div><div id="bx-exam-schedule"></div><div id="bx-ov-cls" class="bxa-grid"></div><div class="bxa-seg"><button type="button" class="bxa-tab on" onclick="BX.show(\'result\')">'+xi('edit',16)+' নম্বর এন্ট্রি</button><button type="button" class="bxa-tab" onclick="BX.show(\'activities\')">'+xi('layers',16)+' কার্যক্রম</button><button type="button" class="bxa-tab" onclick="BX.show(\'reports\')">'+xi('chart',16)+' রিপোর্ট</button></div></div>'
  +'<div id="bx-settings" class="hidden space-y-4">'+setGridHTML()+'<div id="bx-set-head" class="hidden"></div>'
  +'<div id="bx-set-ca" class="hidden '+CARD+' space-y-3"><h4 class="font-bold">ধারাবাহিক মূল্যায়ন (CA) নীতি</h4><label class="text-sm flex gap-2"><input type="checkbox" id="bx-ca-on"> CA চালু করুন (বন্ধ থাকলে পুরনো GPA হিসাবে কোনো প্রভাব পড়বে না)</label><div class="grid grid-cols-3 gap-2"><label class="text-xs">ক্লাস টেস্ট %<input id="bx-ca-ct" class="'+I+'" value="১০"></label><label class="text-xs">অ্যাসাইনমেন্ট %<input id="bx-ca-as" class="'+I+'" value="৫"></label><label class="text-xs">উপস্থিতি %<input id="bx-ca-at" class="'+I+'" value="৫"></label></div><button type="button" class="'+M+'" onclick="BX.saveCA()">CA নীতি সংরক্ষণ</button></div>'
  +'<div id="bx-set-others" class="hidden '+CARD+' space-y-3"><h4 class="font-bold">অন্যান্য নীতি</h4><label class="text-xs">মেধাক্রমের ভিত্তি<input id="bx-ot-merit" class="'+I+'" value="পাস > GPA > মোট নম্বর > রোল"></label><label class="text-xs">ঐচ্ছিক বিষয়<input id="bx-ot-opt" class="'+I+'" value="ঐচ্ছিক ফেল হলে সামগ্রিক ফেল নয়; বোনাস = GPA − ২ (সর্বনিম্ন ০)"></label><label class="text-xs">প্রমোশন নিয়ম<input id="bx-ot-pro" class="'+I+'" value="সব আবশ্যিক বিষয়ে পাস"></label><button type="button" class="'+M+'" onclick="BX.saveOthers()">সংরক্ষণ</button></div></div>'
@@ -7216,7 +7259,9 @@ function refreshToday(){
   if(attRef)attRef.once('value').then(function(s){
     var v=s.val()||{},p=0,t=0;
     Object.values(v).forEach(function(c){Object.values((c&&c.entries)||{}).forEach(function(x){if(x!=='V')t++;if(x==='P'||x==='L')p++;});});
-    var el=$('bd-today-att');if(el)el.textContent=t?('উপস্থিত '+bn(p)+'/'+bn(t)+' ('+bn(Math.round(p*100/t))+'%)'):'আজ হাজিরা নেওয়া হয়নি';
+    var el=$('bd-today-att');if(el){var hol=(typeof window.bdHoliday==='function')?window.bdHoliday(today):null;var wknd=false;try{var dw=new Date(today+'T12:00:00+06:00').getDay();wknd=(dw===5||dw===6)}catch(e){}
+      el.textContent=t?('উপস্থিত '+bn(p)+'/'+bn(t)+' ('+bn(Math.round(p*100/t))+'%)'):(hol?('আজ সরকারি ছুটি: '+hol):(wknd?'আজ সাপ্তাহিক ছুটি (শুক্র/শনিবার)':'আজ হাজিরা নেওয়া হয়নি'));
+      var sub=el.parentNode?el.parentNode.querySelector('.s'):null;if(sub)sub.textContent=(!t&&(hol||wknd))?'ছুটির দিন — হাজিরা লাগবে না':'হাজিরা নিতে চাপুন';}
   }).catch(function(){});
   var metaRef=dbRef('rm/meta');
   if(metaRef)metaRef.once('value').then(function(s){
