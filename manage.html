@@ -6357,7 +6357,9 @@ function buildOverview(){
   wrap.appendChild(grid);
   var firstGrid=ov.querySelector('.grid');
   if(firstGrid&&firstGrid.nextSibling)ov.insertBefore(wrap,firstGrid.nextSibling);
-  else ov.appendChild(wrap);
+  else var todayGrid=ov.querySelector('.bd-today-grid');
+ var anchor=todayGrid?todayGrid.parentElement:null;
+ if(anchor&&anchor.nextSibling)ov.insertBefore(wrap,anchor.nextSibling);else ov.appendChild(wrap);
 }
 /* ---- 3-dot kebab menus ---- */
 var ACTION_RE=/এডিট|মুছ|প্রিন্ট|দেখুন|ডাউনলোড|রিপ্রিন্ট|আর্কাইভ|ফেরত|স্থায়ী|বিস্তারিত|নগদ|Edit|Delete|Print|View|CSV|PDF/;
@@ -8009,6 +8011,939 @@ function emptyStates(){
 function tick(){try{kpiContext();hubBadges();stickySave();emptyStates();}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,2500);
+})();
+</script>
+
+<style id="bd-v15">
+@media screen{
+.bd-v15-group{font-size:10.5px;font-weight:800;letter-spacing:.14em;color:var(--bd-dim);padding:14px 14px 5px;text-transform:uppercase}
+#admin-dashboard-box.bd-collapsed .bd-v15-group{display:none}
+#bd-v15-pagehead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 14px;max-width:1440px}
+#bd-v15-pagehead .crumb{font-size:12px;color:var(--bd-muted);font-weight:700}
+#bd-v15-pagehead h2{font-size:22px;font-weight:800;color:var(--bd-text);line-height:1.25}
+#bd-v15-pagehead .sp{flex:1}
+.bd-v15-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 16px;border-radius:12px;border:1px solid var(--bd-border);background:var(--bd-card);color:var(--bd-text);font-size:13.5px;font-weight:800;cursor:pointer}
+.bd-v15-btn.pri{background:var(--bd-grad);color:#fff;border-color:transparent}
+.bd-v15-btn:hover{border-color:rgba(124,58,237,.55)}
+.bd-v15-btn.on{color:#fbbf24;border-color:rgba(251,191,36,.5)}
+#bd-v15-searchpill{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--bd-border);background:var(--bd-card2);color:var(--bd-muted);font-size:13px;font-weight:700;cursor:pointer}
+#bd-v15-searchpill kbd{font-size:10.5px;border:1px solid var(--bd-border);border-radius:6px;padding:1px 6px;color:var(--bd-muted)}
+@media(max-width:767px){#bd-v15-searchpill .lbl,#bd-v15-searchpill kbd{display:none}#bd-v15-searchpill{padding:8px 11px}}
+#bd-v15-bell{position:relative}
+#bd-v15-bell .n{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#e11d48;color:#fff;font-size:10.5px;font-weight:800;display:none;align-items:center;justify-content:center}
+#bd-v15-bell .n.show{display:inline-flex}
+#bd-v15-notif{position:fixed;top:66px;right:14px;z-index:100001;width:min(360px,calc(100vw - 28px));background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;box-shadow:var(--bd-shadow);padding:14px;display:none;color:var(--bd-text)}
+#bd-v15-notif.open{display:block}
+#bd-v15-notif h4{font-weight:800;margin-bottom:8px}
+.bd-v15-notif-item{display:flex;width:100%;text-align:left;gap:10px;padding:11px;border-radius:12px;border:1px solid var(--bd-border);background:var(--bd-card2);color:var(--bd-text);cursor:pointer;margin-top:8px;font-size:13.5px;font-weight:700}
+.bd-v15-overlay{position:fixed;inset:0;z-index:100002;background:rgba(3,7,17,.68);backdrop-filter:blur(3px);display:none}
+.bd-v15-overlay.open{display:block}
+#bd-v15-palette{position:fixed;inset:0;z-index:100003;display:none;align-items:flex-start;justify-content:center;padding:9vh 14px 14px;background:rgba(3,7,17,.68);backdrop-filter:blur(3px)}
+#bd-v15-palette.open{display:flex}
+.bd-v15-pal{width:min(640px,100%);background:var(--bd-card);border:1px solid var(--bd-border);border-radius:18px;box-shadow:var(--bd-shadow);overflow:hidden;color:var(--bd-text)}
+.bd-v15-pal input{width:100%;border:none!important;outline:none!important;box-shadow:none!important;background:transparent;color:var(--bd-text);font-size:16px;padding:17px 18px;min-height:56px}
+.bd-v15-pal-list{max-height:56vh;overflow-y:auto;border-top:1px solid var(--bd-border);padding:8px}
+.bd-v15-pal-sec{font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--bd-dim);padding:10px 10px 4px;text-transform:uppercase}
+.bd-v15-pal-item{display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:11px 12px;border:none;border-radius:12px;background:transparent;color:var(--bd-text);cursor:pointer;font-size:14px;font-weight:700}
+.bd-v15-pal-item small{display:block;color:var(--bd-muted);font-weight:600;font-size:12px}
+.bd-v15-pal-item.act,.bd-v15-pal-item:hover{background:var(--bd-hover)}
+.bd-v15-pal-item .tile{width:36px;height:36px;border-radius:11px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--bd-tile);color:var(--bd-teal-ico)}
+#bd-v15-drawer{position:fixed;top:0;right:0;bottom:0;z-index:100004;width:min(580px,100vw);background:var(--bd-bg);border-left:1px solid var(--bd-border);box-shadow:var(--bd-shadow);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column;color:var(--bd-text)}
+#bd-v15-drawer.open{transform:none}
+.bd-v15-drawer-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--bd-border);background:var(--bd-card)}
+.bd-v15-drawer-h b{flex:1;font-size:16px}
+.bd-v15-drawer-b{flex:1;overflow-y:auto;padding:16px}
+#bd-v15-drawer .grid{grid-template-columns:1fr!important}
+@media(min-width:560px){#bd-v15-drawer .grid{grid-template-columns:1fr 1fr!important}}
+@media(max-width:639px){#bd-v15-drawer{width:100vw}}
+.bd-v15-tablewrap{overflow-x:auto;background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;box-shadow:var(--bd-shadow)}
+table.bd-v15-table{width:100%;border-collapse:collapse;min-width:760px;font-size:13.5px;color:var(--bd-text)}
+table.bd-v15-table th{position:sticky;top:0;background:var(--bd-card2);color:var(--bd-muted);text-align:left;padding:11px 12px;font-size:12px;letter-spacing:.04em;z-index:2}
+table.bd-v15-table th button{background:none;border:none;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0}
+table.bd-v15-table td{padding:10px 12px;border-top:1px solid var(--bd-border);vertical-align:middle}
+table.bd-v15-table tbody tr:hover{background:var(--bd-hover)}
+.bd-v15-av{width:38px;height:38px;border-radius:11px;object-fit:cover;background:var(--bd-card2);display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:var(--bd-teal-ico)}
+.bd-v15-viewtoggle{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.bd-v15-bulkbar{display:none;align-items:center;gap:10px;margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--bd-card);border:1px solid rgba(248,113,113,.45);color:var(--bd-text);font-weight:800;font-size:13.5px}
+.bd-v15-bulkbar.show{display:flex}
+@media(min-width:1024px){
+ .bd-v15-two{display:grid!important;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}
+ .bd-v15-two>*{margin-top:0!important}
+ .bd-v15-two>.bd-v15-span2{grid-column:1/-1}
+ .bd-v15-two>.bd-v15-listcol{position:sticky;top:84px;max-height:calc(100vh - 110px);overflow-y:auto}
+}
+.bd-v15-tabs{display:none;gap:8px;margin:0 0 12px}
+@media(max-width:1023px){.bd-v15-tabs{display:flex}.bd-v15-tabs button{flex:1}
+ .bd-v15-phonehide{display:none!important}}
+.bd-v15-widget{background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;box-shadow:var(--bd-shadow);padding:17px;color:var(--bd-text)}
+.bd-v15-widget h4{font-size:15.5px;font-weight:800;margin-bottom:4px}
+.bd-v15-widget .sub{font-size:12.5px;color:var(--bd-muted);margin-bottom:12px}
+.bd-v15-grid2{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media(min-width:1024px){.bd-v15-grid2{grid-template-columns:1fr 1fr}}
+.bd-v15-bars{display:flex;align-items:flex-end;gap:10px;height:128px;padding-top:8px}
+.bd-v15-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bd-v15-bar i{display:block;width:min(38px,80%);border-radius:8px 8px 3px 3px;background:var(--bd-grad);min-height:3px}
+.bd-v15-bar span{font-size:11px;color:var(--bd-muted);font-weight:700;text-align:center;white-space:nowrap}
+.bd-v15-bar b{font-size:12px;color:var(--bd-text)}
+.bd-v15-check{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd-border);font-size:13.5px;font-weight:700}
+.bd-v15-check .dot{width:24px;height:24px;border-radius:999px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--bd-card2);color:var(--bd-muted);border:1px solid var(--bd-border)}
+.bd-v15-check.done .dot{background:rgba(20,184,166,.18);color:#2dd4bf;border-color:transparent}
+.bd-v15-check .go{margin-left:auto}
+.bd-v15-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bd-v15-chip{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;border:1px solid var(--bd-border);background:var(--bd-card2);color:var(--bd-text);font-size:13px;font-weight:800;cursor:pointer}
+.bd-v15-chip:hover{border-color:rgba(124,58,237,.55)}
+#bd-v15-profile{position:fixed;inset:0;z-index:100005;background:var(--bd-bg);color:var(--bd-text);display:none;overflow-y:auto}
+#bd-v15-profile.open{display:block}
+.bd-v15-prof{max-width:1080px;margin:0 auto;padding:18px 16px 110px}
+.bd-v15-prof-h{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--bd-card);border:1px solid var(--bd-border);border-radius:18px;padding:18px;box-shadow:var(--bd-shadow)}
+.bd-v15-prof-h img,.bd-v15-prof-ph{width:88px;height:104px;border-radius:14px;object-fit:cover;background:var(--bd-card2);display:flex;align-items:center;justify-content:center;color:var(--bd-muted);font-size:12px;flex:none}
+.bd-v15-prof-tabs{display:flex;gap:8px;overflow-x:auto;margin:16px 0;padding-bottom:2px}
+.bd-v15-prof-tabs button{flex:none}
+.bd-v15-kv{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:768px){.bd-v15-kv{grid-template-columns:1fr 1fr;column-gap:28px}}
+.bd-v15-kv div{display:flex;gap:12px;padding:9px 0;border-top:1px solid var(--bd-border);font-size:13.5px}
+.bd-v15-kv b{width:138px;flex:none;color:var(--bd-muted);font-weight:700}
+#me-out table th:first-child,#me-out table td:first-child{position:sticky;left:0;background:var(--bd-card);z-index:3;box-shadow:1px 0 0 var(--bd-border)}
+#me-out .rm-in:focus{outline:2px solid var(--bd-primary);outline-offset:1px}
+.bd-v15-settings-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;padding:14px;box-shadow:var(--bd-shadow)}
+.bd-v15-settings-tools input{flex:1;min-width:200px}
+details.bd-v15-details{background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;padding:6px 16px 16px;box-shadow:var(--bd-shadow)}
+details.bd-v15-details>summary{cursor:pointer;font-weight:800;font-size:15px;padding:13px 2px;color:var(--bd-text)}
+.bd-v15-collect-res{display:flex;width:100%;text-align:left;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--bd-border);border-radius:12px;background:var(--bd-card2);color:var(--bd-text);cursor:pointer;font-weight:700;margin-top:8px}
+}
+@media print{#bd-v15-pagehead,#bd-v15-palette,#bd-v15-drawer,#bd-v15-profile,#bd-v15-notif,.bd-v15-overlay{display:none!important}}
+</style>
+<script id="bd-v15-js">
+(function(){
+"use strict";
+var BN='০১২৩৪৫৬৭৮৯';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function numeralPref(){try{return localStorage.getItem('bd-v15-numerals')||'bn';}catch(e){return 'bn';}}
+function num(v){var s=String(v==null?'':v);if(numeralPref()==='en')return s.replace(/[০-৯]/g,function(d){return BN.indexOf(d);});return s.replace(/\d/g,function(d){return BN[d];});}
+function enDigits(s){return String(s==null?'':s).replace(/[০-৯]/g,function(d){return BN.indexOf(d);});}
+function toast(m){if(typeof window.showAdminToast==='function')window.showAdminToast(m);}
+function dbRef(path){try{var a=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:(window.fbAuth||null);if(typeof firebase==='undefined'||!a||!a.currentUser)return null;return firebase.database().ref(path);}catch(e){return null;}}
+function students(){try{return (typeof window.stuAll==='function')?window.stuAll():[];}catch(e){return [];}}
+function findStudent(k,id){try{return (typeof window.stuFind==='function')?window.stuFind(k,id):null;}catch(e){return null;}}
+var CLS={c6:'৬ষ্ঠ শ্রেণি',c7:'৭ম শ্রেণি',c8:'৮ম শ্রেণি',c9:'৯ম শ্রেণি',c10:'১০ম শ্রেণি'};
+function hubs(){return (window.BDV4&&window.BDV4.hubs)||[];}
+function tabInfo(key){var out=null;hubs().forEach(function(h){h.tabs.forEach(function(t){if(t[0]===key)out={hub:h,tab:t};});});return out;}
+function go(key){if(window.BDV4&&window.BDV4.go)return window.BDV4.go(key);return false;}
+var ICO={
+search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+bell:'<path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/>',
+star:'<path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9 6.6 19.8l1.1-6.1L3.2 9.4l6.1-.8z"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+check:'<path d="m5 13 4 4L19 7"/>',
+grad:'<path d="M2 9.5 12 4l10 5.5-10 5.5L2 9.5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5M22 9.5V16"/>',
+chevR:'<path d="m9 18 6-6-6-6"/>',chevL:'<path d="m15 18-6-6 6-6"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+function ico(n,s){return '<svg width="'+(s||18)+'" height="'+(s||18)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICO[n]||ICO.chevR)+'</svg>';}
+function lsGet(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var curTab='overview';
+function visibleTab(){var p=document.querySelector('.admin-tab-panel:not(.hidden)');if(p&&p.id.indexOf('admin-tab-')===0)return p.id.slice(10);return curTab;}
+/* ---------- recent / favourites ---------- */
+function pushRecent(key){if(!tabInfo(key))return;var r=lsGet('bd-v15-recent',[]).filter(function(x){return x!==key;});r.unshift(key);lsSet('bd-v15-recent',r.slice(0,6));renderFavRecent();}
+function favs(){return lsGet('bd-v15-favs',[]);}
+function toggleFav(key){var f=favs();if(f.indexOf(key)>=0)f=f.filter(function(x){return x!==key;});else f.unshift(key);lsSet('bd-v15-favs',f.slice(0,8));renderFavRecent();updatePagehead();}
+/* ---------- page header ---------- */
+var PRIMARY={
+ studentlist:['নতুন শিক্ষার্থী',function(){go('studentadd');}],
+ studentadd:['শিক্ষার্থী তালিকা',function(){go('studentlist');}],
+ notices:['নতুন নোটিশ (ড্রয়ারে)',function(){openNoticeDrawer();}],
+ 'bf-tc':['নতুন ছাড়পত্র (ড্রয়ারে)',function(){openCertDrawer('tc');}],
+ 'bf-testimonial':['নতুন প্রশংসাপত্র (ড্রয়ারে)',function(){openCertDrawer('testimonial');}],
+ fee:['ফি সংগ্রহ',function(){var el=$('bd-v15-collect');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}],
+ 'bf-attendance':['আজকের হাজিরা',function(){window.scrollTo({top:0,behavior:'smooth'});}],
+ 'adm-apps':['ভর্তি সেটিংস',function(){go('admission');}],
+ rm:['নম্বর এন্ট্রি',function(){var b=document.querySelector('.bx-marks-seg');if(b)b.click();}]
+};
+function ensurePagehead(){
+ var main=document.querySelector('#admin-dashboard-box main');if(!main)return null;
+ var ph=$('bd-v15-pagehead');
+ if(!ph){ph=document.createElement('div');ph.id='bd-v15-pagehead';
+  ph.innerHTML='<div><div class="crumb" id="bd-v15-crumb"></div><h2 id="bd-v15-title"></h2></div><span class="sp"></span>'
+   +'<button type="button" class="bd-v15-btn" id="bd-v15-fav" aria-label="পছন্দের তালিকায় রাখুন">'+ico('star',17)+'<span>পছন্দ</span></button>'
+   +'<button type="button" class="bd-v15-btn pri" id="bd-v15-primary" style="display:none"></button>';
+  var hubTabs=$('bd-hub-tabs');
+  if(hubTabs&&hubTabs.parentNode===main)main.insertBefore(ph,hubTabs.nextSibling);else main.insertBefore(ph,main.firstChild);
+  $('bd-v15-fav').onclick=function(){toggleFav(curTab);};
+  $('bd-v15-primary').onclick=function(){var p=PRIMARY[curTab];if(p)p[1]();};
+ }
+ return ph;
+}
+function updatePagehead(){
+ var ph=ensurePagehead();if(!ph)return;
+ var home=$('bd-hub-home');
+ if(home&&home.classList.contains('show')){ph.style.display='none';return;}
+ ph.style.display='flex';
+ var info=tabInfo(curTab);
+ $('bd-v15-crumb').textContent=info?(info.hub.label+'  ›  '+info.tab[1]):'অ্যাডমিন প্যানেল';
+ $('bd-v15-title').textContent=info?info.tab[1]:'ড্যাশবোর্ড';
+ var fav=$('bd-v15-fav');if(fav)fav.classList.toggle('on',favs().indexOf(curTab)>=0);
+ var pri=$('bd-v15-primary'),p=PRIMARY[curTab];
+ if(pri){pri.style.display=p?'inline-flex':'none';if(p)pri.textContent=p[0];}
+}
+/* ---------- grouped sidebar ---------- */
+var GROUPS=[['দৈনিক কাজ',['dash','students','admission','attendance','finance']],
+ ['একাডেমিক',['exam','academic','reports']],
+ ['অফিস',['notice','staff','website']],
+ ['সিস্টেম',['settings']]];
+function groupSidebar(){
+ var aside=document.querySelector('#admin-dashboard-box aside');if(!aside||aside.dataset.bdV15Grouped)return;
+ var btns=[].slice.call(aside.querySelectorAll('.bd-hub-btn'));
+ if(btns.length<12)return;
+ var byLabel={};hubs().forEach(function(h){byLabel[h.label]=h.id;});
+ var byId={};btns.forEach(function(b){var lab=(b.querySelector('.bd-label')||{}).textContent||'';var id=byLabel[lab.trim()];if(id)byId[id]=b;});
+ if(Object.keys(byId).length<12)return;
+ aside.dataset.bdV15Grouped='1';
+ var foot=aside.querySelector('.bd-side-foot');
+ GROUPS.forEach(function(g){
+  var d=document.createElement('div');d.className='bd-v15-group';d.textContent=g[0];
+  aside.insertBefore(d,foot||null);
+  g[1].forEach(function(id){if(byId[id])aside.insertBefore(byId[id],foot||null);});
+ });
+}
+/* ---------- topbar search pill + bell ---------- */
+var notifItems=[];
+function ensureTopbar(){
+ var box=$('admin-dashboard-box');if(!box)return;
+ var header=box.children[0];if(!header||$('bd-v15-searchpill'))return;
+ var tools=header.querySelector('.flex.items-center.gap-2');
+ var pill=document.createElement('button');pill.type='button';pill.id='bd-v15-searchpill';
+ pill.innerHTML=ico('search',17)+'<span class="lbl">শিক্ষার্থী / পেজ খুঁজুন</span><kbd>Ctrl K</kbd>';
+ pill.onclick=openPalette;
+ var bell=document.createElement('button');bell.type='button';bell.id='bd-v15-bell';bell.className='bd-icon-btn';
+ bell.setAttribute('aria-label','বিজ্ঞপ্তি');bell.innerHTML=ico('bell',19)+'<span class="n" id="bd-v15-bell-n"></span>';
+ bell.onclick=function(e){e.stopPropagation();toggleNotif();};
+ if(tools){tools.insertBefore(pill,tools.firstChild);tools.appendChild(bell);}
+ else{header.appendChild(pill);header.appendChild(bell);}
+ if(!$('bd-v15-notif')){var n=document.createElement('div');n.id='bd-v15-notif';document.body.appendChild(n);
+  document.addEventListener('click',function(e){if(!n.contains(e.target))n.classList.remove('open');});}
+ refreshNotif();
+}
+function pendingApps(){
+ var b=document.querySelector('.bd-v4-badge');
+ var t=b?enDigits(b.textContent).replace(/\D/g,''):'';
+ return parseInt(t,10)||0;
+}
+function refreshNotif(){
+ var items=[],pend=pendingApps();
+ if(pend)items.push({label:num(pend)+'টি ভর্তি আবেদন অপেক্ষমাণ',go:'adm-apps'});
+ var today=(typeof window.bdToday==='function')?window.bdToday():null;
+ var done=function(){notifItems=items;var n=$('bd-v15-bell-n');
+  if(n){n.textContent=num(items.length);n.classList.toggle('show',items.length>0);}};
+ var attRef=today?dbRef('attendance/'+today):null;
+ var metaRef=dbRef('rm/meta');
+ var steps=[];
+ if(attRef)steps.push(attRef.once('value').then(function(s){
+   var v=s.val()||{},unmarked=[];
+   Object.keys(CLS).forEach(function(ck){
+     var total=students().filter(function(st){return st.classKey===ck;}).length;
+     var entries=(v[ck]&&v[ck].entries)||{};
+     if(total>0&&Object.keys(entries).length===0)unmarked.push(CLS[ck]);
+   });
+   var hol=(typeof window.bdHoliday==='function')?window.bdHoliday(today):null;
+   var wk=false;try{var dw=new Date(today+'T12:00:00+06:00').getDay();wk=(dw===5||dw===6);}catch(e){}
+   if(unmarked.length&&!hol&&!wk)items.push({label:'আজ হাজিরা বাকি: '+unmarked.join(', '),go:'bf-attendance'});
+ }).catch(function(){}));
+ if(metaRef)steps.push(metaRef.once('value').then(function(s){
+   var v=s.val()||{},un=Object.values(v).filter(function(m){return m&&m.status&&m.status!=='published'&&m.status!=='archived';}).length;
+   if(un)items.push({label:num(un)+'টি রেজাল্ট প্রকাশ বাকি',go:'rm'});
+ }).catch(function(){}));
+ if(steps.length)Promise.all(steps).then(done);else done();
+}
+function toggleNotif(){
+ var n=$('bd-v15-notif');if(!n)return;
+ refreshNotif();
+ n.innerHTML='<h4>বিজ্ঞপ্তি</h4>'+(notifItems.length?notifItems.map(function(it,i){
+   return '<button type="button" class="bd-v15-notif-item" data-i="'+i+'">'+ico('bell',17)+'<span>'+esc(it.label)+'</span></button>';
+ }).join(''):'<p style="color:var(--bd-muted);font-size:13.5px">সব ঠিক আছে — নতুন বিজ্ঞপ্তি নেই।</p>');
+ n.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){n.classList.remove('open');go(notifItems[+b.dataset.i].go);};});
+ n.classList.toggle('open');
+}
+/* ---------- command palette ---------- */
+var palItems=[],palAct=0;
+function ensurePalette(){
+ if($('bd-v15-palette'))return;
+ var d=document.createElement('div');d.id='bd-v15-palette';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML='<div class="bd-v15-pal"><input id="bd-v15-pal-q" type="text" placeholder="শিক্ষার্থীর নাম, রোল, মোবাইল বা পেজের নাম লিখুন…" autocomplete="off">'
+  +'<div class="bd-v15-pal-list" id="bd-v15-pal-list"></div></div>';
+ document.body.appendChild(d);
+ d.addEventListener('click',function(e){if(e.target===d)closePalette();});
+ var q=$('bd-v15-pal-q');
+ q.addEventListener('input',function(){renderPalette(q.value);});
+ q.addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'){e.preventDefault();palAct=Math.min(palAct+1,palItems.length-1);paintPal();}
+  else if(e.key==='ArrowUp'){e.preventDefault();palAct=Math.max(palAct-1,0);paintPal();}
+  else if(e.key==='Enter'){e.preventDefault();choosePal(palAct);}
+  else if(e.key==='Escape'){closePalette();}
+ });
+}
+function paletteData(q){
+ q=enDigits(q||'').trim().toLowerCase();
+ var actions=[
+  {sec:'দ্রুত কাজ',label:'হাজিরা নিন',sub:'আজকের উপস্থিতি',run:function(){go('bf-attendance');}},
+  {sec:'দ্রুত কাজ',label:'নতুন শিক্ষার্থী যোগ করুন',sub:'ভর্তি ফর্ম',run:function(){go('studentadd');}},
+  {sec:'দ্রুত কাজ',label:'ফি সংগ্রহ',sub:'শিক্ষার্থী খুঁজে ফি নিন',run:function(){go('fee');setTimeout(function(){var el=$('bd-v15-collect-q');if(el)el.focus();},400);}},
+  {sec:'দ্রুত কাজ',label:'নতুন নোটিশ',sub:'নোটিশ প্রকাশ করুন',run:function(){go('notices');setTimeout(openNoticeDrawer,400);}},
+  {sec:'দ্রুত কাজ',label:'ছাড়পত্র তৈরি',sub:'TC ইস্যু করুন',run:function(){go('bf-tc');setTimeout(function(){openCertDrawer('tc');},400);}},
+  {sec:'দ্রুত কাজ',label:'প্রশংসাপত্র তৈরি',sub:'সার্টিফিকেট ইস্যু করুন',run:function(){go('bf-testimonial');setTimeout(function(){openCertDrawer('testimonial');},400);}}
+ ];
+ var secs=[];hubs().forEach(function(h){h.tabs.forEach(function(t){
+   secs.push({sec:'পেজ',label:t[1],sub:h.label+' — '+(t[2]||''),run:function(){go(t[0]);}});
+ });});
+ var studs=students().map(function(st){
+   return {sec:'শিক্ষার্থী',label:st.name||'(নাম নেই)',
+    sub:(CLS[st.classKey]||st.classKey||'')+' · রোল '+num(st.roll||'')+(st.phone?' · '+num(st.phone):''),
+    hay:enDigits([st.name,st.nameEn,st.roll,st.phone,st.father].join(' ')).toLowerCase(),
+    run:function(){openProfile(st.classKey,st.id);}};
+ });
+ function match(it){if(!q)return true;var hay=it.hay||enDigits(it.label+' '+it.sub).toLowerCase();return hay.indexOf(q)>=0;}
+ var out=[];
+ out=out.concat(actions.filter(match));
+ out=out.concat(studs.filter(match).slice(0,q?8:0));
+ out=out.concat(secs.filter(match).slice(0,q?10:12));
+ return out;
+}
+function renderPalette(q){
+ palItems=paletteData(q);palAct=0;
+ var list=$('bd-v15-pal-list');if(!list)return;
+ if(!palItems.length){list.innerHTML='<p style="padding:18px;color:var(--bd-muted);font-weight:700">কিছু পাওয়া যায়নি।</p>';return;}
+ var html='',lastSec='';
+ palItems.forEach(function(it,i){
+  if(it.sec!==lastSec){html+='<div class="bd-v15-pal-sec">'+esc(it.sec)+'</div>';lastSec=it.sec;}
+  html+='<button type="button" class="bd-v15-pal-item" data-i="'+i+'"><span class="tile">'+ico(it.sec==='শিক্ষার্থী'?'grad':'chevR',18)+'</span><span>'+esc(it.label)+'<small>'+esc(it.sub)+'</small></span></button>';
+ });
+ list.innerHTML=html;
+ list.querySelectorAll('[data-i]').forEach(function(b){
+  b.onclick=function(){choosePal(+b.dataset.i);};
+  b.onmouseenter=function(){palAct=+b.dataset.i;paintPal();};
+ });
+ paintPal();
+}
+function paintPal(){
+ var list=$('bd-v15-pal-list');if(!list)return;
+ list.querySelectorAll('.bd-v15-pal-item').forEach(function(b,i){b.classList.toggle('act',i===palAct);});
+ var act=list.querySelector('.bd-v15-pal-item.act');if(act)act.scrollIntoView({block:'nearest'});
+}
+function choosePal(i){var it=palItems[i];if(!it)return;closePalette();it.run();}
+function openPalette(){ensurePalette();var d=$('bd-v15-palette');d.classList.add('open');
+ var q=$('bd-v15-pal-q');q.value='';renderPalette('');setTimeout(function(){q.focus();},30);}
+function closePalette(){var d=$('bd-v15-palette');if(d)d.classList.remove('open');}
+document.addEventListener('keydown',function(e){
+ if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){e.preventDefault();openPalette();}
+ if(e.key==='Escape'){closePalette();closeDrawer();var n=$('bd-v15-notif');if(n)n.classList.remove('open');}
+});
+/* ---------- drawer ---------- */
+var drawerNode=null,drawerPlaceholder=null;
+function ensureDrawer(){
+ if($('bd-v15-drawer'))return;
+ var ov=document.createElement('div');ov.className='bd-v15-overlay';ov.id='bd-v15-drawer-ov';
+ ov.onclick=closeDrawer;document.body.appendChild(ov);
+ var d=document.createElement('aside');d.id='bd-v15-drawer';d.setAttribute('aria-label','ফর্ম প্যানেল');
+ d.innerHTML='<div class="bd-v15-drawer-h"><b id="bd-v15-drawer-title">ফর্ম</b>'
+  +'<button type="button" class="bd-icon-btn" id="bd-v15-drawer-x" aria-label="বন্ধ করুন">'+ico('x',19)+'</button></div>'
+  +'<div class="bd-v15-drawer-b" id="bd-v15-drawer-body"></div>';
+ document.body.appendChild(d);
+ $('bd-v15-drawer-x').onclick=closeDrawer;
+}
+function openDrawerNode(node,title){
+ if(!node)return;ensureDrawer();closeDrawer(true);
+ drawerPlaceholder=document.createComment('bd-v15-drawer-placeholder');
+ node.parentNode.insertBefore(drawerPlaceholder,node);
+ drawerNode=node;node.classList.remove('hidden');
+ $('bd-v15-drawer-title').textContent=title||'ফর্ম';
+ $('bd-v15-drawer-body').appendChild(node);
+ $('bd-v15-drawer-ov').classList.add('open');
+ $('bd-v15-drawer').classList.add('open');
+ var first=node.querySelector('input:not([type=hidden]),select,textarea');
+ if(first)setTimeout(function(){try{first.focus();}catch(e){}},220);
+}
+function closeDrawer(silent){
+ var d=$('bd-v15-drawer'),ov=$('bd-v15-drawer-ov');
+ if(drawerNode&&drawerPlaceholder&&drawerPlaceholder.parentNode){
+  drawerPlaceholder.parentNode.insertBefore(drawerNode,drawerPlaceholder);
+  drawerPlaceholder.remove();
+ }
+ drawerNode=null;drawerPlaceholder=null;
+ if(d)d.classList.remove('open');if(ov)ov.classList.remove('open');
+}
+function openCertDrawer(key){
+ var wrap=$('bf-'+key+'-formwrap');
+ if(wrap)openDrawerNode(wrap,key==='tc'?'ছাড়পত্রের ফর্ম':'প্রশংসাপত্রের ফর্ম');
+ else toast('ফর্ম এখনো লোড হয়নি — একটু পরে আবার চেষ্টা করুন');
+}
+function noticeFormCard(){
+ var t=$('adm-notice-title');if(!t)return null;
+ var el=t;while(el&&!(el.classList&&el.classList.contains('bg-white')))el=el.parentElement;
+ return el;
+}
+function openNoticeDrawer(){var c=noticeFormCard();if(c)openDrawerNode(c,'নোটিশের ফর্ম');}
+/* ---------- student table (desktop) / cards (phone) ---------- */
+var tableSort={key:'roll',dir:1},tableSig='';
+function studentViewMode(){try{return localStorage.getItem('bd-v15-stu-view')||'table';}catch(e){return 'table';}}
+function ensureStudentTable(){
+ var list=$('sl-list');if(!list||$('bd-v15-stu-tools'))return;
+ var tools=document.createElement('div');tools.id='bd-v15-stu-tools';tools.className='bd-v15-viewtoggle';
+ tools.innerHTML='<button type="button" class="bd-v15-btn" data-view="table">টেবিল ভিউ</button>'
+  +'<button type="button" class="bd-v15-btn" data-view="card">কার্ড ভিউ</button>'
+  +'<span style="align-self:center;color:var(--bd-muted);font-size:12.5px;font-weight:700">বড় পর্দায় টেবিল, মোবাইলে কার্ড নিজে থেকে আসবে</span>';
+ list.parentNode.insertBefore(tools,list);
+ var wrap=document.createElement('div');wrap.id='bd-v15-stu-table';wrap.style.display='none';
+ list.parentNode.insertBefore(wrap,list.nextSibling);
+ var bulk=document.createElement('div');bulk.id='bd-v15-bulkbar';bulk.className='bd-v15-bulkbar';
+ bulk.innerHTML='<span id="bd-v15-bulk-n"></span><span style="flex:1"></span>'
+  +'<button type="button" class="bd-v15-btn" id="bd-v15-bulk-del" style="color:#f87171">নির্বাচিত মুছুন</button>';
+ wrap.parentNode.insertBefore(bulk,wrap.nextSibling);
+ $('bd-v15-bulk-del').onclick=function(){if(typeof window.bulkDeleteStudents==='function')window.bulkDeleteStudents();};
+ tools.querySelectorAll('[data-view]').forEach(function(b){
+  b.onclick=function(){try{localStorage.setItem('bd-v15-stu-view',b.dataset.view);}catch(e){}tableSig='';renderStudentTable();};
+ });
+}
+function renderStudentTable(){
+ ensureStudentTable();
+ var list=$('sl-list'),wrap=$('bd-v15-stu-table');if(!list||!wrap)return;
+ var desktop=window.innerWidth>=1024;
+ var useTable=desktop&&studentViewMode()==='table';
+ var tools=$('bd-v15-stu-tools');
+ if(tools)tools.querySelectorAll('[data-view]').forEach(function(b){
+  b.classList.toggle('pri',b.dataset.view===studentViewMode());});
+ if(!useTable){wrap.style.display='none';list.style.display='';var bb=$('bd-v15-bulkbar');if(bb)bb.classList.remove('show');return;}
+ var rows=(window.__slRows||[]).slice();
+ var sig=rows.map(function(r){return r.classKey+'/'+r.id;}).join(',')+'|'+tableSort.key+tableSort.dir;
+ list.style.display='none';wrap.style.display='block';
+ if(sig===tableSig){syncBulkBar();return;}
+ tableSig=sig;
+ rows.sort(function(a,b){
+  var k=tableSort.key,va,vb;
+  if(k==='name'){va=String(a.name||'');vb=String(b.name||'');return va.localeCompare(vb,'bn')*tableSort.dir;}
+  if(k==='class'){va=a.classKey||'';vb=b.classKey||'';return (va<vb?-1:va>vb?1:(+a.roll||0)-(+b.roll||0))*tableSort.dir;}
+  return ((+a.roll||0)-(+b.roll||0))*tableSort.dir;
+ });
+ function th(key,label){return '<th><button type="button" data-sort="'+key+'">'+label+(tableSort.key===key?(tableSort.dir>0?' ↑':' ↓'):'')+'</button></th>';}
+ wrap.innerHTML='<div class="bd-v15-tablewrap"><table class="bd-v15-table"><thead><tr>'
+  +'<th style="width:42px"><input type="checkbox" id="bd-v15-check-all" aria-label="সব নির্বাচন করুন"></th>'
+  +th('name','শিক্ষার্থী')+th('class','শ্রেণি')+th('roll','রোল')+'<th>শাখা/বিভাগ</th><th>অভিভাবকের মোবাইল</th><th style="text-align:right">কাজ</th>'
+  +'</tr></thead><tbody>'
+  +(rows.length?rows.map(function(r){
+    var photo=(typeof window.normalizePhotoUrl==='function')?window.normalizePhotoUrl(r.photo):'';
+    var av=photo?'<img class="bd-v15-av" src="'+esc(photo)+'" alt="" loading="lazy" referrerpolicy="no-referrer">'
+      :'<span class="bd-v15-av">'+esc((r.name||'?').trim().charAt(0))+'</span>';
+    return '<tr><td><input type="checkbox" class="bd-v15-row-check" data-k="'+esc(r.classKey)+'" data-id="'+esc(r.id)+'" aria-label="নির্বাচন করুন"></td>'
+     +'<td><span style="display:inline-flex;gap:10px;align-items:center">'+av+'<span><b>'+esc(r.name||'')+'</b>'
+     +(r.nameEn?'<small style="display:block;color:var(--bd-muted)">'+esc(r.nameEn)+'</small>':'')+'</span></span></td>'
+     +'<td>'+esc(CLS[r.classKey]||r.classKey||'')+'</td><td><b>'+esc(num(r.roll||''))+'</b></td>'
+     +'<td>'+esc(r.section?('শাখা '+r.section):(r.group||'—'))+'</td>'
+     +'<td>'+(r.phone?'<a href="tel:'+esc(enDigits(r.phone))+'" style="color:inherit;font-weight:700">'+esc(num(r.phone))+'</a>':'—')+'</td>'
+     +'<td style="text-align:right;white-space:nowrap">'
+     +'<button type="button" class="bd-v15-btn" data-act="view" data-k="'+esc(r.classKey)+'" data-id="'+esc(r.id)+'">দেখুন</button> '
+     +'<button type="button" class="bd-v15-btn" data-act="edit" data-k="'+esc(r.classKey)+'" data-id="'+esc(r.id)+'">এডিট</button> '
+     +'<button type="button" class="bd-v15-btn" data-act="print" data-k="'+esc(r.classKey)+'" data-id="'+esc(r.id)+'">প্রিন্ট</button> '
+     +'<button type="button" class="bd-v15-btn" data-act="del" data-k="'+esc(r.classKey)+'" data-id="'+esc(r.id)+'" style="color:#f87171">মুছুন</button></td></tr>';
+   }).join(''):'<tr><td colspan="7" style="text-align:center;padding:26px;color:var(--bd-muted);font-weight:700">কোনো শিক্ষার্থী পাওয়া যায়নি।</td></tr>')
+  +'</tbody></table></div>';
+ wrap.querySelectorAll('[data-sort]').forEach(function(b){b.onclick=function(){
+   if(tableSort.key===b.dataset.sort)tableSort.dir*=-1;else{tableSort.key=b.dataset.sort;tableSort.dir=1;}
+   tableSig='';renderStudentTable();};});
+ wrap.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){
+   var k=b.dataset.k,id=b.dataset.id;
+   if(b.dataset.act==='view')openProfile(k,id);
+   else if(b.dataset.act==='edit'&&typeof window.editStudent==='function')window.editStudent(k,id);
+   else if(b.dataset.act==='print'&&typeof window.printStudent==='function')window.printStudent(k,id);
+   else if(b.dataset.act==='del'&&typeof window.deleteStudent==='function')window.deleteStudent(k,id);
+ };});
+ function syncCheck(cb){
+   var card=document.querySelector('.sl-check[data-k="'+cb.dataset.k+'"][data-id="'+cb.dataset.id+'"]');
+   if(card)card.checked=cb.checked;
+   if(typeof window.updateSlSelCount==='function')window.updateSlSelCount();
+   syncBulkBar();
+ }
+ wrap.querySelectorAll('.bd-v15-row-check').forEach(function(cb){cb.onchange=function(){syncCheck(cb);};});
+ var all=$('bd-v15-check-all');
+ if(all)all.onchange=function(){wrap.querySelectorAll('.bd-v15-row-check').forEach(function(cb){cb.checked=all.checked;syncCheck(cb);});};
+ syncBulkBar();
+}
+function syncBulkBar(){
+ var n=document.querySelectorAll('.sl-check:checked').length;
+ var bar=$('bd-v15-bulkbar');if(!bar)return;
+ bar.classList.toggle('show',n>0&&window.innerWidth>=1024&&studentViewMode()==='table');
+ var t=$('bd-v15-bulk-n');if(t)t.textContent='নির্বাচিত: '+num(n)+' জন';
+}
+/* ---------- form/list layout: cert + notice ---------- */
+function layoutFormList(){
+ ['tc','testimonial'].forEach(function(key){
+  var panel=$('admin-tab-bf-'+key);if(!panel||panel.dataset.bdV15Layout)return;
+  var wrap=$('bf-'+key+'-formwrap');if(!wrap)return;
+  panel.dataset.bdV15Layout='1';panel.classList.add('bd-v15-two');
+  [].slice.call(panel.children).forEach(function(ch){
+   if(ch===wrap)ch.classList.add('bd-v15-formcol');
+   else if(ch.querySelector&&ch.querySelector('#bf-'+key+'-list'))ch.classList.add('bd-v15-listcol');
+   else ch.classList.add('bd-v15-span2');
+  });
+  var tabs=document.createElement('div');tabs.className='bd-v15-tabs bd-v15-span2';
+  tabs.innerHTML='<button type="button" class="bd-v15-btn pri" data-t="form">ফর্ম</button><button type="button" class="bd-v15-btn" data-t="list">তালিকা</button>';
+  panel.insertBefore(tabs,wrap);
+  tabs.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+   tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('pri',x===b);});
+   var listCol=panel.querySelector('.bd-v15-listcol');
+   if(b.dataset.t==='form'){wrap.classList.remove('hidden','bd-v15-phonehide');if(listCol)listCol.classList.add('bd-v15-phonehide');}
+   else{wrap.classList.add('bd-v15-phonehide');if(listCol)listCol.classList.remove('bd-v15-phonehide');}
+  };});
+ });
+ var np=$('admin-tab-notices');
+ if(np&&!np.dataset.bdV15Layout){
+  var form=noticeFormCard(),listCard=$('admin-notices-list')?$('admin-notices-list').parentElement:null;
+  if(form&&listCard){np.dataset.bdV15Layout='1';np.classList.add('bd-v15-two');
+   [].slice.call(np.children).forEach(function(ch){
+    if(ch===form)ch.classList.add('bd-v15-formcol');
+    else if(ch===listCard)ch.classList.add('bd-v15-listcol');
+    else ch.classList.add('bd-v15-span2');
+   });
+   var tabs=document.createElement('div');tabs.className='bd-v15-tabs bd-v15-span2';
+   tabs.innerHTML='<button type="button" class="bd-v15-btn pri" data-t="form">ফর্ম</button><button type="button" class="bd-v15-btn" data-t="list">তালিকা</button>';
+   np.insertBefore(tabs,form);
+   tabs.querySelectorAll('button').forEach(function(b){b.onclick=function(){
+    tabs.querySelectorAll('button').forEach(function(x){x.classList.toggle('pri',x===b);});
+    if(b.dataset.t==='form'){form.classList.remove('bd-v15-phonehide');listCard.classList.add('bd-v15-phonehide');}
+    else{form.classList.add('bd-v15-phonehide');listCard.classList.remove('bd-v15-phonehide');}
+   };});
+  }
+ }
+}
+/* ---------- settings search + numeral toggle ---------- */
+function settingsTools(){
+ var panel=$('admin-tab-settings');if(!panel||$('bd-v15-settings-tools'))return;
+ var form=panel.querySelector('form');if(!form)return;
+ var tools=document.createElement('div');tools.id='bd-v15-settings-tools';tools.className='bd-v15-settings-tools';
+ tools.innerHTML='<input id="bd-v15-settings-q" type="text" placeholder="সেটিংস খুঁজুন… (যেমন: পাসওয়ার্ড, লোগো, মোবাইল)">'
+  +'<span style="font-weight:800;font-size:13px">সংখ্যার ধরন:</span>'
+  +'<button type="button" class="bd-v15-btn" data-num="bn">বাংলা ১২৩</button>'
+  +'<button type="button" class="bd-v15-btn" data-num="en">English 123</button>'
+  +'<span id="bd-v15-settings-count" style="color:var(--bd-muted);font-size:12.5px;font-weight:700"></span>';
+ panel.insertBefore(tools,form);
+ function paintNum(){tools.querySelectorAll('[data-num]').forEach(function(b){
+   b.classList.toggle('pri',b.dataset.num===numeralPref());});}
+ paintNum();
+ tools.querySelectorAll('[data-num]').forEach(function(b){b.onclick=function(){
+   try{localStorage.setItem('bd-v15-numerals',b.dataset.num);}catch(e){}
+   paintNum();tableSig='';renderStudentTable();renderFavRecent();refreshDashboardWidgets(true);
+   toast(b.dataset.num==='bn'?'সংখ্যা বাংলায় দেখাবে':'Numbers will show in English');
+ };});
+ var q=$('bd-v15-settings-q');
+ q.addEventListener('input',function(){
+  var needle=q.value.trim().toLowerCase(),shown=0,total=0;
+  [].slice.call(form.children).forEach(function(card){
+   if(card.tagName!=='DIV')return;total++;
+   var hit=!needle||!!card.querySelector('button[type="submit"]')||card.textContent.toLowerCase().indexOf(needle)>=0;
+   card.style.display=hit?'':'none';if(hit)shown++;
+  });
+  $('bd-v15-settings-count').textContent=needle?(num(shown)+'/'+num(total)+'টি অংশ'):'';
+ });
+}
+/* ---------- fee collect-first + collapse settings ---------- */
+var collectStudent=null;
+function feeLayout(){
+ var panel=$('admin-tab-fee');if(!panel||panel.dataset.bdV15Fee)return;
+ if(!$('fm-pbody'))return;
+ panel.dataset.bdV15Fee='1';
+ var collect=document.createElement('div');collect.id='bd-v15-collect';collect.className='bd-v15-widget';
+ collect.innerHTML='<h4>ফি সংগ্রহ (নগদ)</h4><p class="sub">শিক্ষার্থী খুঁজুন, নির্ধারিত ফি ও আগের পরিশোধ দেখে টাকা রেকর্ড করুন।</p>'
+  +'<input id="bd-v15-collect-q" type="text" placeholder="নাম, রোল বা মোবাইল দিয়ে খুঁজুন…" style="width:100%">'
+  +'<div id="bd-v15-collect-res"></div>'
+  +'<div id="bd-v15-collect-box" style="display:none;margin-top:14px">'
+  +'<div id="bd-v15-collect-info" style="font-size:13.5px;line-height:1.7"></div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:end">'
+  +'<label style="font-size:12.5px;font-weight:800">ধরন<select id="bd-v15-collect-type" style="display:block;margin-top:5px"><option value="salary">বেতন</option><option value="exam">পরীক্ষার ফি</option><option value="form">ফরম পূরণ ফি</option><option value="other">অন্যান্য ফি</option></select></label>'
+  +'<label style="font-size:12.5px;font-weight:800">টাকার পরিমাণ (৳)<input id="bd-v15-collect-amt" type="number" min="1" style="display:block;margin-top:5px" placeholder="০"></label>'
+  +'<button type="button" class="bd-v15-btn pri" id="bd-v15-collect-save">সংগ্রহ রেকর্ড + রশিদ</button>'
+  +'</div></div>';
+ var h3=panel.querySelector('h3');
+ if(h3&&h3.nextSibling)panel.insertBefore(collect,h3.nextSibling);else panel.insertBefore(collect,panel.firstChild);
+ var details=document.createElement('details');details.className='bd-v15-details';
+ details.innerHTML='<summary>ফি সেটিংস ও পেজ এডিটর (মাঝে মাঝে বদলাতে হয়)</summary>';
+ panel.appendChild(details);
+ [].slice.call(panel.children).forEach(function(ch){
+  if(ch===collect||ch===details||ch===h3)return;
+  if(ch.querySelector&&ch.querySelector('#fm-pbody'))return; /* payments list stays visible */
+  details.appendChild(ch);
+ });
+ var q=$('bd-v15-collect-q');
+ q.addEventListener('input',function(){
+  var needle=enDigits(q.value).trim().toLowerCase(),res=$('bd-v15-collect-res');
+  if(!needle){res.innerHTML='';return;}
+  var hits=students().filter(function(st){
+   return enDigits([st.name,st.nameEn,st.roll,st.phone].join(' ')).toLowerCase().indexOf(needle)>=0;
+  }).slice(0,8);
+  res.innerHTML=hits.length?hits.map(function(st,i){
+   return '<button type="button" class="bd-v15-collect-res" data-i="'+i+'">'+ico('grad',17)
+    +'<span>'+esc(st.name||'')+'<small style="display:block;color:var(--bd-muted)">'+esc(CLS[st.classKey]||'')+' · রোল '+esc(num(st.roll||''))+'</small></span></button>';
+  }).join(''):'<p style="margin-top:10px;color:var(--bd-muted);font-weight:700">কাউকে পাওয়া যায়নি।</p>';
+  res.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){selectCollect(hits[+b.dataset.i]);};});
+ });
+ $('bd-v15-collect-save').onclick=recordCollect;
+}
+function selectCollect(st){
+ collectStudent=st;
+ $('bd-v15-collect-res').innerHTML='';
+ $('bd-v15-collect-box').style.display='block';
+ var info=$('bd-v15-collect-info');
+ info.innerHTML='<b>'+esc(st.name||'')+'</b> · '+esc(CLS[st.classKey]||'')+' · রোল '+esc(num(st.roll||''))
+  +'<br><span style="color:var(--bd-muted)">ফির হিসাব লোড হচ্ছে…</span>';
+ var cfgRef=dbRef('feeSettings/config'),payRef=dbRef('feePayments');
+ var cfgP=cfgRef?cfgRef.once('value').then(function(s){return s.val()||{};}):Promise.resolve({});
+ var payP=payRef?payRef.orderByChild('at').limitToLast(500).once('value').then(function(s){
+   var arr=[];s.forEach(function(x){arr.push(x.val()||{});});return arr;}):Promise.resolve([]);
+ Promise.all([cfgP,payP]).then(function(r){
+  var cfg=r[0],pays=r[1].filter(function(x){
+   return x.ck===st.classKey&&String(x.roll)===String(st.roll);});
+  var paid=pays.reduce(function(a,x){return a+(+x.amount||0);},0);
+  var sal=(cfg.salary||{})[st.classKey],frm=(cfg.form||{})[st.classKey];
+  info.innerHTML='<b>'+esc(st.name||'')+'</b> · '+esc(CLS[st.classKey]||'')+' · রোল '+esc(num(st.roll||''))
+   +'<br>নির্ধারিত বেতন (মাসিক): <b>'+(sal?('৳'+num(sal)):'নির্ধারণ করা নেই')+'</b>'
+   +' · ফরম পূরণ ফি: <b>'+(frm?('৳'+num(frm)):'নির্ধারণ করা নেই')+'</b>'
+   +'<br>এই শিক্ষার্থীর মোট পরিশোধ (সাম্প্রতিক রেকর্ডে): <b>৳'+num(paid.toLocaleString('en-IN'))+'</b> ('+num(pays.length)+'টি পেমেন্ট)';
+  var amt=$('bd-v15-collect-amt');if(sal&&!amt.value)amt.value=sal;
+ }).catch(function(){info.innerHTML+='<br>ফির হিসাব পড়া যায়নি — Rules দেখুন।';});
+}
+function recordCollect(){
+ var st=collectStudent;if(!st){toast('আগে শিক্ষার্থী বাছুন');return;}
+ var amt=+enDigits($('bd-v15-collect-amt').value)||0;
+ if(amt<=0){toast('টাকার পরিমাণ দিন');return;}
+ var type=$('bd-v15-collect-type').value;
+ var label={salary:'বেতন',exam:'পরীক্ষার ফি',form:'ফরম পূরণ ফি',other:'অন্যান্য ফি'}[type];
+ if(!confirm(st.name+' — '+label+' ৳'+num(amt)+' নগদ সংগ্রহ রেকর্ড করবেন?'))return;
+ var ref=dbRef('feePayments');
+ if(!ref){toast('সংযোগ নেই — আবার চেষ্টা করুন');return;}
+ var invoice='CASH-'+Date.now();
+ var rec={at:Date.now(),type:type,label:label+' (নগদ)',name:st.name||'',ck:st.classKey,roll:st.roll,
+  amount:amt,trx:invoice,invoice_id:invoice,method:'নগদ'};
+ var btn=$('bd-v15-collect-save');btn.disabled=true;btn.textContent='সংরক্ষণ হচ্ছে…';
+ ref.push(rec).then(function(){
+  btn.disabled=false;btn.textContent='সংগ্রহ রেকর্ড + রশিদ';
+  toast('ফি সংগ্রহ রেকর্ড হয়েছে');
+  printReceipt(st,label,amt,invoice);
+  selectCollect(st);
+ }).catch(function(e){
+  btn.disabled=false;btn.textContent='সংগ্রহ রেকর্ড + রশিদ';
+  toast('সংরক্ষণ ব্যর্থ — কারণ: '+((e&&e.code)||(e&&e.message)||'অজানা'));
+ });
+}
+function printReceipt(st,label,amt,invoice){
+ var w=window.open('','_blank');if(!w){toast('পপ-আপ ব্লক হয়েছে — রশিদের জন্য পপ-আপ অনুমতি দিন');return;}
+ var today=(typeof window.bdToday==='function')?window.bdToday():'';
+ w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>ফি রশিদ</title>'
+  +'<style>body{font-family:Kalpurush,Inter,sans-serif;padding:28px;color:#111}.box{max-width:560px;margin:0 auto;border:2px solid #701705;border-radius:14px;padding:24px}h2{text-align:center;margin:0 0 4px}.c{text-align:center;color:#444}table{width:100%;border-collapse:collapse;margin-top:16px}td{border:1px solid #999;padding:8px}.sig{display:flex;justify-content:space-between;margin-top:44px}</style></head><body>'
+  +'<div class="box"><h2>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</h2><p class="c">কান্দাপাড়া, বাগেরহাট সদর, বাগেরহাট · EIIN: '+num('114778')+'</p>'
+  +'<p class="c"><b>ফি পরিশোধের রশিদ</b></p><table>'
+  +'<tr><td>শিক্ষার্থী</td><td><b>'+esc(st.name||'')+'</b></td></tr>'
+  +'<tr><td>শ্রেণি / রোল</td><td>'+esc(CLS[st.classKey]||'')+' / '+esc(num(st.roll||''))+'</td></tr>'
+  +'<tr><td>বিবরণ</td><td>'+esc(label)+' (নগদ)</td></tr>'
+  +'<tr><td>পরিমাণ</td><td><b>৳'+esc(num(amt.toLocaleString('en-IN')))+'</b></td></tr>'
+  +'<tr><td>তারিখ</td><td>'+esc(num(today))+'</td></tr>'
+  +'<tr><td>রশিদ নং</td><td>'+esc(invoice)+'</td></tr></table>'
+  +'<div class="sig"><span>অভিভাবকের স্বাক্ষর</span><span>আদায়কারীর স্বাক্ষর</span></div></div>'
+  +'<script>window.onload=function(){setTimeout(function(){window.print()},350)}<\/script></body></html>');
+ w.document.close();
+}
+/* ---------- dashboard: fav/recent, task inbox, charts ---------- */
+function ensureDashboardWidgets(){
+ var ov=$('admin-tab-overview');if(!ov||$('bd-v15-dash'))return;
+ var wrap=document.createElement('div');wrap.id='bd-v15-dash';
+ wrap.innerHTML='<div class="bd-v15-grid2">'
+  +'<div class="bd-v15-widget"><h4>পছন্দের ও সাম্প্রতিক</h4><p class="sub">পেজের উপরে তারকা চাপলে পছন্দে থাকবে</p><div id="bd-v15-favrecent"></div></div>'
+  +'<div class="bd-v15-widget"><h4>আজকের কাজের তালিকা</h4><p class="sub">শ্রেণি অনুযায়ী হাজিরা ও বাকি কাজ</p><div id="bd-v15-checklist"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
+  +'<div class="bd-v15-widget"><h4>গত ৭ দিনের হাজিরা</h4><p class="sub">উপস্থিতির হার (ছুটি বাদে)</p><div id="bd-v15-chart-att"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
+  +'<div class="bd-v15-widget"><h4>শ্রেণি অনুযায়ী ফি সংগ্রহ</h4><p class="sub">সাম্প্রতিক পেমেন্ট রেকর্ড থেকে</p><div id="bd-v15-chart-fee"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
+  +'</div>';
+ var todayGrid=ov.querySelector('.bd-today-grid');
+ var anchor=todayGrid?todayGrid.parentElement:null;
+ if(anchor&&anchor.nextSibling)ov.insertBefore(wrap,anchor.nextSibling);else ov.appendChild(wrap);
+ renderFavRecent();refreshDashboardWidgets(true);
+}
+function renderFavRecent(){
+ var box=$('bd-v15-favrecent');if(!box)return;
+ function chips(keys,empty){
+  var valid=keys.filter(function(k){return tabInfo(k);});
+  if(!valid.length)return '<p style="color:var(--bd-muted);font-size:13px;font-weight:700">'+empty+'</p>';
+  return '<div class="bd-v15-chips">'+valid.map(function(k){
+   return '<button type="button" class="bd-v15-chip" data-go="'+k+'">'+esc(tabInfo(k).tab[1])+'</button>';
+  }).join('')+'</div>';
+ }
+ box.innerHTML='<p style="font-size:12px;font-weight:800;color:var(--bd-dim);margin-bottom:7px">পছন্দের</p>'
+  +chips(favs(),'এখনো পছন্দের পেজ নেই।')
+  +'<p style="font-size:12px;font-weight:800;color:var(--bd-dim);margin:14px 0 7px">সাম্প্রতিক</p>'
+  +chips(lsGet('bd-v15-recent',[]),'সাম্প্রতিক পেজ এখানে আসবে।');
+ box.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
+}
+var dashBusy=false,lastDash=0;
+function barsHTML(items,fmt){
+ var max=Math.max.apply(null,items.map(function(x){return x.v;}).concat([1]));
+ if(!items.some(function(x){return x.v>0;}))
+  return '<p style="color:var(--bd-muted);font-weight:700">এখনো যথেষ্ট তথ্য নেই — তথ্য জমলে চার্ট আসবে।</p>';
+ return '<div class="bd-v15-bars">'+items.map(function(x){
+  var h=Math.max(3,Math.round(x.v*100/max));
+  return '<div class="bd-v15-bar"><b>'+esc(fmt(x.v))+'</b><i style="height:'+h+'%"></i><span>'+esc(x.label)+'</span></div>';
+ }).join('')+'</div>';
+}
+function refreshDashboardWidgets(force){
+ if(dashBusy)return;
+ var now=Date.now();if(!force&&now-lastDash<55000)return;
+ var check=$('bd-v15-checklist');if(!check)return;
+ dashBusy=true;lastDash=now;
+ var today=(typeof window.bdToday==='function')?window.bdToday():null;
+ if(!today){dashBusy=false;return;}
+ function addDays(iso,n){var d=new Date(iso+'T12:00:00+06:00');d.setDate(d.getDate()+n);
+  return (typeof window.bdToday==='function')?window.bdToday(d):iso;}
+ var from=addDays(today,-6);
+ var attRef=dbRef('attendance'),feeRef=dbRef('feePayments'),metaRef=dbRef('rm/meta');
+ var attP=attRef?attRef.orderByKey().startAt(from).endAt(today).once('value')
+   .then(function(s){return s.val()||{};}):Promise.resolve({});
+ var feeP=feeRef?feeRef.orderByChild('at').limitToLast(500).once('value').then(function(s){
+   var a=[];s.forEach(function(x){a.push(x.val()||{});});return a;}):Promise.resolve([]);
+ var metaP=metaRef?metaRef.once('value').then(function(s){return s.val()||{};}):Promise.resolve({});
+ Promise.all([attP,feeP,metaP]).then(function(r){
+  dashBusy=false;
+  var att=r[0],pays=r[1],meta=r[2];
+  /* checklist */
+  var todayAtt=att[today]||{},rows='';
+  Object.keys(CLS).forEach(function(ck){
+   var total=students().filter(function(st){return st.classKey===ck;}).length;
+   if(!total)return;
+   var entries=(todayAtt[ck]&&todayAtt[ck].entries)||{};
+   var marked=Object.keys(entries).length;
+   var done=marked>0;
+   rows+='<div class="bd-v15-check'+(done?' done':'')+'"><span class="dot">'+ico(done?'check':'clock',14)+'</span>'
+    +'<span>'+CLS[ck]+' হাজিরা — '+(done?('নেওয়া হয়েছে ('+num(marked)+' জন চিহ্নিত)'):'বাকি')+'</span>'
+    +'<button type="button" class="bd-v15-btn go" data-go="bf-attendance">'+(done?'দেখুন':'নিন')+'</button></div>';
+  });
+  var pend=pendingApps();
+  rows+='<div class="bd-v15-check'+(pend?'':' done')+'"><span class="dot">'+ico(pend?'clock':'check',14)+'</span>'
+   +'<span>ভর্তি আবেদন — '+(pend?(num(pend)+'টি অপেক্ষমাণ'):'সব দেখা হয়েছে')+'</span>'
+   +'<button type="button" class="bd-v15-btn go" data-go="adm-apps">দেখুন</button></div>';
+  var unpub=Object.values(meta).filter(function(m){return m&&m.status&&m.status!=='published'&&m.status!=='archived';}).length;
+  rows+='<div class="bd-v15-check'+(unpub?'':' done')+'"><span class="dot">'+ico(unpub?'clock':'check',14)+'</span>'
+   +'<span>রেজাল্ট প্রকাশ — '+(unpub?(num(unpub)+'টি বাকি'):'সব ঠিক আছে')+'</span>'
+   +'<button type="button" class="bd-v15-btn go" data-go="rm">দেখুন</button></div>';
+  check.innerHTML=rows||'<p style="color:var(--bd-muted);font-weight:700">তথ্য নেই।</p>';
+  check.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
+  /* 7-day attendance chart */
+  var days=[];
+  for(var i=6;i>=0;i--){
+   var iso=addDays(today,-i),day=att[iso]||{},p=0,t=0;
+   Object.values(day).forEach(function(c){Object.values((c&&c.entries)||{}).forEach(function(x){
+     if(x!=='V')t++;if(x==='P'||x==='L')p++;});});
+   var label=iso.slice(8,10)+'/'+iso.slice(5,7);
+   days.push({label:num(label),v:t?Math.round(p*100/t):0});
+  }
+  var ca=$('bd-v15-chart-att');if(ca)ca.innerHTML=barsHTML(days,function(v){return num(v)+'%';});
+  /* fee by class */
+  var byCls={};Object.keys(CLS).forEach(function(ck){byCls[ck]=0;});
+  pays.forEach(function(x){if(byCls[x.ck]!=null)byCls[x.ck]+=+x.amount||0;});
+  var feeItems=Object.keys(CLS).map(function(ck){
+   return {label:CLS[ck].replace(' শ্রেণি',''),v:byCls[ck]};});
+  var cf=$('bd-v15-chart-fee');
+  if(cf)cf.innerHTML=barsHTML(feeItems,function(v){return '৳'+num(v.toLocaleString('en-IN'));});
+ }).catch(function(){dashBusy=false;});
+}
+/* ---------- student 360 profile ---------- */
+var profStudent=null;
+function ensureProfile(){
+ if($('bd-v15-profile'))return;
+ var d=document.createElement('div');d.id='bd-v15-profile';
+ d.innerHTML='<div class="bd-v15-prof" id="bd-v15-prof-body"></div>';
+ document.body.appendChild(d);
+}
+function kv(label,val){return '<div><b>'+esc(label)+'</b><span>'+esc(val||'—')+'</span></div>';}
+function openProfile(k,id){
+ var st=findStudent(k,id);
+ if(!st){var all=students().filter(function(x){return x.classKey===k&&x.id===id;});st=all[0];}
+ if(!st){toast('শিক্ষার্থীর তথ্য পাওয়া যায়নি');return;}
+ profStudent=st;ensureProfile();
+ var photo=(typeof window.normalizePhotoUrl==='function')?window.normalizePhotoUrl(st.photo):'';
+ var phone=enDigits(st.phone||'').replace(/\D/g,'');
+ var body=$('bd-v15-prof-body');
+ body.innerHTML='<button type="button" class="bd-v15-btn" id="bd-v15-prof-back">'+ico('chevL',16)+' ফিরুন</button>'
+  +'<div class="bd-v15-prof-h" style="margin-top:14px">'
+  +(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="bd-v15-prof-ph">ছবি নেই</div>')
+  +'<div style="flex:1;min-width:200px"><h2 style="font-size:24px;font-weight:800">'+esc(st.name||'')+'</h2>'
+  +(st.nameEn?'<p style="color:var(--bd-muted)">'+esc(st.nameEn)+'</p>':'')
+  +'<p style="font-weight:800;margin-top:5px">'+esc(CLS[st.classKey]||'')+(st.section?' · শাখা '+esc(st.section):'')+(st.group?' · '+esc(st.group):'')+' · রোল '+esc(num(st.roll||''))+'</p></div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:8px">'
+  +(phone?'<a class="bd-v15-btn" href="tel:'+esc(phone)+'">'+ico('phone',16)+' অভিভাবককে কল</a>'
+    +'<a class="bd-v15-btn" target="_blank" rel="noopener" href="https://wa.me/88'+esc(phone)+'">WhatsApp</a>':'')
+  +'<button type="button" class="bd-v15-btn pri" id="bd-v15-prof-fee">ফি সংগ্রহ</button>'
+  +'<button type="button" class="bd-v15-btn" id="bd-v15-prof-id">আইডি কার্ড</button>'
+  +'<button type="button" class="bd-v15-btn" id="bd-v15-prof-print">তথ্য প্রিন্ট</button>'
+  +'<button type="button" class="bd-v15-btn" id="bd-v15-prof-edit">এডিট</button>'
+  +'</div></div>'
+  +'<div class="bd-v15-prof-tabs">'
+  +[['info','তথ্য'],['att','হাজিরা'],['fee','ফি'],['res','ফলাফল'],['docs','নথি']].map(function(t,i){
+     return '<button type="button" class="bd-v15-btn'+(i===0?' pri':'')+'" data-ptab="'+t[0]+'">'+t[1]+'</button>';}).join('')
+  +'</div><div class="bd-v15-widget" id="bd-v15-prof-tab"></div>';
+ $('bd-v15-profile').classList.add('open');
+ $('bd-v15-profile').scrollTop=0;
+ $('bd-v15-prof-back').onclick=closeProfile;
+ $('bd-v15-prof-fee').onclick=function(){closeProfile();go('fee');
+   setTimeout(function(){var q=$('bd-v15-collect-q');if(q){q.value=st.name||'';q.dispatchEvent(new Event('input',{bubbles:true}));}},450);};
+ $('bd-v15-prof-id').onclick=function(){closeProfile();go('bf-idcard');};
+ $('bd-v15-prof-print').onclick=function(){if(typeof window.printStudent==='function')window.printStudent(k,id);};
+ $('bd-v15-prof-edit').onclick=function(){closeProfile();if(typeof window.editStudent==='function')window.editStudent(k,id);};
+ body.querySelectorAll('[data-ptab]').forEach(function(b){b.onclick=function(){
+   body.querySelectorAll('[data-ptab]').forEach(function(x){x.classList.toggle('pri',x===b);});
+   renderProfileTab(b.dataset.ptab);
+ };});
+ renderProfileTab('info');
+}
+function closeProfile(){var d=$('bd-v15-profile');if(d)d.classList.remove('open');}
+function emptyBox(msg){return '<p style="color:var(--bd-muted);font-weight:700;padding:12px 0">'+esc(msg||'তথ্য নেই।')+'</p>';}
+function renderProfileTab(tab){
+ var st=profStudent,box=$('bd-v15-prof-tab');if(!st||!box)return;
+ if(tab==='info'){
+  box.innerHTML='<div class="bd-v15-kv">'
+   +kv('শ্রেণি',CLS[st.classKey]||st.classKey)+kv('রোল',num(st.roll||''))
+   +kv('শাখা/বিভাগ',st.section?('শাখা '+st.section):(st.group||''))
+   +kv('লিঙ্গ',st.gender)+kv('ধর্ম',st.religion)
+   +kv('জন্ম তারিখ',num(st.dob||''))+kv('জন্মনিবন্ধন নং',num(st.birthReg||''))
+   +kv('রক্তের গ্রুপ',st.blood)+kv('রেজিস্ট্রেশন/আইডি',num(st.regNo||''))
+   +kv('ভর্তির তারিখ',num(st.admitDate||''))+kv('পূর্ববর্তী বিদ্যালয়',st.prevSchool)
+   +kv('পিতার নাম',st.father)+kv('মাতার নাম',st.mother)
+   +kv('অভিভাবকের মোবাইল',num(st.phone||''))
+   +kv('বর্তমান ঠিকানা',st.presentAddr)+kv('স্থায়ী ঠিকানা',st.permanentAddr)
+   +'</div>';
+  return;
+ }
+ box.innerHTML='<p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p>';
+ if(tab==='att'){
+  var today=(typeof window.bdToday==='function')?window.bdToday():null;
+  var from=today;try{var d=new Date(today+'T12:00:00+06:00');d.setDate(d.getDate()-89);
+   from=window.bdToday(d);}catch(e){}
+  var ref=dbRef('attendance');
+  if(!ref||!today){box.innerHTML=emptyBox('হাজিরার তথ্য পড়া যায়নি।');return;}
+  ref.orderByKey().startAt(from).endAt(today).once('value').then(function(s){
+   var v=s.val()||{},c={P:0,A:0,L:0,V:0},absent=[];
+   Object.keys(v).sort().forEach(function(date){
+     var entries=((v[date]||{})[st.classKey]||{}).entries||{};
+     var x=entries[st.id];if(x&&c[x]!=null){c[x]++;if(x==='A')absent.push(date);}
+   });
+   var total=c.P+c.A+c.L,rate=total?Math.round((c.P+c.L)*100/total):null;
+   if(!total&&!c.V){box.innerHTML=emptyBox('গত ৯০ দিনে এই শিক্ষার্থীর হাজিরার তথ্য নেই।');return;}
+   box.innerHTML='<div class="bd-v15-kv">'
+    +kv('হাজিরার হার (৯০ দিন)',rate==null?'—':num(rate)+'%')
+    +kv('উপস্থিত',num(c.P)+' দিন')+kv('দেরি',num(c.L)+' দিন')
+    +kv('অনুপস্থিত',num(c.A)+' দিন')+kv('ছুটি',num(c.V)+' দিন')+'</div>'
+    +(absent.length?'<p style="margin-top:12px;font-size:13px"><b>অনুপস্থিতির তারিখ:</b> '
+      +esc(absent.slice(-12).map(function(x){return num(x);}).join(', '))+'</p>':'');
+  }).catch(function(){box.innerHTML=emptyBox('হাজিরার তথ্য পড়া যায়নি — Rules দেখুন।');});
+ }
+ if(tab==='fee'){
+  var ref2=dbRef('feePayments');
+  if(!ref2){box.innerHTML=emptyBox('ফির তথ্য পড়া যায়নি।');return;}
+  ref2.orderByChild('at').limitToLast(500).once('value').then(function(s){
+   var rows=[];s.forEach(function(x){var r=x.val()||{};
+     if(r.ck===st.classKey&&String(r.roll)===String(st.roll))rows.push(r);});
+   rows.reverse();
+   if(!rows.length){box.innerHTML=emptyBox('এই শিক্ষার্থীর ফি পরিশোধের রেকর্ড নেই।');return;}
+   var total=rows.reduce(function(a,r){return a+(+r.amount||0);},0);
+   box.innerHTML='<p style="font-weight:800;margin-bottom:10px">মোট পরিশোধ: ৳'+num(total.toLocaleString('en-IN'))+' ('+num(rows.length)+'টি)</p>'
+    +'<div class="bd-v15-tablewrap"><table class="bd-v15-table" style="min-width:520px"><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>টাকা</th><th>মাধ্যম</th></tr></thead><tbody>'
+    +rows.map(function(r){return '<tr><td>'+esc(num(new Date(r.at).toLocaleDateString('en-GB')))+'</td><td>'
+      +esc(r.label||r.type||'')+'</td><td><b>৳'+esc(num(r.amount||0))+'</b></td><td>'+esc(r.method||'অনলাইন')+'</td></tr>';}).join('')
+    +'</tbody></table></div>';
+  }).catch(function(){box.innerHTML=emptyBox('ফির তথ্য পড়া যায়নি — Rules দেখুন।');});
+ }
+ if(tab==='res'){
+  var exRef=dbRef('rm/exams'),resRef=dbRef('rm/results');
+  if(!exRef||!resRef){box.innerHTML=emptyBox('ফলাফলের তথ্য পড়া যায়নি।');return;}
+  Promise.all([exRef.once('value'),resRef.once('value')]).then(function(r){
+   var exams=r[0].val()||{},results=r[1].val()||{},rows=[];
+   Object.keys(results).forEach(function(exId){
+     var rec=(results[exId]||{})[st.id];if(!rec)return;
+     var ex=exams[exId]||{};
+     rows.push({name:ex.name||exId,year:ex.year||'',gpa:rec.gpa,grade:rec.grade||rec.letter,
+       total:rec.total,merit:rec.merit||rec.position,pass:rec.pass});
+   });
+   if(!rows.length){box.innerHTML=emptyBox('এই শিক্ষার্থীর প্রকাশিত/তৈরি ফলাফল নেই।');return;}
+   box.innerHTML='<div class="bd-v15-tablewrap"><table class="bd-v15-table" style="min-width:520px"><thead><tr><th>পরীক্ষা</th><th>মোট নম্বর</th><th>GPA</th><th>গ্রেড</th><th>মেধাক্রম</th></tr></thead><tbody>'
+    +rows.map(function(x){return '<tr><td>'+esc(x.name)+(x.year?' ('+esc(num(x.year))+')':'')+'</td><td>'
+      +esc(x.total==null?'—':num(x.total))+'</td><td><b>'+esc(x.gpa==null?'—':num(x.gpa))+'</b></td><td>'
+      +esc(x.grade||(x.pass===false?'F':'—'))+'</td><td>'+esc(x.merit==null?'—':num(x.merit))+'</td></tr>';}).join('')
+    +'</tbody></table></div>';
+  }).catch(function(){box.innerHTML=emptyBox('ফলাফলের তথ্য পড়া যায়নি — Rules দেখুন।');});
+ }
+ if(tab==='docs'){
+  var tcRef=dbRef('tcRecords'),prRef=dbRef('testimonials');
+  var get=function(ref){return ref?ref.once('value').then(function(s){
+    var a=[];s.forEach(function(x){a.push(Object.assign({id:x.key},x.val()||{}));});return a;}):Promise.resolve([]);};
+  Promise.all([get(tcRef),get(prRef)]).then(function(r){
+   function mine(rec){return rec.studentId===st.id
+     ||(String(rec.name||'').trim()===String(st.name||'').trim()&&String(rec.roll)===String(st.roll));}
+   var docs=r[0].filter(mine).map(function(x){return {kind:'ছাড়পত্র',serial:x.serial,date:x.date};})
+     .concat(r[1].filter(mine).map(function(x){return {kind:'প্রশংসাপত্র',serial:x.serial,date:x.date};}));
+   if(!docs.length){box.innerHTML=emptyBox('এই শিক্ষার্থীর ছাড়পত্র/প্রশংসাপত্রের রেকর্ড নেই।');return;}
+   box.innerHTML='<div class="bd-v15-tablewrap"><table class="bd-v15-table" style="min-width:440px"><thead><tr><th>নথি</th><th>সনদ নং</th><th>ইস্যুর তারিখ</th></tr></thead><tbody>'
+    +docs.map(function(x){return '<tr><td>'+esc(x.kind)+'</td><td>'+esc(num(x.serial||'—'))+'</td><td>'+esc(num(x.date||'—'))+'</td></tr>';}).join('')
+    +'</tbody></table></div>';
+  }).catch(function(){box.innerHTML=emptyBox('নথির তথ্য পড়া যায়নি — Rules দেখুন।');});
+ }
+}
+/* override view: profile page replaces modal (fallback kept in original) */
+var origViewStudent=window.viewStudent;
+window.viewStudent=function(k,id){openProfile(k,id);};
+window.BDV15={openProfile:openProfile,openPalette:openPalette,
+ search:paletteData,aggregateFee:function(pays){var o={};Object.keys(CLS).forEach(function(ck){o[ck]=0;});
+  (pays||[]).forEach(function(x){if(o[x.ck]!=null)o[x.ck]+=+x.amount||0;});return o;}};
+/* ---------- marks keyboard: arrows move same column ---------- */
+document.addEventListener('keydown',function(e){
+ var t=e.target;
+ if(!t||!t.classList||!t.classList.contains('rm-in'))return;
+ if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;
+ var cell=t.closest('td');if(!cell)return;
+ var row=cell.parentElement,idx=[].indexOf.call(row.children,cell);
+ var targetRow=e.key==='ArrowDown'?row.nextElementSibling:row.previousElementSibling;
+ if(!targetRow)return;
+ var targetCell=targetRow.children[idx];
+ var inp=targetCell?targetCell.querySelector('.rm-in:not(:disabled)'):null;
+ if(inp){e.preventDefault();inp.focus();inp.select();}
+});
+/* ---------- sticky save on long forms ---------- */
+function stickySaves(){
+ ['adm-notice-title','adm-teacher-name'].forEach(function(id){
+  var el=$(id);if(!el)return;
+  var form=el.closest('form');if(!form)return;
+  var btn=form.querySelector('button[type="submit"]');
+  if(btn&&btn.parentElement)btn.parentElement.classList.add('bd-sticky-save');
+ });
+ var sf=$('sf-save');if(sf&&sf.parentElement)sf.parentElement.classList.add('bd-sticky-save');
+}
+/* ---------- init / tick ---------- */
+function wrapSwitch(){
+ if(typeof window.switchAdminTab!=='function'||window.switchAdminTab.__bdV15)return;
+ var orig=window.switchAdminTab;
+ var wrapped=function(tabName,btn){
+  var r=orig.apply(this,arguments);
+  try{curTab=tabName;pushRecent(tabName);updatePagehead();
+   if(tabName==='overview'){ensureDashboardWidgets();refreshDashboardWidgets();}
+  }catch(e){}
+  return r;
+ };
+ wrapped.__bdV15=true;window.switchAdminTab=wrapped;
+}
+function tick(){
+ try{
+  wrapSwitch();groupSidebar();ensureTopbar();ensurePalette();ensureDrawer();
+  curTab=visibleTab();updatePagehead();
+  renderStudentTable();layoutFormList();settingsTools();feeLayout();stickySaves();
+  if(curTab==='overview'){ensureDashboardWidgets();refreshDashboardWidgets();}
+ }catch(e){if(window.console)console.warn('bd-v15',e);}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,1600);
+setInterval(function(){refreshNotif();},60000);
+window.addEventListener('resize',function(){tableSig='';renderStudentTable();});
 })();
 </script>
 </body>
