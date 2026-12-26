@@ -4984,7 +4984,9 @@ function crudPanel(key){
     </div>
   </div>`;
 }
-async function crudLoad(key){ const c=CRUD[key]; try{ const s=await db().ref(c.path).once('value'); crudData[key]=[]; s.forEach(x=>crudData[key].push(Object.assign({id:x.key},x.val()||{}))); crudRender(key); certSerialSync(key); }catch(e){ err(e); const el=$('bf-'+key+'-list'); if(el) el.textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
+/* v13 মূল বাগ: Firebase snapshot.forEach callback true ফেরালে enumeration থামে;
+   push() দৈর্ঘ্য ফেরায় (truthy) — তাই তালিকায় শুধু প্রথম রেকর্ড আসত। braces আবশ্যক। */
+async function crudLoad(key, rethrow){ const c=CRUD[key]; try{ const s=await db().ref(c.path).once('value'); crudData[key]=[]; s.forEach(x=>{ crudData[key].push(Object.assign({id:x.key},x.val()||{})); }); crudRender(key); certSerialSync(key); }catch(e){ if(rethrow) throw e; err(e); const el=$('bf-'+key+'-list'); if(el) el.textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
 const certRecYear = r => String(r.date || r.session || '').slice(0,4);
 function crudRender(key){
   const c=CRUD[key], el=$('bf-'+key+'-list'); if(!el) return;
@@ -5079,7 +5081,8 @@ async function crudSave(key){
       throw new Error('লেখা যাচাই করা যায়নি — রেকর্ডটি ডাটাবেসে পাওয়া যায়নি');
     }
     crudEdit[key] = null;
-    await crudLoad(key);
+    ['search','fclass','fyear'].forEach(f=>{ const el=$('bf-'+key+'-'+f); if(el) el.value=''; });
+    await crudLoad(key, true);
     if (!(crudData[key] || []).some(r => r.id === savedId)) {
       throw new Error('সংরক্ষণের পর তালিকায় রেকর্ডটি দেখা যাচ্ছে না');
     }
@@ -5088,7 +5091,7 @@ async function crudSave(key){
   }catch(e){
     console.error(e);
     const msg = $('bf-' + key + '-msg');
-    const txt = 'সংরক্ষণ হয়নি — তথ্য ফর্মেই আছে, আবার চেষ্টা করুন। কারণ: ' + (e && e.message ? e.message : 'অজানা ত্রুটি');
+    const txt = 'সংরক্ষণ হয়নি — তথ্য ফর্মেই আছে, আবার চেষ্টা করুন। কারণ: ' + ((e && e.code) ? e.code + ' — ' : '') + (e && e.message ? e.message : 'অজানা ত্রুটি');
     if (msg) msg.textContent = txt;
     toast(txt);
     if (isCert(key)) certToggleForm(key, true);
@@ -5840,7 +5843,7 @@ async function moveSelected(dest){ const from=$('bf-pr-from').value, ids=selecte
   try{ await db().ref().update(updates); toast(label+' পাঠানো হয়েছে'); setTimeout(()=>{promoLoad(); archiveLoad();},600); }catch(e){ err(e); } }
 async function archiveLoad(){ for(const [path,elId] of [['archivedStudents','bf-arch-list'],['trashStudents','bf-trash-list']]){
   const el=$(elId); if(!el) continue;
-  try{ const s=await db().ref(path).once('value'), rows=[]; s.forEach(cls=>cls.forEach(x=>rows.push(Object.assign({id:x.key,classKey:cls.key},x.val()||{}))));
+  try{ const s=await db().ref(path).once('value'), rows=[]; s.forEach(cls=>{ cls.forEach(x=>{ rows.push(Object.assign({id:x.key,classKey:cls.key},x.val()||{})); }); });
     el.innerHTML=rows.length?rows.map(r=>`<div class="flex flex-wrap items-center justify-between gap-2 border-t border-brand-100 py-2"><span><b>${esc(r.name)}</b> — ${clsLabel(r.classKey)} রোল ${bn(r.roll)}</span><span class="flex gap-1"><button type="button" class="${ED}" onclick="BF.restoreStudent('${path}','${r.classKey}','${r.id}')">ফেরত আনুন</button><button type="button" class="${DEL}" onclick="BF.permDelete('${path}','${r.classKey}','${r.id}')">স্থায়ী মুছুন</button></span></div>`).join(''):'<p class="text-sm text-gray-600">খালি।</p>';
   }catch(e){ el.textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } } }
 async function restoreStudent(path,ck,id){ try{ const s=await db().ref(`${path}/${ck}/${id}`).once('value'); if(!s.val()) return;
@@ -5864,7 +5867,7 @@ function finPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bra
 <button type="button" id="bf-fin-pdf" disabled class="${BTN}" onclick="BF.finCSV()">PDF</button><button type="button" id="bf-fin-print" disabled class="${BTN}" onclick="BF.finPrint()">প্রিন্ট</button></div>
 <p id="bf-fin-summary" class="text-sm font-bold text-brand-900"></p></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-fin-list" class="text-sm text-gray-600"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div></div>`; }
-async function finLoad(){ try{ const s=await db().ref('finance').once('value'); finData=[]; s.forEach(x=>finData.push(Object.assign({id:x.key},x.val()||{}))); finData.sort((a,b)=>(b.date||'').localeCompare(a.date||'')); finRender(); }catch(e){ err(e); $('bf-fin-list').textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
+async function finLoad(){ try{ const s=await db().ref('finance').once('value'); finData=[]; s.forEach(x=>{ finData.push(Object.assign({id:x.key},x.val()||{})); }); finData.sort((a,b)=>(b.date||'').localeCompare(a.date||'')); finRender(); }catch(e){ err(e); $('bf-fin-list').textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
 function finFiltered(){ const m=($('bf-fin-month')||{}).value||''; return finData.filter(r=>!m||(r.date||'').startsWith(m)); }
 function finRender(){ const rows=finFiltered(); ['bf-fin-pdf','bf-fin-print'].forEach(id=>{ const b=$(id); if(b) b.disabled=!rows.length; }); inc=rows.filter(r=>r.type==='income').reduce((a,r)=>a+(+r.amount||0),0), exp=rows.filter(r=>r.type==='expense').reduce((a,r)=>a+(+r.amount||0),0);
   $('bf-fin-summary').textContent=`মোট আয়: ৳${bn(inc.toLocaleString('en-IN'))} • মোট ব্যয়: ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স: ৳${bn((inc-exp).toLocaleString('en-IN'))}`;
