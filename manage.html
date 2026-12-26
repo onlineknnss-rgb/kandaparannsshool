@@ -4813,21 +4813,131 @@ function downloadPDF(name, rows){ const titles = { guardians: 'অভিভা�
 const CRUD = {
   committee:{ path:'committee', title:'পরিচালনা কমিটি (Managing Committee)', fields:[['name','নাম *','text'],['role','পদবি *','text'],['phone','মোবাইল','text'],['email','ইমেইল','text'],['term','মেয়াদ','text'],['note','মন্তব্য','text']] },
   cocurricular:{ path:'coCurricular', title:'সহ-পাঠ্যক্রমিক কার্যক্রম (Co-Curricular)', fields:[['title','কার্যক্রমের নাম *','text'],['type','ধরন','text'],['date','তারিখ','date'],['teacher','দায়িত্বপ্রাপ্ত শিক্ষক','text'],['participants','অংশগ্রহণকারী','text'],['result','ফলাফল/অর্জন','text'],['note','বিবরণ','textarea']] },
-  testimonial:{ path:'testimonials', title:'প্রশংসাপত্র (Testimonial)', fields:[['name','শিক্ষার্থীর নাম *','text'],['classLabel','শ্রেণি','text'],['roll','রোল','text'],['session','সেশন/বছর','text'],['conduct','আচরণ','text'],['text','প্রশংসাপত্রের বিবরণ','textarea'],['date','ইস্যুর তারিখ','date']], print:true },
+  testimonial:{ path:'testimonials', title:'প্রশংসাপত্র (Testimonial)', cert:true, serialPrefix:'PR', fields:[['serial','সনদ নং (নিজে থেকে বসবে)','text'],['name','শিক্ষার্থীর নাম *','text'],['classLabel','শ্রেণি *','clslabel'],['roll','রোল *','text'],['father','পিতার নাম','text'],['mother','মাতার নাম','text'],['session','সেশন/শিক্ষাবর্ষ','text'],['conduct','আচরণ','conduct'],['photo','শিক্ষার্থীর ছবি','photo'],['text','প্রশংসাপত্রের বিবরণ','textarea'],['date','ইস্যুর তারিখ','date']], print:true },
   communication:{ path:'communicationLog', title:'যোগাযোগ লগ (Communication)', note:'এখানে নোটিশ/SMS-ধাঁচের বার্তা লিখে রাখা হয়; আসল SMS পাঠানো হয় না।', fields:[['date','তারিখ','date'],['audience','কাদের জন্য','text'],['channel','মাধ্যম (নোটিশ/SMS/মিটিং)','text'],['subject','বিষয় *','text'],['message','বার্তা','textarea'],['status','অবস্থা','text']] },
   routine:{ path:'routine', title:'ক্লাস রুটিন (Class Routine)', fields:[['classKey','শ্রেণি','class'],['day','বার *','text'],['period','পিরিয়ড','text'],['time','সময়','text'],['subject','বিষয় *','text'],['teacher','শিক্ষক','text'],['room','কক্ষ','text']] },
   guardianextra:{ path:'guardianExtra', title:'অতিরিক্ত অভিভাবক যোগাযোগ', fields:[['name','অভিভাবকের নাম *','text'],['student','শিক্ষার্থী','text'],['relation','সম্পর্ক','text'],['phone','মোবাইল *','text'],['address','ঠিকানা','text'],['note','মন্তব্য','text']] },
-  tc:{ path:'tcRecords', title:'ছাড়পত্র (Transfer Certificate - TC)', fields:[['serial','ক্রমিক নং','text'],['name','শিক্ষার্থীর নাম *','text'],['classLabel','শ্রেণি','text'],['roll','রোল','text'],['dob','জন্ম তারিখ','date'],['father','পিতার নাম','text'],['mother','মাতার নাম','text'],['reason','ছাড়ার কারণ','text'],['destination','যে বিদ্যালয়ে যাবে','text'],['date','ইস্যুর তারিখ','date'],['note','মন্তব্য','textarea']], print:true }
+  tc:{ path:'tcRecords', title:'ছাড়পত্র (Transfer Certificate - TC)', cert:true, serialPrefix:'TC', fields:[['serial','সনদ নং (নিজে থেকে বসবে)','text'],['name','শিক্ষার্থীর নাম *','text'],['classLabel','শ্রেণি *','clslabel'],['roll','রোল *','text'],['dob','জন্ম তারিখ','date'],['father','পিতার নাম','text'],['mother','মাতার নাম','text'],['reason','ছাড়ার কারণ','reason'],['reasonOther','অন্যান্য কারণ (লিখুন)','text'],['destination','যে বিদ্যালয়ে যাবে','text'],['photo','শিক্ষার্থীর ছবি','photo'],['date','ইস্যুর তারিখ','date'],['note','মন্তব্য','textarea']], print:true }
 };
 const crudData = {}, crudEdit = {};
+/* ---- ছাড়পত্র/প্রশংসাপত্র অটোমেশন (v11): শিক্ষার্থী বাছাই, অটো সনদ নং, ড্রপডাউন ---- */
+const CERT_REASONS = ['অভিভাবকের বদলি','বাসা পরিবর্তন','অন্য বিদ্যালয়ে ভর্তি','অন্যান্য'];
+const CERT_CONDUCT = ['অতি উত্তম','উত্তম','ভালো'];
+const certPickState = {};
+let certModalResolve = null;
+const isCert = key => !!(CRUD[key] && CRUD[key].cert);
+const certYear = () => today().slice(0,4);
+function certNextSerial(key, year){
+  const pre = CRUD[key].serialPrefix, y = String(year || certYear());
+  let max = 0;
+  (crudData[key] || []).forEach(r => {
+    const m = String(r.serial || '').trim().match(new RegExp('^' + pre + '-' + y + '-(\\d+)$'));
+    if (m) max = Math.max(max, +m[1]);
+  });
+  return pre + '-' + y + '-' + String(max + 1).padStart(3, '0');
+}
+const certSerialIsAuto = (key, v) => !String(v || '').trim() || new RegExp('^' + CRUD[key].serialPrefix + '-\\d{4}-\\d+$').test(String(v).trim());
+function certSerialSync(key){
+  if (!isCert(key) || crudEdit[key]) return;
+  const el = $('bf-' + key + '-serial'); if (!el || !certSerialIsAuto(key, el.value)) return;
+  const d = ($('bf-' + key + '-date') || {}).value || today();
+  el.value = certNextSerial(key, d.slice(0,4));
+}
+function certConfirm(key, msg){
+  return new Promise(res => {
+    const m = $('bf-' + key + '-modal'), t = $('bf-' + key + '-modal-txt');
+    if (!m || !t) { res(confirm(msg)); return; }
+    certModalResolve = res; t.textContent = msg;
+    m.classList.remove('hidden'); m.classList.add('flex');
+  });
+}
+function certModalDone(key, ok){
+  const m = $('bf-' + key + '-modal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+  if (certModalResolve) { const r = certModalResolve; certModalResolve = null; r(!!ok); }
+}
+function certToggleForm(key, force){
+  const w = $('bf-' + key + '-formwrap'), b = $('bf-' + key + '-toggle');
+  if (!w) return;
+  const open = force != null ? !!force : w.classList.contains('hidden');
+  w.classList.toggle('hidden', !open);
+  if (b) b.textContent = open ? 'ফর্ম লুকান' : (key === 'tc' ? '+ নতুন ছাড়পত্র' : '+ নতুন প্রশংসাপত্র');
+  if (open) w.scrollIntoView({ block:'start', behavior:'smooth' });
+}
+function certReasonSync(key){
+  const sel = $('bf-' + key + '-reason'), wrap = $('bf-' + key + '-reasonOther-wrap');
+  if (wrap) wrap.classList.toggle('hidden', !sel || sel.value !== 'অন্যান্য');
+}
+function certPhotoSync(key){
+  const inp = $('bf-' + key + '-photo'), img = $('bf-' + key + '-photo-prev'), warn = $('bf-' + key + '-photo-warn');
+  if (!inp) return;
+  let url = ''; try { url = (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(inp.value.trim()) : inp.value.trim()) || ''; } catch(e){}
+  if (img) { img.src = url; img.classList.toggle('hidden', !url); }
+  if (warn) warn.classList.toggle('hidden', !!url);
+}
+function certManual(key){
+  if (!certPickState[key]) return;
+  certPickState[key] = null;
+  const info = $('bf-' + key + '-pick-info');
+  if (info) info.innerHTML = '<span class="text-amber-700">নাম/শ্রেণি/রোল হাতে বদলানো হয়েছে — শিক্ষার্থীর সঙ্গে সংযোগ সরিয়ে দেওয়া হয়েছে। আবার বাছাই করতে উপরে খুঁজুন।</span>';
+}
+function certPickSearch(key){
+  const list = $('bf-' + key + '-pick-list'); if (!list) return;
+  const ck = ($('bf-' + key + '-pick-class') || {}).value || '';
+  const q = en((($('bf-' + key + '-pick-q') || {}).value || '').trim()).toLowerCase();
+  if (!ck && !q) { list.innerHTML = '<p class="text-xs text-gray-500">শ্রেণি বাছুন অথবা নাম/রোল লিখে খুঁজুন — বাছাই করলে নাম, শ্রেণি, রোল, পিতা-মাতা ও ছবি নিজে থেকে বসবে। হাতে লিখলেও চলবে।</p>'; return; }
+  let rows = students().filter(x => (!ck || x.classKey === ck) && (!q ||
+    String(x.name || '').toLowerCase().includes(q) || String(x.nameEn || '').toLowerCase().includes(q) ||
+    en(x.roll || '').trim() === q || String(x.father || '').toLowerCase().includes(q)));
+  if (!rows.length) { list.innerHTML = '<p class="text-xs font-bold text-red-600">এই খোঁজে কোনো শিক্ষার্থী পাওয়া যায়নি।</p>'; return; }
+  list.innerHTML = rows.slice(0, 30).map(x => {
+    let ph = ''; try { ph = (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(x.photo) : x.photo) || ''; } catch(e){}
+    const thumb = ph ? `<img src="${esc(ph)}" referrerpolicy="no-referrer" alt="" class="w-10 h-12 object-cover rounded-lg border border-brand-200">`
+      : `<span class="w-10 h-12 rounded-lg border border-brand-200 bg-brand-50 flex items-center justify-center font-bold text-brand-700">${esc(String(x.name || '?').trim().charAt(0))}</span>`;
+    return `<button type="button" onclick="BF.certPick('${key}','${esc(x.classKey)}','${esc(x.id)}')" class="w-full flex items-center gap-3 text-left px-3 py-2 rounded-xl border border-brand-100 hover:bg-brand-50 cursor-pointer bg-white">${thumb}<span class="flex-1 min-w-0"><b class="block text-sm text-brand-900 truncate">${esc(x.name || '')}</b><span class="block text-xs text-gray-600">${esc(clsLabel(x.classKey))}${x.section ? ' (' + esc(x.section) + ')' : ''} • রোল ${bn(x.roll || '')}${x.father ? ' • পিতা: ' + esc(x.father) : ''}</span></span><span class="text-xs font-bold text-brand-700">বাছাই করুন</span></button>`;
+  }).join('') + (rows.length > 30 ? `<p class="text-xs text-gray-500">আরও ${bn(rows.length - 30)} জন আছে — নাম/রোল দিয়ে আরও নির্দিষ্ট করে খুঁজুন।</p>` : '');
+}
+function certPick(key, classKey, id){
+  const x = students().find(v => v.classKey === classKey && v.id === id);
+  if (!x) { toast('শিক্ষার্থী পাওয়া যায়নি — তালিকা আবার খুলুন'); return; }
+  const set = (f, v) => { const el = $('bf-' + key + '-' + f); if (el) el.value = v == null ? '' : v; };
+  let ph = ''; try { ph = (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(x.photo) : x.photo) || ''; } catch(e){}
+  set('name', x.name || ''); set('classLabel', clsLabel(x.classKey)); set('roll', x.roll == null ? '' : x.roll);
+  set('dob', x.dob || ''); set('father', x.father || ''); set('mother', x.mother || ''); set('photo', ph);
+  if (key === 'testimonial' && !$('bf-' + key + '-session').value) set('session', certYear());
+  certPickState[key] = { studentId: x.id, classKey: x.classKey, section: x.section || '', guardianPhone: x.phone || '', admissionDate: x.admitDate || '', nameEn: x.nameEn || '' };
+  certPhotoSync(key);
+  const info = $('bf-' + key + '-pick-info');
+  if (info) info.innerHTML = `<span class="text-emerald-700">বাছাই করা হয়েছে: <b>${esc(x.name || '')}</b> — ${esc(clsLabel(x.classKey))}${x.section ? ' (' + esc(x.section) + ')' : ''}, রোল ${bn(x.roll || '')}। তথ্য নিজে থেকে বসেছে, চাইলে বদলাতে পারবেন।</span>` +
+    (ph ? '' : '<span class="block text-amber-700 font-bold">সতর্কতা: এই শিক্ষার্থীর ছবি রেকর্ডে নেই — সার্টিফিকেটে ছবির জায়গা ফাঁকা থাকবে। নিচে ছবি আপলোড/লিংক দিতে পারবেন।</span>');
+  const list = $('bf-' + key + '-pick-list'); if (list) list.innerHTML = '';
+  toast('শিক্ষার্থীর তথ্য বসানো হয়েছে');
+}
+function certFieldHTML(key, f, l, t){
+  const id = 'bf-' + key + '-' + f;
+  const manual = isCert(key) && ['name','classLabel','roll'].includes(f) ? ` oninput="BF.certManual('${key}')"` : '';
+  if (t === 'textarea') return `<label class="text-xs font-bold text-brand-900 sm:col-span-2">${l}<textarea id="${id}" rows="3" class="${I} mt-1"></textarea></label>`;
+  if (t === 'class') return `<label class="text-xs font-bold text-brand-900">${l}<select id="${id}" class="${I} mt-1">${clsOpts('c6')}</select></label>`;
+  if (t === 'clslabel') return `<label class="text-xs font-bold text-brand-900">${l}<select id="${id}" class="${I} mt-1"${manual.replace('oninput','onchange')}><option value="">— শ্রেণি বাছাই করুন —</option>${CLS.map(([,lab]) => `<option value="${lab}">${lab}</option>`).join('')}</select></label>`;
+  if (t === 'reason') return `<label class="text-xs font-bold text-brand-900">${l}<select id="${id}" class="${I} mt-1" onchange="BF.certReasonSync('${key}')"><option value="">— কারণ বাছাই করুন —</option>${CERT_REASONS.map(o => `<option value="${o}">${o}</option>`).join('')}</select></label>`;
+  if (t === 'conduct') return `<label class="text-xs font-bold text-brand-900">${l}<select id="${id}" class="${I} mt-1"><option value="">— আচরণ বাছাই করুন —</option>${CERT_CONDUCT.map(o => `<option value="${o}">${o}</option>`).join('')}</select></label>`;
+  if (t === 'photo') return `<div class="text-xs font-bold text-brand-900 sm:col-span-2">${l}
+    <div class="flex flex-wrap items-start gap-3 mt-1">
+      <img id="${id}-prev" alt="" class="hidden w-16 h-20 object-cover rounded-xl border border-brand-200">
+      <div class="flex-1 min-w-[220px] space-y-2">
+        <input type="file" accept="image/*" onchange="handleImageFileUpload(event, '${id}', 600)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold">
+        <input id="${id}" type="text" placeholder="অথবা ছবির লিংক (https://…)" oninput="BF.certPhotoSync('${key}')" class="${I}">
+        <p id="${id}-warn" class="text-[11px] font-bold text-amber-700">ছবি নেই — সার্টিফিকেটে ছবির জায়গা ফাঁকা থাকবে।</p>
+      </div>
+    </div></div>`;
+  const wrapId = f === 'reasonOther' ? ` id="${id}-wrap"` : '';
+  const wrapCls = f === 'reasonOther' ? ' hidden' : '';
+  const dateChg = isCert(key) && f === 'date' ? ` onchange="BF.certSerialSync('${key}')"` : '';
+  return `<label${wrapId} class="text-xs font-bold text-brand-900${wrapCls}">${l}<input id="${id}" type="${t}" class="${I} mt-1"${manual}${dateChg}></label>`;
+}
 function crudPanel(key){
   const c = CRUD[key];
-  const form = c.fields.map(([f,l,t]) => t==='textarea'
-    ? `<label class="text-xs font-bold text-brand-900 sm:col-span-2">${l}<textarea id="bf-${key}-${f}" rows="3" class="${I} mt-1"></textarea></label>`
-    : t==='class'
-    ? `<label class="text-xs font-bold text-brand-900">${l}<select id="bf-${key}-${f}" class="${I} mt-1">${clsOpts('c6')}</select></label>`
-    : `<label class="text-xs font-bold text-brand-900">${l}<input id="bf-${key}-${f}" type="${t}" class="${I} mt-1"></label>`).join('');
-  return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">${c.title}</h3>
+  const form = c.fields.map(([f,l,t]) => certFieldHTML(key, f, l, t)).join('');
+  if (!isCert(key)) return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">${c.title}</h3>
   ${c.note?`<p class="text-xs text-gray-600">${c.note}</p>`:''}
   <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${form}</div>
@@ -4837,12 +4947,75 @@ function crudPanel(key){
     <p id="bf-${key}-msg" class="text-xs font-bold text-brand-700"></p>
   </div>
   <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-${key}-list" class="text-sm text-gray-600"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div></div>`;
+  const mobile = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(max-width:639px)').matches;
+  return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">${c.title}</h3>
+  <div><button type="button" id="bf-${key}-toggle" class="${MAIN}" onclick="BF.certToggleForm('${key}')">${mobile ? (key === 'tc' ? '+ নতুন ছাড়পত্র' : '+ নতুন প্রশংসাপত্র') : 'ফর্ম লুকান'}</button></div>
+  <div id="bf-${key}-formwrap" class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3${mobile ? ' hidden' : ''}">
+    <div class="border border-brand-100 rounded-2xl p-3 space-y-2">
+      <p class="text-xs font-bold text-brand-900">শিক্ষার্থী বাছাই করুন (তথ্য নিজে থেকে বসবে)</p>
+      <div class="flex flex-wrap gap-2">
+        <select id="bf-${key}-pick-class" onchange="BF.certPickSearch('${key}')" class="${I} !w-44"><option value="">সব শ্রেণি</option>${clsOpts('')}</select>
+        <input id="bf-${key}-pick-q" oninput="BF.certPickSearch('${key}')" placeholder="নাম বা রোল দিয়ে খুঁজুন…" class="${I} !w-56">
+      </div>
+      <div id="bf-${key}-pick-list" class="space-y-1.5 max-h-72 overflow-y-auto"><p class="text-xs text-gray-500">শ্রেণি বাছুন অথবা নাম/রোল লিখে খুঁজুন — বাছাই করলে নাম, শ্রেণি, রোল, পিতা-মাতা ও ছবি নিজে থেকে বসবে। হাতে লিখলেও চলবে।</p></div>
+      <p id="bf-${key}-pick-info" class="text-xs font-bold"></p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${form}</div>
+    <div class="flex flex-wrap gap-2" style="position:sticky;bottom:84px;z-index:20;background:var(--bd-card,#fff);padding:8px 0">
+      <button type="button" class="${MAIN}" onclick="BF.crudSave('${key}')">সংরক্ষণ করুন</button>
+      <button type="button" class="${BTN}" onclick="BF.crudReset('${key}')">ফর্ম খালি করুন</button>
+    </div>
+    <p id="bf-${key}-msg" class="text-xs font-bold text-brand-700"></p>
+  </div>
+  <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <input id="bf-${key}-search" oninput="BF.crudRender('${key}')" placeholder="খুঁজুন…" class="${I} !w-48">
+      <select id="bf-${key}-fclass" onchange="BF.crudRender('${key}')" class="${I} !w-44"><option value="">সব শ্রেণি</option>${CLS.map(([,lab]) => `<option value="${lab}">${lab}</option>`).join('')}</select>
+      <select id="bf-${key}-fyear" onchange="BF.crudRender('${key}')" class="${I} !w-36"><option value="">সব বছর</option></select>
+      <p id="bf-${key}-count" class="text-xs font-bold text-brand-900"></p>
+    </div>
+    <div class="overflow-x-auto"><div id="bf-${key}-list" class="text-sm text-gray-600"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div></div>
+  </div>
+  <div id="bf-${key}-modal" class="hidden fixed inset-0 z-[90] items-center justify-center p-4" style="background:rgba(0,0,0,.55)">
+    <div class="bg-white rounded-2xl p-5 max-w-sm w-full space-y-4 shadow-xl">
+      <p id="bf-${key}-modal-txt" class="text-sm font-bold text-brand-900"></p>
+      <div class="flex gap-2 justify-end"><button type="button" class="${BTN}" onclick="BF.certModalDone('${key}',false)">বাতিল</button>
+      <button type="button" class="${MAIN}" onclick="BF.certModalDone('${key}',true)">হ্যাঁ, এগিয়ে যান</button></div>
+    </div>
+  </div>`;
 }
-async function crudLoad(key){ const c=CRUD[key]; try{ const s=await db().ref(c.path).once('value'); crudData[key]=[]; s.forEach(x=>crudData[key].push(Object.assign({id:x.key},x.val()||{}))); crudRender(key); }catch(e){ err(e); const el=$('bf-'+key+'-list'); if(el) el.textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
+async function crudLoad(key){ const c=CRUD[key]; try{ const s=await db().ref(c.path).once('value'); crudData[key]=[]; s.forEach(x=>crudData[key].push(Object.assign({id:x.key},x.val()||{}))); crudRender(key); certSerialSync(key); }catch(e){ err(e); const el=$('bf-'+key+'-list'); if(el) el.textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
+const certRecYear = r => String(r.date || r.session || '').slice(0,4);
 function crudRender(key){
   const c=CRUD[key], el=$('bf-'+key+'-list'); if(!el) return;
   const q=(($('bf-'+key+'-search')||{}).value||'').trim().toLowerCase();
   let rows=(crudData[key]||[]).filter(r=>!q||JSON.stringify(r).toLowerCase().includes(q));
+  if (isCert(key)) {
+    const all = crudData[key] || [];
+    const ySel = $('bf-'+key+'-fyear');
+    if (ySel) {
+      const years = [...new Set(all.map(certRecYear).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
+      const cur = ySel.value;
+      ySel.innerHTML = '<option value="">সব বছর</option>' + years.map(y => `<option value="${y}">${bn(y)}</option>`).join('');
+      ySel.value = years.includes(cur) ? cur : '';
+    }
+    const fc = ($('bf-'+key+'-fclass')||{}).value || '', fy = ($('bf-'+key+'-fyear')||{}).value || '';
+    rows = rows.filter(r => (!fc || r.classLabel === fc || clsLabel(r.classKey || '') === fc) && (!fy || certRecYear(r) === fy));
+    rows.sort((a,b) => String(b.date || '').localeCompare(String(a.date || '')) || (b.updatedAt || 0) - (a.updatedAt || 0));
+    const cnt = $('bf-'+key+'-count');
+    if (cnt) cnt.textContent = `মোট ${bn(all.length)}টি, এ বছর ${bn(all.filter(r => certRecYear(r) === certYear()).length)}টি` +
+      ((q || fc || fy) ? ` • দেখানো হচ্ছে ${bn(rows.length)}টি` : '');
+    if (!rows.length) { el.innerHTML = '<p class="text-sm text-gray-600">কোনো তথ্য নেই। উপরের “নতুন” বাটন থেকে যোগ করুন।</p>'; return; }
+    el.innerHTML = `<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">সনদ নং</th><th class="p-2">শিক্ষার্থীর নাম</th><th class="p-2">শ্রেণি</th><th class="p-2">রোল</th><th class="p-2">ইস্যুর তারিখ</th><th class="p-2">কাজ</th></tr></thead><tbody>` +
+      rows.map(r => `<tr class="border-t border-brand-100"><td class="p-2 whitespace-nowrap">${esc(bn(r.serial || '—'))}</td>
+      <td class="p-2">${esc(r.name || '')}${r.revised ? ' <span class="inline-block px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">সংশোধিত</span>' : ''}</td>
+      <td class="p-2">${esc(r.classLabel || clsLabel(r.classKey || ''))}</td><td class="p-2">${esc(bn(r.roll || ''))}</td>
+      <td class="p-2 whitespace-nowrap">${esc(certBnDate(r.date) || '—')}</td>
+      <td class="p-2 whitespace-nowrap"><button type="button" class="${ED}" onclick="BF.crudEdit('${key}','${r.id}')">এডিট</button>
+      <button type="button" class="${ED}" onclick="BF.crudPrint('${key}','${r.id}')">প্রিন্ট</button>
+      <button type="button" class="${DEL}" onclick="BF.crudDelete('${key}','${r.id}')">মুছুন</button></td></tr>`).join('') + '</tbody></table>';
+    return;
+  }
   if(!rows.length){ el.innerHTML='<p class="text-sm text-gray-600">কোনো তথ্য নেই। উপরের ফর্ম থেকে যোগ করুন।</p>'; return; }
   const cols=c.fields.slice(0,6);
   el.innerHTML=`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50">${cols.map(([,l])=>`<th class="p-2">${l.replace(' *','')}</th>`).join('')}<th class="p-2">কাজ</th></tr></thead><tbody>`+
@@ -4853,15 +5026,80 @@ function crudRender(key){
 }
 async function crudSave(key){
   const c=CRUD[key], payload={};
-  c.fields.forEach(([f])=>payload[f]=($('bf-'+key+'-'+f).value||'').trim());
-  const req=c.fields.filter(([,l])=>l.includes('*'));
-  if(req.some(([f])=>!payload[f])){ toast('আবশ্যক (*) ঘরগুলো পূরণ করুন'); return; }
+  c.fields.forEach(([f])=>payload[f]=String($('bf-'+key+'-'+f).value||'').trim());
+  if (isCert(key)) {
+    if (!payload.name) { toast('শিক্ষার্থীর নাম দিন — উপরে বাছাই করলে নিজে থেকে বসবে'); return; }
+    if (!payload.classLabel) { toast('শ্রেণি বাছাই করুন'); return; }
+    payload.roll = en(payload.roll).replace(/[^0-9]/g, '');
+    if (!payload.roll || +payload.roll < 1) { toast('সঠিক রোল নম্বর দিন (শুধু সংখ্যা)'); return; }
+    if (!payload.date) payload.date = today();
+    if (!payload.serial) payload.serial = certNextSerial(key, payload.date.slice(0,4));
+    if (key === 'tc' && payload.reason === 'অন্যান্য') payload.reason = payload.reasonOther || 'অন্যান্য';
+    if (key === 'testimonial' && !payload.session) payload.session = payload.date.slice(0,4);
+    const pick = certPickState[key] || {};
+    payload.studentId = pick.studentId || ''; payload.classKey = pick.classKey || '';
+    payload.section = pick.section || ''; payload.guardianPhone = pick.guardianPhone || '';
+    payload.admissionDate = pick.admissionDate || ''; payload.nameEn = pick.nameEn || '';
+    const others = (crudData[key] || []).filter(r => r.id !== crudEdit[key]);
+    const dupSerial = others.find(r => String(r.serial || '').trim() && String(r.serial).trim() === payload.serial);
+    const norm = v => String(v || '').trim().toLowerCase();
+    const dupStu = others.find(r => (payload.studentId && r.studentId === payload.studentId) ||
+      (norm(r.name) === norm(payload.name) && norm(r.classLabel) === norm(payload.classLabel) && en(r.roll || '').trim() === payload.roll));
+    const warns = [];
+    if (dupSerial) warns.push(`সনদ নং ${bn(payload.serial)} আগেই ব্যবহার হয়েছে (${dupSerial.name || ''}, ${certBnDate(dupSerial.date) || 'তারিখ নেই'})।`);
+    if (dupStu) warns.push(`এই শিক্ষার্থী আগেই ${key === 'tc' ? 'ছাড়পত্র' : 'প্রশংসাপত্র'} পেয়েছে — সনদ নং ${bn(dupStu.serial || '—')}, তারিখ ${certBnDate(dupStu.date) || '—'}। আবার দেবেন?`);
+    if (warns.length && !(await certConfirm(key, warns.join(' ')))) return;
+  } else {
+    const req=c.fields.filter(([,l])=>l.includes('*'));
+    if(req.some(([f])=>!payload[f])){ toast('আবশ্যক (*) ঘরগুলো পূরণ করুন'); return; }
+  }
   payload.updatedAt=Date.now();
+  if (isCert(key)) { if (crudEdit[key]) { payload.revised = true; payload.editedAt = Date.now(); } else payload.createdAt = Date.now(); }
   try{ const ref=db().ref(c.path); if(crudEdit[key]) await ref.child(crudEdit[key]).update(payload); else await ref.push(payload);
-    toast('সংরক্ষিত হয়েছে'); crudReset(key); crudLoad(key); }catch(e){ err(e); }
+    toast('সংরক্ষিত হয়েছে'); crudReset(key); await crudLoad(key);
+    if (isCert(key) && window.matchMedia && window.matchMedia('(max-width:639px)').matches) certToggleForm(key, false);
+  }catch(e){ err(e); }
 }
-function crudReset(key){ crudEdit[key]=null; CRUD[key].fields.forEach(([f])=>{ const el=$('bf-'+key+'-'+f); if(el) el.value = f==='date'?today():''; }); }
-function crudEditFn(key,id){ const r=(crudData[key]||[]).find(x=>x.id===id); if(!r) return; crudEdit[key]=id; CRUD[key].fields.forEach(([f])=>{ const el=$('bf-'+key+'-'+f); if(el) el.value=r[f]||''; }); window.scrollTo(0,0); toast('এডিট মোড — পরিবর্তন করে সংরক্ষণ করুন'); }
+function crudReset(key){
+  crudEdit[key]=null;
+  CRUD[key].fields.forEach(([f])=>{ const el=$('bf-'+key+'-'+f); if(el) el.value = f==='date'?today():''; });
+  if (isCert(key)) {
+    certPickState[key]=null;
+    const q=$('bf-'+key+'-pick-q'); if(q) q.value='';
+    const pc=$('bf-'+key+'-pick-class'); if(pc) pc.value='';
+    const info=$('bf-'+key+'-pick-info'); if(info) info.innerHTML='';
+    const msg=$('bf-'+key+'-msg'); if(msg) msg.textContent='';
+    certPickSearch(key); certReasonSync(key); certPhotoSync(key);
+    if (key==='testimonial') { const ses=$('bf-'+key+'-session'); if(ses) ses.value=certYear(); }
+    certSerialSync(key);
+  }
+}
+function crudEditFn(key,id){
+  const r=(crudData[key]||[]).find(x=>x.id===id); if(!r) return;
+  crudEdit[key]=id;
+  if (isCert(key)) certToggleForm(key, true);
+  CRUD[key].fields.forEach(([f])=>{
+    const el=$('bf-'+key+'-'+f); if(!el) return;
+    let v=r[f]==null?'':r[f];
+    if (f==='reason' && v && !CERT_REASONS.includes(v)) v='অন্যান্য';
+    el.value=v;
+    if (el.tagName==='SELECT' && v && el.value!==String(v)) {
+      const o=document.createElement('option'); o.value=v; o.textContent=v; el.appendChild(o); el.value=v;
+    }
+  });
+  if (isCert(key)) {
+    const ro=$('bf-'+key+'-reasonOther');
+    if (ro && !ro.value && r.reason && !CERT_REASONS.includes(r.reason)) ro.value=r.reason;
+    certPickState[key]=r.studentId ? { studentId:r.studentId, classKey:r.classKey||'', section:r.section||'', guardianPhone:r.guardianPhone||'', admissionDate:r.admissionDate||'', nameEn:r.nameEn||'' } : null;
+    const info=$('bf-'+key+'-pick-info');
+    if (info) info.innerHTML = r.studentId ? '<span class="text-emerald-700">এই রেকর্ড শিক্ষার্থীর সঙ্গে যুক্ত আছে।</span>' : '';
+    certReasonSync(key); certPhotoSync(key);
+    const msg=$('bf-'+key+'-msg');
+    if (msg) msg.textContent='এডিট মোড — পরিবর্তন করে সংরক্ষণ করুন। সংরক্ষণ হলে রেকর্ডে “সংশোধিত” চিহ্ন থাকবে।';
+  }
+  const panel=$('admin-tab-bf-'+key); if(panel) panel.scrollIntoView({block:'start'}); else window.scrollTo(0,0);
+  toast('এডিট মোড — পরিবর্তন করে সংরক্ষণ করুন');
+}
 async function crudDelete(key,id){ if(!confirm('এই তথ্যটি মুছে ফেলবেন?')) return; try{ await db().ref(CRUD[key].path+'/'+id).remove(); toast('মুছে ফেলা হয়েছে'); crudLoad(key); }catch(e){ err(e); } }
 /* ---- ছাড়পত্র ও প্রশংসাপত্র: সার্টিফিকেট প্রিন্ট (v10) ---- */
 const certBnDate = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return v?bn(v):'';
@@ -4870,6 +5108,10 @@ const certBnDate = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$
 const certBlank = (v,w) => { v=String(v==null?'':v).trim();
   return v ? `<span class="cf">${esc(v)}</span>` : `<span class="cf blank" style="min-width:${w||'42mm'}">&nbsp;</span>`; };
 function certStudent(r){
+  if (r.studentId) {
+    const hit = students().find(x => x.id === r.studentId && (!r.classKey || x.classKey === r.classKey));
+    if (hit) return hit;
+  }
   const nm=String(r.name||'').trim().toLowerCase(), rl=en(r.roll||'').trim();
   const hits=students().filter(x=>String(x.name||'').trim().toLowerCase()===nm && (!rl || en(x.roll||'').trim()===rl));
   return hits.length===1 ? hits[0] : null;
@@ -4878,12 +5120,12 @@ function certHTML(key,r){
   const isTC = key==='tc';
   const st = certStudent(r);
   const logo = (document.querySelector('[data-school-logo]')||{}).src || '';
-  let photo=''; try{ photo=(typeof normalizePhotoUrl==='function'?normalizePhotoUrl(st&&st.photo):(st&&st.photo))||''; }catch(e){}
+  let photo=''; try{ const raw=(r.photo||'').trim()||(st&&st.photo)||''; photo=(typeof normalizePhotoUrl==='function'?normalizePhotoUrl(raw):raw)||''; }catch(e){}
   const father = r.father || (st&&st.father) || '', mother = r.mother || (st&&st.mother) || '';
   const dob = r.dob || (st&&st.dob) || '';
   const title = isTC ? 'ছাড়পত্র' : 'প্রশংসাপত্র';
   const sub = isTC ? 'Transfer Certificate' : 'Testimonial';
-  const serial = isTC ? r.serial : '';
+  const serial = r.serial || '';
   const issue = certBnDate(r.date) || certBnDate(today());
   const corner = pos => `<svg class="corner ${pos}" viewBox="0 0 60 60" fill="none" stroke="#b45309" stroke-width="1.6" aria-hidden="true"><path d="M4 56 V14 Q4 4 14 4 H56"/><path d="M10 56 V18 Q10 10 18 10 H56" stroke="#701705"/><circle cx="14" cy="14" r="2.6" fill="#b45309" stroke="none"/><path d="M22 4 q4 6 10 6 M4 22 q6 4 6 10"/></svg>`;
   const divider = `<div class="div"><span></span><svg width="34" height="14" viewBox="0 0 34 14" fill="none" stroke="#b45309" stroke-width="1.4" aria-hidden="true"><path d="M17 1 L21 7 L17 13 L13 7 Z" fill="#fdf6ee"/><circle cx="4" cy="7" r="1.8" fill="#701705" stroke="none"/><circle cx="30" cy="7" r="1.8" fill="#701705" stroke="none"/></svg><span></span></div>`;
@@ -4897,9 +5139,9 @@ function certHTML(key,r){
     ${infoGrid([['শিক্ষার্থীর নাম',r.name],['পিতার নাম',father],['মাতার নাম',mother],['জন্ম তারিখ',certBnDate(dob)],['শ্রেণি ও রোল',(r.classLabel||'')+(r.roll?' — রোল '+bn(r.roll):'')],['ছাড়ার কারণ',r.reason],['যে বিদ্যালয়ে যাবে',r.destination]])}
     <p class="wish">আমি তার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীণ সাফল্য কামনা করি।</p>`;
   const testiBody = `
-    <p class="body">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${certBlank(r.name,'62mm')} অত্র বিদ্যালয়ের ${certBlank(r.classLabel,'30mm')} শ্রেণির শিক্ষার্থী${r.session?`, শিক্ষাবর্ষ ${certBlank(bn(r.session),'24mm')}`:''}, রোল নং ${certBlank(bn(r.roll),'20mm')}।</p>
+    <p class="body">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${certBlank(r.name,'62mm')}${father?`, পিতা: ${certBlank(father,'52mm')}`:''}${mother?`, মাতা: ${certBlank(mother,'52mm')}`:''} অত্র বিদ্যালয়ের ${certBlank(r.classLabel,'30mm')} শ্রেণির শিক্ষার্থী${r.session?`, শিক্ষাবর্ষ ${certBlank(bn(r.session),'24mm')}`:''}, রোল নং ${certBlank(bn(r.roll),'20mm')}।</p>
     <p class="body">অধ্যয়নকালে তার আচরণ ছিল ${certBlank(r.conduct,'46mm')}। ${r.text?esc(r.text):'সে নিয়মিত, অধ্যবসায়ী ও শৃঙ্খলাপরায়ণ শিক্ষার্থী হিসেবে পরিচিত।'}</p>
-    ${infoGrid([['শিক্ষার্থীর নাম',r.name],['শ্রেণি ও রোল',(r.classLabel||'')+(r.roll?' — রোল '+bn(r.roll):'')],['সেশন/শিক্ষাবর্ষ',bn(r.session)],['আচরণ',r.conduct]])}
+    ${infoGrid([['শিক্ষার্থীর নাম',r.name],['পিতার নাম',father],['মাতার নাম',mother],['শ্রেণি ও রোল',(r.classLabel||'')+(r.roll?' — রোল '+bn(r.roll):'')],['সেশন/শিক্ষাবর্ষ',bn(r.session)],['আচরণ',r.conduct]])}
     <p class="wish">আমি তার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীণ সাফল্য কামনা করি।</p>`;
   const signImg = SCHOOL.headSign ? `<img class="signimg" src="${esc(SCHOOL.headSign)}" alt="">` : '';
   return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${title} — ${esc(r.name||'')}</title>${window.__knFonts||''}
@@ -5656,7 +5898,7 @@ function inject(){
   });
   loadSchool();
 }
-window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint,
+window.BF={ crudSave, crudReset, crudRender, crudEdit:crudEditFn, crudDelete, crudPrint, certPickSearch, certPick, certManual, certReasonSync, certPhotoSync, certToggleForm, certModalDone, certSerialSync,
   attLoad, attSave, attPrint, attCls, attClr, attDateChange, attOpen, attSet, attAll, attSearchFn, attAbsentOnlyFn, attCopy, attModalDone, ahCls, ahClr, ahMode, ahSearch, ahPrint,
   idRender, idPrint, idFill, idDownload, idRevoke, guardianRender, guardianCSV:()=>downloadPDF('guardians',[['শিক্ষার্থী','শ্রেণি','রোল','পিতা','মাতা','মোবাইল','ঠিকানা']].concat(guardianRows().map(r=>[r.student,r.cls,r.roll,r.father,r.mother,r.phone,r.addr]))),
   promoLoad, promoApply, moveSelected, restoreStudent, permDelete,
