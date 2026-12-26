@@ -4863,7 +4863,116 @@ async function crudSave(key){
 function crudReset(key){ crudEdit[key]=null; CRUD[key].fields.forEach(([f])=>{ const el=$('bf-'+key+'-'+f); if(el) el.value = f==='date'?today():''; }); }
 function crudEditFn(key,id){ const r=(crudData[key]||[]).find(x=>x.id===id); if(!r) return; crudEdit[key]=id; CRUD[key].fields.forEach(([f])=>{ const el=$('bf-'+key+'-'+f); if(el) el.value=r[f]||''; }); window.scrollTo(0,0); toast('এডিট মোড — পরিবর্তন করে সংরক্ষণ করুন'); }
 async function crudDelete(key,id){ if(!confirm('এই তথ্যটি মুছে ফেলবেন?')) return; try{ await db().ref(CRUD[key].path+'/'+id).remove(); toast('মুছে ফেলা হয়েছে'); crudLoad(key); }catch(e){ err(e); } }
+/* ---- ছাড়পত্র ও প্রশংসাপত্র: সার্টিফিকেট প্রিন্ট (v10) ---- */
+const certBnDate = v => { const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/); if(!m) return v?bn(v):'';
+  const mon=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+  return bn(+m[3])+' '+mon[+m[2]-1]+', '+bn(m[1]); };
+const certBlank = (v,w) => { v=String(v==null?'':v).trim();
+  return v ? `<span class="cf">${esc(v)}</span>` : `<span class="cf blank" style="min-width:${w||'42mm'}">&nbsp;</span>`; };
+function certStudent(r){
+  const nm=String(r.name||'').trim().toLowerCase(), rl=en(r.roll||'').trim();
+  const hits=students().filter(x=>String(x.name||'').trim().toLowerCase()===nm && (!rl || en(x.roll||'').trim()===rl));
+  return hits.length===1 ? hits[0] : null;
+}
+function certHTML(key,r){
+  const isTC = key==='tc';
+  const st = certStudent(r);
+  const logo = (document.querySelector('[data-school-logo]')||{}).src || '';
+  let photo=''; try{ photo=(typeof normalizePhotoUrl==='function'?normalizePhotoUrl(st&&st.photo):(st&&st.photo))||''; }catch(e){}
+  const father = r.father || (st&&st.father) || '', mother = r.mother || (st&&st.mother) || '';
+  const dob = r.dob || (st&&st.dob) || '';
+  const title = isTC ? 'ছাড়পত্র' : 'প্রশংসাপত্র';
+  const sub = isTC ? 'Transfer Certificate' : 'Testimonial';
+  const serial = isTC ? r.serial : '';
+  const issue = certBnDate(r.date) || certBnDate(today());
+  const corner = pos => `<svg class="corner ${pos}" viewBox="0 0 60 60" fill="none" stroke="#b45309" stroke-width="1.6" aria-hidden="true"><path d="M4 56 V14 Q4 4 14 4 H56"/><path d="M10 56 V18 Q10 10 18 10 H56" stroke="#701705"/><circle cx="14" cy="14" r="2.6" fill="#b45309" stroke="none"/><path d="M22 4 q4 6 10 6 M4 22 q6 4 6 10"/></svg>`;
+  const divider = `<div class="div"><span></span><svg width="34" height="14" viewBox="0 0 34 14" fill="none" stroke="#b45309" stroke-width="1.4" aria-hidden="true"><path d="M17 1 L21 7 L17 13 L13 7 Z" fill="#fdf6ee"/><circle cx="4" cy="7" r="1.8" fill="#701705" stroke="none"/><circle cx="30" cy="7" r="1.8" fill="#701705" stroke="none"/></svg><span></span></div>`;
+  const photoBox = `<div class="photo">${photo?`<img src="${esc(photo)}" referrerpolicy="no-referrer" alt="">`:'<span>শিক্ষার্থীর<br>ছবি</span>'}</div>`;
+  const infoGrid = pairs => { let h='<table class="info">'; for(let i=0;i<pairs.length;i+=2){ const a=pairs[i],b=pairs[i+1];
+      h+=`<tr><th>${a[0]}</th><td>${certBlank(a[1],'34mm')}</td>${b?`<th>${b[0]}</th><td>${certBlank(b[1],'34mm')}</td>`:'<th></th><td></td>'}</tr>`; } return h+'</table>'; };
+  const tcBody = `
+    <p class="body">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${certBlank(r.name,'62mm')}, পিতা: ${certBlank(father,'52mm')}, মাতা: ${certBlank(mother,'52mm')}, জন্ম তারিখ: ${certBlank(certBnDate(dob),'38mm')} — অত্র বিদ্যালয়ের ${certBlank(r.classLabel,'30mm')} শ্রেণির শিক্ষার্থী ছিল, রোল নং ${certBlank(bn(r.roll),'20mm')}।</p>
+    <p class="body">তাকে অত্র বিদ্যালয় থেকে ছাড়পত্র প্রদান করা হলো। ছাড়ার কারণ: ${certBlank(r.reason,'72mm')}।${r.destination?` সে ${certBlank(r.destination,'62mm')}-এ ভর্তি হতে ইচ্ছুক।`:''}</p>
+    ${r.note?`<p class="body">মন্তব্য: ${esc(r.note)}</p>`:''}
+    ${infoGrid([['শিক্ষার্থীর নাম',r.name],['পিতার নাম',father],['মাতার নাম',mother],['জন্ম তারিখ',certBnDate(dob)],['শ্রেণি ও রোল',(r.classLabel||'')+(r.roll?' — রোল '+bn(r.roll):'')],['ছাড়ার কারণ',r.reason],['যে বিদ্যালয়ে যাবে',r.destination]])}
+    <p class="wish">আমি তার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীণ সাফল্য কামনা করি।</p>`;
+  const testiBody = `
+    <p class="body">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${certBlank(r.name,'62mm')} অত্র বিদ্যালয়ের ${certBlank(r.classLabel,'30mm')} শ্রেণির শিক্ষার্থী${r.session?`, শিক্ষাবর্ষ ${certBlank(bn(r.session),'24mm')}`:''}, রোল নং ${certBlank(bn(r.roll),'20mm')}।</p>
+    <p class="body">অধ্যয়নকালে তার আচরণ ছিল ${certBlank(r.conduct,'46mm')}। ${r.text?esc(r.text):'সে নিয়মিত, অধ্যবসায়ী ও শৃঙ্খলাপরায়ণ শিক্ষার্থী হিসেবে পরিচিত।'}</p>
+    ${infoGrid([['শিক্ষার্থীর নাম',r.name],['শ্রেণি ও রোল',(r.classLabel||'')+(r.roll?' — রোল '+bn(r.roll):'')],['সেশন/শিক্ষাবর্ষ',bn(r.session)],['আচরণ',r.conduct]])}
+    <p class="wish">আমি তার উজ্জ্বল ভবিষ্যৎ ও সর্বাঙ্গীণ সাফল্য কামনা করি।</p>`;
+  const signImg = SCHOOL.headSign ? `<img class="signimg" src="${esc(SCHOOL.headSign)}" alt="">` : '';
+  return `<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>${title} — ${esc(r.name||'')}</title>${window.__knFonts||''}
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8e2d9;font-family:'Inter','Kalpurush',sans-serif;color:#2b1608}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;justify-content:center;padding:12px;background:#431407}
+.bar button{font-family:inherit;font-size:15px;font-weight:700;border:0;border-radius:10px;padding:10px 26px;cursor:pointer;background:linear-gradient(135deg,#701705,#b45309);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.bar .hint{color:#fde68a;font-size:13px;align-self:center}
+.wrap{overflow-x:auto;padding:22px 10px 34px}
+.page{width:210mm;min-height:296mm;margin:0 auto;background:#fffdf6;padding:9mm;box-shadow:0 14px 44px rgba(67,20,7,.35)}
+.frame{position:relative;height:100%;min-height:278mm;border:1.15mm double #701705;padding:1.6mm;background:linear-gradient(180deg,#fffdf6,#fdf6ee)}
+.frame2{position:relative;height:100%;min-height:274mm;border:.35mm solid #b45309;padding:6mm 10mm 5mm;overflow:hidden}
+.corner{position:absolute;width:15mm;height:15mm;pointer-events:none}
+.corner.tl{top:2mm;left:2mm}.corner.tr{top:2mm;right:2mm;transform:scaleX(-1)}
+.corner.bl{bottom:2mm;left:2mm;transform:scaleY(-1)}.corner.br{bottom:2mm;right:2mm;transform:scale(-1,-1)}
+.wm{position:absolute;left:50%;top:55%;width:112mm;height:112mm;object-fit:contain;transform:translate(-50%,-50%);opacity:.055;pointer-events:none}
+.head{position:relative;text-align:center;border-bottom:.6mm solid #701705;padding-bottom:3.5mm}
+.head img.logo{width:17mm;height:17mm;object-fit:contain}
+.head h1{margin:1mm 0 0;font-size:22pt;line-height:1.25;color:#701705;font-weight:700}
+.head .en{font-size:10.5pt;letter-spacing:1.6px;text-transform:uppercase;color:#92400e}
+.head .addr{font-size:11.5pt;margin-top:1mm}
+.head .meta{font-size:10.5pt;color:#57534e}
+.head .motto{font-size:11.5pt;font-style:italic;color:#b45309;margin-top:1.2mm}
+.titlerow{position:relative;text-align:center;margin-top:4mm}
+.titlerow h2{display:inline-block;margin:0;padding:1.5mm 14mm;font-size:24pt;line-height:1.3;color:#701705;border-top:.45mm solid #b45309;border-bottom:.45mm solid #b45309;background:rgba(253,246,238,.85)}
+.titlerow .sub{font-size:10pt;letter-spacing:3px;text-transform:uppercase;color:#92400e;margin-top:1.5mm}
+.div{display:flex;align-items:center;gap:4mm;margin:4mm 18mm 0}.div span{flex:1;border-top:.3mm solid #d6b98a}
+.meta-row{position:relative;display:flex;justify-content:space-between;align-items:flex-start;margin-top:4mm;font-size:11.5pt}
+.photo{width:26mm;height:32mm;border:.45mm solid #701705;outline:.25mm solid #d6b98a;outline-offset:1mm;background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;color:#a8a29e;font-size:10pt;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.body{position:relative;font-size:12.5pt;line-height:1.9;text-align:justify;margin:4mm 0 0}
+.cf{font-weight:700;color:#431407;border-bottom:.35mm dotted #b45309;padding:0 2mm}
+.cf.blank{display:inline-block}
+.info{position:relative;width:100%;border-collapse:collapse;margin-top:5mm;font-size:11.5pt}
+.info th,.info td{border:.3mm solid #d6b98a;padding:1.9mm 3mm;text-align:left;background:rgba(255,255,255,.55)}
+.info th{width:19%;color:#701705;background:rgba(253,246,238,.9)}
+.info .cf{border-bottom:0;padding:0}
+.wish{position:relative;text-align:center;font-size:12.5pt;font-style:italic;color:#701705;margin:5mm 0 0}
+.signs{position:relative;display:flex;justify-content:space-between;align-items:flex-end;margin-top:11mm;font-size:11.5pt;text-align:center}
+.signs .col{width:52mm}
+.signs .line{border-top:.4mm solid #431407;padding-top:2mm}
+.signs .seal{width:30mm;height:30mm;border:.5mm dashed #b45309;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#b45309;font-size:10.5pt;margin:0 auto}
+.signimg{max-height:14mm;max-width:48mm;object-fit:contain;display:block;margin:0 auto 1mm}
+.foot{position:relative;text-align:center;font-size:9.5pt;color:#78716c;margin-top:6mm;border-top:.3mm solid #d6b98a;padding-top:2.5mm}
+@page{size:A4 portrait;margin:0}
+@media print{body{background:#fff}.bar{display:none}.wrap{padding:0;overflow:visible}.page{box-shadow:none;margin:0;width:210mm;min-height:296mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<div class="bar"><button type="button" onclick="window.print()">প্রিন্ট / PDF সংরক্ষণ করুন</button><span class="hint">প্রিন্টের আগে এক পৃষ্ঠায় এসেছে কিনা দেখে নিন</span></div>
+<div class="wrap"><div class="page"><div class="frame"><div class="frame2">
+${corner('tl')}${corner('tr')}${corner('bl')}${corner('br')}
+${logo?`<img class="wm" src="${esc(logo)}" alt="">`:''}
+<div class="head">${logo?`<img class="logo" src="${esc(logo)}" alt="">`:''}
+<h1>${esc(SCHOOL.nameBn)}</h1><div class="en">${esc(SCHOOL.nameEn||'')}</div>
+<div class="addr">${esc(SCHOOL.address)}</div>
+<div class="meta">স্থাপিত: ${bn(SCHOOL.established)} &nbsp;|&nbsp; EIIN: ${bn(SCHOOL.eiin)} &nbsp;|&nbsp; ফোন: ${bn(SCHOOL.phone)} &nbsp;|&nbsp; ${esc(SCHOOL.email)}</div>
+<div class="motto">“${esc(SCHOOL.motto)}”</div></div>
+<div class="titlerow"><h2>${title}</h2><div class="sub">${sub}</div>${divider}</div>
+<div class="meta-row"><div>সনদ নং: ${certBlank(bn(serial),'30mm')}<br>তারিখ: <b>${esc(issue)}</b></div>${photoBox}</div>
+${isTC?tcBody:testiBody}
+<div class="signs">
+<div class="col"><div class="line">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
+<div class="col"><div class="seal">বিদ্যালয়ের সিল</div></div>
+<div class="col">${signImg}<div class="line"><b>${esc(SCHOOL.head)}</b><br>প্রধান শিক্ষক<br>${esc(SCHOOL.nameBn)}</div></div>
+</div>
+<div class="foot">${esc(SCHOOL.nameBn)} • ${esc(SCHOOL.address)} • ${esc(SCHOOL.website||'')}</div>
+</div></div></div></div>
+</body></html>`;
+}
 async function crudPrint(key,id){ await loadSchool(); const r=(crudData[key]||[]).find(x=>x.id===id); if(!r) return;
+  if(key==='tc'||key==='testimonial'){
+    const w=window.open('','_blank'); if(!w){ toast('পপ-আপ ব্লক হয়েছে — ব্রাউজারে পপ-আপ অনুমতি দিন'); return; }
+    w.document.write(certHTML(key,r)); w.document.close(); return;
+  }
   const rows=CRUD[key].fields.map(([f,l])=>`<tr><th style="width:35%">${l.replace(' *','')}</th><td>${esc(f==='classKey'?clsLabel(r[f]):(r[f]||''))}</td></tr>`).join('');
   printHTML(CRUD[key].title, schoolHead()+`<h3 style="text-align:center">${CRUD[key].title}</h3><table>${rows}</table><div style="margin-top:60px;display:flex;justify-content:space-between"><span>অফিস সহকারী</span><span>প্রধান শিক্ষক<br>${esc(SCHOOL.head)}</span></div>`);
 }
