@@ -655,7 +655,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                                 <div><label class="block text-xs font-bold text-brand-900 mb-1">লিঙ্গ</label><select id="sl-gender" onchange="renderStudentList()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white"><option value="all">সবাই</option><option value="ছাত্র">ছাত্র</option><option value="ছাত্রী">ছাত্রী</option></select></div>
                                 <div><label class="block text-xs font-bold text-brand-900 mb-1">বিভাগ (৯ম-১০ম)</label><select id="sl-group" onchange="renderStudentList()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white"><option value="all">সব বিভাগ</option><option value="বিজ্ঞান">বিজ্ঞান</option><option value="মানবিক">মানবিক</option><option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option></select></div>
                                 <div><label class="block text-xs font-bold text-brand-900 mb-1">তথ্যের অবস্থা</label><select id="sl-missing" onchange="renderStudentList()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white"><option value="all">সবাই</option><option value="phone">মোবাইল নেই</option><option value="photo">ছবি নেই</option><option value="dob">জন্ম তারিখ নেই</option><option value="any">যেকোনো তথ্য বাকি</option><option value="complete">সম্পূর্ণ তথ্য</option></select></div>
-                                <div><label class="block text-xs font-bold text-brand-900 mb-1">সাজানো</label><select id="sl-sort" onchange="renderStudentList()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white"><option value="roll">শ্রেণি ও রোল অনুযায়ী</option><option value="name">নাম অনুযায়ী (ক-হ)</option><option value="rolldesc">রোল বড় থেকে ছোট</option></select></div>
+                                <div><label class="block text-xs font-bold text-brand-900 mb-1">অবস্থা</label><select id="sl-status" onchange="renderStudentList()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white"><option value="regular" selected>নিয়মিত শিক্ষার্থী</option><option value="examinee">SSC পরীক্ষার্থী</option><option value="archived">আর্কাইভ</option><option value="all">সবাই (নিয়মিত + পরীক্ষার্থী)</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">সাজানো</label><select id="sl-sort" onchange="renderStudentList()" class="w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white"><option value="roll">শ্রেণি ও রোল অনুযায়ী</option><option value="name">নাম অনুযায়ী (ক-হ)</option><option value="rolldesc">রোল বড় থেকে ছোট</option></select></div>
                             </div>
                             <div id="sl-summary" class="flex flex-wrap gap-1.5"></div>
                             <div id="sl-dupwarn"></div>
@@ -682,7 +682,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                             </div>
                             <form onsubmit="saveStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <input type="hidden" id="sf-id"><input type="hidden" id="sf-oldclass">
-                                <h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">শ্রেণি সংক্রান্ত তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="sf-class" onchange="onFormClassChange()" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div><div id="sf-section-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="sf-section"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input type="text" id="sf-roll" placeholder="যেমন: ১২" required inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div id="sf-group-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">বিভাগ</label><select id="sf-group"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="বিজ্ঞান">বিজ্ঞান</option><option value="মানবিক">মানবিক</option><option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রেজিস্ট্রেশন / আইডি নম্বর</label><input type="text" id="sf-regno" placeholder="যদি থাকে"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির তারিখ</label><input type="date" id="sf-admit" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">পূর্ববর্তী বিদ্যালয়</label><input type="text" id="sf-prev" placeholder="যদি থাকে"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ব্যক্তিগত তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">শিক্ষার্থীর নাম (বাংলা) *</label><input type="text" id="sf-name" placeholder="পূর্ণ নাম" required  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">Name (English)</label><input type="text" id="sf-nameen" placeholder="FULL NAME IN CAPITAL LETTERS"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">লিঙ্গ</label><select id="sf-gender"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="ছাত্র">ছাত্র</option><option value="ছাত্রী">ছাত্রী</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">ধর্ম</label><select id="sf-religion"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="ইসলাম">ইসলাম</option><option value="হিন্দু">হিন্দু</option><option value="বৌদ্ধ">বৌদ্ধ</option><option value="খ্রিস্টান">খ্রিস্টান</option><option value="অন্যান্য">অন্যান্য</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">জন্ম তারিখ</label><input type="date" id="sf-dob" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">জন্মনিবন্ধন নম্বর</label><input type="text" id="sf-birthreg" placeholder=""  inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রক্তের গ্রুপ</label><select id="sf-blood"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">অভিভাবকের তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">পিতার নাম</label><input type="text" id="sf-father" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">মাতার নাম</label><input type="text" id="sf-mother" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">অভিভাবকের মোবাইল</label><input type="text" id="sf-phone" placeholder="01XXXXXXXXX"  inputmode="tel" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ঠিকানা</h5><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">বর্তমান ঠিকানা</label><input type="text" id="sf-present" placeholder="গ্রাম/মহল্লা, ডাকঘর, উপজেলা, জেলা"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">স্থায়ী ঠিকানা</label><input type="text" id="sf-permanent" placeholder="বর্তমান ঠিকানার মতো হলে ফাঁকা রাখুন"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ছবি</h5><div class="sm:col-span-2 flex items-start gap-3">
+                                <h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">শ্রেণি সংক্রান্ত তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">শ্রেণি *</label><select id="sf-class" onchange="onFormClassChange()" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শ্রেণি বাছাই করুন —</option><option value="c6">৬ষ্ঠ শ্রেণি</option><option value="c7">৭ম শ্রেণি</option><option value="c8">৮ম শ্রেণি</option><option value="c9">৯ম শ্রেণি</option><option value="c10">১০ম শ্রেণি</option></select></div><div id="sf-section-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">শাখা *</label><select id="sf-section"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রোল নম্বর *</label><input type="text" id="sf-roll" placeholder="যেমন: ১২" required inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div id="sf-group-wrap" class="hidden"><label class="block text-xs font-bold text-brand-900 mb-1">বিভাগ</label><select id="sf-group"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="বিজ্ঞান">বিজ্ঞান</option><option value="মানবিক">মানবিক</option><option value="ব্যবসায় শিক্ষা">ব্যবসায় শিক্ষা</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রেজিস্ট্রেশন / আইডি নম্বর</label><input type="text" id="sf-regno" placeholder="যদি থাকে"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">ভর্তির তারিখ</label><input type="date" id="sf-admit" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">পূর্ববর্তী বিদ্যালয়</label><input type="text" id="sf-prev" placeholder="যদি থাকে"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ব্যক্তিগত তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">শিক্ষার্থীর নাম (বাংলা) *</label><input type="text" id="sf-name" placeholder="পূর্ণ নাম" required  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">Name (English)</label><input type="text" id="sf-nameen" placeholder="FULL NAME IN CAPITAL LETTERS"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">লিঙ্গ</label><select id="sf-gender"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="ছাত্র">ছাত্র</option><option value="ছাত্রী">ছাত্রী</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">ধর্ম</label><select id="sf-religion"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="ইসলাম">ইসলাম</option><option value="হিন্দু">হিন্দু</option><option value="বৌদ্ধ">বৌদ্ধ</option><option value="খ্রিস্টান">খ্রিস্টান</option><option value="অন্যান্য">অন্যান্য</option></select></div><div><label class="block text-xs font-bold text-brand-900 mb-1">জন্ম তারিখ</label><input type="date" id="sf-dob" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">জন্মনিবন্ধন নম্বর</label><input type="text" id="sf-birthreg" placeholder=""  inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">রক্তের গ্রুপ</label><select id="sf-blood"  class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="">— বাছাই —</option><option value="A+">A+</option><option value="A-">A-</option><option value="B+">B+</option><option value="B-">B-</option><option value="AB+">AB+</option><option value="AB-">AB-</option><option value="O+">O+</option><option value="O-">O-</option></select></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">অভিভাবকের তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">পিতার নাম</label><input type="text" id="sf-father" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">মাতার নাম</label><input type="text" id="sf-mother" placeholder=""   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div><label class="block text-xs font-bold text-brand-900 mb-1">অভিভাবকের মোবাইল</label><input type="text" id="sf-phone" placeholder="01XXXXXXXXX"  inputmode="tel" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ঠিকানা</h5><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">বর্তমান ঠিকানা</label><input type="text" id="sf-present" placeholder="গ্রাম/মহল্লা, ডাকঘর, উপজেলা, জেলা"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sm:col-span-2"><label class="block text-xs font-bold text-brand-900 mb-1">স্থায়ী ঠিকানা</label><input type="text" id="sf-permanent" placeholder="বর্তমান ঠিকানার মতো হলে ফাঁকা রাখুন"   class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">অবস্থা ও SSC পরীক্ষার্থী তথ্য</h5><div><label class="block text-xs font-bold text-brand-900 mb-1">অবস্থা</label><select id="sf-status" onchange="document.querySelectorAll('.sf-ssc').forEach(e=>e.classList.toggle('hidden',this.value!=='examinee'))" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="regular">নিয়মিত শিক্ষার্থী</option><option value="examinee">SSC পরীক্ষার্থী</option><option value="archived">আর্কাইভ</option></select></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">SSC বছর</label><input type="text" id="sf-sscyear" placeholder="যেমন: ২০২৭" inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">বোর্ড রেজিস্ট্রেশন নং</label><input type="text" id="sf-boardreg" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">বোর্ড রোল</label><input type="text" id="sf-boardroll" inputmode="numeric" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">ফরম ফিলাপ</label><select id="sf-formfillup" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="pending">বাকি</option><option value="done">সম্পন্ন</option></select></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">প্রবেশপত্র</label><select id="sf-admitstatus" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="pending">বাকি</option><option value="given">দেওয়া হয়েছে</option></select></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">নির্বাচনী ফল</label><select id="sf-selection" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"><option value="pending">বাকি</option><option value="pass">পাস</option><option value="fail">ফেল</option></select></div><div class="sf-ssc hidden"><label class="block text-xs font-bold text-brand-900 mb-1">SSC GPA</label><input type="text" id="sf-sscgpa" placeholder="যেমন: ৫.০০" inputmode="decimal" class="w-full px-3.5 py-2 rounded-xl border border-brand-200 text-sm focus:border-brand-500 outline-none bg-white"></div><h5 class="sm:col-span-2 font-serif-bn text-base font-bold text-brand-900 border-b border-brand-200 pb-1 mt-2">ছবি</h5><div class="sm:col-span-2 flex items-start gap-3">
    <img id="sf-photo-preview" alt="প্রিভিউ" class="hidden w-20 h-24 object-cover rounded-xl border border-brand-200 bg-brand-50 flex-shrink-0" referrerpolicy="no-referrer">
    <div class="flex-1">
      <label class="block text-xs font-bold text-brand-900 mb-1">ছবি আপলোড করুন</label><input type="file" accept="image/*" onchange="handleImageFileUpload(event, 'sf-photo', 600)" class="w-full text-xs text-brand-900 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-brand-100 file:text-brand-800 file:font-bold mb-2"><label class="block text-xs font-bold text-brand-900 mb-1">অথবা ছবির লিংক (URL)</label>
@@ -2604,12 +2604,13 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
         // ---------- শিক্ষার্থী লিস্ট ----------
         function renderStudentUI() {
             const sel = sg('sl-class'), cur = sel.value || 'all';
-            sel.innerHTML = `<option value="all">সব শ্রেণি (${stuBn(stuAll().length)} জন)</option>` +
-                STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (${stuBn(stuList(c.key).length)} জন)</option>`).join('');
+            const _reg=stuAll().filter(r=>(r.studentStatus||'regular')==='regular'),_ex=stuAll().filter(r=>r.studentStatus==='examinee');
+            sel.innerHTML = `<option value="all">সব শ্রেণি (নিয়মিত ${stuBn(_reg.length)} জন · পরীক্ষার্থী ${stuBn(_ex.length)} জন)</option>` +
+                STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (নিয়মিত ${stuBn(stuList(c.key).filter(r=>(r.studentStatus||'regular')==='regular').length)} জন)</option>`).join('');
             sel.value = cur;
             sg('sl-section-wrap').classList.toggle('hidden', !clsOf(sel.value).sec);
             const st = sg('adm-stat-students');
-            if (st) st.textContent = stuListening ? stuBn(stuAll().length) : '–';
+            if (st) st.textContent = stuListening ? stuBn(stuAll().filter(r=>(r.studentStatus||'regular')==='regular').length) : '–';
             renderStudentList();
         }
         function onListClassChange() { sg('sl-section').value = 'all'; renderStudentUI(); }
@@ -2618,7 +2619,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             const k = sg('sl-class').value || 'all';
             const secF = sg('sl-section').value || 'all';
             const q = stuEn(sg('sl-search').value).trim().toLowerCase();
-            let rows = k === 'all' ? stuAll() : stuList(k);
+            let rows = k === 'all' ? stuAll() : stuList(k); const _sf=(sg('sl-status')||{}).value||'regular'; if(_sf==='all')rows=rows.filter(r=>(r.studentStatus||'regular')!=='archived'); else rows=rows.filter(r=>(r.studentStatus||'regular')===_sf);
             if (clsOf(k).sec && secF !== 'all') rows = rows.filter(r => r.section === secF);
             if (q) rows = rows.filter(r => [r.name, r.nameEn, r.roll, r.phone, r.father, r.mother, r.regNo, r.birthReg].some(v => stuEn(v).toLowerCase().includes(q)));
             const gf = (sg('sl-gender') || {}).value || 'all', grf = (sg('sl-group') || {}).value || 'all', mf = (sg('sl-missing') || {}).value || 'all', sortBy = (sg('sl-sort') || {}).value || 'roll';
@@ -2635,13 +2636,13 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             else if (sortBy === 'rolldesc') rows.sort((a, b) => ord(a.classKey) - ord(b.classKey) || (Number(b.roll) || 0) - (Number(a.roll) || 0));
             else rows.sort((a, b) => ord(a.classKey) - ord(b.classKey) || String(a.section || '').localeCompare(String(b.section || '')) || (Number(a.roll) || 0) - (Number(b.roll) || 0));
             window.__slRows = rows;
-            const sum = sg('sl-summary');
-            if (sum) sum.innerHTML = STU_CLASSES.map(c => { const n = stuList(c.key).length, b = stuList(c.key).filter(r => r.gender === 'ছাত্র').length, g = stuList(c.key).filter(r => r.gender === 'ছাত্রী').length; return `<span class="px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-[11px] font-bold text-brand-800">${c.label}: ${stuBn(n)} জন${b || g ? ` (ছাত্র ${stuBn(b)} · ছাত্রী ${stuBn(g)})` : ''}</span>`; }).join('');
+            const sum = sg('sl-summary'); const _exN=stuAll().filter(r=>r.studentStatus==='examinee').length;
+            if (sum) sum.innerHTML = STU_CLASSES.map(c => { const _cl=stuList(c.key).filter(r=>(r.studentStatus||'regular')==='regular'); const n = _cl.length, b = _cl.filter(r => r.gender === 'ছাত্র').length, g = _cl.filter(r => r.gender === 'ছাত্রী').length; return `<span class="px-2.5 py-1 rounded-full bg-brand-50 border border-brand-200 text-[11px] font-bold text-brand-800">${c.label}: ${stuBn(n)} জন${b || g ? ` (ছাত্র ${stuBn(b)} · ছাত্রী ${stuBn(g)})` : ''}</span>`; }).join('')+(_exN?`<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-900">SSC পরীক্ষার্থী: ${stuBn(_exN)} জন (আলাদা তালিকা)</span>`:'');
             const seen = {}, dups = [];
-            stuAll().forEach(r => { const key = r.classKey + '|' + (r.section || '') + '|' + Number(r.roll); if (seen[key]) dups.push(r); else seen[key] = r; });
+            stuAll().filter(r=>(r.studentStatus||'regular')==='regular').forEach(r => { const key = r.classKey + '|' + (r.section || '') + '|' + Number(r.roll); if (seen[key]) dups.push(r); else seen[key] = r; });
             const dw = sg('sl-dupwarn');
             if (dw) dw.innerHTML = dups.length ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-400 text-amber-900 text-xs font-bold">⚠ ডুপ্লিকেট রোল পাওয়া গেছে (${stuBn(dups.length)}টি): ${dups.slice(0, 10).map(r => `${menuEsc(clsOf(r.classKey).label)}${r.section ? ' শাখা ' + menuEsc(r.section) : ''} রোল ${stuBn(r.roll)} (${menuEsc(r.name)})`).join('; ')} — এডিট করে ঠিক করুন।</div>` : '';
-            sg('sl-count').textContent = `মোট ${stuBn(rows.length)} জন শিক্ষার্থী (সর্বমোট ${stuBn(stuAll().length)} জন)`;
+            sg('sl-count').textContent = `দেখানো হচ্ছে ${stuBn(rows.length)} জন · নিয়মিত ${stuBn(stuAll().filter(r=>(r.studentStatus||'regular')==='regular').length)} জন · SSC পরীক্ষার্থী ${stuBn(_exN)} জন`;
             const sc = sg('sl-selcount'); if (sc) sc.textContent = ''; const bd0 = sg('sl-bulk-del'); if (bd0) bd0.disabled = true;
             const box = sg('sl-list');
             if (!rows.length) {
@@ -2658,7 +2659,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                     : `<div class="stu-av stu-ini">${ini}</div>`;
                 const tags = [
                     r.section ? `<span class="stu-tag t-sec">শাখা ${menuEsc(r.section)}</span>` : '',
-                    r.group ? `<span class="stu-tag t-grp">${menuEsc(r.group)}</span>` : '',
+                    r.group ? `<span class="stu-tag t-grp">${menuEsc(r.group)}</span>` : '', r.studentStatus==='examinee' ? `<span class="stu-tag t-grp">SSC পরীক্ষার্থী ${menuEsc(stuBn(r.sscYear||''))}</span>` : '', r.studentStatus==='archived' ? '<span class="stu-tag t-miss">আর্কাইভ</span>' : '',
                     !r.phone ? '<span class="stu-tag t-miss">মোবাইল নেই</span>' : '',
                     !photo ? '<span class="stu-tag t-miss">ছবি নেই</span>' : '',
                     !r.dob ? '<span class="stu-tag t-miss">জন্ম তারিখ নেই</span>' : ''
@@ -2803,12 +2804,12 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             if (!c.sec) sg('sf-section').value = '';
             if (!c.grp) sg('sf-group').value = '';
         }
-        const SF_TEXT = { 'sf-roll':'roll','sf-name':'name','sf-nameen':'nameEn','sf-gender':'gender','sf-religion':'religion','sf-dob':'dob','sf-birthreg':'birthReg','sf-blood':'blood','sf-regno':'regNo','sf-admit':'admitDate','sf-prev':'prevSchool','sf-father':'father','sf-mother':'mother','sf-phone':'phone','sf-present':'presentAddr','sf-permanent':'permanentAddr','sf-photo':'photo','sf-group':'group','sf-section':'section' };
+        const SF_TEXT = { 'sf-roll':'roll','sf-name':'name','sf-nameen':'nameEn','sf-gender':'gender','sf-religion':'religion','sf-dob':'dob','sf-birthreg':'birthReg','sf-blood':'blood','sf-regno':'regNo','sf-admit':'admitDate','sf-prev':'prevSchool','sf-father':'father','sf-mother':'mother','sf-phone':'phone','sf-present':'presentAddr','sf-permanent':'permanentAddr','sf-photo':'photo','sf-group':'group','sf-section':'section','sf-status':'studentStatus','sf-sscyear':'sscYear','sf-boardreg':'boardRegNo','sf-boardroll':'boardRoll','sf-formfillup':'formFillup','sf-admitstatus':'admitCardStatus','sf-selection':'selectionResult','sf-sscgpa':'sscGpa' };
 
         function resetStudentForm(keepClass) {
             const cls = sg('sf-class').value, sec = sg('sf-section').value;
             sg('sf-id').value = ''; sg('sf-oldclass').value = '';
-            Object.keys(SF_TEXT).forEach(i => sg(i).value = '');
+            Object.keys(SF_TEXT).forEach(i => sg(i).value = ''); sg('sf-status').value='regular'; sg('sf-formfillup').value='pending'; sg('sf-admitstatus').value='pending'; sg('sf-selection').value='pending'; document.querySelectorAll('.sf-ssc').forEach(e=>e.classList.add('hidden'));
             sg('sf-class').value = keepClass ? cls : '';
             onFormClassChange();
             if (keepClass) sg('sf-section').value = sec;
@@ -2830,7 +2831,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             if (!name || !roll) { showAdminToast('নাম ও রোল নম্বর দাও।'); return; }
             const idVal = sg('sf-id').value, oldClass = sg('sf-oldclass').value;
 
-            const dup = stuList(classKey).find(s => s.id !== idVal && Number(s.roll) === Number(roll) && (s.section || '') === section);
+            const _st=sg('sf-status').value||'regular'; const dup = stuList(classKey).find(s => s.id !== idVal && Number(s.roll) === Number(roll) && (s.section || '') === section && ((s.studentStatus||'regular')==='examinee')===(_st==='examinee') && (s.studentStatus||'regular')!=='archived');
             if (dup) { showAdminToast(`এই শ্রেণি${section ? '/শাখায়' : 'তে'} রোল ${stuBn(roll)} আগেই আছে (${dup.name})।`); return; }
 
             const rawPhoto = sg('sf-photo').value.trim(), photo = normalizePhotoUrl(rawPhoto);
@@ -2845,7 +2846,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 group: c.grp ? v('sf-group') : '',
                 father: v('sf-father'), mother: v('sf-mother'), phone: stuEn(v('sf-phone')),
                 presentAddr: v('sf-present'), permanentAddr: v('sf-permanent'),
-                photo, updatedAt: firebase.database.ServerValue.TIMESTAMP
+                photo, studentStatus: sg('sf-status').value||'regular', sscYear: stuEn(v('sf-sscyear'))||((sg('sf-status').value==='examinee')?String((()=>{const t=(typeof bdToday==='function')?bdToday():new Date().toISOString().slice(0,10);const y=+t.slice(0,4),m=+t.slice(5,7),d=+t.slice(8,10);return (m===12&&d>=26)?y+1:y;})()):''), boardRegNo: stuEn(v('sf-boardreg')), boardRoll: stuEn(v('sf-boardroll')), formFillup: v('sf-formfillup')||'pending', admitCardStatus: v('sf-admitstatus')||'pending', selectionResult: v('sf-selection')||'pending', sscGpa: stuEn(v('sf-sscgpa')), updatedAt: firebase.database.ServerValue.TIMESTAMP
             };
             const id = idVal || stuRef.child(classKey).push().key;
             const updates = {};
@@ -2877,7 +2878,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             resetStudentForm(false);
             sg('sf-id').value = id; sg('sf-oldclass').value = k;
             sg('sf-class').value = k; onFormClassChange();
-            Object.keys(SF_TEXT).forEach(i => { if (r[SF_TEXT[i]] != null) sg(i).value = r[SF_TEXT[i]]; });
+            sg('sf-status').value=r.studentStatus||'regular'; Object.keys(SF_TEXT).forEach(i => { if (r[SF_TEXT[i]] != null) sg(i).value = r[SF_TEXT[i]]; }); if(!sg('sf-status').value)sg('sf-status').value='regular'; document.querySelectorAll('.sf-ssc').forEach(e=>e.classList.toggle('hidden',sg('sf-status').value!=='examinee'));
             sg('sf-title').textContent = 'এডিট করছো: ' + r.name;
             sg('sf-cancel').classList.remove('hidden'); sg('sf-delete').classList.remove('hidden');
             previewStudentPhoto();
@@ -3388,9 +3389,12 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                             if (!mk || mk.draft || !anyMarked) continue;
                         }
                     }
+                    const cont = sb.kind === 'continuous';
                     const r = RC.subj(sb, (marks[id] || {})[st.id], s);
-                    if (!r) { if (!sb.optional) miss.push(sb.name); continue; }
-                    rows.push(Object.assign({ id, name: sb.name, full: +sb.full, opt: !!sb.optional }, r)); tot += r.obt;
+                    if (!r) { if (!sb.optional && !cont) miss.push(sb.name); continue; }
+                    rows.push(Object.assign({ id, name: sb.name, code: sb.code || '', full: +sb.full, passMark: +sb.pass, opt: !!sb.optional, kind: cont ? 'continuous' : 'main', combined: sb.combined || '', thF: +sb.theory || 0, mcF: +sb.mcq || 0, prF: +sb.prac || 0 }, r));
+                    if (cont) continue;   // ধারাবাহিক মূল্যায়ন: সর্বমোট নম্বর ও GPA-র বাইরে
+                    tot += r.obt;
                     if (sb.optional) bonus += Math.max(0, r.gp - s.bonus);
                     else { nC++; gs += r.gp; if (!r.pass) fail = true; }
                 }
@@ -3426,10 +3430,13 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 <div class="sm:col-span-3 flex flex-wrap gap-2 items-center"><button type="button" class="${M}" onclick="RM.saveEx()">পরীক্ষা সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetEx()">নতুন ফর্ম</button><button type="button" class="${B}" onclick="RM.fillSched()">২০২৭ শিক্ষাপঞ্জির তারিখ বসান</button><span id="ex-sched-hint" class="text-xs font-bold text-brand-900"></span></div></div><div id="ex-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             subj: `<p id="sb-hint" class="text-sm font-bold text-brand-900"></p><div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2"><input id="sb-n" class="${I} col-span-2" placeholder="বিষয়ের নাম"><input id="sb-code" class="${I}" placeholder="কোড"><select id="sb-g" class="${I}"><option value="">সব বিভাগ</option>${GRP.slice(1).map(g => `<option>${g}</option>`).join('')}</select>
                 ${[['full', 'পূর্ণমান'], ['pass', 'পাস মার্ক'], ['th', 'সৃজনশীল (ঐচ্ছিক)'], ['mc', 'MCQ (ঐচ্ছিক)'], ['pr', 'ব্যবহারিক (ঐচ্ছিক)']].map(f => `<input id="sb-${f[0]}" class="${I}" placeholder="${f[1]}" inputmode="decimal">`).join('')}<label class="text-sm flex items-center gap-2"><input type="checkbox" id="sb-opt"> ঐচ্ছিক (৪র্থ) বিষয়</label>
-                <div class="col-span-2 sm:col-span-4 flex gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button></div></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
+                <select id="sb-kind" class="${I}"><option value="main">মূল বিষয় (মোট ও GPA-তে ধরবে)</option><option value="continuous">ধারাবাহিক মূল্যায়ন (মোট ও GPA-র বাইরে)</option></select>
+                <select id="sb-comb" class="${I}"><option value="">সম্মিলিত নয়</option><option value="bangla">বাংলা (সম্মিলিত) অংশ</option><option value="english">ইংরেজি (সম্মিলিত) অংশ</option></select>
+                <div class="col-span-2 sm:col-span-4 flex flex-wrap gap-2"><button type="button" class="${M}" onclick="RM.saveSub()">বিষয় সংরক্ষণ</button><button type="button" class="${B}" onclick="RM.resetSub()">নতুন ফর্ম</button><button type="button" class="${B}" onclick="RM.applyCurr()">কারিকুলাম টেমপ্লেট বসান (শ্রেণি অনুযায়ী)</button></div>
+                <p class="col-span-2 sm:col-span-4 text-xs text-gray-600">টেমপ্লেট: শ্রেণি অনুযায়ী বোর্ড কোডসহ বিষয় বসবে; আগের বিষয়/নম্বর মুছবে না। ধারাবাহিক বিষয় (কৃষি, শারীরিক, চারু, কারিগরি, আনন্দময়) মোট নম্বর ও GPA-তে ধরবে না।</p></div><div id="sb-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             marks: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="me-sb" class="${I}" onchange="RM.open()"></select><input id="me-q" class="${I}" placeholder="নাম/রোল খুঁজুন" oninput="RM.q()"><button type="button" id="me-save" class="${M}" onclick="RM.save(1)">নম্বর সংরক্ষণ করুন</button></div><div id="me-st" class="text-xs font-bold text-amber-700"></div><div id="me-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div><div id="me-pg" class="flex gap-2 items-center text-xs"></div>`,
             res: `<div class="flex flex-wrap gap-2"><button type="button" id="gn-b" class="${M}" onclick="RM.gen()">রেজাল্ট তৈরি করুন</button><button type="button" class="${B}" onclick="RM.csvRes()">⬇ রেজাল্ট PDF</button><button type="button" class="${B}" onclick="RM.publish()">প্রকাশ করুন</button><button type="button" class="${B}" onclick="RM.archRes()">আর্কাইভ করুন</button></div><div id="rs-st" class="text-sm font-bold"></div><div id="gn-out"></div><div id="rs-out" class="space-y-3"></div>`,
-            print: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="pt-st" class="${I}" onchange="RM.pt()"></select><div class="sm:col-span-2 flex flex-wrap gap-2"><button type="button" class="${B}" onclick="RM.pt('mk')">মার্কশিট</button><button type="button" class="${B}" onclick="RM.pt('cl')">শ্রেণি ফলাফল শিট</button><button type="button" class="${B}" onclick="RM.pt('tb')">টেবুলেশন শিট</button><button type="button" class="${M}" onclick="RM.print()">প্রিন্ট / PDF</button></div></div><p class="text-xs text-gray-600">PDF: প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন। মার্কশিটে "সব শিক্ষার্থী" বাছাই করলে সবার মার্কশিট একসাথে প্রিন্ট হবে।</p><div id="pt-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
+            print: `<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="pt-st" class="${I}" onchange="RM.pt()"></select><div class="sm:col-span-2 flex flex-wrap gap-2"><button type="button" class="${B}" onclick="RM.pt('mk')">মার্কশিট</button><button type="button" class="${B}" onclick="RM.pt('cl')">শ্রেণি ফলাফল শিট</button><button type="button" class="${B}" onclick="RM.pt('tb')">টেবুলেশন শিট</button><button type="button" class="${M}" onclick="RM.print()">প্রিন্ট / PDF</button></div></div><p class="text-xs text-gray-600">প্রিন্ট চাপলেই সরাসরি প্রিন্টের বাক্স খুলবে। রঙ আসতে প্রিন্টে "Background graphics" চালু রাখুন। PDF: প্রিন্ট ডায়ালগে "Save as PDF" বাছাই করুন। মার্কশিটে "সব শিক্ষার্থী" বাছাই করলে সবার মার্কশিট একসাথে প্রিন্ট হবে।</p><div id="pt-out" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl p-2"></div>`,
             arch: `<div class="grid grid-cols-2 sm:grid-cols-3 gap-2"><input id="ar-y" class="${I}" placeholder="শিক্ষাবর্ষ" inputmode="numeric" oninput="RM.draw()"><select id="ar-c" class="${I}" onchange="RM.draw()"><option value="">সব শ্রেণি</option>${STU_CLASSES.map(c => `<option value="${c.key}">${c.label}</option>`).join('')}</select></div><div id="ar-list" class="overflow-x-auto bg-white border border-brand-200 rounded-2xl"></div>`,
             set: `<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><h4 class="font-bold">গ্রেডিং স্কেল (সর্বনিম্ন নম্বর % · গ্রেড · GPA)</h4><div id="st-scale" class="space-y-2"></div><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><label class="text-xs">GPA দশমিক ঘর<select id="st-dec" class="${I}">${[0, 1, 2, 3].map(n => `<option>${n}</option>`).join('')}</select></label><label class="text-xs">ঐচ্ছিক বিষয়: এই GPA-র ওপরের অংশ যোগ হবে<input id="st-bonus" class="${I}" inputmode="decimal"></label><label class="text-xs">স্বাক্ষরকারীর পদবি<input id="st-head" class="${I}"></label></div><p class="text-xs text-gray-600">আবশ্যিক বিষয়ে ফেল করলে ফলাফল Fail। বিষয়ের পাস মার্ক "২. বিষয়" ট্যাবে ঠিক হয়।</p><button type="button" class="${M}" onclick="RM.saveSet()">সেটিংস সংরক্ষণ</button></div>`
         };
@@ -3441,7 +3448,14 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
         function inject() {
             const css = document.createElement('style');
             css.textContent = `#rm-print-root{display:none}.rm-sh{width:190mm;font-size:11pt;color:#000;background:#fff;margin:0 auto}.rm-sh table{border-collapse:collapse;width:100%}.rm-sh td,.rm-sh th{border:1px solid #000;padding:1mm 1.5mm;font-size:10pt;text-align:center}.rm-sh td.l{text-align:left}.rm-in{width:74px;padding:4px;border:1px solid #fca5a5;border-radius:8px;font-size:14px}.rm-bad{border-color:#dc2626!important;background:#fee2e2}.rm-dirty{background:#fffbeb}
-            @media print{@page{size:A4 portrait;margin:10mm}@page rmland{size:A4 landscape;margin:8mm}body.rm-printing>*:not(#rm-print-root){display:none!important}body.rm-printing #rm-print-root{display:block!important}body.rm-printing{background:#fff!important}.rm-land{page:rmland}.rm-land .rm-sh{width:auto}.rm-sh tr{break-inside:avoid}.rm-sh thead{display:table-header-group}#rm-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
+            .rm-ms-wrap{overflow:hidden}.rm-ms-scale{transform-origin:top left;margin:0 auto}
+            .rm-ms{width:210mm;height:296mm;background:#fff;color:#111;margin:0 auto;padding:7mm;box-sizing:border-box;font-family:'Inter','Kalpurush',sans-serif;overflow:hidden}
+            .rm-ms .frm{border:.45mm solid #333;height:100%;padding:4mm 6mm;box-sizing:border-box;display:flex;flex-direction:column}
+            .rm-ms table{border-collapse:collapse;width:100%}.rm-ms td,.rm-ms th{border:.25mm solid #555;padding:.9mm 1.4mm;font-size:9.5pt;text-align:center;line-height:1.35}
+            .rm-ms th{background:#f3f4f6}.rm-ms td.l,.rm-ms th.l{text-align:left}.rm-ms .comb td{font-weight:700;background:#faf5ff}
+            .rm-ms .abs{color:#b91c1c;font-weight:700}.rm-ms .fail{color:#b91c1c;font-weight:700}
+            @media screen{.rm-ms{box-shadow:0 10px 34px rgba(0,0,0,.35)}}
+            @media print{@page{size:A4 portrait;margin:10mm}@page rmland{size:A4 landscape;margin:8mm}@page rmA4{size:A4 portrait;margin:0}.rm-ms{page:rmA4;break-inside:avoid}.rm-ms-wrap{overflow:visible!important}.rm-ms-scale{transform:none!important;width:auto!important;height:auto!important}body.rm-printing>*:not(#rm-print-root){display:none!important}body.rm-printing #rm-print-root{display:block!important}body.rm-printing{background:#fff!important}.rm-land{page:rmland}.rm-land .rm-sh{width:auto}.rm-sh tr{break-inside:avoid}.rm-sh thead{display:table-header-group}#rm-print-root *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;
             document.head.appendChild(css);
             const nav = $('nav-adm-hist') || $('nav-stu-add'), host = $('admin-tab-studentadd').parentNode;
             const b = document.createElement('button'); b.type = 'button'; b.id = 'nav-rm'; b.className = $('nav-stu-add').className; b.textContent = 'ফলাফল ব্যবস্থাপনা (Result)'; b.onclick = () => { switchAdminTab('rm', b); showSub(tab); }; nav.after(b);
@@ -3482,14 +3496,122 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
         const head = e => `<div style="text-align:center;margin-bottom:3mm">${logo() ? `<img src="${esc(logo())}" style="height:18mm;float:left" alt="">` : ''}<div style="font-family:'Inter','Kalpurush',sans-serif;font-size:17pt;font-weight:700">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div><div style="font-size:10pt">${esc(addr())}</div><div style="font-weight:700;font-size:12pt">${esc(e.name)} — শিক্ষাবর্ষ ${bn(e.year)}</div><div style="clear:both"></div></div>`;
         const g2 = n => (+n).toFixed(set().dec);
         const comp = s => s.abs ? '' : [['সৃ', s.cr], ['MCQ', s.mc], ['ব্য', s.pr]].filter(x => x[1] != null).map(x => `${x[0]}: ${bn(x[1])}`).join(' | ');
-        function marksheet(r, e) {
-            const st = stuFind(e.classKey, r.sid) || {}, hc = r.subjects.some(s => s.cr != null), hm = r.subjects.some(s => s.mc != null), hp = r.subjects.some(s => s.pr != null), cc = (on, v) => on ? `<td>${v != null ? bn(v) : '–'}</td>` : '';
-            return `<div class="rm-sh" style="padding:6mm;border:1.5mm double #701705;min-height:250mm">${head(e)}<div style="text-align:center;font-weight:700;margin:2mm 0">একাডেমিক ট্রান্সক্রিপ্ট / মার্কশিট</div>
-              <table style="margin-bottom:3mm"><tr><td class="l">নাম: ${esc(r.name)}</td><td class="l">আইডি: ${esc(bn(r.regNo || r.sid.slice(-6)))}</td></tr><tr><td class="l">শ্রেণি: ${clsL(e.classKey)}${r.section ? ' | শাখা: ' + esc(r.section) : ''}</td><td class="l">রোল: ${bn(r.roll)}</td></tr></table>
-              <table><thead><tr><th>বিষয়</th><th>পূর্ণমান</th>${hc ? '<th>সৃজনশীল</th>' : ''}${hm ? '<th>MCQ</th>' : ''}${hp ? '<th>ব্যবহারিক</th>' : ''}<th>প্রাপ্ত নম্বর</th><th>গ্রেড</th><th>GPA</th></tr></thead><tbody>${r.subjects.map(s => `<tr><td class="l">${esc(s.name)}${s.opt ? ' (ঐচ্ছিক)' : ''}</td><td>${bn(s.full)}</td>${cc(hc, s.cr)}${cc(hm, s.mc)}${cc(hp, s.pr)}<td>${s.abs ? 'অনুপস্থিত' : bn(s.obt)}</td><td>${s.g}</td><td>${bn(g2(s.gp))}</td></tr>`).join('')}</tbody></table>
-              <table style="margin-top:3mm"><tr><td>মোট নম্বর: <b>${bn(r.total)}</b></td><td>GPA: <b>${bn(g2(r.gpa))}</b></td><td>গ্রেড: <b>${r.grade}</b></td><td>ফলাফল: <b>${r.pass ? 'উত্তীর্ণ' : 'অনুত্তীর্ণ'}</b></td><td>মেধাক্রম: <b>${r.pass ? bn(r.pos) : '–'}</b></td></tr></table>
-              <div style="display:flex;justify-content:space-between;margin-top:30mm;font-size:11pt"><div>তারিখ: ${bn(e.pub || new Date().toLocaleDateString('en-GB'))}</div><div style="border-top:1px solid #000;padding:1mm 8mm;font-weight:700">${esc(set().head)}</div></div></div>`;
+        /* ===== ফলাফল বিবরণী (v19): সম্মিলিত বাংলা/ইংরেজি শুধু প্রদর্শনে, GPA হিসাব আগের নিয়মেই ===== */
+        const msSchool = () => { try { return SCHOOL; } catch (e) { return { nameBn: 'কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়', address: addr(), head: '', eiin: '114778', phone: '01309114778', email: 'online.knnss@gmail.com', headSign: '' }; } };
+        const msKind = (s, e) => s.kind || (((S.subs[e.classKey] || {})[s.id] || {}).kind) || 'main';
+        const msComb = (s, e) => s.combined || (((S.subs[e.classKey] || {})[s.id] || {}).combined) || (/বাংলা/.test(s.name) ? 'bangla' : /ইংরেজি|english/i.test(s.name) ? 'english' : '');
+        const msCode = (s, e) => s.code || (((S.subs[e.classKey] || {})[s.id] || {}).code) || '–';
+        function marksheet(r, e, maxMap, att) {
+            const st = stuFind(e.classKey, r.sid) || {}, SC = msSchool(), s = set();
+            const main = r.subjects.filter(x => msKind(x, e) !== 'continuous');
+            const cont = r.subjects.filter(x => msKind(x, e) === 'continuous');
+            const allAbs = main.length && main.every(x => x.abs);
+            const fullTot = main.reduce((a, x) => a + (+x.full || 0), 0);
+            const hi = x => (maxMap && maxMap[x.id] != null) ? maxMap[x.id] : x.full;
+            const cell = v => v == null ? '–' : bn(v);
+            const photo = (() => { try { return normalizePhotoUrl(st.photo); } catch (err) { return ''; } })();
+            const gradeRows = s.scale.map((g, i) => { const hiR = i === 0 ? 100 : s.scale[i - 1][0] - 1; return `<tr${g[1] === 'F' ? ' style="background:#fef2f2"' : ''}><td>${g[1]}</td><td>${bn(g[0])} - ${bn(hiR)}</td><td>${bn(g2(g[2]))}</td></tr>`; }).join('');
+            const rowHtml = x => `<tr><td>${esc(bn(msCode(x, e)))}</td><td class="l">${esc(x.name)}${x.opt ? ' (ঐচ্ছিক)' : ''}</td><td>${x.abs ? '<span class="abs">অনুপস্থিত</span>' : cell(x.cr)}</td><td>${x.abs ? '<span class="abs">অনুপস্থিত</span>' : cell(x.mc)}</td><td>${x.abs ? '–' : cell(x.pr)}</td><td>${x.abs ? '<span class="abs">অনুপস্থিত</span>' : bn(x.obt)}</td><td>${bn(hi(x))}</td><td>${x.abs ? '–' : bn(g2(x.gp))}</td><td class="${x.g === 'F' ? 'fail' : ''}">${x.abs ? '–' : x.g}</td></tr>`;
+            let mainRows = '';
+            ['bangla', 'english'].forEach(() => {});
+            const doneComb = {};
+            main.forEach((x, i) => {
+                mainRows += rowHtml(x);
+                const ck = msComb(x, e);
+                if (!ck || doneComb[ck]) return;
+                const pair = main.filter(y => msComb(y, e) === ck);
+                const isLast = main.slice(i + 1).every(y => msComb(y, e) !== ck);
+                if (pair.length < 2 || !isLast) return;
+                doneComb[ck] = 1;
+                const obt = pair.reduce((a, y) => a + (y.abs ? 0 : y.obt), 0), full = pair.reduce((a, y) => a + (+y.full || 0), 0);
+                const cAbs = pair.some(y => y.abs);
+                const gr = cAbs ? { g: 'F', gp: 0 } : RC.grade(full ? obt / full * 100 : 0, s);
+                const sumC = f => pair.every(y => y[f] == null) ? null : pair.reduce((a, y) => a + (+y[f] || 0), 0);
+                const cHi = (maxMap && maxMap['comb_' + ck] != null) ? maxMap['comb_' + ck] : pair.reduce((a, y) => a + (+hi(y) || 0), 0);
+                mainRows += `<tr class="comb"><td>–</td><td class="l">${ck === 'bangla' ? 'বাংলা' : 'ইংরেজি'} (সম্মিলিত)</td><td>${cAbs ? '<span class="abs">অনুপস্থিত</span>' : cell(sumC('cr'))}</td><td>${cAbs ? '<span class="abs">অনুপস্থিত</span>' : cell(sumC('mc'))}</td><td>${cell(sumC('pr'))}</td><td>${cAbs ? '<span class="abs">অনুপস্থিত</span>' : bn(obt)}</td><td>${bn(cHi)}</td><td>${bn(g2(gr.gp))}</td><td class="${gr.g === 'F' ? 'fail' : ''}">${gr.g}</td></tr>`;
+            });
+            const contFail = cont.filter(x => !x.abs && x.obt < (x.passMark != null ? +x.passMark : 20));
+            const contHtml = cont.length ? `<div style="text-align:center;font-weight:700;margin:3mm 0 1.5mm">ধারাবাহিক মূল্যায়ন (সর্বমোট নম্বর ও জিপিএ বহির্ভূত)</div>
+              <table><thead><tr><th>কোড / ক্রম</th><th class="l">ধারাবাহিক মূল্যায়ন বিষয়</th><th>শ্রেণির কাজ (CW)</th><th>ব্যবহারিক (Prac)</th><th>শ্রেণি অভীক্ষা (CT)</th><th>মোট</th><th>সর্বোচ্চ</th><th>জিপি</th><th>গ্রেড</th></tr></thead><tbody>
+              ${cont.map(x => `<tr><td>${esc(bn(msCode(x, e)))}</td><td class="l">${esc(x.name)}</td><td>${x.abs ? '<span class="abs">অনুপস্থিত</span>' : cell(x.cr)}</td><td>${x.abs ? '–' : cell(x.pr)}</td><td>${x.abs ? '<span class="abs">অনুপস্থিত</span>' : cell(x.mc)}</td><td>${x.abs ? '<span class="abs">অনুপস্থিত</span>' : bn(x.obt)}</td><td>${bn(hi(x))}</td><td>${x.abs ? '–' : bn(g2(x.gp))}</td><td class="${x.g === 'F' ? 'fail' : ''}">${x.abs ? '–' : x.g}</td></tr>`).join('')}
+              </tbody></table>
+              <div style="border:.25mm solid #555;border-radius:2mm;padding:1.6mm 3mm;margin-top:2mm;font-size:9.5pt;text-align:center">বিঃদ্রঃ ধারাবাহিক মূল্যায়নের বিষয় ফলাফল বিবরণীতে প্রদর্শিত হয়েছে, তবে সর্বমোট নম্বর ও জিপিএ নির্ধারণে অন্তর্ভুক্ত করা হয়নি।</div>
+              ${contFail.length ? `<div class="fail" style="margin-top:1.5mm;font-size:9.5pt;text-align:center">সতর্কতা: ধারাবাহিক মূল্যায়নে অকৃতকার্য (${contFail.map(x => esc(x.name)).join(', ')}) — প্রমোশনের ক্ষেত্রে বিবেচনা করতে হবে।</div>` : ''}` : '';
+            const info = [['নাম', r.name], ['পিতার নাম', st.father || ''], ['মাতার নাম', st.mother || ''], ['শ্রেণি', clsL(e.classKey)], ['বিভাগ', st.group || 'সাধারণ'], ['শাখা', r.section || st.section || ''], ['রোল নং', bn(r.roll)], ['শিক্ষাবর্ষ', bn(e.year)], ['আইডি', bn(r.regNo || st.regNo || String(r.sid).slice(-6))]];
+            const beh = ['শিক্ষার্থীর আচরণ', 'মূল্যবোধ ও শৃঙ্খলা', 'সহপাঠ্যক্রমিক'].map(l => `<div style="margin:.8mm 0">${l}: ☐ অতি উত্তম &nbsp; ☐ উত্তম &nbsp; ☐ ভালো &nbsp; ☐ মন্তব্যসহ</div>`).join('');
+            const signImg = SC.headSign ? `<img src="${esc(SC.headSign)}" style="max-height:12mm;max-width:44mm;object-fit:contain;display:block;margin:0 auto 1mm" alt="">` : '';
+            return `<div class="rm-ms"><div class="frm">
+              <div style="display:flex;align-items:flex-start;gap:4mm">
+                <div style="width:24mm;text-align:left">${logo() ? `<img src="${esc(logo())}" style="width:20mm;height:20mm;object-fit:contain" alt="">` : ''}</div>
+                <div style="flex:1;text-align:center">
+                  <div style="font-size:19pt;font-weight:700;line-height:1.25">${esc(SC.nameBn)}</div>
+                  <div style="font-size:10pt">${esc(SC.address || addr())}</div>
+                  <div style="font-size:13pt;font-weight:700;color:#b91c1c;margin-top:1mm">ফলাফল বিবরণী — ${bn(e.year)}</div>
+                  <div style="font-size:11pt;font-weight:700">${esc(e.name)}</div>
+                </div>
+                <div style="width:24mm;text-align:right">${photo ? `<img src="${esc(photo)}" referrerpolicy="no-referrer" style="width:22mm;height:26mm;object-fit:cover;border:.3mm solid #555" alt="">` : '<div style="width:22mm;height:26mm;border:.3mm solid #999;margin-left:auto;display:flex;align-items:center;justify-content:center;color:#999;font-size:9pt">ছবি</div>'}</div>
+              </div>
+              <div style="display:flex;gap:5mm;margin-top:3mm;align-items:flex-start">
+                <table style="flex:1">${info.map(([k, v]) => `<tr><td class="l" style="border:0;padding:.7mm 1mm;width:28mm">${k}</td><td style="border:0;padding:.7mm 0;width:4mm">:</td><td class="l" style="border:0;padding:.7mm 1mm;font-weight:600">${esc(v)}</td></tr>`).join('')}</table>
+                <table style="width:52mm"><thead><tr><th>গ্রেড</th><th>নম্বর (%)</th><th>পয়েন্ট</th></tr></thead><tbody>${gradeRows}</tbody></table>
+              </div>
+              <table style="margin-top:3mm"><thead><tr><th>কোড / ক্রম</th><th class="l">বিষয়</th><th>সৃজনশীল</th><th>বহুনির্বাচনী</th><th>ব্যবহারিক</th><th>মোট নম্বর</th><th>সর্বোচ্চ</th><th>জিপি</th><th>গ্রেড</th></tr></thead><tbody>${mainRows}</tbody></table>
+              ${contHtml}
+              <table style="margin-top:3mm"><tr>
+                <td>মোট প্রাপ্ত নম্বর<br><b style="font-size:13pt">${allAbs ? '<span class="abs">অনুপস্থিত</span>' : bn(r.total) + ' / ' + bn(fullTot)}</b></td>
+                <td>জিপিএ<br><b style="font-size:13pt">${bn(g2(r.gpa))}</b></td>
+                <td>লেটার গ্রেড<br><b style="font-size:13pt">${r.pass ? r.grade : '–'}</b></td>
+                <td>মেধাক্রম ও ফলাফল<br><b style="font-size:13pt" class="${r.pass && !allAbs ? '' : 'fail'}">${allAbs ? 'অনুপস্থিত' : r.pass ? 'মেধাক্রম ' + bn(r.pos) + ' · উত্তীর্ণ' : 'অনুত্তীর্ণ'}</b></td>
+              </tr></table>
+              <div style="display:flex;gap:5mm;margin-top:3mm;font-size:9.5pt;align-items:flex-start">
+                <div style="flex:1;border:.25mm solid #999;border-radius:2mm;padding:2mm 3mm">${beh}</div>
+                <div style="width:52mm;border:.25mm solid #999;border-radius:2mm;padding:2mm 3mm">
+                  <div>উপস্থিতি: <b>${att ? bn(att.p) + ' দিন' : '______ দিন'}</b></div>
+                  <div style="margin-top:1.5mm">অনুপস্থিতি: <b>${att ? bn(att.a) + ' দিন' : '______ দিন'}</b></div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto;padding-top:8mm;font-size:10.5pt;text-align:center">
+                <div style="width:52mm"><div style="border-top:.35mm solid #333;padding-top:1.5mm">শ্রেণি শিক্ষকের স্বাক্ষর</div></div>
+                <div style="width:52mm"><div style="border-top:.35mm solid #333;padding-top:1.5mm">অভিভাবকের স্বাক্ষর</div></div>
+                <div style="width:56mm">${signImg}<div style="border-top:.35mm solid #333;padding-top:1.5mm"><b>প্রধান শিক্ষক</b>${SC.head ? '<br>' + esc(SC.head) : ''}</div></div>
+              </div>
+            </div></div>`;
         }
+        const CURR = (() => {
+            const B = (code, name, full, pass, th, mc, pr, extra) => Object.assign({ code: String(code), name, full, pass, theory: th, mcq: mc, prac: pr, group: '', optional: false, kind: 'main', combined: '' }, extra || {});
+            const common = ck => [
+                B(101, 'বাংলা ১ম পত্র', 100, 33, 70, 30, 0, { combined: 'bangla' }),
+                B(102, 'বাংলা ২য় পত্র', 50, 17, 35, 15, 0, { combined: 'bangla' }),
+                B(107, 'ইংরেজি ১ম পত্র', 100, 33, 100, 0, 0, { combined: 'english' }),
+                B(108, 'ইংরেজি ২য় পত্র', 50, 17, 50, 0, 0, { combined: 'english' }),
+                B(109, 'গণিত', 100, 33, 70, 30, 0),
+                B(111, 'ইসলাম শিক্ষা', 100, 33, 70, 30, 0),
+                B(112, 'হিন্দু ধর্ম শিক্ষা', 100, 33, 70, 30, 0),
+                B(150, 'বাংলাদেশ ও বিশ্বপরিচয়', 100, 33, 70, 30, 0),
+                B(154, 'তথ্য ও যোগাযোগ প্রযুক্তি', 50, 17, 0, 25, 25)
+            ];
+            const cont = (code, name) => B(code, name, 50, 20, 20, 20, 10, { kind: 'continuous' });
+            const junior = ck => common(ck).concat([
+                B(127, 'বিজ্ঞান', 100, 33, 70, 30, 0),
+                cont(134, 'কৃষিশিক্ষা'), cont(147, 'শারীরিক শিক্ষা ও স্বাস্থ্য'), cont(148, 'চারু ও কারুকলা'), cont(155, 'কর্ম ও জীবনমুখী শিক্ষা')
+            ]).concat(ck === 'c6' ? [cont(901, 'আমার কারিগরি শিক্ষা'), cont(902, 'আনন্দময় শিক্ষা')] : []);
+            const senior = () => common('c9').concat([
+                B(136, 'পদার্থবিজ্ঞান', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান' }),
+                B(137, 'রসায়ন', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান' }),
+                B(138, 'জীববিজ্ঞান', 100, 33, 50, 25, 25, { group: 'বিজ্ঞান' }),
+                B(126, 'উচ্চতর গণিত', 100, 33, 70, 30, 0, { group: 'বিজ্ঞান', optional: true }),
+                B(153, 'বাংলাদেশের ইতিহাস ও বিশ্বসভ্যতা', 100, 33, 70, 30, 0, { group: 'মানবিক' }),
+                B(110, 'ভূগোল ও পরিবেশ', 100, 33, 70, 30, 0, { group: 'মানবিক' }),
+                B(141, 'পৌরনীতি ও নাগরিকতা', 100, 33, 70, 30, 0, { group: 'মানবিক' }),
+                B(146, 'হিসাববিজ্ঞান', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা' }),
+                B(143, 'ফিন্যান্স ও ব্যাংকিং', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা' }),
+                B(144, 'ব্যবসায় উদ্যোগ', 100, 33, 70, 30, 0, { group: 'ব্যবসায় শিক্ষা' }),
+                B(134, 'কৃষিশিক্ষা', 100, 33, 50, 25, 25, { optional: true }),
+                B(151, 'গার্হস্থ্য বিজ্ঞান', 100, 33, 50, 25, 25, { optional: true }),
+                cont(147, 'শারীরিক শিক্ষা ও স্বাস্থ্য'), cont(148, 'চারু ও কারুকলা')
+            ]);
+            return { c6: junior('c6'), c7: junior('c7'), c8: junior('c8'), c9: senior(), c10: senior() };
+        })();
         function table(list, e, mode) {
             const sid = []; list.forEach(r => r.subjects.forEach(s => { if (!sid.find(x => x.id === s.id)) sid.push({ id: s.id, name: s.name }); }));
             const cell = (r, id) => { const s = r.subjects.find(x => x.id === id); return !s ? '–' : s.abs ? 'Ab' : (mode === 'tb' ? `${bn(s.obt)} (${s.g})` : bn(s.obt)) + (comp(s) ? `<div style="font-size:7pt;font-weight:400">${comp(s)}</div>` : ''); };
@@ -3536,20 +3658,33 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 const up = {}; ['exams', 'marks', 'results', 'meta'].forEach(k => up[`rm/${k}/${id}`] = null); await db().ref().update(up); delete RES[id]; audit('exam_delete', id + ' ' + e.name); toast('মুছে ফেলা হয়েছে');
             },
             // ---------- বিষয় ----------
-            resetSub() { sbEd = ''; ['sb-n', 'sb-code', 'sb-full', 'sb-pass', 'sb-th', 'sb-mc', 'sb-pr'].forEach(i => $(i).value = ''); $('sb-opt').checked = false; },
+            resetSub() { sbEd = ''; ['sb-n', 'sb-code', 'sb-full', 'sb-pass', 'sb-th', 'sb-mc', 'sb-pr'].forEach(i => $(i).value = ''); $('sb-opt').checked = false; $('sb-kind').value = 'main'; $('sb-comb').value = ''; },
             drawSub() {
                 const e = curEx(); $('sb-hint').textContent = e ? `${clsL(e.classKey)} এর বিষয়সমূহ (${e.name})` : 'আগে উপরে পরীক্ষা বাছাই করুন';
-                $('sb-list').innerHTML = !e ? '' : `<table class="w-full text-xs sm:text-sm" style="min-width:700px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'সৃজনশীল', 'MCQ', 'ব্যবহারিক', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + (subList(e.classKey).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${s.theory ? bn(s.theory) : '—'}</td><td class="p-2">${s.mcq ? bn(s.mcq) : '—'}</td><td class="p-2">${s.prac ? bn(s.prac) : '—'}</td><td class="p-2">${s.optional ? 'ঐচ্ছিক' : (/ধর্ম|নৈতিক|ইসলাম শিক্ষা/.test(s.name || '') ? 'ধর্ম অনুযায়ী আবশ্যিক' : 'আবশ্যিক')}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button type="button" class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') || '<tr><td colspan="10" class="p-3 text-gray-500">এখনো বিষয় নেই — উপরের ফর্মে যোগ করুন</td></tr>') + '</tbody></table>';
+                $('sb-list').innerHTML = !e ? '' : `<table class="w-full text-xs sm:text-sm" style="min-width:700px"><thead class="bg-brand-50"><tr>${['কোড', 'বিষয়', 'পূর্ণ', 'পাস', 'সৃজনশীল', 'MCQ', 'ব্যবহারিক', 'ধরন', 'বিভাগ', ''].map(h => `<th class="p-2 text-left">${h}</th>`).join('')}</tr></thead><tbody>` + (subList(e.classKey).map(([id, s]) => `<tr class="border-t"><td class="p-2">${esc(s.code)}</td><td class="p-2">${esc(s.name)}</td><td class="p-2">${bn(s.full)}</td><td class="p-2">${bn(s.pass)}</td><td class="p-2">${s.theory ? bn(s.theory) : '—'}</td><td class="p-2">${s.mcq ? bn(s.mcq) : '—'}</td><td class="p-2">${s.prac ? bn(s.prac) : '—'}</td><td class="p-2">${s.kind === 'continuous' ? 'ধারাবাহিক মূল্যায়ন' : s.optional ? 'ঐচ্ছিক' : (/ধর্ম|নৈতিক|ইসলাম শিক্ষা/.test(s.name || '') ? 'ধর্ম অনুযায়ী আবশ্যিক' : 'আবশ্যিক')}${s.combined ? ' · সম্মিলিত' : ''}</td><td class="p-2">${esc(s.group || 'সব')}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${B}" onclick="RM.editSub('${id}')">এডিট</button> <button type="button" class="${B}" onclick="RM.delSub('${id}')">মুছুন</button></td></tr>`).join('') || '<tr><td colspan="10" class="p-3 text-gray-500">এখনো বিষয় নেই — উপরের ফর্মে যোগ করুন</td></tr>') + '</tbody></table>';
             },
-            editSub(id) { const e = curEx(), s = S.subs[e.classKey][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; toast('ফর্মে তথ্য এসেছে — বদলে "বিষয় সংরক্ষণ" চাপুন'); },
+            editSub(id) { const e = curEx(), s = S.subs[e.classKey][id]; sbEd = id; $('sb-n').value = s.name; $('sb-code').value = s.code; $('sb-g').value = s.group || ''; $('sb-full').value = s.full; $('sb-pass').value = s.pass; $('sb-th').value = s.theory || ''; $('sb-mc').value = s.mcq || ''; $('sb-pr').value = s.prac || ''; $('sb-opt').checked = !!s.optional; $('sb-kind').value = s.kind === 'continuous' ? 'continuous' : 'main'; $('sb-comb').value = s.combined || ''; toast('ফর্মে তথ্য এসেছে — বদলে "বিষয় সংরক্ষণ" চাপুন'); },
             async saveSub() {
-                const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked, ar: /আরবি|আরবী|عرب/.test($('sb-n').value) || !!((S.subs[c] || {})[sbEd] || {}).ar };
+                const e = need(); if (!e) return; const c = e.classKey, n = x => en($(x).value).trim(), o = { name: $('sb-n').value.trim(), code: n('sb-code'), group: $('sb-g').value, full: +n('sb-full'), pass: +n('sb-pass'), theory: +n('sb-th') || 0, mcq: +n('sb-mc') || 0, prac: +n('sb-pr') || 0, optional: $('sb-opt').checked, kind: $('sb-kind').value, combined: $('sb-comb').value, ar: /আরবি|আরবী|عرب/.test($('sb-n').value) || !!((S.subs[c] || {})[sbEd] || {}).ar };
                 if (!o.name || !o.code || !(o.full > 0) || isNaN(o.pass) || o.pass > o.full) return toast('নাম, কোড, পূর্ণমান ও সঠিক পাস মার্ক দিন');
                 const cs = o.theory + o.mcq + o.prac; if (cs && cs !== o.full) return toast('সৃজনশীল+MCQ+ব্যবহারিক = পূর্ণমান হতে হবে');
                 if (Object.entries(S.subs[c] || {}).some(([id, s]) => id !== sbEd && s.code === o.code && (s.group || '') === o.group)) return toast('এই কোড আগেই আছে');
                 await db().ref(`rm/subjects/${c}/${sbEd || db().ref('rm/subjects').push().key}`).set(o); audit('subject_save', c + ' ' + o.name); toast('বিষয় সংরক্ষিত'); RM.resetSub();
             },
             async delSub(id) { const e = need(); if (!e || !confirm('বিষয়টি মুছবেন? (আগের নম্বর অক্ষত থাকে)')) return; await db().ref(`rm/subjects/${e.classKey}/${id}`).remove(); audit('subject_delete', id); },
+            async applyCurr() {
+                const e = need(); if (!e) return; const ck = e.classKey, tpl = CURR[ck] || [];
+                if (!confirm(clsL(ck) + ' এর কারিকুলাম টেমপ্লেট বসাবেন?\nআগের বিষয় ও নম্বর মুছবে না; মিলে যাওয়া বিষয়ে শুধু ধারাবাহিক/সম্মিলিত চিহ্ন বসবে। ধারাবাহিক বিষয় মোট নম্বর ও GPA-তে ধরবে না।')) return;
+                const cur = S.subs[ck] || {}, up = {}; let added = 0, upd = 0, skip = 0;
+                tpl.forEach(t => {
+                    const ex = Object.entries(cur).find(([, x]) => String(x.code) === t.code && (x.group || '') === (t.group || ''));
+                    if (ex) { if ((ex[1].kind || 'main') !== t.kind || (ex[1].combined || '') !== t.combined) { up['rm/subjects/' + ck + '/' + ex[0] + '/kind'] = t.kind; up['rm/subjects/' + ck + '/' + ex[0] + '/combined'] = t.combined; upd++; } else skip++; }
+                    else { up['rm/subjects/' + ck + '/' + db().ref('rm/subjects').push().key] = t; added++; }
+                });
+                if (Object.keys(up).length) await db().ref().update(up);
+                audit('curriculum_template', ck + ' +' + added + ' ~' + upd);
+                toast('টেমপ্লেট বসেছে: নতুন ' + bn(added) + 'টি, চিহ্ন হালনাগাদ ' + bn(upd) + 'টি, আগেই ছিল ' + bn(skip) + 'টি');
+            },
             // ---------- নম্বর ----------
             pick() { const e = curEx(); keep('me-sb', e ? subList(e.classKey).map(([id, s]) => `<option value="${id}">${esc(s.name)} (পূর্ণ ${bn(s.full)})</option>`).join('') : ''); RM.open(); },
             async open() {
@@ -3566,7 +3701,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 const c = cur.me; if (!c) return; const PS = 30;
                 if (!c.list.length) { $('me-out').innerHTML = '<p class="p-3 text-sm">এই শ্রেণি/শাখায় কোনো শিক্ষার্থী পাওয়া যায়নি।</p>'; return; }
                 const rows = c.list.filter(s => !c.q || [s.name, s.nameEn, s.roll].some(v => en(v).toLowerCase().includes(c.q))), pages = Math.max(1, Math.ceil(rows.length / PS)); c.page = Math.min(c.page, pages - 1);
-                const cols = [['t', 'সৃজনশীল *', +c.sb.theory], ['m', 'MCQ *', +c.sb.mcq], ['p', 'ব্যবহারিক', +c.sb.prac]].filter(x => x[2] > 0);
+                const _cont = c.sb.kind === 'continuous'; const cols = [['t', _cont ? 'শ্রেণির কাজ (CW) *' : 'সৃজনশীল *', +c.sb.theory], ['m', _cont ? 'শ্রেণি অভীক্ষা (CT) *' : 'MCQ *', +c.sb.mcq], ['p', 'ব্যবহারিক', +c.sb.prac]].filter(x => x[2] > 0);
                 const inp = (s, f) => `<input class="rm-in${c.flag && f === lack(c.D[s.id], c.sb) ? ' rm-bad' : ''}" data-f="${f}" type="number" min="0" step="any" inputmode="decimal" value="${esc(c.D[s.id][f])}" ${c.D[s.id].ab ? 'disabled' : ''} ${f === 'o' && cols.length ? 'readonly title="সৃজনশীল/MCQ/ব্যবহারিক থেকে নিজে হিসাব হয়" style="background:#f1f5f9;font-weight:700"' : ''} oninput="RM.inp(this)" onkeydown="if(event.key==='Enter'){event.preventDefault();const ins=[...document.querySelectorAll('#me-out .rm-in:not(:disabled)')];const i=ins.indexOf(this);if(ins[i+1]){ins[i+1].focus();ins[i+1].select();}}">`;
                 $('me-out').innerHTML = `<table class="w-full text-xs sm:text-sm" style="min-width:560px"><thead class="bg-brand-50"><tr><th class="p-2 text-left">রোল</th><th class="p-2 text-left">নাম / আইডি</th>${cols.map(x => `<th class="p-2 text-left">${x[1]} (${bn(x[2])})</th>`).join('')}<th class="p-2 text-left">প্রাপ্ত (পূর্ণ ${bn(c.sb.full)})</th><th class="p-2 text-left">উপস্থিতি</th></tr></thead><tbody>` + rows.slice(c.page * PS, (c.page + 1) * PS).map(s => `<tr data-s="${s.id}" class="border-t ${c.D[s.id].dirty ? 'rm-dirty' : ''}"><td class="p-2">${bn(s.roll)}</td><td class="p-2">${esc(s.name)}<div class="text-[10px] text-gray-500">${esc(bn(s.regNo || ''))}</div></td>${cols.map(x => `<td class="p-2">${inp(s, x[0])}</td>`).join('')}<td class="p-2">${inp(s, 'o')}</td><td class="p-2"><select class="${I}" style="width:105px" onchange="RM.ab(this)"><option value="0">উপস্থিত</option><option value="1" ${c.D[s.id].ab ? 'selected' : ''}>অনুপস্থিত</option></select></td></tr>`).join('') + '</tbody></table>';
                 $('me-pg').innerHTML = `<button type="button" class="${B}" onclick="RM.pg(-1)">আগে</button> পৃষ্ঠা ${bn(c.page + 1)}/${bn(pages)} (${bn(rows.length)} জন) <button type="button" class="${B}" onclick="RM.pg(1)">পরে</button>`; RM.cnt();
@@ -3604,7 +3739,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                 const ps = c.res.filter(r => r.pass).length, hi = c.res.length ? Math.max(...c.res.map(r => r.gpa)) : 0, hm = c.res.length ? Math.max(...c.res.map(r => r.total)) : 0;
                 const passRate = c.res.length ? (ps / c.res.length * 100).toFixed(1) : '0', gpa5 = c.res.filter(r => r.gpa >= 5).length;
                 const dist = {}; c.res.forEach(r => dist[r.grade] = (dist[r.grade] || 0) + 1);
-                const subFail = {}; c.res.forEach(r => r.subjects.forEach(x => { if (!x.pass && !x.opt) subFail[x.name] = (subFail[x.name] || 0) + 1; }));
+                const subFail = {}; c.res.forEach(r => r.subjects.forEach(x => { if (!x.pass && !x.opt && x.kind !== 'continuous') subFail[x.name] = (subFail[x.name] || 0) + 1; }));
                 const subFailHtml = Object.keys(subFail).length ? `<div class="bg-red-50 border border-red-200 rounded-2xl p-3 text-xs"><b>বিষয়ভিত্তিক ফেল:</b> ${Object.entries(subFail).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${esc(n)}: ${bn(v)} জন`).join(' · ')}</div>` : '';
                 const meritHtml = c.res.filter(r => r.pass).slice(0, 10).length ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs"><b>🏆 মেধা তালিকা (শীর্ষ ${bn(Math.min(10, ps))}):</b><br>${c.res.filter(r => r.pass).slice(0, 10).map(r => `${bn(r.pos)}. ${esc(r.name)} (রোল ${bn(r.roll)}) — GPA ${bn(g2(r.gpa))}, মোট ${bn(r.total)}`).join('<br>')}</div>` : '';
                 $('rs-out').innerHTML = `<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">${[['মোট শিক্ষার্থী', c.sts.length], ['নম্বর সম্পূর্ণ', c.res.length], ['অসম্পূর্ণ', c.miss.length], ['পাস', ps], ['ফেল', c.res.length - ps], ['পাসের হার %', passRate], ['GPA-5 পেয়েছে', gpa5], ['সর্বোচ্চ GPA', g2(hi)], ['সর্বোচ্চ নম্বর', hm]].map(s => `<div class="bg-white border border-brand-200 rounded-2xl p-3"><div class="text-xl font-bold text-brand-700">${bn(s[1])}</div><div class="text-xs">${s[0]}</div></div>`).join('')}</div>
@@ -3642,16 +3777,26 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
             // ---------- প্রিন্ট ----------
             async ptInit() {
                 const eid = curId(); if (!eid) { $('pt-out').innerHTML = '<p class="p-3 text-sm">আগে উপরে পরীক্ষা বাছাই করুন।</p>'; return; }
-                const l = await getRes(eid); cur.pt = Object.assign(cur.pt || {}, { l, eid }); keep('pt-st', '<option value="all">সব শিক্ষার্থী</option>' + l.slice().sort((a, b) => a.roll - b.roll).map(r => `<option value="${r.sid}">${bn(r.roll)} — ${esc(r.name)}</option>`).join('')); await RM.pt();
+                try { if (typeof loadSchool === 'function') await loadSchool(); } catch (err) {}
+                const l = await getRes(eid); cur.pt = Object.assign(cur.pt || {}, { l, eid });
+                const maxMap = {}; l.forEach(r => r.subjects.forEach(x => { if (!x.abs) maxMap[x.id] = Math.max(maxMap[x.id] ?? 0, x.obt); }));
+                ['bangla', 'english'].forEach(ck => { l.forEach(r => { const e2 = S.exams[eid]; const pair = r.subjects.filter(x => msComb(x, e2) === ck && msKind(x, e2) !== 'continuous'); if (pair.length >= 2 && pair.every(x => !x.abs)) maxMap['comb_' + ck] = Math.max(maxMap['comb_' + ck] ?? 0, pair.reduce((a, x) => a + x.obt, 0)); }); });
+                cur.pt.maxMap = maxMap;
+                try { const e2 = S.exams[eid], yr = String(e2.year || '').trim();
+                    const snap = await db().ref('attendance').orderByKey().startAt(yr + '-01-01').endAt(yr + '-12-31').once('value');
+                    const att = {}; Object.values(snap.val() || {}).forEach(day => { const rec = (day || {})[e2.classKey] || {}; Object.entries(rec.entries || {}).forEach(([sid, v]) => { att[sid] = att[sid] || { p: 0, a: 0 }; if (v === 'P' || v === 'L') att[sid].p++; else if (v === 'A') att[sid].a++; }); });
+                    cur.pt.att = att;
+                } catch (err) { cur.pt.att = null; } keep('pt-st', '<option value="all">সব শিক্ষার্থী</option>' + l.slice().sort((a, b) => a.roll - b.roll).map(r => `<option value="${r.sid}">${bn(r.roll)} — ${esc(r.name)}</option>`).join('')); await RM.pt();
             },
             async pt(t) {
                 if (t) { cur.pt = cur.pt || {}; cur.pt.t = t; } const c = cur.pt; if (!c) return RM.ptInit(); if (!t && !c.t) c.t = 'cl';
                 const e = S.exams[c.eid], o = $('pt-out'); if (!c.l.length) { o.innerHTML = '<p class="p-3 text-sm">এই পরীক্ষার রেজাল্ট এখনো তৈরি হয়নি — "৪. রেজাল্ট" ট্যাবে তৈরি করুন।</p>'; return; }
-                if (c.t === 'mk') { const sel = $('pt-st').value, r = c.l.find(x => x.sid === sel) || c.l.slice().sort((a, b) => a.roll - b.roll)[0]; o.innerHTML = marksheet(r, e); } else o.innerHTML = table(c.l, e, c.t);
+                if (c.t === 'mk') { const sel = $('pt-st').value, r = c.l.find(x => x.sid === sel) || c.l.slice().sort((a, b) => a.roll - b.roll)[0]; o.innerHTML = '<div class="rm-ms-wrap"><div class="rm-ms-scale" id="rm-ms-scale">' + marksheet(r, e, c.maxMap, c.att ? c.att[r.sid] : null) + '</div></div>'; RM.fitMs(); } else o.innerHTML = table(c.l, e, c.t);
             },
+            fitMs() { const sc = $('rm-ms-scale'); if (!sc || !sc.firstElementChild) return; const w = sc.firstElementChild.offsetWidth, h = sc.firstElementChild.offsetHeight, avail = Math.min(($('pt-out').clientWidth || window.innerWidth) - 16, 860); const k = Math.min(1, avail / w); sc.style.transform = 'scale(' + k + ')'; sc.style.width = w + 'px'; sc.style.height = (h * k) + 'px'; },
             print() {
                 const c = cur.pt; if (!c || !c.l || !c.l.length) return toast('প্রিন্ট করার মতো ফলাফল নেই — আগে রেজাল্ট তৈরি করুন'); const e = S.exams[c.eid], t = c.t || 'cl';
-                if (t === 'mk') { const sel = $('pt-st').value, list = sel === 'all' ? c.l.slice().sort((a, b) => a.roll - b.roll) : c.l.filter(x => x.sid === sel); prn(list.map(r => `<div style="page-break-after:always">${marksheet(r, e)}</div>`).join(''), 0, 'Marksheet_' + e.name); }
+                if (t === 'mk') { const sel = $('pt-st').value, list = sel === 'all' ? c.l.slice().sort((a, b) => a.roll - b.roll) : c.l.filter(x => x.sid === sel); prn(list.map((r, i) => `<div style="${i < list.length - 1 ? 'page-break-after:always' : ''}">${marksheet(r, e, c.maxMap, c.att ? c.att[r.sid] : null)}</div>`).join(''), 0, 'Marksheet_' + e.name); }
                 else prn(table(c.l, e, t), t === 'tb', (t === 'tb' ? 'Tabulation_' : 'ClassResult_') + e.name);
                 audit('print_' + t, c.eid);
             },
@@ -4108,7 +4253,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
 
         function renderApps() {
             const box = $('ap-list'), fc = $('ap-fc'); if (!box || !fc) return;
-            const all = Object.keys(APPS).map(id => Object.assign({ id }, APPS[id])), cur = fc.value || 'all';
+            const all = Object.keys(APPS).map(id => Object.assign({ id }, APPS[id])), cur = fc.value || 'all'; window.__bdPendingApps = all.length; try{document.dispatchEvent(new CustomEvent('bd-pending-apps',{detail:all.length}));}catch(e){}
             const nb = $('nav-adm-apps'); if (nb) { const lab = nb.querySelector('.bd-label'); const txt = 'জমাকৃত ভর্তি আবেদন দেখুন' + (all.length ? ' (' + stuBn(all.length) + ')' : ''); if (lab) lab.textContent = txt; else nb.textContent = txt; }
             fc.innerHTML = `<option value="all">সব শ্রেণি (${stuBn(all.length)} টি)</option>` + STU_CLASSES.map(c => `<option value="${c.key}">${c.label} (${stuBn(all.filter(r => r.classKey === c.key).length)} টি)</option>`).join(''); fc.value = cur;
             const q = stuEn($('ap-fq').value).trim().toLowerCase();
@@ -4122,7 +4267,7 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                   <div class="font-bold text-brand-900 text-sm sm:text-base break-words">${esc(r.name)}</div>
                   <div class="text-brand-700">${esc(c.label || r.classKey)}${r.group ? ' | ' + esc(r.group) : ''}</div>
                   <div class="text-gray-600">${r.father ? 'পিতা: ' + esc(r.father) + ' · ' : ''}${r.phone ? stuBn(esc(r.phone)) : ''}</div>
-                  <div class="text-gray-500">আবেদনের তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · আবেদন নং: <b>${no}</b></div>
+                  ${(()=>{try{const norm=v=>stuEn(v||'').trim().toLowerCase();const dup=(typeof stuAll==='function'?stuAll():[]).find(x=>x.id!==r.id&&((norm(x.name)===norm(r.name)&&r.phone&&norm(x.phone)===norm(r.phone))||(norm(x.name)===norm(r.name)&&x.classKey===r.classKey)));return dup?`<div class="mt-1 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 font-bold px-2 py-1">সতর্কতা: একই নাম/মোবাইলের শিক্ষার্থী ইতিমধ্যে তালিকায় আছে (${esc(clsOf(dup.classKey).label||dup.classKey)}, রোল ${stuBn(dup.roll||'—')}) — অ্যাপ্রুভের আগে যাচাই করুন।</div>`:'';}catch(e){return '';}})()}<div class="text-gray-500">আবেদনের তারিখ: ${esc(stuFmtDate(r.admitDate)) || '–'} · আবেদন নং: <b>${no}</b></div>
                   <div class="flex flex-wrap gap-2 mt-2"><button type="button" class="${BTN}" onclick="ADM.apView('${r.id}')">দেখুন</button><button type="button" class="${BTN}" onclick="ADM.apPrint('${r.id}')">প্রিন্ট করুন</button><button type="button" class="${BTN}" onclick="ADM.approve('${r.id}')">অ্যাপ্রুভ করুন</button><button type="button" class="${DANGER}" onclick="ADM.reject('${r.id}')">আবেদন বাতিল করুন</button></div>
                 </div></div>`;
             }).join('');
@@ -4702,7 +4847,7 @@ async function load() {
     const [c, e, p, g] = await Promise.all([db().ref('feeSettings/config').once('value'), db().ref('feeSettings/examFees').once('value'), db().ref('feePayments').orderByChild('at').limitToLast(300).once('value'), db().ref('feeSettings/page').once('value')]);
     pg = g.val() || {}; ['top', 'bottom'].forEach(k => { pg[k] = Array.isArray(pg[k]) ? pg[k].filter(Boolean) : []; });
     cfg = c.val() || {}; ex = e.val() || {}; pays = []; p.forEach(x => { pays.push(x.val()); }); pays.reverse();
-    $('fm-session').value = cfg.session || new Date().getFullYear();
+    $('fm-session').value = bn(cfg.session || window.bdToday().slice(0,4));
     ['exam', 'salary', 'form', 'other'].forEach(k => { const onv = !!(cfg.on || {})[k]; $('fm-on-' + k).checked = onv; const t = $('fm-on-txt-' + k); if (t) t.textContent = onv ? 'চালু' : 'বন্ধ'; });
     set('fm-sal', cfg.salary); set('fm-frm', cfg.form); loadExam(); renderOther(); renderPays(); renderPG();
   } catch (e) { console.error(e); toast('ফি-র তথ্য পড়া যায়নি — Rules দেখুন'); }
@@ -4715,7 +4860,7 @@ function renderOther() {
 function renderPays() {
   const t = $('fm-ptype').value, L = pays.filter(x => !t || x.type === t), sum = L.reduce((a, x) => a + (+x.amount || 0), 0);
   $('fm-ptotal').textContent = 'মোট ' + bn(L.length) + 'টি পেমেন্ট — ৳' + bn(sum);
-  $('fm-pbody').innerHTML = L.map(x => `<tr class="border-t border-brand-100"><td class="p-2 whitespace-nowrap">${bn(new Date(x.at).toLocaleString('en-GB', { dateStyle: 'short', timeStyle: 'short' }))}</td><td class="p-2">${TN[x.type] || x.type}</td><td class="p-2">${esc(x.name)} (${esc(x.ck.replace('c', ''))} / রোল ${bn(x.roll)})</td><td class="p-2">${esc(x.label)}</td><td class="p-2 font-bold">৳${bn(x.amount)}</td><td class="p-2">${esc(x.trx)}</td><td class="p-2"><a class="underline text-brand-600 font-bold" target="_blank" rel="noopener" href="/?receipt=${encodeURIComponent(x.invoice_id)}">রশিদ</a></td></tr>`).join('') || '<tr><td class="p-3 text-gray-500" colspan="7">কোনো পেমেন্ট নেই</td></tr>';
+  $('fm-pbody').innerHTML = L.map(x => `<tr class="border-t border-brand-100"><td class="p-2 whitespace-nowrap">${bn(new Date(x.at).toLocaleString('bn-BD', { timeZone:'Asia/Dhaka', day:'2-digit', month:'2-digit', year:'numeric', hour:'numeric', minute:'2-digit', hour12:true }))}</td><td class="p-2">${TN[x.type] || x.type}</td><td class="p-2">${esc(x.name)} (${esc(clsLabel(/^[6-9]$|^10$/.test(String(x.ck||''))?'c'+x.ck:x.ck))} / রোল ${bn(x.roll)})</td><td class="p-2">${esc(x.label)}</td><td class="p-2 font-bold">৳${bn(x.amount)}</td><td class="p-2">${esc(x.trx)}</td><td class="p-2"><a class="underline text-brand-600 font-bold" target="_blank" rel="noopener" href="/?receipt=${encodeURIComponent(x.invoice_id)}">রশিদ</a></td></tr>`).join('') || '<tr><td class="p-3 text-gray-500" colspan="7">কোনো পেমেন্ট নেই</td></tr>';
 }
 // ---------- পেজ এডিটর (ওয়ার্ডপ্রেসের মতো): feeSettings/page ----------
 const PGC = [['exam', 'পরীক্ষার ফি'], ['salary', 'বেতন পরিশোধ'], ['form', 'ফরম পূরণ ফি'], ['other', 'অন্যান্য ফি']];
@@ -4831,7 +4976,7 @@ function certNextSerial(key, year){
   const pre = CRUD[key].serialPrefix, y = String(year || certYear());
   let max = 0;
   (crudData[key] || []).forEach(r => {
-    const m = String(r.serial || '').trim().match(new RegExp('^' + pre + '-' + y + '-(\\d+)$'));
+    const m = en(String(r.serial || '')).trim().match(new RegExp('^' + pre + '-(?:' + y + '-)?(\\d+)$'));
     if (m) max = Math.max(max, +m[1]);
   });
   return pre + '-' + y + '-' + String(max + 1).padStart(3, '0');
@@ -4893,7 +5038,7 @@ function certPickSearch(key){
     let ph = ''; try { ph = (typeof normalizePhotoUrl === 'function' ? normalizePhotoUrl(x.photo) : x.photo) || ''; } catch(e){}
     const thumb = ph ? `<img src="${esc(ph)}" referrerpolicy="no-referrer" alt="" class="w-10 h-12 object-cover rounded-lg border border-brand-200">`
       : `<span class="w-10 h-12 rounded-lg border border-brand-200 bg-brand-50 flex items-center justify-center font-bold text-brand-700">${esc(String(x.name || '?').trim().charAt(0))}</span>`;
-    return `<button type="button" onclick="BF.certPick('${key}','${esc(x.classKey)}','${esc(x.id)}')" class="w-full flex items-center gap-3 text-left px-3 py-2 rounded-xl border border-brand-100 hover:bg-brand-50 cursor-pointer bg-white">${thumb}<span class="flex-1 min-w-0"><b class="block text-sm text-brand-900 truncate">${esc(x.name || '')}</b><span class="block text-xs text-gray-600">${esc(clsLabel(x.classKey))}${x.section ? ' (' + esc(x.section) + ')' : ''} • রোল ${bn(x.roll || '')}${x.father ? ' • পিতা: ' + esc(x.father) : ''}</span></span><span class="text-xs font-bold text-brand-700">বাছাই করুন</span></button>`;
+    return `<button type="button" onclick="BF.certPick('${key}','${esc(x.classKey)}','${esc(x.id)}')" class="w-full flex items-center gap-3 text-left px-3 py-2 rounded-xl border border-brand-100 hover:bg-brand-50 cursor-pointer bg-white">${thumb}<span class="flex-1 min-w-0"><b class="block text-sm text-brand-900 truncate">${esc(x.name || '')}</b><span class="block text-xs text-gray-600">${esc(clsLabel(x.classKey))}${x.section ? ' (' + esc(x.section) + ')' : ''} • রোল ${bn(x.roll || '')}${x.father ? ' • পিতা: ' + esc(x.father) : ''}${x.studentStatus==='examinee' ? ' • SSC পরীক্ষার্থী '+bn(x.sscYear||'') : ''}</span></span><span class="text-xs font-bold text-brand-700">বাছাই করুন</span></button>`;
   }).join('') + (rows.length > 30 ? `<p class="text-xs text-gray-500">আরও ${bn(rows.length - 30)} জন আছে — নাম/রোল দিয়ে আরও নির্দিষ্ট করে খুঁজুন।</p>` : '');
 }
 function certPick(key, classKey, id){
@@ -5038,7 +5183,7 @@ async function crudSave(key){
     payload.serial = en(payload.serial).trim();
     if (!payload.serial) payload.serial = certNextSerial(key, payload.date.slice(0,4));
     if (key === 'tc' && payload.reason === 'অন্যান্য') payload.reason = payload.reasonOther || 'অন্যান্য';
-    if (key === 'testimonial' && !payload.session) payload.session = payload.date.slice(0,4);
+    if (key === 'testimonial') payload.session = en(payload.session||payload.date.slice(0,4)).replace(/\D/g,'').slice(0,4)||payload.date.slice(0,4);
     const pick = certPickState[key] || {};
     payload.studentId = pick.studentId || ''; payload.classKey = pick.classKey || '';
     payload.section = pick.section || ''; payload.guardianPhone = pick.guardianPhone || '';
@@ -5051,6 +5196,7 @@ async function crudSave(key){
     const warns = [];
     if (dupSerial) warns.push(`সনদ নং ${bn(payload.serial)} আগেই ব্যবহার হয়েছে (${dupSerial.name || ''}, ${certBnDate(dupSerial.date) || 'তারিখ নেই'})।`);
     if (dupStu) warns.push(`এই শিক্ষার্থী আগেই ${key === 'tc' ? 'ছাড়পত্র' : 'প্রশংসাপত্র'} পেয়েছে — সনদ নং ${bn(dupStu.serial || '—')}, তারিখ ${certBnDate(dupStu.date) || '—'}। আবার দেবেন?`);
+    if (dupSerial) { const txt='সংরক্ষণ আটকানো হয়েছে: '+warns[0]+' পরের খালি সনদ নং '+bn(certNextSerial(key,payload.date.slice(0,4)))+' ব্যবহার করুন।'; const msg=$('bf-'+key+'-msg'); if(msg)msg.textContent=txt; toast(txt); certSerialSync(key); return; }
     if (warns.length && !(await certConfirm(key, warns.join(' ')))) return;
   } else {
     const req=c.fields.filter(([,l])=>l.includes('*'));
@@ -5275,7 +5421,7 @@ const hasSec = ck => !!(typeof clsOf==='function' && clsOf(ck).sec);
 const secOpts = '<option value="">— শাখা বাছাই —</option><option value="ক">ক</option><option value="খ">খ</option>';
 const secWrap = (id, ck) => `<label id="${id}-w" style="width:104px;max-width:34vw" class="text-xs font-bold text-brand-900 ${hasSec(ck)?'':'hidden'}">শাখা<select id="${id}" class="${I} mt-1" onchange="BF.${id==='bf-att-sec'?'attClr':'ahClr'}()">${secOpts}</select></label>`;
 const svgSearch = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-3px"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
-const attList = (ck, sec) => students().filter(s=>s.classKey===ck && (!sec || (s.section||'')===sec)).sort((a,b)=> String(a.section||'').localeCompare(String(b.section||'')) || (+en(a.roll)||0)-(+en(b.roll)||0));
+const attList = (ck, sec) => students().filter(s=>(s.studentStatus||'regular')==='regular' && s.classKey===ck && (!sec || (s.section||'')===sec)).sort((a,b)=> String(a.section||'').localeCompare(String(b.section||'')) || (+en(a.roll)||0)-(+en(b.roll)||0));
 const ATT_LAB = {P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি',V:'ছুটি'};
 const attRate = (p,l,total,v) => { const d=total-v; return d>0 ? Math.round((p+l)*100/d) : null; };
 const attRateTxt = r => r===null ? '—' : bn(r)+'%';
@@ -5295,7 +5441,7 @@ function attBadgeSync(){
   if(attDirty){ el.innerHTML='<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">অসংরক্ষিত পরিবর্তন আছে — সংরক্ষণ করুন</span>'; return; }
   if(attSavedExists){
     let extra='';
-    if(attSavedMeta&&attSavedMeta.savedAt){ try{ extra=' • '+bn(new Date(attSavedMeta.savedAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})); }catch(e){} }
+    if(attSavedMeta&&attSavedMeta.savedAt){ try{ extra=' • '+bn(new Date(attSavedMeta.savedAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true})).replace(/AM|am/g,'সকাল').replace(/PM|pm/g,'বিকাল/রাত'); }catch(e){} }
     if(attSavedMeta&&attSavedMeta.savedBy) extra+=' • '+esc(attMaskWho(attSavedMeta.savedBy));
     el.innerHTML='<span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">সংরক্ষিত'+extra+'</span>';
   } else {
@@ -5413,7 +5559,7 @@ function attRender(){
   });
   const btn=(s,v,l,col)=>`<button type="button" onclick="BF.attSet('${s.id}','${v}')" class="px-2 py-1 rounded-lg text-[11px] sm:text-xs font-bold border cursor-pointer ${attState[s.id]===v?col:'bg-white text-gray-600 border-gray-300'}">${l}</button>`;
   el.innerHTML=list.length?`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">রোল</th><th class="p-2">নাম</th><th class="p-2">শাখা/বিভাগ</th><th class="p-2">অবস্থা</th></tr></thead><tbody>`+
-   list.map(s=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(s.roll)}</td><td class="p-2 font-bold">${esc(s.name)}</td><td class="p-2">${esc(s.section||s.group||'')}</td>
+   list.map(s=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(s.roll)}</td><td class="p-2 font-bold">${esc(s.name)}${s.studentStatus==='examinee'?' <span class="text-[11px] text-amber-700">(SSC পরীক্ষার্থী '+bn(s.sscYear||'')+')</span>':''}</td><td class="p-2">${esc(s.section||s.group||'')}</td>
    <td class="p-2 whitespace-nowrap">${btn(s,'P','উপস্থিত','bg-emerald-600 text-white border-emerald-600')} ${btn(s,'A','অনুপস্থিত','bg-red-600 text-white border-red-600')} ${btn(s,'L','দেরি','bg-amber-500 text-white border-amber-500')} ${btn(s,'V','ছুটি','bg-sky-600 text-white border-sky-600')}</td></tr>`).join('')+'</tbody></table>'
    :'<p class="text-sm text-gray-600">খোঁজার সঙ্গে মিলে এমন শিক্ষার্থী নেই।</p>';
   $('bf-att-summary').textContent=attSummaryText();
@@ -5579,7 +5725,7 @@ function idPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bran
 <div class="bg-white border border-brand-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
 <label class="text-xs font-bold text-brand-900">শ্রেণি<select id="bf-id-class" class="${I} mt-1" onchange="BF.idFill()"><option value="">সব শ্রেণি</option>${clsOpts('')}</select></label>
 <label class="text-xs font-bold text-brand-900">শিক্ষার্থী বাছাই<select id="bf-id-stu" class="${I} mt-1" onfocus="BF.idFill()"><option value="">সব শিক্ষার্থী</option></select></label>
-<label class="text-xs font-bold text-brand-900">সেশন/বছর<input id="bf-id-session" value="${new Date().getFullYear()}" class="${I} mt-1"></label>
+<label class="text-xs font-bold text-brand-900">সেশন/বছর<input id="bf-id-session" value="${bn(window.bdToday().slice(0,4))}" class="${I} mt-1"></label>
 <label class="text-xs font-bold text-brand-900">কার্ডের পাশ<select id="bf-id-side" class="${I} mt-1"><option value="both">সামনে ও পেছনে</option><option value="front">শুধু সামনে</option><option value="back">শুধু পেছনের পাশ (QR সহ)</option></select></label>
 <label class="text-xs font-bold text-brand-900">প্রধান শিক্ষকের সই<select id="bf-id-sign" class="${I} mt-1"><option value="on">কার্ডে সই দেখাও</option><option value="off">সই ছাড়া</option></select><span class="block text-[11px] font-normal text-brand-700 mt-1">সইয়ের লিংক “প্রতিষ্ঠানের তথ্য” ট্যাবে দিন</span></label>
 </div>
@@ -5816,12 +5962,12 @@ function promoPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-b
 <button type="button" class="${MAIN}" onclick="BF.promoLoad()">তালিকা আনুন</button>
 <button type="button" class="${MAIN}" onclick="BF.promoApply()">নির্বাচিতদের প্রমোশন দিন</button>
 <button type="button" class="${BTN}" onclick="BF.moveSelected('archivedStudents')">আর্কাইভে পাঠান</button>
-<button type="button" class="${BTN}" onclick="BF.moveSelected('trashStudents')">ট্র্যাশে পাঠান</button></div>
+<button type="button" class="${BTN}" onclick="BF.moveSelected('trashStudents')">ট্র্যাশে পাঠান</button><button type="button" class="${MAIN}" onclick="BF.makeExaminee()">নির্বাচিতদের SSC পরীক্ষার্থী করুন</button><button type="button" class="${BTN}" onclick="BF.makeRegular()">পরীক্ষার্থী থেকে নিয়মিত করুন</button></div><p class="text-xs text-gray-600">নবম থেকে দশমে প্রমোশন পেলে তারা নিয়মিত দশম শ্রেণি। পুরোনো দশম শ্রেণিকে প্রমোশন না দিয়ে “SSC পরীক্ষার্থী করুন” — তারা হাজিরা/ফির হিসাবে আসবে না, আলাদা SSC তালিকায় থাকবে। নির্বাচনীতে ফেল করলে “পরীক্ষার্থী থেকে নিয়মিত করুন” দিয়ে আবার দশমে ফেরানো যাবে।</p>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-pr-list" class="text-sm text-gray-600">শ্রেণি বেছে তালিকা আনুন।</div></div>
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
 <div class="bg-white border border-brand-200 rounded-2xl p-4"><h4 class="font-bold text-brand-900 mb-2">আর্কাইভ করা শিক্ষার্থী</h4><div id="bf-arch-list" class="text-sm text-gray-600"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4"><h4 class="font-bold text-brand-900 mb-2">ট্র্যাশ / রিসাইকেল বিন</h4><div id="bf-trash-list" class="text-sm text-gray-600"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div></div></div>`; }
-function promoLoad(){ const ck=$('bf-pr-from').value, list=students().filter(s=>s.classKey===ck);
+function promoLoad(){ const ck=$('bf-pr-from').value, list=students().filter(s=>s.classKey===ck&&(s.studentStatus||'regular')!=='archived');
   $('bf-pr-list').innerHTML=list.length?`<table class="w-full text-xs sm:text-sm min-w-[520px]"><thead><tr class="text-left bg-brand-50"><th class="p-2"><input type="checkbox" onchange="document.querySelectorAll('.bf-pr-chk').forEach(c=>c.checked=this.checked)"></th><th class="p-2">রোল</th><th class="p-2">নাম</th><th class="p-2">শাখা/বিভাগ</th><th class="p-2">নতুন রোল (খালি রাখলে ক্রম অনুযায়ী)</th></tr></thead><tbody>${list.map(s=>`<tr class="border-t border-brand-100"><td class="p-2"><input type="checkbox" class="bf-pr-chk" value="${s.id}" checked></td><td class="p-2">${bn(s.roll)}</td><td class="p-2 font-bold">${esc(s.name)}</td><td class="p-2">${esc(s.section||s.group||'')}</td><td class="p-2"><input id="bf-pr-roll-${s.id}" class="${I} !w-24" inputmode="numeric"></td></tr>`).join('')}</tbody></table>`:'<p class="text-sm text-gray-600">এই শ্রেণিতে শিক্ষার্থী নেই।</p>'; }
 const selectedIds=()=>Array.from(document.querySelectorAll('.bf-pr-chk:checked')).map(c=>c.value);
 async function promoApply(){ const from=$('bf-pr-from').value, to=$('bf-pr-to').value, ids=selectedIds();
@@ -5830,10 +5976,10 @@ async function promoApply(){ const from=$('bf-pr-from').value, to=$('bf-pr-to').
   if(!confirm(`${bn(ids.length)} জনকে ${clsLabel(from)} থেকে ${clsLabel(to)}-তে প্রমোশন দেবেন?`)) return;
   if(!confirm('আবার নিশ্চিত করুন — প্রমোশন প্রয়োগ হবে এবং পুরনো শ্রেণি থেকে সরে যাবে।')) return;
   const list=students().filter(s=>s.classKey===from&&ids.includes(s.id));
-  const existing=students().filter(s=>s.classKey===to).map(s=>+s.roll||0); let next=Math.max(0,...existing)+1;
+  const existing=students().filter(s=>s.classKey===to&&(s.studentStatus||'regular')==='regular').map(s=>+s.roll||0); let next=Math.max(0,...existing)+1;
   const updates={};
   list.forEach(s=>{ const given=+en(($('bf-pr-roll-'+s.id)||{}).value||'')||0; const roll=given||next++;
-    const copy=Object.assign({},s,{classKey:to,roll,section:'',updatedAt:Date.now()}); delete copy.id;
+    const copy=Object.assign({},s,{classKey:to,roll,section:'',studentStatus:'regular',updatedAt:Date.now()}); delete copy.id;
     updates[`students/${to}/${s.id}`]=copy; updates[`students/${from}/${s.id}`]=null; });
   try{ await db().ref().update(updates); toast('প্রমোশন সম্পন্ন হয়েছে'); setTimeout(promoLoad,600); }catch(e){ err(e); } }
 async function moveSelected(dest){ const from=$('bf-pr-from').value, ids=selectedIds(); if(!ids.length){ toast('শিক্ষার্থী নির্বাচন করুন'); return; }
@@ -5852,7 +5998,7 @@ async function permDelete(path,ck,id){ if(!confirm('স্থায়ীভা�
   try{ await db().ref(`${path}/${ck}/${id}`).remove(); toast('স্থায়ীভাবে মোছা হয়েছে'); archiveLoad(); }catch(e){ err(e); } }
 
 /* ---- অর্থ ও হিসাব (Finance) ---- */
-let finData=[], finEdit=null;
+let finData=[], finFeeData=[], finEdit=null;
 function finPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-brand-900">অর্থ ও হিসাব (Finance & Accounts)</h3>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3"><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
 <label class="text-xs font-bold text-brand-900">ধরন<select id="bf-fin-type" class="${I} mt-1"><option value="income">আয়</option><option value="expense">ব্যয়</option></select></label>
@@ -5865,13 +6011,13 @@ function finPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-bra
 <button type="button" class="${BTN}" onclick="BF.finReset()">ফর্ম খালি করুন</button>
 <label class="text-xs font-bold text-brand-900">মাস অনুযায়ী<input id="bf-fin-month" type="month" onchange="BF.finRender()" class="${I} mt-1 !w-44"></label>
 <button type="button" id="bf-fin-pdf" disabled class="${BTN}" onclick="BF.finCSV()">PDF</button><button type="button" id="bf-fin-print" disabled class="${BTN}" onclick="BF.finPrint()">প্রিন্ট</button></div>
-<p id="bf-fin-summary" class="text-sm font-bold text-brand-900"></p></div>
+<p id="bf-fin-summary" class="text-sm font-bold text-brand-900"></p><p class="text-xs text-gray-600">ফি পেমেন্ট (feePayments) থেকে পাওয়া টাকা “ফি থেকে আয় (স্বয়ংক্রিয়)” হিসেবে মোট আয়ে যোগ হয়। একই ফি সংগ্রহ আবার হাতে আয় হিসেবে লিখবেন না — তাতে দ্বিগুণ হিসাব হবে।</p></div>
 <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="bf-fin-list" class="text-sm text-gray-600"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div></div>`; }
-async function finLoad(){ try{ const s=await db().ref('finance').once('value'); finData=[]; s.forEach(x=>{ finData.push(Object.assign({id:x.key},x.val()||{})); }); finData.sort((a,b)=>(b.date||'').localeCompare(a.date||'')); finRender(); }catch(e){ err(e); $('bf-fin-list').textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
-function finFiltered(){ const m=($('bf-fin-month')||{}).value||''; return finData.filter(r=>!m||(r.date||'').startsWith(m)); }
-function finRender(){ const rows=finFiltered(); ['bf-fin-pdf','bf-fin-print'].forEach(id=>{ const b=$(id); if(b) b.disabled=!rows.length; }); inc=rows.filter(r=>r.type==='income').reduce((a,r)=>a+(+r.amount||0),0), exp=rows.filter(r=>r.type==='expense').reduce((a,r)=>a+(+r.amount||0),0);
-  $('bf-fin-summary').textContent=`মোট আয়: ৳${bn(inc.toLocaleString('en-IN'))} • মোট ব্যয়: ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স: ৳${bn((inc-exp).toLocaleString('en-IN'))}`;
-  $('bf-fin-list').innerHTML=rows.length?`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">খাত</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">কাজ</th></tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(r.date)}</td><td class="p-2">${r.type==='income'?'আয়':'ব্যয়'}</td><td class="p-2 font-bold">${esc(r.category)}</td><td class="p-2">${esc(r.note||'')}</td><td class="p-2">৳${bn((+r.amount||0).toLocaleString('en-IN'))}</td><td class="p-2 whitespace-nowrap"><button type="button" class="${ED}" onclick="BF.finEdit('${r.id}')">এডিট</button> <button type="button" class="${DEL}" onclick="BF.finDelete('${r.id}')">মুছুন</button></td></tr>`).join('')}</tbody></table>`:'<p class="text-sm text-gray-600">কোনো হিসাব নেই।</p>'; }
+async function finLoad(){ try{ const [s,fp]=await Promise.all([db().ref('finance').once('value'),db().ref('feePayments').once('value')]); finData=[]; s.forEach(x=>{ finData.push(Object.assign({id:x.key},x.val()||{})); }); finFeeData=[]; fp.forEach(x=>{ const r=x.val()||{}; const d=r.at?window.bdToday(new Date(r.at)):''; finFeeData.push({id:'fee-'+x.key,autoFee:true,type:'income',date:d,category:'ফি থেকে আয় (স্বয়ংক্রিয়)',note:(r.name||'')+' — '+(r.label||r.type||'ফি'),amount:+r.amount||0,voucher:r.trx||r.invoice_id||''}); }); finData.sort((a,b)=>(b.date||'').localeCompare(a.date||'')); finRender(); }catch(e){ err(e); $('bf-fin-list').textContent='তথ্য পড়া যায়নি — Firebase Rules দেখুন।'; } }
+function finFiltered(){ const m=($('bf-fin-month')||{}).value||''; return finData.concat(finFeeData).filter(r=>!m||(r.date||'').startsWith(m)).sort((a,b)=>(b.date||'').localeCompare(a.date||'')); }
+function finRender(){ const rows=finFiltered(); ['bf-fin-pdf','bf-fin-print'].forEach(id=>{ const b=$(id); if(b) b.disabled=!rows.length; }); const manualInc=rows.filter(r=>r.type==='income'&&!r.autoFee).reduce((a,r)=>a+(+r.amount||0),0), feeInc=rows.filter(r=>r.autoFee).reduce((a,r)=>a+(+r.amount||0),0), inc=manualInc+feeInc, exp=rows.filter(r=>r.type==='expense').reduce((a,r)=>a+(+r.amount||0),0);
+  $('bf-fin-summary').textContent=`মোট আয়: ৳${bn(inc.toLocaleString('en-IN'))} (হাতে লেখা ৳${bn(manualInc.toLocaleString('en-IN'))} + ফি থেকে আয় ৳${bn(feeInc.toLocaleString('en-IN'))}) • মোট ব্যয়: ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স: ৳${bn((inc-exp).toLocaleString('en-IN'))}`;
+  $('bf-fin-list').innerHTML=rows.length?`<table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">তারিখ</th><th class="p-2">ধরন</th><th class="p-2">খাত</th><th class="p-2">বিবরণ</th><th class="p-2">টাকা</th><th class="p-2">কাজ</th></tr></thead><tbody>${rows.map(r=>`<tr class="border-t border-brand-100"><td class="p-2">${bn(r.date)}</td><td class="p-2">${r.type==='income'?'আয়':'ব্যয়'}</td><td class="p-2 font-bold">${esc(r.category)}</td><td class="p-2">${esc(r.note||'')}</td><td class="p-2">৳${bn((+r.amount||0).toLocaleString('en-IN'))}</td><td class="p-2 whitespace-nowrap">${r.autoFee?'<span class="text-xs font-bold text-brand-700">স্বয়ংক্রিয়</span>':`<button type="button" class="${ED}" onclick="BF.finEdit('${r.id}')">এডিট</button> <button type="button" class="${DEL}" onclick="BF.finDelete('${r.id}')">মুছুন</button>`}</td></tr>`).join('')}</tbody></table>`:'<p class="text-sm text-gray-600">কোনো হিসাব নেই।</p>'; }
 async function finSave(){ const payload={type:$('bf-fin-type').value,date:$('bf-fin-date').value,category:$('bf-fin-cat').value.trim(),amount:+en($('bf-fin-amount').value)||0,note:$('bf-fin-note').value.trim(),voucher:$('bf-fin-voucher').value.trim(),updatedAt:Date.now()};
   if(!payload.category||payload.amount<=0){ toast('খাত ও সঠিক পরিমাণ দিন'); return; }
   try{ if(finEdit) await db().ref('finance/'+finEdit).update(payload); else await db().ref('finance').push(payload); toast('হিসাব সংরক্ষিত হয়েছে'); finReset(); finLoad(); }catch(e){ err(e); } }
@@ -5888,15 +6034,15 @@ function reportPanel(){ return `<h3 class="font-serif-bn text-xl font-bold text-
 <button type="button" class="${BTN}" onclick="BF.reportPrint()">প্রিন্ট</button></div>
 <div id="bf-report-body" class="space-y-4"><span class="bd-skel" role="status" aria-label="লোড হচ্ছে"><i></i><i></i><i></i></span></div>`; }
 async function reportLoad(){ await loadSchool();
-  const all=students(), boys=all.filter(s=>s.gender==='ছাত্র').length, girls=all.filter(s=>s.gender==='ছাত্রী').length;
+  const all=students().filter(s=>(s.studentStatus||'regular')==='regular'), exAll=students().filter(s=>s.studentStatus==='examinee'), boys=all.filter(s=>s.gender==='ছাত্র').length, girls=all.filter(s=>s.gender==='ছাত্রী').length;
   const teachers=(typeof appState!=='undefined'&&Array.isArray(appState.teachers))?appState.teachers.length:0;
   const employees=(typeof appState!=='undefined'&&Array.isArray(appState.employees))?appState.employees.length:0;
   let attTxt='আজকের হাজিরা পাওয়া যায়নি', finTxt='হিসাব পাওয়া যায়নি';
   try{ const s=await db().ref('attendance/'+today()).once('value'); const v=s.val()||{}; let p=0,t=0; Object.values(v).forEach(c=>Object.values(c.entries||{}).forEach(x=>{if(x!=='V')t++; if(x==='P'||x==='L')p++;})); if(t) attTxt=`আজ উপস্থিত ${bn(p)}/${bn(t)} (${bn(Math.round(p*100/t))}%)`; }catch(e){}
-  try{ const s=await db().ref('finance').once('value'); let inc=0,exp=0; s.forEach(x=>{const r=x.val()||{}; if(r.type==='income')inc+=+r.amount||0; else exp+=+r.amount||0;}); finTxt=`আয় ৳${bn(inc.toLocaleString('en-IN'))} • ব্যয় ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স ৳${bn((inc-exp).toLocaleString('en-IN'))}`; }catch(e){}
+  try{ const [s,fp]=await Promise.all([db().ref('finance').once('value'),db().ref('feePayments').once('value')]); let inc=0,exp=0,feeInc=0; s.forEach(x=>{const r=x.val()||{}; if(r.type==='income')inc+=+r.amount||0; else exp+=+r.amount||0;}); fp.forEach(x=>{feeInc+=+(x.val()||{}).amount||0;}); inc+=feeInc; finTxt=`আয় ৳${bn(inc.toLocaleString('en-IN'))} (ফি থেকে ৳${bn(feeInc.toLocaleString('en-IN'))}) • ব্যয় ৳${bn(exp.toLocaleString('en-IN'))} • ব্যালেন্স ৳${bn((inc-exp).toLocaleString('en-IN'))}`; }catch(e){}
   const card=(t,v)=>`<div class="bg-white p-5 rounded-2xl border border-brand-200"><div class="text-xs font-bold text-brand-700">${t}</div><div class="text-lg font-bold text-brand-900 mt-1">${v}</div></div>`;
   $('bf-report-body').innerHTML=`<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-  ${card('মোট শিক্ষার্থী',bn(all.length)+' জন')}${card('ছাত্র / ছাত্রী',bn(boys)+' / '+bn(girls))}${card('শিক্ষক',bn(teachers)+' জন')}${card('কর্মচারী',bn(employees)+' জন')}
+  ${card('নিয়মিত শিক্ষার্থী',bn(all.length)+' জন')}${card('SSC পরীক্ষার্থী',bn(exAll.length)+' জন')}${card('ছাত্র / ছাত্রী',bn(boys)+' / '+bn(girls))}${card('শিক্ষক',bn(teachers)+' জন')}${card('কর্মচারী',bn(employees)+' জন')}
   ${card('আজকের হাজিরা',attTxt)}${card('অর্থ ও হিসাব',finTxt)}</div>
   <div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><h4 class="font-bold text-brand-900 mb-2">শ্রেণিভিত্তিক শিক্ষার্থী</h4>
   <table class="w-full text-sm min-w-[480px]"><thead><tr class="text-left bg-brand-50"><th class="p-2">শ্রেণি</th><th class="p-2">মোট</th><th class="p-2">ছাত্র</th><th class="p-2">ছাত্রী</th></tr></thead><tbody>
@@ -7498,7 +7644,7 @@ function ico(n,s){return '<svg class="bd-ico bd-ico-'+n+'" width="'+(s||20)+'" h
 /* 12 hubs; tabs reuse existing section keys */
 var HUBS=[
  {id:'dash',label:'ড্যাশবোর্ড',icon:'dash',tabs:[['overview','ড্যাশবোর্ড','আজকের কাজ ও সারসংক্ষেপ','dash','#7c3aed']]},
- {id:'students',label:'শিক্ষার্থী',icon:'grad',tabs:[['studentlist','তালিকা','শিক্ষার্থী খোঁজা, দেখা ও ব্যবস্থাপনা','grad','#3b82f6'],['studentadd','নতুন যোগ করুন','নতুন শিক্ষার্থীর তথ্য যোগ করুন','userPlus','#10b981'],['bf-guardian','অভিভাবক ডিরেক্টরি','অভিভাবকের নাম ও মোবাইল নম্বর','heartUsers','#0ea5e9'],['bf-idcard','আইডি কার্ড','শিক্ষার্থীর আইডি কার্ড তৈরি ও প্রিন্ট','id','#38bdf8'],['bf-promotion','প্রমোশন ও আর্কাইভ','পরের শ্রেণিতে তোলা ও পুরোনো রেকর্ড','arrowUpCircle','#f59e0b'],['bf-tc','ছাড়পত্র (TC)','ছাড়পত্র তৈরি ও প্রিন্ট','fileOut','#a855f7'],['bf-testimonial','প্রশংসাপত্র','প্রশংসাপত্র তৈরি ও ডাউনলোড','award','#ec4899']]},
+ {id:'students',label:'শিক্ষার্থী',icon:'grad',tabs:[['studentlist','তালিকা','শিক্ষার্থী খোঁজা, দেখা ও ব্যবস্থাপনা','grad','#3b82f6'],['studentadd','নতুন যোগ করুন','নতুন শিক্ষার্থীর তথ্য যোগ করুন','userPlus','#10b981'],['bf-guardian','অভিভাবক ডিরেক্টরি','অভিভাবকের নাম ও মোবাইল নম্বর','heartUsers','#0ea5e9'],['bf-idcard','আইডি কার্ড','শিক্ষার্থীর আইডি কার্ড তৈরি ও প্রিন্ট','id','#38bdf8'],['bf-promotion','প্রমোশন ও আর্কাইভ','পরের শ্রেণিতে তোলা ও পুরোনো রেকর্ড','arrowUpCircle','#f59e0b'],['bf-tc','ছাড়পত্র (TC)','ছাড়পত্র তৈরি ও প্রিন্ট','fileOut','#a855f7'],['bf-testimonial','প্রশংসাপত্র','প্রশংসাপত্র তৈরি ও ডাউনলোড','award','#ec4899'],['bf-ssc','SSC পরীক্ষার্থী','ফরম ফিলাপ, প্রবেশপত্র ও SSC ফলাফল','clipboard','#d97706']]},
  {id:'admission',label:'ভর্তি',icon:'file',tabs:[['adm-apps','আবেদনসমূহ','জমাকৃত আবেদন দেখুন ও অনুমোদন করুন','file','#e11d48'],['admission','ভর্তি সেটিংস','ভর্তি ফরম ও তথ্য সাজান','sliders','#6366f1']]},
  {id:'attendance',label:'হাজিরা',icon:'calendar',tabs:[['bf-attendance','হাজিরা','প্রতিদিনের উপস্থিতি ও সারসংক্ষেপ','calendar','#0ea5e9']]},
  {id:'exam',label:'পরীক্ষা ও ফলাফল',icon:'clipboard',tabs:[['rm','পরীক্ষা','নম্বর এন্ট্রি, GPA, মার্কশিট ও টেবুলেশন','clipboard','#7c3aed'],['omr','OMR','OMR শিট যাচাই ও নম্বর তোলা','scan','#14b8a6']]},
@@ -7515,7 +7661,8 @@ HUBS.forEach(function(h){lastTab[h.id]=h.tabs[0][0];h.tabs.forEach(function(t){T
 try{var saved=JSON.parse(sessionStorage.getItem('bd-v4-last')||'{}');Object.keys(saved).forEach(function(k){if(lastTab[k]&&TAB2HUB[saved[k]]===k)lastTab[k]=saved[k];});}catch(e){}
 function navTab(b){var oc=b.getAttribute('onclick')||'';var m=oc.match(/switchAdminTab\('([^']+)'/);if(m)return m[1];return (b.id&&b.id.indexOf('nav-')===0)?b.id.slice(4):'';}
 function pendingCount(){
-  var b=origBtn['adm-apps'];if(!b)return 0;
+  if(typeof window.__bdPendingApps==='number')return window.__bdPendingApps;
+  var b=origBtn['adm-apps']||document.getElementById('nav-adm-apps');if(!b)return 0;
   var m=b.textContent.match(/\(([\d০-৯]+)\)/);if(!m)return 0;
   var en=m[1].replace(/[০-৯]/g,function(d){return BN.indexOf(d);});
   return parseInt(en,10)||0;
@@ -7656,8 +7803,8 @@ function buildDashboard(){
   heads.forEach(function(h){if(h.textContent.trim()==='মডিউলসমূহ')wrap=h.parentNode;});
   if(!wrap)return;
   ov.dataset.bdV4='1';
-  wrap.innerHTML='<h4 style="font-size:20px;font-weight:800;color:var(--bd-text);margin:4px 0 14px">আজকের কাজ</h4>'
-    +'<div class="bd-today-grid">'
+  wrap.innerHTML='<h4 style="font-size:20px;font-weight:800;color:var(--bd-text);margin:4px 0 14px">দ্রুত কাজ</h4>'
+    +'<div class="bd-today-grid" style="display:none" aria-hidden="true">'
     +'<button type="button" class="bd-today-card" data-go="adm-apps"><div class="t">অপেক্ষমাণ ভর্তি আবেদন</div><div class="v" id="bd-today-apps">লোড হচ্ছে…</div><div class="s">আবেদন দেখতে চাপুন</div></button>'
     +'<button type="button" class="bd-today-card" data-go="bf-attendance"><div class="t">আজকের হাজিরা</div><div class="v" id="bd-today-att">লোড হচ্ছে…</div><div class="s">হাজিরা নিতে চাপুন</div></button>'
     +'<button type="button" class="bd-today-card" data-go="rm"><div class="t">রেজাল্টের অবস্থা</div><div class="v" id="bd-today-res">সব ঠিক আছে</div><div class="s">পরীক্ষা ও ফলাফলে যান</div></button>'
@@ -7959,7 +8106,7 @@ function kpiContext(){
     var ctx=el.parentNode.querySelector('.bd-kpi-ctx');
     if(!ctx){ctx=document.createElement('div');ctx.className='bd-kpi-ctx';el.parentNode.appendChild(ctx);}
     var txt=fixed[id]||'';
-    if(map[id]){var src=$(map[id]);if(src&&src.textContent&&!/লোড হচ্ছে/.test(src.textContent))txt=src.textContent.trim();}
+    if(map[id]){var src=$(map[id]);if(src&&src.textContent&&!/লোড হচ্ছে/.test(src.textContent))txt=src.textContent.trim(); if(id==='adm-stat-students'&&typeof window.stuAll==='function'){var _ex=window.stuAll().filter(function(r){return r.studentStatus==='examinee';}).length; txt='নিয়মিত শিক্ষার্থী'+(_ex?(' · SSC পরীক্ষার্থী '+_ex+' জন আলাদা'):'')+(txt?(' · '+txt):'');}}
     if(ctx.textContent!==txt)ctx.textContent=txt;
   });
   var head=document.querySelector('.bd-ov-head');
@@ -8178,7 +8325,7 @@ function ensurePagehead(){
 function updatePagehead(){
  var ph=ensurePagehead();if(!ph)return;
  var home=$('bd-hub-home');
- if(home&&home.classList.contains('show')){ph.style.display='none';return;}
+ if(home&&home.classList.contains('show')){ph.style.display='flex';var ht=(home.querySelector('.bd-hub-home-h')||{}).textContent||'মেনু';$('bd-v15-crumb').textContent='অ্যাডমিন প্যানেল  ›  '+ht;$('bd-v15-title').textContent=ht;var pr=$('bd-v15-primary');if(pr)pr.style.display='none';return;}
  ph.style.display='flex';
  var info=tabInfo(curTab);
  $('bd-v15-crumb').textContent=info?(info.hub.label+'  ›  '+info.tab[1]):'অ্যাডমিন প্যানেল';
@@ -8226,13 +8373,17 @@ function ensureTopbar(){
  refreshNotif();
 }
 function pendingApps(){
+ if(typeof window.__bdPendingApps==='number')return window.__bdPendingApps;
  var b=document.querySelector('.bd-v4-badge');
  var t=b?enDigits(b.textContent).replace(/\D/g,''):'';
  return parseInt(t,10)||0;
 }
 function refreshNotif(){
  var items=[],pend=pendingApps();
- if(pend)items.push({label:num(pend)+'টি ভর্তি আবেদন অপেক্ষমাণ',go:'adm-apps'});
+ if(pend)items.push({label:num(pend)+'টি ভর্তি আবেদন অপেক্ষমাণ',go:'adm-apps'}); var _exP=students().filter(function(st){return st.studentStatus==='examinee'&&st.formFillup!=='done';}).length; if(_exP)items.push({label:num(_exP)+' জন SSC পরীক্ষার্থীর ফরম ফিলাপ বাকি',go:'bf-ssc'});
+ try{var _t=(typeof window.bdToday==='function')?window.bdToday():'';var _m=+_t.slice(5,7),_d=+_t.slice(8,10),_y=+_t.slice(0,4);
+  if(_m===12&&_d>=26)items.push({label:'সামনে নতুন বছর '+num(_y+1)+' — প্রমোশনের প্রস্তুতি নাও',go:'bf-promotion'});
+  else if(_m===1)items.push({label:'নতুন বছর '+num(_y)+' — শিক্ষাবর্ষ, প্রমোশন ও রোল মিলিয়ে নাও',go:'bf-promotion'});}catch(e){}
  var today=(typeof window.bdToday==='function')?window.bdToday():null;
  var done=function(){notifItems=items;var n=$('bd-v15-bell-n');
   if(n){n.textContent=num(items.length);n.classList.toggle('show',items.length>0);}};
@@ -8242,7 +8393,7 @@ function refreshNotif(){
  if(attRef)steps.push(attRef.once('value').then(function(s){
    var v=s.val()||{},unmarked=[];
    Object.keys(CLS).forEach(function(ck){
-     var total=students().filter(function(st){return st.classKey===ck;}).length;
+     var total=students().filter(function(st){return st.classKey===ck&&(st.studentStatus||'regular')==='regular';}).length;
      var entries=(v[ck]&&v[ck].entries)||{};
      if(total>0&&Object.keys(entries).length===0)unmarked.push(CLS[ck]);
    });
@@ -8254,16 +8405,17 @@ function refreshNotif(){
    var v=s.val()||{},un=Object.values(v).filter(function(m){return m&&m.status&&m.status!=='published'&&m.status!=='archived';}).length;
    if(un)items.push({label:num(un)+'টি রেজাল্ট প্রকাশ বাকি',go:'rm'});
  }).catch(function(){}));
- if(steps.length)Promise.all(steps).then(done);else done();
+ if(steps.length)return Promise.all(steps).then(done);done();return Promise.resolve();
 }
 function toggleNotif(){
  var n=$('bd-v15-notif');if(!n)return;
- refreshNotif();
+ var render=function(){
  n.innerHTML='<h4>বিজ্ঞপ্তি</h4>'+(notifItems.length?notifItems.map(function(it,i){
    return '<button type="button" class="bd-v15-notif-item" data-i="'+i+'">'+ico('bell',17)+'<span>'+esc(it.label)+'</span></button>';
  }).join(''):'<p style="color:var(--bd-muted);font-size:13.5px">সব ঠিক আছে — নতুন বিজ্ঞপ্তি নেই।</p>');
  n.querySelectorAll('[data-i]').forEach(function(b){b.onclick=function(){n.classList.remove('open');go(notifItems[+b.dataset.i].go);};});
- n.classList.toggle('open');
+ n.classList.toggle('open');};
+ var p=refreshNotif();if(p&&p.then)p.then(render);else render();
 }
 /* ---------- command palette ---------- */
 var palItems=[],palAct=0;
@@ -8306,7 +8458,7 @@ function paletteData(q){
  var out=[];
  out=out.concat(actions.filter(match));
  out=out.concat(studs.filter(match).slice(0,q?8:0));
- out=out.concat(secs.filter(match).slice(0,q?10:12));
+ out=out.concat(secs.filter(match).slice(0,q?20:40));
  return out;
 }
 function renderPalette(q){
@@ -8575,7 +8727,7 @@ function feeLayout(){
  q.addEventListener('input',function(){
   var needle=enDigits(q.value).trim().toLowerCase(),res=$('bd-v15-collect-res');
   if(!needle){res.innerHTML='';return;}
-  var hits=students().filter(function(st){
+  var hits=students().filter(function(st){return (st.studentStatus||'regular')==='regular';}).filter(function(st){
    return enDigits([st.name,st.nameEn,st.roll,st.phone].join(' ')).toLowerCase().indexOf(needle)>=0;
   }).slice(0,8);
   res.innerHTML=hits.length?hits.map(function(st,i){
@@ -8655,7 +8807,7 @@ function ensureDashboardWidgets(){
  var wrap=document.createElement('div');wrap.id='bd-v15-dash';
  wrap.innerHTML='<div class="bd-v15-grid2">'
   +'<div class="bd-v15-widget"><h4>পছন্দের ও সাম্প্রতিক</h4><p class="sub">পেজের উপরে তারকা চাপলে পছন্দে থাকবে</p><div id="bd-v15-favrecent"></div></div>'
-  +'<div class="bd-v15-widget"><h4>আজকের কাজের তালিকা</h4><p class="sub">শ্রেণি অনুযায়ী হাজিরা ও বাকি কাজ</p><div id="bd-v15-checklist"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
+  +'<div class="bd-v15-widget"><h4>আজকের কাজ</h4><p class="sub">শ্রেণি অনুযায়ী হাজিরা ও বাকি কাজ</p><div id="bd-v15-checklist"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
   +'<div class="bd-v15-widget"><h4>গত ৭ দিনের হাজিরা</h4><p class="sub">উপস্থিতির হার (ছুটি বাদে)</p><div id="bd-v15-chart-att"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
   +'<div class="bd-v15-widget"><h4>শ্রেণি অনুযায়ী ফি সংগ্রহ</h4><p class="sub">সাম্প্রতিক পেমেন্ট রেকর্ড থেকে</p><div id="bd-v15-chart-fee"><p style="color:var(--bd-muted);font-weight:700">লোড হচ্ছে…</p></div></div>'
   +'</div>';
@@ -8705,13 +8857,14 @@ function refreshDashboardWidgets(force){
  var feeP=feeRef?feeRef.orderByChild('at').limitToLast(500).once('value').then(function(s){
    var a=[];s.forEach(function(x){a.push(x.val()||{});});return a;}):Promise.resolve([]);
  var metaP=metaRef?metaRef.once('value').then(function(s){return s.val()||{};}):Promise.resolve({});
- Promise.all([attP,feeP,metaP]).then(function(r){
+ var timeout=function(p,label){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error(label+' timeout'));},8000);})]);};
+ Promise.all([timeout(attP,'attendance'),timeout(feeP,'fee'),timeout(metaP,'result')]).then(function(r){
   dashBusy=false;
   var att=r[0],pays=r[1],meta=r[2];
   /* checklist */
   var todayAtt=att[today]||{},rows='';
   Object.keys(CLS).forEach(function(ck){
-   var total=students().filter(function(st){return st.classKey===ck;}).length;
+   var total=students().filter(function(st){return st.classKey===ck&&(st.studentStatus||'regular')==='regular';}).length;
    if(!total)return;
    var entries=(todayAtt[ck]&&todayAtt[ck].entries)||{};
    var marked=Object.keys(entries).length;
@@ -8728,7 +8881,7 @@ function refreshDashboardWidgets(force){
   rows+='<div class="bd-v15-check'+(unpub?'':' done')+'"><span class="dot">'+ico(unpub?'clock':'check',14)+'</span>'
    +'<span>রেজাল্ট প্রকাশ — '+(unpub?(num(unpub)+'টি বাকি'):'সব ঠিক আছে')+'</span>'
    +'<button type="button" class="bd-v15-btn go" data-go="rm">দেখুন</button></div>';
-  check.innerHTML=rows||'<p style="color:var(--bd-muted);font-weight:700">তথ্য নেই।</p>';
+  var _exAll=students().filter(function(st){return st.studentStatus==='examinee';}); var _exP=_exAll.filter(function(st){return st.formFillup!=='done';}).length; if(_exAll.length)rows+='<div class="bd-v15-check'+(_exP?'':' done')+'"><span class="dot">'+ico(_exP?'clock':'check',14)+'</span><span>SSC পরীক্ষার্থী '+num(_exAll.length)+' জন — ফরম ফিলাপ '+(_exP?(num(_exP)+' জনের বাকি'):'সবার সম্পন্ন')+'</span><button type="button" class="bd-v15-btn go" data-go="bf-ssc">দেখুন</button></div>'; check.innerHTML=rows||'<p style="color:var(--bd-muted);font-weight:700">তথ্য নেই।</p>';
   check.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){go(b.dataset.go);};});
   /* 7-day attendance chart */
   var days=[];
@@ -8742,12 +8895,12 @@ function refreshDashboardWidgets(force){
   var ca=$('bd-v15-chart-att');if(ca)ca.innerHTML=barsHTML(days,function(v){return num(v)+'%';});
   /* fee by class */
   var byCls={};Object.keys(CLS).forEach(function(ck){byCls[ck]=0;});
-  pays.forEach(function(x){if(byCls[x.ck]!=null)byCls[x.ck]+=+x.amount||0;});
+  pays.forEach(function(x){var ck=String(x.ck||'');if(/^[6-9]$|^10$/.test(ck))ck='c'+ck;if(byCls[ck]!=null)byCls[ck]+=+x.amount||0;});
   var feeItems=Object.keys(CLS).map(function(ck){
    return {label:CLS[ck].replace(' শ্রেণি',''),v:byCls[ck]};});
   var cf=$('bd-v15-chart-fee');
   if(cf)cf.innerHTML=barsHTML(feeItems,function(v){return '৳'+num(v.toLocaleString('en-IN'));});
- }).catch(function(){dashBusy=false;});
+ }).catch(function(e){dashBusy=false;lastDash=0;var c=$('bd-v15-checklist');if(c)c.innerHTML='<p style="color:var(--bd-muted);font-weight:700">আজকের কাজের তথ্য পড়া যায়নি — সংযোগ/Rules দেখুন।</p><button type="button" class="bd-v15-btn" id="bd-v17-dash-retry">আবার চেষ্টা করুন</button>';var rb=$('bd-v17-dash-retry');if(rb)rb.onclick=function(){refreshDashboardWidgets(true);};['bd-v15-chart-att','bd-v15-chart-fee'].forEach(function(id){var el=$(id);if(el)el.innerHTML='<p style="color:var(--bd-muted);font-weight:700">তথ্য পড়া যায়নি।</p>';});});
 }
 /* ---------- student 360 profile ---------- */
 var profStudent=null;
@@ -8771,7 +8924,8 @@ function openProfile(k,id){
   +(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<div class="bd-v15-prof-ph">ছবি নেই</div>')
   +'<div style="flex:1;min-width:200px"><h2 style="font-size:24px;font-weight:800">'+esc(st.name||'')+'</h2>'
   +(st.nameEn?'<p style="color:var(--bd-muted)">'+esc(st.nameEn)+'</p>':'')
-  +'<p style="font-weight:800;margin-top:5px">'+esc(CLS[st.classKey]||'')+(st.section?' · শাখা '+esc(st.section):'')+(st.group?' · '+esc(st.group):'')+' · রোল '+esc(num(st.roll||''))+'</p></div>'
+  +'<p style="font-weight:800;margin-top:5px">'+esc(CLS[st.classKey]||'')+(st.section?' · শাখা '+esc(st.section):'')+(st.group?' · '+esc(st.group):'')+' · রোল '+esc(num(st.roll||''))+'</p>'
+  +'<p style="margin-top:6px"><span class="bd-v15-chip" style="cursor:default">'+(st.studentStatus==='examinee'?('SSC পরীক্ষার্থী · '+esc(num(st.sscYear||''))):st.studentStatus==='archived'?'আর্কাইভ':'নিয়মিত শিক্ষার্থী')+'</span></p></div>'
   +'<div style="display:flex;flex-wrap:wrap;gap:8px">'
   +(phone?'<a class="bd-v15-btn" href="tel:'+esc(phone)+'">'+ico('phone',16)+' অভিভাবককে কল</a>'
     +'<a class="bd-v15-btn" target="_blank" rel="noopener" href="https://wa.me/88'+esc(phone)+'">WhatsApp</a>':'')
@@ -8813,6 +8967,7 @@ function renderProfileTab(tab){
    +kv('পিতার নাম',st.father)+kv('মাতার নাম',st.mother)
    +kv('অভিভাবকের মোবাইল',num(st.phone||''))
    +kv('বর্তমান ঠিকানা',st.presentAddr)+kv('স্থায়ী ঠিকানা',st.permanentAddr)
+   +(st.studentStatus==='examinee'?kv('অবস্থা','SSC পরীক্ষার্থী')+kv('SSC বছর',num(st.sscYear||''))+kv('বোর্ড রেজিস্ট্রেশন নং',num(st.boardRegNo||''))+kv('বোর্ড রোল',num(st.boardRoll||''))+kv('ফরম ফিলাপ',st.formFillup==='done'?'সম্পন্ন':'বাকি')+kv('প্রবেশপত্র',st.admitCardStatus==='given'?'দেওয়া হয়েছে':'বাকি')+kv('নির্বাচনী ফল',st.selectionResult==='pass'?'পাস':st.selectionResult==='fail'?'ফেল':'বাকি')+kv('SSC GPA',num(st.sscGpa||'')):kv('অবস্থা',st.studentStatus==='archived'?'আর্কাইভ':'নিয়মিত'))
    +'</div>';
   return;
  }
@@ -9076,7 +9231,7 @@ function bellExtra(){
  var st=bannerState();
  if(!st.showNew&&!st.showUpcoming)return;
  var n=$('bd-v15-bell-n');
- if(n){n.classList.add('show');if(!n.textContent.trim())n.textContent=bn(1);}
+ if(n){n.classList.add('show');}
  var panel=$('bd-v15-notif');
  if(panel&&panel.classList.contains('open')&&!$('bd-v16-notif-item')){
   var btn=document.createElement('button');btn.type='button';btn.id='bd-v16-notif-item';
@@ -9094,7 +9249,7 @@ function ensurePromo(){
  var from=$('bf-pr-from');if(!from||$('bd-v16-promo'))return;
  var host=from.closest('.admin-tab-panel')||from.parentElement;
  if(!host)return;
- var y=todayStr().slice(0,4);
+ var _t=todayStr(),_y=+_t.slice(0,4),_m=+_t.slice(5,7),_d=+_t.slice(8,10); var y=String((_m===12&&_d>=26)?_y+1:_y);
  var items=[
   ['promo','সব শ্রেণির প্রমোশন দেওয়া হয়েছে (৬ষ্ঠ→৭ম, ৭ম→৮ম, ৮ম→৯ম, ৯ম→১০ম)'],
   ['roll','নতুন শ্রেণিতে রোল সাজানো হয়েছে'],
@@ -9103,7 +9258,7 @@ function ensurePromo(){
  ];
  var saved={};try{saved=JSON.parse(lsGet('bd-promo-check-'+y)||'{}');}catch(e){}
  var card=document.createElement('div');card.id='bd-v16-promo';
- card.innerHTML='<h4>নতুন শিক্ষাবর্ষ '+bn(y)+' — প্রমোশন চেকলিস্ট</h4>'
+ card.innerHTML='<h4>নতুন শিক্ষাবর্ষ '+bn(y)+' — প্রমোশন প্রস্তুতি চেকলিস্ট</h4>'
   +'<p>নিচের কাজগুলো একে একে শেষ করে টিক দাও। টিক এই ব্রাউজারেই থাকে, কাউকে নিজে থেকে প্রমোশন দেওয়া হবে না — প্রমোশন আগের মতোই তালিকা বেছে দিতে হবে।</p>'
   +items.map(function(it){
     return '<label><input type="checkbox" data-k="'+it[0]+'"'+(saved[it[0]]?' checked':'')+'><span>'+it[1]+'</span></label>';
@@ -9131,5 +9286,408 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 setInterval(tick,1600);
 })();
 </script>
+<!-- v17: urgent sweep fixes + responsive header/logo/notification -->
+<style id="bd-v17">
+@media screen{
+#admin-dashboard-box,#admin-dashboard-box main{overflow-x:hidden}
+#admin-dashboard-box>div:first-child{position:sticky;top:0;z-index:80;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:10px;min-height:64px;padding:8px 16px!important;box-sizing:border-box}
+#admin-dashboard-box>div:first-child>*{min-width:0}
+.bd-v17-brand{display:flex;align-items:center;gap:11px;flex:0 1 auto;min-width:0}
+.bd-v17-brand .bd-logo-tile{width:46px;height:46px;flex:none;border-radius:14px;background:var(--bd-card2);border:1px solid var(--bd-border);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bd-v17-brand .bd-logo-tile img{width:40px;height:40px;object-fit:contain}
+.bd-v17-brand-text{min-width:0;line-height:1.25}
+.bd-v17-brand-text h3{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-v17-brand-text p{margin:1px 0 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.bd-v17-tools{display:flex;align-items:center;gap:8px;flex:1 1 auto;justify-content:flex-end;min-width:0}
+.bd-v17-actions{display:flex;align-items:center;gap:8px;flex:none}
+#bd-v15-searchpill{flex:0 1 340px;min-width:150px;justify-content:flex-start}
+#bd-v15-searchpill .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#admin-dashboard-box>div:first-child button{min-height:40px;flex:none}
+#bd-v15-bell{overflow:visible}
+#bd-v15-bell .n{top:-6px;right:-6px;z-index:2}
+.bd-v17-side-brand{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;margin-bottom:8px;border-bottom:1px solid var(--bd-border);min-height:64px;box-sizing:border-box}
+.bd-v17-side-brand .bd-logo-tile{width:46px;height:46px;flex:none;border-radius:14px;background:var(--bd-card2);border:1px solid var(--bd-border);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bd-v17-side-brand img{width:40px;height:40px;object-fit:contain}
+.bd-v17-side-text{min-width:0;flex:1;line-height:1.3}
+.bd-v17-side-text b{display:block;font-size:13.5px;color:var(--bd-text);white-space:normal;overflow-wrap:anywhere}
+.bd-v17-side-text span{display:block;font-size:11px;color:var(--bd-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-v17-side-close{display:none}
+#admin-dashboard-box.bd-collapsed .bd-v17-side-brand{justify-content:center;padding-inline:0}
+#admin-dashboard-box.bd-collapsed .bd-v17-side-text{display:none}
+#bd-v16-banner{box-sizing:border-box;width:100%;max-width:100%;overflow:hidden}
+#bd-v16-banner h4,#bd-v16-banner p{overflow-wrap:anywhere}
+#bd-v16-banner .row{display:flex;flex-wrap:wrap;gap:8px}
+#bd-v16-banner button{min-height:42px}
+#bd-v15-notif{box-sizing:border-box;max-height:min(70dvh,560px);overflow-y:auto}
+#bd-v15-notif .bd-v15-notif-item{min-height:44px;overflow-wrap:anywhere}
+#admin-toast{box-sizing:border-box;width:100%;overflow-wrap:anywhere}
+#bd-pop{box-sizing:border-box;width:min(430px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)}
+.bd-v17-pal-foot{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;border-top:1px solid var(--bd-border);color:var(--bd-muted);font-size:12px;font-weight:700}
+.bd-v17-pal-foot kbd{border:1px solid var(--bd-border);border-radius:5px;padding:0 5px;background:var(--bd-card2)}
+form:has(.bd-sticky-save),.admin-tab-panel:has(.bd-sticky-save){padding-bottom:118px!important}
+.bd-sticky-save{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-width:100%;box-sizing:border-box}
+body.bd-v17-sticky #bd-fab{bottom:calc(178px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:1024px){
+ .bd-sticky-save{bottom:16px!important}
+ body.bd-v17-sticky #bd-fab{bottom:104px!important}
+ #admin-dashboard-box>div:first-child{padding-inline:22px!important}
+}
+@media(max-width:1100px){
+ .bd-v17-brand-text p{max-width:210px}
+ #bd-v15-searchpill{flex-basis:220px}
+ .bd-v17-actions .bd-hide-mobile{display:none!important}
+}
+@media(max-width:767px){
+ #admin-dashboard-box>div:first-child{gap:7px;padding:7px 10px!important;min-height:58px}
+ .bd-v17-brand{gap:8px;flex:1 1 auto}
+ .bd-v17-brand .bd-logo-tile{width:40px;height:40px;border-radius:12px}
+ .bd-v17-brand .bd-logo-tile img{width:35px;height:35px}
+ .bd-v17-brand-text h3{font-size:15px;max-width:34vw}
+ .bd-v17-brand-text p{font-size:10.5px;max-width:34vw}
+ .bd-v17-tools{flex:none;gap:6px}
+ #bd-v15-searchpill{flex:none;min-width:40px;width:40px;height:40px;padding:0!important;justify-content:center;border-radius:12px}
+ #bd-v15-searchpill .lbl,#bd-v15-searchpill kbd{display:none!important}
+ .bd-v17-actions{gap:6px}
+ .bd-v17-actions button{width:40px!important;height:40px;padding:0!important;justify-content:center}
+ .bd-v17-actions .bd-lo-t{display:none!important}
+ .bd-lang-pill,.bd-sync-dot{display:none!important}
+ #bd-v15-notif{top:64px;left:10px;right:10px;width:auto;max-width:none}
+ #bd-v16-banner{padding:14px}
+ #bd-v16-banner .row button{flex:1 1 100%}
+ .bd-v17-side-close{display:inline-flex;flex:none}
+ #admin-dashboard-box aside{width:min(300px,88vw)!important}
+}
+@media(max-width:420px){
+ .bd-v17-brand-text p{display:none}
+ .bd-v17-brand-text h3{max-width:30vw}
+}
+}
+@media print{#bd-v17-side-brand{display:none!important}}
+</style>
+<script id="bd-v17-js">
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+var BN='০১২৩৪৫৬৭৮৯';
+function bn(v){return String(v==null?'':v).replace(/\d/g,function(d){return BN[+d];});}
+function en(v){return String(v==null?'':v).replace(/[০-৯]/g,function(d){return BN.indexOf(d);});}
+function dbRef(path){try{var a=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:(window.fbAuth||null);if(typeof firebase==='undefined'||!a||!a.currentUser)return null;return firebase.database().ref(path);}catch(e){return null;}}
+/* single pending-admissions source */
+var pendingListening=false;
+function syncPending(n){
+ if(typeof n!=='number'||isNaN(n))return;
+ window.__bdPendingApps=n;
+ document.querySelectorAll('.bd-v4-badge').forEach(function(el){el.textContent=n?bn(n):'';el.style.display=n?'':'none';});
+ var apps=$('bd-today-apps');if(apps)apps.textContent=bn(n)+'টি আবেদন অপেক্ষমাণ';
+ document.querySelectorAll('#bd-v15-checklist .bd-v15-check').forEach(function(row){
+  if(/ভর্তি আবেদন/.test(row.textContent)){
+   row.classList.toggle('done',!n);
+   var spans=row.querySelectorAll('span');if(spans[1])spans[1].textContent='ভর্তি আবেদন — '+(n?bn(n)+'টি অপেক্ষমাণ':'সব দেখা হয়েছে');
+  }
+ });
+}
+function listenPending(){
+ if(pendingListening)return;
+ var ref=dbRef('admissionApplications');if(!ref)return;
+ pendingListening=true;
+ ref.on('value',function(s){syncPending(Object.keys(s.val()||{}).length);},function(){pendingListening=false;});
+}
+document.addEventListener('bd-pending-apps',function(e){syncPending(e.detail);});
+/* header + sidebar brand */
+function tagHeader(){
+ var box=$('admin-dashboard-box');if(!box)return;
+ var header=box.children[0];if(!header)return;
+ header.classList.add('bd-v17-header');
+ var brand=null;
+ [].slice.call(header.children).forEach(function(ch){
+  if(ch.querySelector&&ch.querySelector('img[data-school-logo],.bd-logo-tile')&&ch.querySelector('h3'))brand=ch;
+ });
+ if(brand){
+  brand.classList.add('bd-v17-brand');
+  var txt=brand.querySelector('div');if(txt)txt.classList.add('bd-v17-brand-text');
+ }
+ var pill=$('bd-v15-searchpill'),bell=$('bd-v15-bell');
+ var tools=null;
+ [].slice.call(header.children).forEach(function(ch){
+  if(ch!==brand&&ch.querySelector&&ch.querySelector('.bd-lang-pill,.bd-sync-dot'))tools=ch;
+ });
+ if(!tools){tools=document.createElement('div');header.appendChild(tools);}
+ tools.classList.add('bd-v17-tools');
+ if(pill&&pill.parentNode!==tools)tools.insertBefore(pill,tools.firstChild);
+ if(bell&&bell.parentNode!==tools)tools.appendChild(bell);
+ [].slice.call(header.children).forEach(function(ch){
+  if(ch!==brand&&ch!==tools&&ch.querySelector&&ch.querySelector('button'))ch.classList.add('bd-v17-actions');
+ });
+ /* sidebar brand */
+ var aside=box.querySelector('aside');
+ if(aside&&!$('bd-v17-side-brand')){
+  var img=header.querySelector('img[data-school-logo]');
+  var src=img?img.getAttribute('src'):'';
+  var b=document.createElement('div');b.id='bd-v17-side-brand';b.className='bd-v17-side-brand';
+  b.innerHTML='<span class="bd-logo-tile">'+(src?'<img alt="লোগো" src="'+src.replace(/"/g,'&quot;')+'">':'')+'</span>'
+   +'<span class="bd-v17-side-text"><b>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</b><span>অ্যাডমিন প্যানেল</span></span>'
+   +'<button type="button" class="bd-icon-btn bd-v17-side-close" aria-label="মেনু বন্ধ করুন">✕</button>';
+  aside.insertBefore(b,aside.firstChild);
+  b.querySelector('.bd-v17-side-close').onclick=function(){box.classList.remove('bd-drawer-open');document.body.classList.remove('bd-drawer-open');};
+ }else if(aside){
+  var simg=aside.querySelector('#bd-v17-side-brand img'),himg=header.querySelector('img[data-school-logo]');
+  if(simg&&himg&&himg.getAttribute('src')&&simg.getAttribute('src')!==himg.getAttribute('src'))simg.src=himg.getAttribute('src');
+ }
+}
+/* dashboard stray forms cleanup */
+function cleanDashboard(){
+ var ov=$('admin-tab-overview');if(!ov)return;
+ ov.querySelectorAll('#bf-tc-formwrap,#bf-testimonial-formwrap').forEach(function(el){
+  var p=el;while(p&&p.parentNode!==ov)p=p.parentNode;
+  if(p)p.style.display='none';
+ });
+ [].slice.call(ov.children).forEach(function(ch){
+  if(ch.classList&&ch.classList.contains('admin-tab-panel'))ch.style.display='none';
+ });
+}
+/* palette hints */
+function paletteHints(){
+ var pal=document.querySelector('#bd-v15-palette .bd-v15-pal');
+ if(pal&&!pal.querySelector('.bd-v17-pal-foot')){
+  var f=document.createElement('div');f.className='bd-v17-pal-foot';
+  f.innerHTML='<span><kbd>↑</kbd> <kbd>↓</kbd> বাছাই</span><span><kbd>Enter</kbd> খুলুন</span><span><kbd>Esc</kbd> বন্ধ</span><span><kbd>Ctrl K</kbd> খোঁজা</span>';
+  pal.appendChild(f);
+ }
+}
+/* breadcrumb from visible panel / hub */
+function breadcrumb(){
+ var crumb=$('bd-v15-crumb'),title=$('bd-v15-title');if(!crumb||!title)return;
+ var home=$('bd-hub-home');
+ if(home&&home.classList.contains('show')){
+  var ht=(home.querySelector('.bd-hub-home-h')||{}).textContent||'মেনু';
+  crumb.textContent='অ্যাডমিন প্যানেল  ›  '+ht;title.textContent=ht;return;
+ }
+ var panel=document.querySelector('.admin-tab-panel:not(.hidden)');
+ if(!panel)return;
+ var key=panel.id.replace('admin-tab-',''),hubs=(window.BDV4&&window.BDV4.hubs)||[];
+ for(var i=0;i<hubs.length;i++)for(var j=0;j<hubs[i].tabs.length;j++){
+  if(hubs[i].tabs[j][0]===key){crumb.textContent=hubs[i].label+'  ›  '+hubs[i].tabs[j][1];title.textContent=hubs[i].tabs[j][1];return;}
+ }
+}
+/* ID picker + exam default + numerals + sticky state */
+var examDefaultDone=false;
+function misc(){
+ var idPanel=$('admin-tab-bf-idcard'),idSel=$('bf-id-stu');
+ if(idPanel&&!idPanel.classList.contains('hidden')&&idSel&&idSel.options.length<=1&&window.BF&&BF.idFill)BF.idFill();
+ ['fm-session','bf-id-session'].forEach(function(id){var el=$(id);if(el&&document.activeElement!==el&&/^\d{4}$/.test(el.value))el.value=bn(el.value);});
+ var sticky=document.querySelector('.bd-sticky-save,#bf-att-sticky:not(.hidden)');
+ document.body.classList.toggle('bd-v17-sticky',!!sticky);
+ if(!examDefaultDone){
+  var g=$('g-ex');
+  if(g&&g.options.length>1&&typeof window.stuAll==='function'){
+   var counts={};window.stuAll().forEach(function(s){counts[s.classKey]=(counts[s.classKey]||0)+1;});
+   function classOf(opt){var t=en(opt.textContent);var m=t.match(/([6-9]|10)\s*(?:ষ্ঠ|ম|র্থ|শ্রেণি|class)/i)||t.match(/\bc(6|7|8|9|10)\b/i);return m?'c'+m[1]:'';}
+   var cur=g.options[g.selectedIndex],curCk=cur?classOf(cur):'';
+   if(curCk&&!counts[curCk]){
+    for(var i=0;i<g.options.length;i++){var ck=classOf(g.options[i]);if(ck&&counts[ck]){g.selectedIndex=i;g.dispatchEvent(new Event('change',{bubbles:true}));break;}}
+   }
+   examDefaultDone=true;
+  }
+ }
+}
+function tick(){try{listenPending();tagHeader();cleanDashboard();paletteHints();breadcrumb();misc();
+ if(typeof window.__bdPendingApps==='number')syncPending(window.__bdPendingApps);}catch(e){if(window.console)console.warn('bd-v17',e);}}
+window.BDV17={syncPending:syncPending,
+ nextSerial:function(prefix,year,serials){var max=0;(serials||[]).forEach(function(v){var m=en(v).trim().match(new RegExp('^'+prefix+'-(?:'+year+'-)?(\\d+)$'));if(m)max=Math.max(max,+m[1]);});return prefix+'-'+year+'-'+String(max+1).padStart(3,'0');},
+ feeByClass:function(pays){var o={c6:0,c7:0,c8:0,c9:0,c10:0};(pays||[]).forEach(function(x){var ck=String(x.ck||'');if(/^[6-9]$|^10$/.test(ck))ck='c'+ck;if(o[ck]!=null)o[ck]+=+x.amount||0;});return o;},
+ promoYear:function(iso){var y=+iso.slice(0,4),m=+iso.slice(5,7),d=+iso.slice(8,10);return (m===12&&d>=26)?y+1:y;}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,1200);
+})();
+</script>
+
+<style id="bd-v18">
+@media screen{
+.bd-v18-wrap{background:var(--bd-card);border:1px solid var(--bd-border);border-radius:16px;padding:16px;box-shadow:var(--bd-shadow)}
+.bd-v18-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.bd-v18-tools label{font-size:12.5px;font-weight:800;color:var(--bd-text)}
+.bd-v18-tools select,.bd-v18-tools input{display:block;margin-top:5px;min-height:42px}
+.bd-v18-tablewrap{overflow-x:auto;border:1px solid var(--bd-border);border-radius:14px}
+.bd-v18-table{width:100%;min-width:980px;border-collapse:collapse;font-size:13px}
+.bd-v18-table th,.bd-v18-table td{padding:9px 10px;border-top:1px solid var(--bd-border);text-align:left;vertical-align:middle}
+.bd-v18-table thead th{border-top:0;color:var(--bd-muted);font-size:12px}
+.bd-v18-table input,.bd-v18-table select{min-height:38px;max-width:150px}
+.bd-v18-pill{display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(217,119,6,.16);color:#f59e0b;font-weight:800;font-size:12px}
+html[data-bd-theme="light"] .bd-v18-pill{color:#92400e}
+}
+</style>
+<script id="bd-v18-js">
+/* v18 SSC examinee system: status inside existing student records, no new Firebase path */
+(function(){
+"use strict";
+var BN='০১২৩৪৫৬৭৮৯';
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){return String(v==null?'':v).replace(/\d/g,function(d){return BN[d];});}
+function enD(s){return String(s==null?'':s).replace(/[০-৯]/g,function(d){return BN.indexOf(d);});}
+function toast(m){if(typeof window.showAdminToast==='function')window.showAdminToast(m);else alert(m);}
+function students(){try{return (typeof window.stuAll==='function')?window.stuAll():[];}catch(e){return [];}}
+function statusOf(s){return (s&&s.studentStatus)||'regular';}
+function isRegular(s){return statusOf(s)==='regular';}
+function isExaminee(s){return statusOf(s)==='examinee';}
+function sscYearDefault(iso){
+ var t=iso||((typeof window.bdToday==='function')?window.bdToday():new Date().toISOString().slice(0,10));
+ var y=+String(t).slice(0,4),m=+String(t).slice(5,7),d=+String(t).slice(8,10);
+ return (m===12&&d>=26)?y+1:y;
+}
+function examinees(){return students().filter(isExaminee).sort(function(a,b){
+ return String(a.sscYear||'').localeCompare(String(b.sscYear||''))||(+a.roll||0)-(+b.roll||0);});}
+function dbStudents(){try{
+ var a=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:(window.fbAuth||null);
+ if(typeof firebase==='undefined'||!a||!a.currentUser)return null;
+ return firebase.database().ref('students');}catch(e){return null;}}
+function selectedPromo(){
+ var fromEl=$('bf-pr-from'),ck=fromEl?fromEl.value:'';
+ var ids=[].slice.call(document.querySelectorAll('.bf-pr-chk:checked')).map(function(c){return c.value;});
+ return students().filter(function(s){return s.classKey===ck&&ids.indexOf(s.id)>=0;});
+}
+function setStatus(list,status){
+ if(!list.length){toast('আগে তালিকা থেকে শিক্ষার্থী নির্বাচন করুন');return Promise.resolve(false);}
+ var year=sscYearDefault();
+ var msg=status==='examinee'
+  ? num(list.length)+' জনকে SSC '+num(year)+' পরীক্ষার্থী করবেন? তারা নিয়মিত হাজিরা ও ফির হিসাব থেকে সরে আলাদা SSC তালিকায় যাবে।'
+  : num(list.length)+' জনকে আবার নিয়মিত শিক্ষার্থী করবেন? তারা আগের শ্রেণির হাজিরা ও ফির হিসাবে ফিরবে।';
+ if(!confirm(msg))return Promise.resolve(false);
+ var ref=dbStudents();if(!ref){toast('ডাটাবেসের সঙ্গে সংযোগ নেই — আবার চেষ্টা করুন');return Promise.resolve(false);}
+ var up={};
+ list.forEach(function(s){
+  var base=s.classKey+'/'+s.id+'/';
+  up[base+'studentStatus']=status;
+  up[base+'updatedAt']=Date.now();
+  if(status==='examinee'){
+   if(!s.sscYear)up[base+'sscYear']=String(year);
+   if(!s.formFillup)up[base+'formFillup']='pending';
+   if(!s.admitCardStatus)up[base+'admitCardStatus']='pending';
+   if(!s.selectionResult)up[base+'selectionResult']='pending';
+  }
+ });
+ return ref.update(up).then(function(){
+  toast(status==='examinee'?(num(list.length)+' জন SSC পরীক্ষার্থী হয়েছে'):(num(list.length)+' জন নিয়মিত হয়েছে'));
+  if(window.BF&&BF.promoLoad)BF.promoLoad();
+  renderSSC(true);
+  return true;
+ }).catch(function(e){toast('সংরক্ষণ ব্যর্থ — কারণ: '+((e&&e.code)||(e&&e.message)||'অজানা'));return false;});
+}
+function makeExaminee(){return setStatus(selectedPromo().filter(function(s){return !isExaminee(s);}),'examinee');}
+function makeRegular(){return setStatus(selectedPromo().filter(isExaminee),'regular');}
+function selOpts(cur,opts){return opts.map(function(o){
+ return '<option value="'+o[0]+'"'+(String(cur||opts[0][0])===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('');}
+function ensurePanel(){
+ if($('admin-tab-bf-ssc'))return true;
+ var hostEl=$('admin-tab-studentadd');if(!hostEl||!hostEl.parentNode)return false;
+ var d=document.createElement('div');d.id='admin-tab-bf-ssc';d.className='admin-tab-panel hidden space-y-4';
+ d.innerHTML='<h3 class="font-serif-bn text-xl font-bold text-brand-900">SSC পরীক্ষার্থী</h3>'
+  +'<p class="text-xs text-gray-600">পুরোনো দশম শ্রেণির পরীক্ষার্থীরা এখানে আলাদা থাকবে — নিয়মিত হাজিরা ও ফির হিসাবে আসবে না। নতুন দশম শ্রেণি নিয়মিত তালিকাতেই থাকবে।</p>'
+  +'<div class="bd-v18-wrap"><div id="bd-v18-ssc-body"></div></div>';
+ hostEl.parentNode.appendChild(d);
+ return true;
+}
+var lastSig='';
+function renderSSC(force){
+ if(!ensurePanel())return;
+ var panel=$('admin-tab-bf-ssc'),body=$('bd-v18-ssc-body');if(!body)return;
+ var all=examinees();
+ var years=[];all.forEach(function(s){var y=String(s.sscYear||sscYearDefault());if(years.indexOf(y)<0)years.push(y);});
+ years.sort().reverse();
+ var defYear=String(sscYearDefault());
+ if(years.indexOf(defYear)<0)years.unshift(defYear);
+ var yearEl=$('bd-v18-year'),qEl=$('bd-v18-q');
+ var year=yearEl?yearEl.value:defYear;
+ var q=qEl?enD(qEl.value).trim().toLowerCase():'';
+ var rows=all.filter(function(s){
+  if(year!=='all'&&String(s.sscYear||defYear)!==year)return false;
+  if(!q)return true;
+  return enD([s.name,s.nameEn,s.roll,s.boardRoll,s.boardRegNo,s.phone].join(' ')).toLowerCase().indexOf(q)>=0;
+ });
+ var sig=JSON.stringify([year,q,rows.map(function(s){return [s.classKey,s.id,s.sscYear,s.boardRegNo,s.boardRoll,s.formFillup,s.admitCardStatus,s.selectionResult,s.sscGpa].join('|');})]);
+ var editing=panel.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName||'');
+ if(!force&&sig===lastSig)return;
+ if(!force&&editing&&panel.classList.contains('hidden')===false&&lastSig)return;
+ lastSig=sig;
+ var pend=rows.filter(function(s){return s.formFillup!=='done';}).length;
+ body.innerHTML='<div class="bd-v18-tools">'
+  +'<label>SSC বছর<select id="bd-v18-year"><option value="all">সব বছর</option>'
+  +years.map(function(y){return '<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+num(y)+'</option>';}).join('')+'</select></label>'
+  +'<label>খুঁজুন<input id="bd-v18-q" type="text" value="'+esc(qEl?qEl.value:'')+'" placeholder="নাম, রোল, বোর্ড রোল…"></label>'
+  +'<button type="button" class="bd-v15-btn" id="bd-v18-print">তালিকা প্রিন্ট</button>'
+  +'<span style="font-weight:800">মোট '+num(rows.length)+' জন · ফরম ফিলাপ বাকি '+num(pend)+' জন</span></div>'
+  +(rows.length?'<div class="bd-v18-tablewrap"><table class="bd-v18-table"><thead><tr>'
+   +'<th>শিক্ষার্থী</th><th>বোর্ড রেজি. নং</th><th>বোর্ড রোল</th><th>ফরম ফিলাপ</th><th>প্রবেশপত্র</th><th>নির্বাচনী ফল</th><th>SSC GPA</th><th>কাজ</th></tr></thead><tbody>'
+   +rows.map(function(s){
+     var k=esc(s.classKey),id=esc(s.id);
+     return '<tr data-k="'+k+'" data-id="'+id+'"><td><b>'+esc(s.name||'')+'</b><br><span style="color:var(--bd-muted)">রোল '+num(s.roll||'')+(s.group?' · '+esc(s.group):'')+'</span><br><span class="bd-v18-pill">SSC '+num(s.sscYear||defYear)+'</span></td>'
+      +'<td><input data-f="boardRegNo" value="'+esc(num(s.boardRegNo||''))+'" aria-label="বোর্ড রেজিস্ট্রেশন নং"></td>'
+      +'<td><input data-f="boardRoll" value="'+esc(num(s.boardRoll||''))+'" inputmode="numeric" aria-label="বোর্ড রোল"></td>'
+      +'<td><select data-f="formFillup">'+selOpts(s.formFillup,[['pending','বাকি'],['done','সম্পন্ন']])+'</select></td>'
+      +'<td><select data-f="admitCardStatus">'+selOpts(s.admitCardStatus,[['pending','বাকি'],['given','দেওয়া হয়েছে']])+'</select></td>'
+      +'<td><select data-f="selectionResult">'+selOpts(s.selectionResult,[['pending','বাকি'],['pass','পাস'],['fail','ফেল']])+'</select></td>'
+      +'<td><input data-f="sscGpa" value="'+esc(num(s.sscGpa||''))+'" inputmode="decimal" aria-label="SSC GPA"></td>'
+      +'<td style="white-space:nowrap"><button type="button" class="bd-v15-btn pri" data-act="save">সংরক্ষণ</button> '
+      +'<button type="button" class="bd-v15-btn" data-act="view">প্রোফাইল</button> '
+      +'<button type="button" class="bd-v15-btn" data-act="regular">নিয়মিতে ফেরত</button></td></tr>';
+    }).join('')+'</tbody></table></div>'
+   :'<p style="color:var(--bd-muted);font-weight:700;padding:14px 0">এই বছরে কোনো SSC পরীক্ষার্থী নেই। প্রমোশন ও আর্কাইভ পেজ থেকে পুরোনো দশম শ্রেণিকে “SSC পরীক্ষার্থী করুন”।</p>');
+ var y2=$('bd-v18-year'),q2=$('bd-v18-q');
+ if(y2)y2.onchange=function(){lastSig='';renderSSC(true);};
+ if(q2)q2.oninput=function(){var pos=q2.selectionStart;lastSig='';renderSSC(true);
+  var nq=$('bd-v18-q');if(nq){nq.focus();try{nq.setSelectionRange(pos,pos);}catch(e){}}};
+ var pr=$('bd-v18-print');if(pr)pr.onclick=function(){printSSC(rows,year);};
+ body.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){
+  var tr=b.closest('tr'),k=tr.dataset.k,id=tr.dataset.id;
+  var st=students().filter(function(x){return x.classKey===k&&x.id===id;})[0];
+  if(b.dataset.act==='view'){if(typeof window.viewStudent==='function')window.viewStudent(k,id);return;}
+  if(b.dataset.act==='regular'){if(st)setStatus([st],'regular');return;}
+  var ref=dbStudents();if(!ref){toast('ডাটাবেসের সঙ্গে সংযোগ নেই');return;}
+  var up={};tr.querySelectorAll('[data-f]').forEach(function(el){
+   up[k+'/'+id+'/'+el.dataset.f]=enD(el.value).trim();});
+  up[k+'/'+id+'/updatedAt']=Date.now();
+  b.disabled=true;
+  ref.update(up).then(function(){b.disabled=false;toast('পরীক্ষার্থীর তথ্য সংরক্ষিত হয়েছে');lastSig='';renderSSC(true);})
+   .catch(function(e){b.disabled=false;toast('সংরক্ষণ ব্যর্থ — কারণ: '+((e&&e.code)||(e&&e.message)||'অজানা'));});
+ };});
+}
+function printSSC(rows,year){
+ var w=window.open('','_blank');if(!w){toast('পপ-আপ ব্লক হয়েছে — প্রিন্টের জন্য পপ-আপ অনুমতি দিন');return;}
+ var ff=function(v){return v==='done'?'সম্পন্ন':'বাকি';};
+ var ac=function(v){return v==='given'?'দেওয়া হয়েছে':'বাকি';};
+ var sr=function(v){return v==='pass'?'পাস':v==='fail'?'ফেল':'বাকি';};
+ w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>SSC পরীক্ষার্থী তালিকা</title>'
+  +'<style>body{font-family:Kalpurush,Inter,sans-serif;padding:24px;color:#111}h2{text-align:center;margin:0}.c{text-align:center;color:#444}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #888;padding:7px;font-size:13px;text-align:left}@media print{button{display:none}}</style></head><body>'
+  +'<h2>কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</h2><p class="c">SSC পরীক্ষার্থী তালিকা'+(year!=='all'?(' — '+num(year)):'')+' · মোট '+num(rows.length)+' জন</p>'
+  +'<table><thead><tr><th>ক্রম</th><th>নাম</th><th>রোল</th><th>বোর্ড রেজি. নং</th><th>বোর্ড রোল</th><th>ফরম ফিলাপ</th><th>প্রবেশপত্র</th><th>নির্বাচনী</th><th>GPA</th><th>স্বাক্ষর</th></tr></thead><tbody>'
+  +rows.map(function(s,i){return '<tr><td>'+num(i+1)+'</td><td><b>'+esc(s.name||'')+'</b></td><td>'+num(s.roll||'')+'</td><td>'+num(s.boardRegNo||'—')+'</td><td>'+num(s.boardRoll||'—')+'</td><td>'+ff(s.formFillup)+'</td><td>'+ac(s.admitCardStatus)+'</td><td>'+sr(s.selectionResult)+'</td><td>'+num(s.sscGpa||'—')+'</td><td style="width:90px"></td></tr>';}).join('')
+  +'</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},350)}<\\/script></body></html>');
+ w.document.close();
+}
+function hubBadge(){
+ var n=examinees().length;
+ document.querySelectorAll('.bd-hub-grid .bxa-card').forEach(function(card){
+  var lab=card.querySelector('.bxa-txt b');if(!lab||lab.textContent.trim()!=='SSC পরীক্ষার্থী')return;
+  var badge=card.querySelector('.bd-count-badge');
+  if(!badge){badge=document.createElement('span');badge.className='bd-count-badge';
+   var go=card.querySelector('.bxa-go');card.insertBefore(badge,go||null);}
+  badge.textContent=n?num(n):'';
+  badge.style.display=n?'':'none';
+ });
+}
+function tick(){try{
+ ensurePanel();renderSSC(false);hubBadge();
+ if(window.BF&&!window.BF.makeExaminee){window.BF.makeExaminee=makeExaminee;window.BF.makeRegular=makeRegular;}
+}catch(e){if(window.console)console.warn('bd-v18',e);}}
+window.BDV18={statusOf:statusOf,isRegular:isRegular,isExaminee:isExaminee,
+ sscYearDefault:sscYearDefault,examinees:examinees,makeExaminee:makeExaminee,makeRegular:makeRegular,
+ counts:function(list){var o={regular:0,examinee:0,archived:0};(list||students()).forEach(function(s){o[statusOf(s)]=(o[statusOf(s)]||0)+1;});return o;},
+ attendanceList:function(list,ck){return (list||students()).filter(function(s){return isRegular(s)&&(!ck||s.classKey===ck);});},
+ feeList:function(list){return (list||students()).filter(isRegular);}};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,1500);
+})();
+</script>
+
 </body>
 </html>
