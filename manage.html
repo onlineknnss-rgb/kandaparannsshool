@@ -8946,5 +8946,190 @@ setInterval(function(){refreshNotif();},60000);
 window.addEventListener('resize',function(){tableSig='';renderStudentTable();});
 })();
 </script>
+
+<!-- v16: new-year automation (session defaults, reminder, promotion checklist) -->
+<style>
+#bd-v16-banner{background:linear-gradient(120deg,rgba(124,58,237,.22),rgba(13,148,136,.18));border:1px solid rgba(124,58,237,.55);border-radius:18px;padding:16px 18px;color:var(--bd-text,#f4f7fb);margin-bottom:16px}
+#bd-v16-banner h4{font-size:17px;font-weight:800;margin:0 0 4px}
+#bd-v16-banner p{font-size:13.5px;color:var(--bd-muted,#cbd5e1);margin:0 0 10px;line-height:1.6}
+#bd-v16-banner .row{display:flex;flex-wrap:wrap;gap:8px}
+#bd-v16-banner button{border-radius:11px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;border:1px solid var(--bd-border,rgba(255,255,255,.15));background:var(--bd-card2,rgba(255,255,255,.06));color:var(--bd-text,#f4f7fb)}
+#bd-v16-banner button.pri{background:linear-gradient(120deg,#7c3aed,#2563eb);color:#fff;border:none}
+#bd-v16-promo{background:var(--bd-card,#111a2e);border:1px solid var(--bd-border,rgba(255,255,255,.1));border-radius:18px;padding:16px 18px;color:var(--bd-text,#f4f7fb);margin-bottom:16px}
+#bd-v16-promo h4{font-size:16px;font-weight:800;margin:0 0 4px}
+#bd-v16-promo p{font-size:13px;color:var(--bd-muted,#cbd5e1);margin:0 0 10px;line-height:1.6}
+#bd-v16-promo label{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:700;padding:7px 0;cursor:pointer}
+#bd-v16-promo input{width:19px;height:19px;margin-top:2px;flex:none}
+@media print{#bd-v16-banner,#bd-v16-promo{display:none!important}}
+</style>
+<script>
+(function(){
+'use strict';
+function $(id){return document.getElementById(id);}
+function bn(n){return String(n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[+d];});}
+function enDigits(t){return String(t||'').replace(/[০-৯]/g,function(d){return '০১২৩৪৫৬৭৮৯'.indexOf(d);});}
+function todayStr(){return (typeof window.bdToday==='function')?window.bdToday():new Date().toISOString().slice(0,10);}
+/* Pure year logic (also used by simulation): given YYYY-MM-DD, decide defaults + reminder */
+function yearState(dateStr,lastSeen,dismissedYear,shownFor,dismissedUpcoming){
+ var y=+dateStr.slice(0,4),m=+dateStr.slice(5,7),d=+dateStr.slice(8,10);
+ var showNew=false,showUpcoming=false;
+ if(dismissedYear!==y&&(m===1||(lastSeen&&lastSeen<y)||shownFor===y))showNew=true;
+ if(m===12&&d>=26&&dismissedUpcoming!==y+1)showUpcoming=true;
+ return {year:y,month:m,day:d,sessionDefault:y,showNew:showNew,showUpcoming:showUpcoming,upcomingYear:y+1};
+}
+window.BDV16={yearState:yearState};
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function go(key){
+ if(window.BDV4&&window.BDV4.go&&window.BDV4.go(key))return;
+ if(typeof window.switchAdminTab==='function')window.switchAdminTab(key,null);
+}
+/* ---- 1) session/year selectors default to current Bangladesh year ---- */
+function ensureYearOptions(sel){
+ if(!sel)return;
+ var y=+todayStr().slice(0,4);
+ [y,y+1].forEach(function(yy){
+  var exists=false;
+  for(var i=0;i<sel.options.length;i++){if(enDigits(sel.options[i].value||sel.options[i].textContent).indexOf(String(yy))>=0)exists=true;}
+  if(!exists){var o=document.createElement('option');
+   /* match existing style: bx-session uses Bangla text as value, ac-session uses English value */
+   var sample=sel.options[0];
+   if(sample&&/^\d{4}$/.test(sample.value)){o.value=String(yy);o.textContent=bn(yy);}
+   else{o.value=bn(yy);o.textContent=bn(yy);}
+   sel.appendChild(o);}
+ });
+}
+function applySessionDefault(id){
+ var sel=$(id);if(!sel)return;
+ ensureYearOptions(sel);
+ if(sel.dataset.bdV16Init)return;
+ sel.dataset.bdV16Init='1';
+ sel.addEventListener('change',function(){sel.dataset.bdV16User='1';});
+ if(sel.dataset.bdV16User)return;
+ var y=todayStr().slice(0,4);
+ for(var i=0;i<sel.options.length;i++){
+  if(enDigits(sel.options[i].value||sel.options[i].textContent).indexOf(y)>=0){sel.selectedIndex=i;break;}
+ }
+ sel.dispatchEvent(new Event('change',{bubbles:true}));
+ /* dispatch marked it as user change; clear so later logic stays honest */
+ delete sel.dataset.bdV16User;
+}
+function applyYearInputs(){
+ var y=todayStr().slice(0,4);
+ /* exam creation year: fill when empty, never overwrite typing/edit */
+ var ex=$('ex-year');
+ if(ex&&!ex.value.trim()){ex.value=bn(y);ex.dispatchEvent(new Event('input',{bubbles:true}));}
+ /* ID card session: only correct device-year drift on first sight */
+ var id=$('bf-id-session');
+ if(id&&!id.dataset.bdV16Init){id.dataset.bdV16Init='1';
+  id.addEventListener('input',function(){id.dataset.bdV16User='1';});
+  if(!id.dataset.bdV16User&&enDigits(id.value)!==y)id.value=y;}
+ /* testimonial session already defaults via certYear(); keep in sync when empty */
+ var ts=$('bf-testimonial-session');
+ if(ts&&!ts.value.trim())ts.value=y;
+ /* certificate year filters: ensure current year is an option */
+ ['bf-tc-fyear','bf-testimonial-fyear'].forEach(function(fid){
+  var f=$(fid);if(!f||!f.options.length)return;
+  var exists=false;
+  for(var i=0;i<f.options.length;i++){if(f.options[i].value===y)exists=true;}
+  if(!exists){var o=document.createElement('option');o.value=y;o.textContent=bn(y);f.appendChild(o);}
+ });
+}
+/* ---- 2) new-year reminder banner + bell ---- */
+function bannerState(){
+ var t=todayStr();
+ var lastSeen=parseInt(lsGet('bd-last-year')||'',10)||null;
+ var dismissed=parseInt(lsGet('bd-newyear-dismissed')||'',10)||null;
+ var shownFor=parseInt(lsGet('bd-newyear-shown')||'',10)||null;
+ var st=yearState(t,lastSeen,dismissed,shownFor,parseInt(lsGet('bd-upcoming-dismissed')||'',10)||null);
+ if(st.showNew)lsSet('bd-newyear-shown',String(st.year));
+ lsSet('bd-last-year',String(st.year));
+ return st;
+}
+function ensureBanner(){
+ var ov=$('admin-tab-overview');if(!ov)return;
+ var st=bannerState();
+ var existing=$('bd-v16-banner');
+ if(!st.showNew&&!st.showUpcoming){if(existing)existing.remove();return;}
+ if(existing&&existing.dataset.key===(st.showNew?'new'+st.year:'up'+st.upcomingYear))return;
+ if(existing)existing.remove();
+ var b=document.createElement('div');b.id='bd-v16-banner';
+ b.dataset.key=st.showNew?'new'+st.year:'up'+st.upcomingYear;
+ if(st.showNew){
+  b.innerHTML='<h4>নতুন বছর '+bn(st.year)+' — শিক্ষাবর্ষ, প্রমোশন ও রোল মিলিয়ে নাও</h4>'
+   +'<p>শিক্ষাবর্ষ নিজে থেকে '+bn(st.year)+' বসেছে। এখন সব শ্রেণির প্রমোশন, নতুন রোল সাজানো আর ফি সেশন মিলিয়ে নিলেই নতুন বছরের হিসাব পরিষ্কার থাকবে। কাউকে নিজে থেকে প্রমোশন দেওয়া হয়নি।</p>'
+   +'<div class="row"><button type="button" class="pri" data-go="bf-promotion">প্রমোশন ও আর্কাইভ</button>'
+   +'<button type="button" data-go="rm">পরীক্ষা সেকশন</button>'
+   +'<button type="button" data-dismiss="'+st.year+'">বুঝেছি, বন্ধ করুন</button></div>';
+ }else{
+  b.innerHTML='<h4>সামনে নতুন বছর '+bn(st.upcomingYear)+'</h4>'
+   +'<p>১ জানুয়ারি থেকে শিক্ষাবর্ষ নিজে থেকে '+bn(st.upcomingYear)+' হবে, সনদ নম্বরও নতুন বছর থেকে শুরু হবে। প্রমোশন আর রোলের প্রস্তুতি আগে থেকে নিয়ে রাখলে ভালো।</p>'
+   +'<div class="row"><button type="button" class="pri" data-go="bf-promotion">প্রমোশন ও আর্কাইভ</button>'
+   +'<button type="button" data-dismiss="'+st.upcomingYear+'">বুঝেছি, বন্ধ করুন</button></div>';
+ }
+ ov.insertBefore(b,ov.firstChild);
+ b.querySelectorAll('[data-go]').forEach(function(btn){btn.onclick=function(){go(btn.dataset.go);};});
+ b.querySelectorAll('[data-dismiss]').forEach(function(btn){btn.onclick=function(){
+  lsSet(b.dataset.key.indexOf('up')===0?'bd-upcoming-dismissed':'bd-newyear-dismissed',btn.dataset.dismiss);b.remove();};});
+}
+function bellExtra(){
+ var st=bannerState();
+ if(!st.showNew&&!st.showUpcoming)return;
+ var n=$('bd-v15-bell-n');
+ if(n){n.classList.add('show');if(!n.textContent.trim())n.textContent=bn(1);}
+ var panel=$('bd-v15-notif');
+ if(panel&&panel.classList.contains('open')&&!$('bd-v16-notif-item')){
+  var btn=document.createElement('button');btn.type='button';btn.id='bd-v16-notif-item';
+  btn.className='bd-v15-notif-item';
+  btn.innerHTML='<span>'+(st.showNew
+    ?'নতুন বছর '+bn(st.year)+' — শিক্ষাবর্ষ, প্রমোশন ও রোল মিলিয়ে নাও'
+    :'সামনে নতুন বছর '+bn(st.upcomingYear)+' — প্রমোশনের প্রস্তুতি নাও')+'</span>';
+  btn.onclick=function(){panel.classList.remove('open');go('bf-promotion');};
+  var h=panel.querySelector('h4');
+  if(h&&h.nextSibling)panel.insertBefore(btn,h.nextSibling);else panel.appendChild(btn);
+ }
+}
+/* ---- 4) promotion helper checklist (no auto-promotion) ---- */
+function ensurePromo(){
+ var from=$('bf-pr-from');if(!from||$('bd-v16-promo'))return;
+ var host=from.closest('.admin-tab-panel')||from.parentElement;
+ if(!host)return;
+ var y=todayStr().slice(0,4);
+ var items=[
+  ['promo','সব শ্রেণির প্রমোশন দেওয়া হয়েছে (৬ষ্ঠ→৭ম, ৭ম→৮ম, ৮ম→৯ম, ৯ম→১০ম)'],
+  ['roll','নতুন শ্রেণিতে রোল সাজানো হয়েছে'],
+  ['session','শিক্ষাবর্ষ '+bn(y)+' মিলিয়ে নেওয়া হয়েছে (পরীক্ষা ও ফি সেশন)'],
+  ['archive','SSC/চলে যাওয়া শিক্ষার্থী আর্কাইভ করা হয়েছে']
+ ];
+ var saved={};try{saved=JSON.parse(lsGet('bd-promo-check-'+y)||'{}');}catch(e){}
+ var card=document.createElement('div');card.id='bd-v16-promo';
+ card.innerHTML='<h4>নতুন শিক্ষাবর্ষ '+bn(y)+' — প্রমোশন চেকলিস্ট</h4>'
+  +'<p>নিচের কাজগুলো একে একে শেষ করে টিক দাও। টিক এই ব্রাউজারেই থাকে, কাউকে নিজে থেকে প্রমোশন দেওয়া হবে না — প্রমোশন আগের মতোই তালিকা বেছে দিতে হবে।</p>'
+  +items.map(function(it){
+    return '<label><input type="checkbox" data-k="'+it[0]+'"'+(saved[it[0]]?' checked':'')+'><span>'+it[1]+'</span></label>';
+   }).join('');
+ var h3=host.querySelector('h3');
+ if(h3&&h3.nextSibling)host.insertBefore(card,h3.nextSibling);else host.insertBefore(card,host.firstChild);
+ card.querySelectorAll('input[type=checkbox]').forEach(function(c){
+  c.addEventListener('change',function(){
+   var cur={};try{cur=JSON.parse(lsGet('bd-promo-check-'+y)||'{}');}catch(e){}
+   cur[c.dataset.k]=c.checked;lsSet('bd-promo-check-'+y,JSON.stringify(cur));
+  });
+ });
+}
+function tick(){
+ try{
+  applySessionDefault('bx-session');
+  applySessionDefault('ac-session');
+  applyYearInputs();
+  ensureBanner();
+  bellExtra();
+  ensurePromo();
+ }catch(e){if(window.console)console.warn('bd-v16',e);}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,1600);
+})();
+</script>
 </body>
 </html>
