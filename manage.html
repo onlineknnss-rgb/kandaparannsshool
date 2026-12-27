@@ -7676,7 +7676,7 @@ function ico(n,s){return '<svg class="bd-ico bd-ico-'+n+'" width="'+(s||20)+'" h
 /* 12 hubs; tabs reuse existing section keys */
 var HUBS=[
  {id:'dash',label:'ড্যাশবোর্ড',icon:'dash',tabs:[['overview','ড্যাশবোর্ড','আজকের কাজ ও সারসংক্ষেপ','dash','#7c3aed']]},
- {id:'students',label:'শিক্ষার্থী',icon:'grad',tabs:[['studentlist','তালিকা','শিক্ষার্থী খোঁজা, দেখা ও ব্যবস্থাপনা','grad','#3b82f6'],['studentadd','নতুন যোগ করুন','নতুন শিক্ষার্থীর তথ্য যোগ করুন','userPlus','#10b981'],['bf-guardian','অভিভাবক ডিরেক্টরি','অভিভাবকের নাম ও মোবাইল নম্বর','heartUsers','#0ea5e9'],['bf-idcard','আইডি কার্ড','শিক্ষার্থীর আইডি কার্ড তৈরি ও প্রিন্ট','id','#38bdf8'],['bf-promotion','প্রমোশন ও আর্কাইভ','পরের শ্রেণিতে তোলা ও পুরোনো রেকর্ড','arrowUpCircle','#f59e0b'],['bf-tc','ছাড়পত্র (TC)','ছাড়পত্র তৈরি ও প্রিন্ট','fileOut','#a855f7'],['bf-testimonial','প্রশংসাপত্র','প্রশংসাপত্র তৈরি ও ডাউনলোড','award','#ec4899'],['bf-ssc','SSC পরীক্ষার্থী','ফরম ফিলাপ, প্রবেশপত্র ও SSC ফলাফল','clipboard','#d97706']]},
+ {id:'students',label:'শিক্ষার্থী',icon:'grad',tabs:[['studentlist','তালিকা','শিক্ষার্থী খোঁজা, দেখা ও ব্যবস্থাপনা','grad','#3b82f6'],['studentadd','নতুন যোগ করুন','নতুন শিক্ষার্থীর তথ্য যোগ করুন','userPlus','#10b981'],['bf-guardian','অভিভাবক ডিরেক্টরি','অভিভাবকের নাম ও মোবাইল নম্বর','heartUsers','#0ea5e9'],['bf-idcard','আইডি কার্ড','শিক্ষার্থীর আইডি কার্ড তৈরি ও প্রিন্ট','id','#38bdf8'],['bf-promotion','প্রমোশন ও আর্কাইভ','পরের শ্রেণিতে তোলা ও পুরোনো রেকর্ড','arrowUpCircle','#f59e0b'],['bf-tc','ছাড়পত্র (TC)','ছাড়পত্র তৈরি ও প্রিন্ট','fileOut','#a855f7'],['bf-testimonial','প্রশংসাপত্র','প্রশংসাপত্র তৈরি ও ডাউনলোড','award','#ec4899'],['bf-ssc','SSC পরীক্ষার্থী','ফরম ফিলাপ, প্রবেশপত্র ও SSC ফলাফল','clipboard','#d97706'],['bf-stulogin','স্টুডেন্ট লগইন','শিক্ষার্থীর পোর্টাল আইডি-পাসওয়ার্ড তৈরি ও ব্যবস্থাপনা','id','#0f766e']]},
  {id:'admission',label:'ভর্তি',icon:'file',tabs:[['adm-apps','আবেদনসমূহ','জমাকৃত আবেদন দেখুন ও অনুমোদন করুন','file','#e11d48'],['admission','ভর্তি সেটিংস','ভর্তি ফরম ও তথ্য সাজান','sliders','#6366f1']]},
  {id:'attendance',label:'হাজিরা',icon:'calendar',tabs:[['bf-attendance','হাজিরা','প্রতিদিনের উপস্থিতি ও সারসংক্ষেপ','calendar','#0ea5e9']]},
  {id:'exam',label:'পরীক্ষা ও ফলাফল',icon:'clipboard',tabs:[['rm','পরীক্ষা','নম্বর এন্ট্রি, GPA, মার্কশিট ও টেবুলেশন','clipboard','#7c3aed'],['omr','OMR','OMR শিট যাচাই ও নম্বর তোলা','scan','#14b8a6']]},
@@ -9718,6 +9718,343 @@ window.BDV18={statusOf:statusOf,isRegular:isRegular,isExaminee:isExaminee,
  feeList:function(list){return (list||students()).filter(isRegular);}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,1500);
+})();
+</script>
+
+
+<!-- ===== v22: স্টুডেন্ট লগইন (student portal) — studentLogins/, studentLoginIds/, studentPortal/ ===== -->
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var bn=function(n){return String(n==null?'':n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});};
+var en=function(t){return String(t==null?'':t).replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c);});};
+var db=function(){return firebase.database();};
+var toast=function(m,t){if(typeof showAdminToast==='function')showAdminToast(m,t);};
+var CLS=[['c6','৬ষ্ঠ শ্রেণি'],['c7','৭ম শ্রেণি'],['c8','৮ম শ্রেণি'],['c9','৯ম শ্রেণি'],['c10','১০ম শ্রেণি']];
+var clsLabel=function(k){var f=CLS.filter(function(c){return c[0]===k;})[0];return f?f[1]:(k||'');};
+var I='w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white';
+var BTN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white';
+var MAIN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+var logins={},lastSlips=[],busy=false;
+
+function students(){
+  try{return (typeof stuAll==='function')?stuAll().filter(function(s){return (s.studentStatus||'regular')!=='archived';}):[];}
+  catch(e){return [];}
+}
+function sha256hex(text){
+  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+  });
+}
+function randHex(bytes){
+  var a=new Uint8Array(bytes);crypto.getRandomValues(a);
+  return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+}
+function genPassword(){
+  var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',a=new Uint8Array(8);crypto.getRandomValues(a);
+  return Array.from(a).map(function(b){return chars[b%chars.length];}).join('');
+}
+function makeLoginId(st,taken){
+  var year=String(new Date().getFullYear()).slice(2);
+  var cls=String(st.classKey||'').replace(/\D/g,'')||'0';
+  var roll=String(parseInt(en(st.roll),10)||0).padStart(2,'0');
+  var base='KNSS'+year+cls.padStart(2,'0')+roll,id=base,n=1;
+  while(taken[id]){n++;id=base+'-'+n;}
+  return id;
+}
+function takenIds(){
+  var t={};Object.keys(logins).forEach(function(k){if(logins[k]&&logins[k].loginId)t[logins[k].loginId]=k;});
+  return t;
+}
+
+/* ---------- পোর্টাল স্ন্যাপশট তৈরি ---------- */
+function normCk(ck){ck=String(ck||'');return /^[6-9]$|^10$/.test(ck)?'c'+ck:ck;}
+function feeDueCalc(monthly,session,salaryPaid,now){
+  monthly=+monthly||0;salaryPaid=+salaryPaid||0;
+  var y=+session||now.getFullYear(),months;
+  if(y<now.getFullYear())months=12;
+  else if(y>now.getFullYear())months=0;
+  else months=now.getMonth()+1;
+  return Math.max(0,monthly*months-salaryPaid);
+}
+function buildSnapshots(list,ctx){
+  var out={};
+  list.forEach(function(st){
+    var days={},sum={present:0,absent:0,late:0,leave:0,total:0};
+    Object.keys(ctx.attendance).forEach(function(date){
+      var rec=ctx.attendance[date]&&ctx.attendance[date][st.classKey];
+      var v=rec&&rec.entries&&rec.entries[st.id];
+      if(v==='P'||v==='A'||v==='L'||v==='V'){
+        days[date]=v;sum.total++;
+        if(v==='P')sum.present++;else if(v==='A')sum.absent++;else if(v==='L')sum.late++;else sum.leave++;
+      }
+    });
+    var results=[];
+    Object.keys(ctx.results).forEach(function(exId){
+      var rec=(ctx.results[exId]||{})[st.id];if(!rec)return;
+      var ex=ctx.exams[exId]||{},meta=ctx.meta[exId]||{};
+      if(meta.status&&meta.status!=='published'&&meta.status!=='generated')return;
+      results.push({exam:ex.name||exId,year:ex.year||'',gpa:rec.gpa,grade:rec.grade,total:rec.total,
+        pos:rec.pos,pass:!!rec.pass,at:meta.at||0,
+        subjects:(rec.subjects||[]).map(function(x){return {name:x.name,full:x.full,obt:x.obt,gp:x.gp,g:x.g,
+          abs:x.abs||0,opt:!!x.opt,kind:x.kind||'main',cr:x.cr==null?null:x.cr,mc:x.mc==null?null:x.mc,
+          pr:x.pr==null?null:x.pr,compFailNote:x.compFailNote||''};})});
+    });
+    results.sort(function(a,b){return (a.at||0)-(b.at||0);});
+    var pays=ctx.payments.filter(function(r){
+      return normCk(r.ck)===st.classKey&&String(en(r.roll))===String(en(st.roll));
+    }).map(function(r){
+      return {date:r.at?new Date(r.at).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}):'',
+        at:r.at||0,type:r.type||'',label:r.label||r.type||'ফি',amount:+r.amount||0,
+        trx:r.trx||'',method:r.method||'অনলাইন',invoice:r.invoice_id||''};
+    }).sort(function(a,b){return b.at-a.at;});
+    var session=String(ctx.feeCfg.session||new Date().getFullYear());
+    var monthly=+((ctx.feeCfg.salary||{})[st.classKey])||0;
+    var salaryPaid=pays.filter(function(p){return p.type==='salary';}).reduce(function(a,p){return a+p.amount;},0);
+    var lg=logins[st.id]||{};
+    out[st.id]={
+      updatedAt:Date.now(),
+      profile:{name:st.name||'',nameEn:st.nameEn||'',classKey:st.classKey,section:st.section||'',
+        group:st.group||'',roll:st.roll||'',regNo:st.regNo||'',gender:st.gender||'',religion:st.religion||'',
+        dob:st.dob||'',blood:st.blood||'',admitDate:st.admitDate||'',prevSchool:st.prevSchool||'',
+        father:st.father||'',mother:st.mother||'',phone:st.phone||'',
+        presentAddr:st.presentAddr||'',permanentAddr:st.permanentAddr||'',
+        photo:(typeof normalizePhotoUrl==='function')?normalizePhotoUrl(st.photo):(st.photo||''),
+        loginId:lg.loginId||''},
+      notices:ctx.notices,
+      attendance:{days:days,summary:sum},
+      results:results,
+      fee:{session:session,monthly:monthly,due:monthly?feeDueCalc(monthly,session,salaryPaid,new Date()):null,
+        paidTotal:pays.reduce(function(a,p){return a+p.amount;},0),payments:pays.slice(0,60)}
+    };
+  });
+  return out;
+}
+function loadCtx(){
+  var year=new Date().getFullYear();
+  var notices=[];
+  try{
+    notices=((typeof appState!=='undefined'&&appState.notices)||[]).slice(0,30).map(function(n){
+      return {title:n.title||'',category:n.category||'',date:n.date||'',details:n.details||'',
+        fileUrl:(n.file&&n.file.src==='link'&&n.file.url)?n.file.url:''};
+    });
+  }catch(e){}
+  return Promise.all([
+    db().ref('attendance').orderByKey().startAt(year+'-01-01').endAt(year+'-12-31').once('value'),
+    db().ref('rm/exams').once('value'),db().ref('rm/results').once('value'),db().ref('rm/meta').once('value'),
+    db().ref('feeSettings/config').once('value'),
+    db().ref('feePayments').orderByChild('at').limitToLast(2000).once('value')
+  ]).then(function(r){
+    var payments=[];r[5].forEach(function(x){payments.push(x.val()||{});});
+    return {attendance:r[0].val()||{},exams:r[1].val()||{},results:r[2].val()||{},meta:r[3].val()||{},
+      feeCfg:r[4].val()||{},payments:payments,notices:notices};
+  });
+}
+function syncStudents(list){
+  if(!list.length)return Promise.resolve(0);
+  return loadCtx().then(function(ctx){
+    var snaps=buildSnapshots(list,ctx),up={};
+    Object.keys(snaps).forEach(function(k){up['studentPortal/'+k]=snaps[k];});
+    return db().ref().update(up).then(function(){return list.length;});
+  });
+}
+function syncAll(){
+  var withLogin=students().filter(function(s){return logins[s.id];});
+  if(!withLogin.length){toast('আগে অন্তত একজনের লগইন তৈরি করুন');return;}
+  if(busy)return;busy=true;setStatus('পোর্টালের তথ্য হালনাগাদ হচ্ছে…');
+  syncStudents(withLogin).then(function(n){
+    busy=false;setStatus('');toast(bn(n)+' জনের পোর্টাল তথ্য হালনাগাদ হয়েছে');
+  }).catch(function(e){busy=false;setStatus('');console.error(e);toast('হালনাগাদ ব্যর্থ — Rules-এ studentPortal যোগ করা আছে কিনা দেখুন','error');});
+}
+
+/* ---------- লগইন তৈরি / রিসেট / বন্ধ ---------- */
+function createLogin(st,password){
+  var taken=takenIds();
+  var existing=logins[st.id];
+  var loginId=existing&&existing.loginId?existing.loginId:makeLoginId(st,taken);
+  var salt=randHex(16);
+  return sha256hex(salt+':'+st.id+':'+password).then(function(hash){
+    var rec={loginId:loginId,hash:hash,salt:salt,disabled:false,
+      classKey:st.classKey,roll:String(st.roll||''),name:st.name||'',
+      createdAt:existing&&existing.createdAt?existing.createdAt:Date.now(),updatedAt:Date.now()};
+    var up={};
+    up['studentLogins/'+st.id]=rec;
+    up['studentLoginIds/'+loginId]=st.id;
+    if(existing&&existing.loginId&&existing.loginId!==loginId)up['studentLoginIds/'+existing.loginId]=null;
+    return db().ref().update(up).then(function(){
+      logins[st.id]=rec;
+      return {student:st,loginId:loginId,password:password};
+    });
+  });
+}
+function oneCreate(studentKey){
+  var st=students().filter(function(s){return s.id===studentKey;})[0];
+  if(!st)return;
+  var isReset=!!logins[st.id];
+  var custom=prompt((isReset?'নতুন পাসওয়ার্ড বসান':'পাসওয়ার্ড বসান')+' — '+st.name+' ('+clsLabel(st.classKey)+', রোল '+bn(st.roll)+')\nফাঁকা রাখলে নিজে থেকে শক্ত পাসওয়ার্ড তৈরি হবে। কমপক্ষে ৬ অক্ষর।','');
+  if(custom===null)return;
+  var password=custom.trim()||genPassword();
+  if(password.length<6){toast('পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে','error');return;}
+  if(busy)return;busy=true;setStatus('লগইন তৈরি হচ্ছে…');
+  createLogin(st,password).then(function(slip){
+    lastSlips=[slip];
+    return syncStudents([st]);
+  }).then(function(){
+    busy=false;setStatus('');render();
+    toast((isReset?'পাসওয়ার্ড রিসেট হয়েছে':'লগইন তৈরি হয়েছে')+' — স্লিপ প্রিন্ট করে শিক্ষার্থীকে দিন');
+    printSlips(lastSlips);
+  }).catch(function(e){busy=false;setStatus('');console.error(e);toast('ব্যর্থ — Rules-এ studentLogins/studentLoginIds/studentPortal যোগ করা আছে কিনা দেখুন','error');});
+}
+function bulkCreate(){
+  var ck=$('slg-class').value;
+  var list=students().filter(function(s){return (ck==='all'||s.classKey===ck)&&!logins[s.id];});
+  if(!list.length){toast('এই শ্রেণিতে লগইন ছাড়া কেউ নেই');return;}
+  if(!confirm(bn(list.length)+' জনের জন্য স্টুডেন্ট লগইন তৈরি হবে (নিজে থেকে পাসওয়ার্ডসহ)। চালিয়ে যাবেন?'))return;
+  if(busy)return;busy=true;setStatus(bn(list.length)+' জনের লগইন তৈরি হচ্ছে…');
+  var slips=[],chain=Promise.resolve();
+  list.forEach(function(st){
+    chain=chain.then(function(){return createLogin(st,genPassword()).then(function(s){slips.push(s);});});
+  });
+  chain.then(function(){lastSlips=slips;return syncStudents(list);})
+  .then(function(){
+    busy=false;setStatus('');render();
+    toast(bn(slips.length)+' জনের লগইন তৈরি হয়েছে — স্লিপ প্রিন্ট করুন');
+    printSlips(slips);
+  }).catch(function(e){busy=false;setStatus('');console.error(e);toast('মাঝপথে ব্যর্থ হয়েছে — তালিকা দেখে আবার চেষ্টা করুন','error');render();});
+}
+function toggleDisable(studentKey){
+  var rec=logins[studentKey];if(!rec)return;
+  var next=!rec.disabled;
+  if(!confirm(next?'এই লগইনটি বন্ধ করবেন? শিক্ষার্থী পোর্টালে ঢুকতে পারবে না।':'লগইনটি আবার চালু করবেন?'))return;
+  db().ref('studentLogins/'+studentKey+'/disabled').set(next).then(function(){
+    rec.disabled=next;render();toast(next?'লগইন বন্ধ করা হয়েছে':'লগইন চালু করা হয়েছে');
+  }).catch(function(e){console.error(e);toast('ব্যর্থ হয়েছে','error');});
+}
+function removeLogin(studentKey){
+  var rec=logins[studentKey];if(!rec)return;
+  if(!confirm('লগইনটি পুরোপুরি মুছে ফেলবেন? শিক্ষার্থীর পোর্টাল তথ্যও মুছে যাবে।'))return;
+  var up={};up['studentLogins/'+studentKey]=null;up['studentPortal/'+studentKey]=null;
+  if(rec.loginId)up['studentLoginIds/'+rec.loginId]=null;
+  db().ref().update(up).then(function(){delete logins[studentKey];render();toast('লগইন মুছে ফেলা হয়েছে');})
+  .catch(function(e){console.error(e);toast('ব্যর্থ হয়েছে','error');});
+}
+function printSlips(slips){
+  if(!slips||!slips.length){toast('প্রিন্টের মতো স্লিপ নেই — আগে লগইন তৈরি/রিসেট করুন');return;}
+  var w=window.open('','_blank');
+  if(!w){toast('পপ-আপ ব্লক — অনুমতি দিন','error');return;}
+  var cards=slips.map(function(s){
+    var st=s.student;
+    return '<div class="slip"><div class="sch">কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</div>'
+      +'<div class="ttl">স্টুডেন্ট পোর্টাল লগইন</div>'
+      +'<table><tr><td>নাম</td><td><b>'+esc(st.name||'')+'</b></td></tr>'
+      +'<tr><td>শ্রেণি / রোল</td><td>'+esc(clsLabel(st.classKey))+(st.section?' (শাখা '+esc(st.section)+')':'')+' / রোল '+bn(st.roll)+'</td></tr>'
+      +'<tr><td>ওয়েবসাইট</td><td>knnss.vercel.app/student.html</td></tr>'
+      +'<tr><td>স্টুডেন্ট আইডি</td><td class="mono">'+esc(s.loginId)+'</td></tr>'
+      +'<tr><td>পাসওয়ার্ড</td><td class="mono">'+esc(s.password)+'</td></tr></table>'
+      +'<p>পাসওয়ার্ড কারও সঙ্গে ভাগ কোরো না। ভুলে গেলে স্কুল অফিসে যোগাযোগ করো।</p></div>';
+  }).join('');
+  w.document.write('<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><title>স্টুডেন্ট লগইন স্লিপ</title>'
+    +'<style>@page{size:A4;margin:10mm}body{font-family:Kalpurush,Inter,sans-serif;color:#111;margin:0}'
+    +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.slip{border:1.5px dashed #888;border-radius:4mm;padding:5mm;break-inside:avoid}'
+    +'.sch{text-align:center;font-weight:700;font-size:13pt}.ttl{text-align:center;font-weight:700;margin:2mm 0 3mm;color:#0F766E}'
+    +'table{width:100%;border-collapse:collapse}td{padding:1.4mm 2mm;font-size:11pt;border-bottom:1px solid #ddd}td:first-child{width:34%;color:#555}'
+    +'.mono{font-family:monospace;font-size:13pt;font-weight:700;letter-spacing:1px}'
+    +'p{font-size:9.5pt;color:#555;margin:3mm 0 0}@media print{button{display:none}}</style></head><body>'
+    +'<div class="grid">'+cards+'</div>'
+    +'<script>window.onload=function(){setTimeout(function(){window.print()},350)}<\/script></body></html>');
+  w.document.close();
+}
+
+/* ---------- UI ---------- */
+function setStatus(t){var el=$('slg-status');if(el)el.textContent=t||'';}
+function panelHtml(){
+  return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">স্টুডেন্ট লগইন (Student Portal)</h3>'
+  +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
+  +'<p class="text-sm text-brand-900">শিক্ষার্থীরা <b>student.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে লগইন করে প্রোফাইল, নোটিশ, হাজিরা, ফলাফল ও ফি দেখতে পারবে। পাসওয়ার্ড হ্যাশ করে সংরক্ষণ হয় — আসল পাসওয়ার্ড কোথাও থাকে না, তাই ভুলে গেলে রিসেট করে নতুন স্লিপ দিতে হবে।</p>'
+  +'<div class="flex flex-wrap items-end gap-3">'
+  +'<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="slg-class" class="'+I+' mt-1" onchange="SLG.render()"><option value="all">সব শ্রেণি</option>'
+  +CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')+'</select></label>'
+  +'<label class="text-xs font-bold text-brand-900 flex-1 min-w-[180px]">খুঁজুন<input id="slg-q" class="'+I+' mt-1" placeholder="নাম / রোল / আইডি" oninput="SLG.render()"></label>'
+  +'<button type="button" class="'+MAIN+'" onclick="SLG.bulk()">শ্রেণির সবার লগইন তৈরি</button>'
+  +'<button type="button" class="'+BTN+'" onclick="SLG.syncAll()">পোর্টাল তথ্য হালনাগাদ</button>'
+  +'<button type="button" class="'+BTN+'" onclick="SLG.reprint()">শেষ স্লিপ আবার প্রিন্ট</button>'
+  +'</div>'
+  +'<p id="slg-status" class="text-sm font-bold text-brand-900"></p>'
+  +'<p class="text-xs text-gray-600">হাজিরা, ফলাফল, ফি বা নোটিশ বদলানোর পর <b>“পোর্টাল তথ্য হালনাগাদ”</b> চাপলে শিক্ষার্থীদের পোর্টালে নতুন তথ্য যাবে। লগইন তৈরি/রিসেটের সময় ওই শিক্ষার্থীর তথ্য নিজে থেকেই হালনাগাদ হয়।</p>'
+  +'</div>'
+  +'<div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="slg-list" class="text-sm text-gray-600">লোড হচ্ছে…</div></div>';
+}
+function render(){
+  var box=$('slg-list');if(!box)return;
+  var ck=($('slg-class')||{}).value||'all';
+  var q=en(($('slg-q')||{}).value||'').trim().toLowerCase();
+  var list=students().filter(function(s){
+    if(ck!=='all'&&s.classKey!==ck)return false;
+    if(q){
+      var lg=logins[s.id]||{};
+      return [s.name,s.nameEn,s.roll,lg.loginId].some(function(v){return en(v).toLowerCase().indexOf(q)>-1;});
+    }
+    return true;
+  }).sort(function(a,b){
+    var ord=function(k){return CLS.findIndex(function(c){return c[0]===k;});};
+    return ord(a.classKey)-ord(b.classKey)||String(a.section||'').localeCompare(String(b.section||''))||((+en(a.roll)||0)-(+en(b.roll)||0));
+  });
+  var withLogin=students().filter(function(s){return logins[s.id];}).length;
+  setStatus('মোট শিক্ষার্থী '+bn(students().length)+' জন · লগইন আছে '+bn(withLogin)+' জনের · দেখানো হচ্ছে '+bn(list.length)+' জন');
+  if(!list.length){box.innerHTML='<p>কাউকে পাওয়া যায়নি।</p>';return;}
+  box.innerHTML='<table class="w-full text-xs sm:text-sm min-w-[720px]"><thead><tr class="text-left bg-brand-50">'
+    +'<th class="p-2">শিক্ষার্থী</th><th class="p-2">শ্রেণি / রোল</th><th class="p-2">স্টুডেন্ট আইডি</th><th class="p-2">অবস্থা</th><th class="p-2">অ্যাকশন</th></tr></thead><tbody>'
+    +list.map(function(s){
+      var lg=logins[s.id];
+      var status=!lg?'<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-bold">লগইন নেই</span>'
+        :lg.disabled?'<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">বন্ধ</span>'
+        :'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">চালু</span>';
+      var acts='<button type="button" class="'+BTN+'" onclick="SLG.one(\''+s.id+'\')">'+(lg?'পাসওয়ার্ড রিসেট':'লগইন তৈরি')+'</button>';
+      if(lg)acts+=' <button type="button" class="'+BTN+'" onclick="SLG.toggle(\''+s.id+'\')">'+(lg.disabled?'চালু করুন':'বন্ধ করুন')+'</button>'
+        +' <button type="button" class="'+BTN+'" onclick="SLG.remove(\''+s.id+'\')">মুছুন</button>';
+      return '<tr class="border-t border-brand-100"><td class="p-2 font-bold">'+esc(s.name||'')
+        +(s.studentStatus==='examinee'?' <span class="text-[11px] text-amber-700">(SSC পরীক্ষার্থী)</span>':'')
+        +'</td><td class="p-2">'+esc(clsLabel(s.classKey))+(s.section?' ('+esc(s.section)+')':'')+' / রোল '+bn(s.roll)+'</td>'
+        +'<td class="p-2" style="font-family:monospace;font-weight:700">'+(lg?esc(lg.loginId):'—')+'</td>'
+        +'<td class="p-2">'+status+'</td><td class="p-2 whitespace-nowrap">'+acts+'</td></tr>';
+    }).join('')+'</tbody></table>';
+}
+function load(){
+  if(typeof firebase==='undefined')return;
+  db().ref('studentLogins').once('value').then(function(s){
+    logins=s.val()||{};render();
+  }).catch(function(e){
+    console.error(e);
+    var box=$('slg-list');
+    if(box)box.innerHTML='<p class="font-bold text-red-700">লগইনের তালিকা পড়া যায়নি। Firebase Rules-এ studentLogins যোগ করে Publish করেছেন কিনা দেখুন (firebase-rules-student.txt)।</p>';
+  });
+}
+function ensurePanel(){
+  if($('admin-tab-bf-stulogin'))return true;
+  var host=$('admin-tab-studentadd');
+  if(!host||!host.parentNode)return false;
+  var aside=document.querySelector('#admin-dashboard-box aside');
+  if(aside&&!$('nav-bf-stulogin')){
+    var b=document.createElement('button');b.type='button';b.id='nav-bf-stulogin';
+    b.className='admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer';
+    b.textContent='স্টুডেন্ট লগইন';
+    b.onclick=function(){switchAdminTab('bf-stulogin',b);load();};
+    aside.appendChild(b);
+  }
+  var d=document.createElement('div');
+  d.id='admin-tab-bf-stulogin';d.className='admin-tab-panel hidden space-y-4';
+  d.innerHTML=panelHtml();
+  host.parentNode.appendChild(d);
+  return true;
+}
+window.SLG={render:render,one:oneCreate,bulk:bulkCreate,toggle:toggleDisable,remove:removeLogin,
+  syncAll:syncAll,reprint:function(){printSlips(lastSlips);},
+  _test:{feeDueCalc:feeDueCalc,makeLoginId:makeLoginId,sha256hex:sha256hex}};
+function tick(){try{if(ensurePanel()&&!tick._loaded){tick._loaded=true;}}catch(e){if(window.console)console.warn('bd-v22',e);}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,2000);
 })();
 </script>
 
