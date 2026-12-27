@@ -345,7 +345,7 @@ function doLogin(ev){
         return db().ref('studentPortal/'+studentKey).once('value').then(function(s3){
           var snap=s3.val();
           if(!snap)throw new Error('তোমার তথ্য এখনো পোর্টালে বসানো হয়নি। স্কুল অফিসকে জানাও।');
-          try{sessionStorage.setItem('knnss-student-session',JSON.stringify({k:studentKey,id:loginId,at:Date.now()}));}catch(e){}
+          myKey=studentKey;try{sessionStorage.setItem('knnss-student-session',JSON.stringify({k:studentKey,id:loginId,at:Date.now()}));}catch(e){}
           btn.disabled=false;btn.textContent='লগইন করো';
           enter(snap);
           toast('স্বাগতম, '+(snap.profile&&snap.profile.name||'')+'!');
@@ -372,7 +372,7 @@ function restore(){
 }
 
 function enter(snap){
-  D=snap;
+  D=snap;normD();
   $('skeleton').classList.add('hidden');
   $('login-view').classList.add('hidden');
   $('site-header').classList.remove('hidden');
@@ -384,6 +384,18 @@ function enter(snap){
   $('side-meta').textContent=(CLS[p.classKey]||'')+(p.section?' · শাখা '+p.section:'')+(p.roll?' · রোল '+bn(p.roll):'');
   renderNav();renderAll();go('home');
   window.scrollTo({top:0});
+}
+var myKey='';
+function refreshData(){
+  var raw=null;try{raw=sessionStorage.getItem('knnss-student-session');}catch(e){}
+  var s=null;try{s=raw?JSON.parse(raw):null;}catch(e){}
+  var k=myKey||(s&&s.k);
+  if(!k||!db()){toast('তথ্য আনা যায়নি। আবার লগইন করো।');return;}
+  toast('নতুন তথ্য আনা হচ্ছে…');
+  db().ref('studentPortal/'+k).once('value').then(function(snap){
+    if(snap.val()){D=snap.val();normD();renderNav();renderAll();go(cur);toast('তথ্য হালনাগাদ হয়েছে।');}
+    else toast('তথ্য পাওয়া যায়নি। স্কুল অফিসে জানাও।');
+  }).catch(function(){toast('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করো।');});
 }
 function logout(){
   try{sessionStorage.removeItem('knnss-student-session');}catch(e){}
@@ -429,6 +441,10 @@ function attSummary(){
   return {present:present,absent:+s.absent||0,late:late,leave:leave,total:total,
     rate:denom>0?Math.round((present+late)*100/denom):null};
 }
+function toArr(v){if(Array.isArray(v))return v;if(v&&typeof v==='object')return Object.keys(v).sort(function(a,b){return (+a)-(+b);}).map(function(k){return v[k];});return [];}
+function normD(){if(!D)return;D.results=toArr(D.results);D.notices=toArr(D.notices);
+  D.results.forEach(function(r){if(r)r.subjects=toArr(r.subjects);});
+  if(D.fee)D.fee.payments=toArr(D.fee.payments);}
 function latestResult(){
   var rs=(D&&D.results)||[];
   return rs.length?rs[rs.length-1]:null;
@@ -529,7 +545,7 @@ function renderResult(){
   var rs=D.results||[];
   var body;
   if(!rs.length){
-    body='<div class="card">'+emptyState('award','এখনো কোনো ফলাফল নেই','রেজাল্ট তৈরি/প্রকাশ হলে এখানে বিষয়ভিত্তিক নম্বর, GPA ও মেধাক্রম দেখা যাবে।')+'</div>';
+    body='<div class="card">'+emptyState('award','এখনো ফলাফল প্রকাশ হয়নি','স্কুল থেকে রেজাল্ট তৈরি করে পোর্টালে হালনাগাদ করলে এখানে বিষয়ভিত্তিক নম্বর, GPA ও মেধাক্রম দেখা যাবে। ফলাফল তৈরি হয়েছে জানলে নিচের বোতামে নতুন তথ্য আনো।')+'<div style="text-align:center;margin-top:14px"><button type="button" class="pill" onclick="SP.refresh()">নতুন তথ্য আনো</button></div></div>';
   }else{
     body=rs.slice().reverse().map(function(r){
       var rows=(r.subjects||[]).map(function(x){
@@ -547,6 +563,7 @@ function renderResult(){
       }).join('');
       return '<div class="card"><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px">'
         +'<h3 style="margin:0;flex:1">'+esc(r.exam||'পরীক্ষা')+(r.year?' ('+bn(r.year)+')':'')+'</h3>'
+        +(r.status?'<span class="chip light">'+(r.status==='published'?'প্রকাশিত':'তৈরি হয়েছে')+'</span>':'')
         +'<span class="chip '+(r.pass?'teal':'red')+'">'+(r.pass?'পাস':'ফেল')+'</span></div>'
         +'<div class="stat-grid" style="margin-bottom:14px">'
         +stat('award','t-violet',bn((+r.gpa||0).toFixed(2)),'GPA')
@@ -610,7 +627,7 @@ function renderProfile(){
 function renderAll(){renderHome();renderNotice();renderAttendance();renderResult();renderFee();renderProfile();}
 
 window.SP={
-  go:go,logout:logout,
+  go:go,logout:logout,refresh:refreshData,
   attMonth:function(v){attMonth=v;renderAttendance();},
   togglePass:function(btn){
     var i=$('login-pass'),show=i.type==='password';

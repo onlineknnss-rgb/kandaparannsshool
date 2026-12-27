@@ -3792,10 +3792,10 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
                     for (let i = 0; i < ks.length; i += 200) { const part = {}; ks.slice(i, i + 200).forEach(k => part['rm/results/' + eid + '/' + k] = rs[k]); await db().ref().update(part); }
                     const prev = S.meta[eid] || {}, ps = c.res.filter(r => r.pass).length;
                     await db().ref('rm/meta/' + eid).set({ total: c.res.length, passed: ps, failed: c.res.length - ps, status: prev.status === 'published' ? 'published' : 'generated', at: Date.now(), by: uid(), scale: c.s.scale, dec: c.s.dec, bonus: c.s.bonus, version: (prev.version || 0) + 1 });
-                    delete RES[eid]; audit(old ? 'recalculate' : 'generate', eid); toast('রেজাল্ট তৈরি ও সংরক্ষিত হয়েছে। এবার চাইলে "প্রকাশ করুন"'); setTimeout(() => RM.status(), 400);
+                    delete RES[eid]; audit(old ? 'recalculate' : 'generate', eid); toast('রেজাল্ট তৈরি ও সংরক্ষিত হয়েছে। স্টুডেন্ট পোর্টালে সিঙ্ক হচ্ছে…'); try { if (window.SLG && SLG.syncAll) SLG.syncAll({ auto: true }); } catch (e2) {} setTimeout(() => RM.status(), 400);
                 } catch (e) { fail(e); } finally { b.disabled = false; }
             },
-            async publish() { const id = curId(); if (!need()) return; if (!S.meta[id]) return toast('আগে "রেজাল্ট তৈরি করুন" চাপুন'); if (!confirm('ফলাফল "প্রকাশিত" হিসেবে চিহ্নিত করবেন? (শুধু অ্যাডমিন দেখতে পাবে)')) return; await db().ref('rm/meta/' + id).update({ status: 'published', pubAt: Date.now() }); audit('publish', id); toast('প্রকাশিত'); setTimeout(() => RM.status(), 400); },
+            async publish() { const id = curId(); if (!need()) return; if (!S.meta[id]) return toast('আগে "রেজাল্ট তৈরি করুন" চাপুন'); if (!confirm('ফলাফল "প্রকাশিত" হিসেবে চিহ্নিত করবেন? (শুধু অ্যাডমিন দেখতে পাবে)')) return; await db().ref('rm/meta/' + id).update({ status: 'published', pubAt: Date.now() }); audit('publish', id); toast('প্রকাশিত। স্টুডেন্ট পোর্টালে সিঙ্ক হচ্ছে…'); try { if (window.SLG && SLG.syncAll) SLG.syncAll({ auto: true }); } catch (e2) {} setTimeout(() => RM.status(), 400); },
             async archRes() { const id = curId(); if (!need()) return; if (!S.meta[id]) return toast('আগে রেজাল্ট তৈরি করুন'); if (!confirm('আর্কাইভ করবেন? ফলাফল আর্কাইভ থেকে দেখা যাবে।')) return; await db().ref('rm/meta/' + id + '/status').set('archived'); audit('archive', id); toast('আর্কাইভ হয়েছে'); setTimeout(() => RM.status(), 400); },
             async csvRes() {
                 const eid = curId(); if (!need()) return; const c = await compute(eid);
@@ -9722,7 +9722,7 @@ setInterval(tick,1500);
 </script>
 
 
-<!-- ===== v23: স্টুডেন্ট লগইন (v22 + তালিকা লোড বাগফিক্স) (student portal) — studentLogins/, studentLoginIds/, studentPortal/ ===== -->
+<!-- ===== v24: স্টুডেন্ট লগইন + ফলাফল অটো-সিঙ্ক ও সিঙ্ক রিপোর্ট (v23-এর ওপর) — studentLogins/, studentLoginIds/, studentPortal/ ===== -->
 <script>
 (function(){
 'use strict';
@@ -9783,6 +9783,7 @@ function feeDueCalc(monthly,session,salaryPaid,now){
   else months=now.getMonth()+1;
   return Math.max(0,monthly*months-salaryPaid);
 }
+function toArr(v){if(Array.isArray(v))return v;if(v&&typeof v==='object')return Object.keys(v).sort(function(a,b){return (+a)-(+b);}).map(function(k){return v[k];});return [];}
 function buildSnapshots(list,ctx){
   var out={};
   list.forEach(function(st){
@@ -9799,12 +9800,16 @@ function buildSnapshots(list,ctx){
     Object.keys(ctx.results).forEach(function(exId){
       var rec=(ctx.results[exId]||{})[st.id];if(!rec)return;
       var ex=ctx.exams[exId]||{},meta=ctx.meta[exId]||{};
+      /* তৈরি (generated) বা প্রকাশিত (published) — দুটোই পোর্টালে যাবে, অবস্থা লেবেলসহ।
+         আর্কাইভড ফলাফল যাবে না। meta না থাকলেও সংরক্ষিত রেজাল্ট থাকলে পাঠানো হয়। */
       if(meta.status&&meta.status!=='published'&&meta.status!=='generated')return;
-      results.push({exam:ex.name||exId,year:ex.year||'',gpa:rec.gpa,grade:rec.grade,total:rec.total,
-        pos:rec.pos,pass:!!rec.pass,at:meta.at||0,
-        subjects:(rec.subjects||[]).map(function(x){return {name:x.name,full:x.full,obt:x.obt,gp:x.gp,g:x.g,
-          abs:x.abs||0,opt:!!x.opt,kind:x.kind||'main',cr:x.cr==null?null:x.cr,mc:x.mc==null?null:x.mc,
-          pr:x.pr==null?null:x.pr,compFailNote:x.compFailNote||''};})});
+      results.push({exam:ex.name||exId,year:ex.year||'',gpa:+rec.gpa||0,grade:rec.grade||'',
+        total:rec.total==null?null:+rec.total,pos:rec.pos==null?null:+rec.pos,pass:!!rec.pass,
+        at:meta.at||0,status:meta.status||'generated',
+        subjects:toArr(rec.subjects).map(function(x){x=x||{};return {name:x.name||'',full:x.full==null?null:+x.full,
+          obt:x.obt==null?null:+x.obt,gp:+x.gp||0,g:x.g||'',
+          abs:x.abs||0,opt:!!x.opt,kind:x.kind||'main',cr:x.cr==null?null:+x.cr,mc:x.mc==null?null:+x.mc,
+          pr:x.pr==null?null:+x.pr,compFailNote:x.compFailNote||''};})});
     });
     results.sort(function(a,b){return (a.at||0)-(b.at||0);});
     var pays=ctx.payments.filter(function(r){
@@ -9856,21 +9861,51 @@ function loadCtx(){
       feeCfg:r[4].val()||{},payments:payments,notices:notices};
   });
 }
+function syncReport(list,ctx,snaps){
+  var withResult=0,entries=0,examSeen={};
+  list.forEach(function(st){
+    var rs=(snaps[st.id]||{}).results||[];
+    if(rs.length)withResult++;
+    entries+=rs.length;
+    rs.forEach(function(r){examSeen[r.exam]=1;});
+  });
+  var notReady=[],archived=[];
+  Object.keys(ctx.exams).forEach(function(exId){
+    var meta=ctx.meta[exId]||{},name=(ctx.exams[exId]||{}).name||exId;
+    if(meta.status==='archived')archived.push(name);
+    else if(meta.status!=='generated'&&meta.status!=='published')notReady.push(name);
+  });
+  return {n:list.length,withResult:withResult,entries:entries,
+    exams:Object.keys(examSeen),notReady:notReady,archived:archived};
+}
 function syncStudents(list){
-  if(!list.length)return Promise.resolve(0);
+  if(!list.length)return Promise.resolve({n:0,withResult:0,entries:0,exams:[],notReady:[],archived:[]});
   return loadCtx().then(function(ctx){
     var snaps=buildSnapshots(list,ctx),up={};
     Object.keys(snaps).forEach(function(k){up['studentPortal/'+k]=snaps[k];});
-    return db().ref().update(up).then(function(){return list.length;});
+    return db().ref().update(up).then(function(){return syncReport(list,ctx,snaps);});
   });
 }
-function syncAll(){
-  if(!loaded){load().then(syncAll).catch(function(e){toast(errMsg(e),'error');});return;}
+function setSyncReport(t){var el=$('slg-sync-report');if(el)el.textContent=t||'';}
+function syncAll(opts){
+  if(!loaded){load().then(function(){syncAll(opts);}).catch(function(e){toast(errMsg(e),'error');});return;}
   var withLogin=students().filter(function(s){return logins[s.id];});
-  if(!withLogin.length){toast('আগে অন্তত একজনের লগইন তৈরি করুন');return;}
+  if(!withLogin.length){if(!(opts&&opts.auto))toast('আগে অন্তত একজনের লগইন তৈরি করুন');return;}
   if(busy)return;busy=true;setStatus('পোর্টালের তথ্য হালনাগাদ হচ্ছে…');
-  syncStudents(withLogin).then(function(n){
-    busy=false;setStatus('');toast(bn(n)+' জনের পোর্টাল তথ্য হালনাগাদ হয়েছে');
+  syncStudents(withLogin).then(function(rep){
+    busy=false;render();
+    var msg;
+    if(rep.entries){
+      msg=bn(rep.n)+' জনের পোর্টাল তথ্য হালনাগাদ হয়েছে · ফলাফল পেয়েছে '+bn(rep.withResult)+' জন'
+        +' ('+rep.exams.join(', ')+')';
+    }else{
+      msg=bn(rep.n)+' জনের তথ্য হালনাগাদ হয়েছে, কিন্তু কারো ফলাফল যায়নি — তৈরি/প্রকাশিত রেজাল্ট পাওয়া যায়নি।'
+        +' আগে পরীক্ষা বিভাগে সব বিষয়ের নম্বর সম্পূর্ণ করে “রেজাল্ট তৈরি করুন” চাপুন, তারপর আবার “পোর্টাল তথ্য হালনাগাদ” করুন।';
+    }
+    if(rep.notReady.length)msg+=' রেজাল্ট তৈরি হয়নি: '+rep.notReady.join(', ')+'।';
+    if(rep.archived.length)msg+=' আর্কাইভড (পোর্টালে যাবে না): '+rep.archived.join(', ')+'।';
+    setSyncReport('শেষ সিঙ্ক: '+msg);
+    toast(rep.entries?msg:'ফলাফল পোর্টালে যায়নি — আগে রেজাল্ট তৈরি করুন (বিস্তারিত স্টুডেন্ট লগইন পাতায়)');
   }).catch(function(e){busy=false;setStatus('');console.error(e);toast(errMsg(e),'error');});
 }
 
@@ -9996,7 +10031,8 @@ function panelHtml(){
   +'<button type="button" class="'+BTN+'" onclick="SLG.reprint()">শেষ স্লিপ আবার প্রিন্ট (শুধু এই সেশনে)</button>'
   +'</div>'
   +'<p id="slg-status" class="text-sm font-bold text-brand-900"></p>'
-  +'<p class="text-xs text-gray-600">হাজিরা, ফলাফল, ফি বা নোটিশ বদলানোর পর <b>“পোর্টাল তথ্য হালনাগাদ”</b> চাপলে শিক্ষার্থীদের পোর্টালে নতুন তথ্য যাবে। লগইন তৈরি/রিসেটের সময় ওই শিক্ষার্থীর তথ্য নিজে থেকেই হালনাগাদ হয়।</p>'
+  +'<p id="slg-sync-report" class="text-sm font-bold text-brand-900"></p>'
+  +'<p class="text-xs text-gray-600">হাজিরা, ফি বা নোটিশ বদলানোর পর <b>“পোর্টাল তথ্য হালনাগাদ”</b> চাপলে শিক্ষার্থীদের পোর্টালে নতুন তথ্য যাবে। <b>রেজাল্ট তৈরি বা প্রকাশ করলেই পোর্টালে নিজে থেকে সিঙ্ক হয়ে যাবে</b> (v24 থেকে)। লগইন তৈরি/রিসেটের সময় ওই শিক্ষার্থীর তথ্যও নিজে থেকেই হালনাগাদ হয়। ফলাফল না গেলে উপরে “শেষ সিঙ্ক” লাইনে কারণ দেখা যাবে।</p>'
   +'</div>'
   +'<div class="bg-white border border-brand-200 rounded-2xl p-4 overflow-x-auto"><div id="slg-list" class="text-sm text-gray-600">লোড হচ্ছে…</div></div>';
 }
@@ -10088,7 +10124,7 @@ function ensurePanel(){
 }
 window.SLG={render:render,load:load,refresh:function(){loaded=false;load().then(function(){toast('তালিকা হালনাগাদ হয়েছে');}).catch(function(e){toast(errMsg(e),'error');});},one:oneCreate,bulk:bulkCreate,toggle:toggleDisable,remove:removeLogin,
   syncAll:syncAll,reprint:function(){printSlips(lastSlips);},
-  _test:{feeDueCalc:feeDueCalc,makeLoginId:makeLoginId,sha256hex:sha256hex}};
+  _test:{feeDueCalc:feeDueCalc,makeLoginId:makeLoginId,sha256hex:sha256hex,buildSnapshots:buildSnapshots,syncReport:syncReport,toArr:toArr}};
 function tick(){try{
   ensurePanel();
   var panel=$('admin-tab-bf-stulogin');
