@@ -249,6 +249,158 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
 .cls-card .st{margin-left:auto;font-weight:700;font-size:13px;border-radius:999px;padding:5px 12px;white-space:nowrap}
 .cls-card .st.done{background:#E2F2E6;color:#14532D}
 .cls-card .st.todo{background:#FFF3D6;color:#6B4E00}
+
+/* ===== স্বচ্ছ গ্লাস ডিজাইন (transparent glass) ===== */
+:root{
+ --glass:rgba(255,255,255,0.45);
+ --bg:#FFFBF4;--cream:#FFF7EC;
+ --ink:#3d1022;--burgundy-d:#3d1022;
+ --muted:rgba(61,16,34,.72);
+ --line:rgba(255,255,255,0.90);
+ --shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 8px 24px rgba(107,31,58,0.14);
+ --shadow-s:inset 0 1px 0 rgba(255,255,255,0.35),0 8px 24px rgba(107,31,58,0.14);
+}
+body{background:#FFFBF4;color:#3d1022}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle 300px at 6% 12%,rgba(244,114,182,.42) 0,rgba(244,114,182,.30) 52%,rgba(244,114,182,0) 72%),
+  radial-gradient(circle 340px at 96% 30%,rgba(251,191,140,.48) 0,rgba(251,191,140,.30) 52%,rgba(251,191,140,0) 72%),
+  radial-gradient(circle 380px at 10% 82%,rgba(167,139,250,.40) 0,rgba(167,139,250,.26) 52%,rgba(167,139,250,0) 74%),
+  radial-gradient(circle 300px at 92% 96%,rgba(244,114,182,.36) 0,rgba(244,114,182,.22) 52%,rgba(244,114,182,0) 72%),
+  linear-gradient(160deg,#FFFDF8 0%,#FFF7EC 55%,#FFF3E4 100%);
+}
+body::after{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  radial-gradient(circle 210px at 82% 6%,rgba(216,180,254,.34) 0,rgba(216,180,254,0) 70%),
+  radial-gradient(circle 240px at 38% 58%,rgba(253,186,201,.28) 0,rgba(253,186,201,0) 70%);
+}
+/* মূল গ্লাস পৃষ্ঠ: হেডার, কার্ড, হাজিরার বক্স, নিচের মেনু, লগইন, সাইডবার */
+header.site,.login-card,.skel-card,.side,.card,.hero-card,.stat,.quick button,
+.cls-card,.stu-row,.savebar,.bottomnav,.counts .chip{
+ background:rgba(255,255,255,0.45);
+ backdrop-filter:blur(18px) saturate(160%);
+ -webkit-backdrop-filter:blur(18px) saturate(160%);
+ border:1px solid rgba(255,255,255,0.90);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 8px 24px rgba(107,31,58,0.14);
+ outline:none;color:#3d1022;
+}
+header.site{border-left:0;border-right:0;border-top:0}
+.login-card{outline:none}
+.skeleton{background:transparent}
+.skel{background:linear-gradient(100deg,rgba(255,255,255,.35) 40%,rgba(255,255,255,.85) 50%,rgba(255,255,255,.35) 60%);background-size:200% 100%}
+/* প্রোফাইল hero: সলিড বারগান্ডির বদলে গ্লাস, গাঢ় মেরুন লেখা */
+.hero-card{background:rgba(255,255,255,0.45);color:#3d1022}
+.hero-card::before{background:rgba(244,114,182,.28)}
+.hero-card::after{border-color:rgba(251,191,140,.35)}
+.hero-card h2{color:#3d1022}
+.hero-card .greet{color:rgba(61,16,34,.78);opacity:1}
+.hero-card .meta{color:rgba(61,16,34,.82);opacity:1}
+.hero-photo{border:3px solid rgba(255,255,255,.90);box-shadow:0 8px 24px rgba(107,31,58,.18)}
+.hero-ini{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);color:#3d1022;
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.chip,.chip.light,.chip.teal,.chip.red,.chip.amber{
+ background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);color:#3d1022;
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* সব লেখা গাঢ় মেরুন ও স্পষ্ট */
+.school-name,.login-card h2,.field label,.view h2.page,.card h3,.section-title,
+.stat .v,.quick b,.notice h4,.empty b,.side .who b,.cls-card b,.stu-info b{color:#3d1022}
+.school-sub,.login-card .tagline,.login-card p.sub,.login-note,.view p.page-sub,
+.stat .l,.quick span,.info-row b,.notice p,.notice .when,.empty,.sync-note,
+.side .who span,.cls-card .sub,.stu-info span,.cal .dow{color:rgba(61,16,34,.72)}
+a{color:#70263F}
+/* বোতাম: প্রাইমারি সলিড বারগান্ডি (সাদা লেখা স্পষ্ট), ঘোস্ট গ্লাস */
+.pill.primary,.pill.teal,.pill.crimson{background:#70263F;color:#fff;border:1px solid rgba(255,255,255,.65);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(107,31,58,.28)}
+.pill.primary:hover,.pill.teal:hover,.pill.crimson:hover{background:#512033}
+.pill.ghost{background:rgba(255,255,255,0.45);color:#3d1022;border:1px solid rgba(255,255,255,0.90);
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,0.35),0 8px 24px rgba(107,31,58,0.14)}
+.pill.ghost:hover{border-color:rgba(255,255,255,1);background:rgba(255,255,255,.62)}
+.logo-wrap{background:rgba(255,255,255,.60);border:1px solid rgba(255,255,255,.90);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(107,31,58,.14)}
+.logo-mono{background:rgba(255,255,255,.55);color:#3d1022}
+/* ফর্ম ও ইনপুট গ্লাস */
+.field input,.att-tools input,.att-tools select,.month-bar select{
+ background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);color:#3d1022;
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.field input::placeholder,.att-tools input::placeholder{color:rgba(61,16,34,.50)}
+.field input:focus,.att-tools input:focus,.att-tools select:focus,.month-bar select:focus{
+ border-color:rgba(112,38,63,.55);box-shadow:0 0 0 4px rgba(112,38,63,.14);outline:none}
+.pass-wrap button{color:rgba(61,16,34,.72)}
+.login-err{background:rgba(255,255,255,.55);color:#3d1022;border:1px solid rgba(255,255,255,.90);
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.login-card .divider{background:rgba(61,16,34,.14)}
+/* আইকন টাইল: হালকা স্বচ্ছ প্যাস্টেল */
+.tile,.stat .tile,.empty .tile{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);color:#70263F;
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.t-amber{background:rgba(251,191,140,.38);color:#7A4A06}
+.t-green{background:rgba(167,243,208,.40);color:#2F5D33}
+.t-blue{background:rgba(191,219,254,.42);color:#33476B}
+.t-teal,.t-crimson,.t-violet{background:rgba(244,114,182,.26);color:#70263F}
+/* তালিকা / টেবিল / ক্যালেন্ডার */
+.info-row{border-bottom:1px dashed rgba(61,16,34,.18)}
+.notice{border-bottom:1px solid rgba(61,16,34,.12)}
+.tbl th{background:rgba(255,255,255,.55);color:#3d1022}
+.tbl td{border-bottom:1px solid rgba(61,16,34,.12);color:#3d1022}
+.cal .day{background:rgba(255,255,255,.50);border:1px solid rgba(255,255,255,.90);color:#3d1022;
+ backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%)}
+.cal .day.blank{background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.cal .day.P{background:rgba(167,243,208,.55);border-color:rgba(255,255,255,.90);color:#1E4620}
+.cal .day.A{background:rgba(253,186,201,.55);border-color:rgba(255,255,255,.90);color:#6B1029}
+.cal .day.L{background:rgba(251,191,140,.55);border-color:rgba(255,255,255,.90);color:#6B4E00}
+.cal .day.V{background:rgba(191,219,254,.55);border-color:rgba(255,255,255,.90);color:#263D63}
+.bar{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.80)}
+.bar i{background:#70263F}
+/* হাজিরা: শিক্ষার্থী সারি, অবস্থা বোতাম, সংরক্ষণ বার */
+.stu-photo{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90)}
+.stu-ini{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);color:#3d1022}
+.st-btn{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);color:rgba(61,16,34,.78);
+ backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%)}
+.st-btn.on-P{background:#177245;border-color:#177245;color:#fff}
+.st-btn.on-A{background:#B4232F;border-color:#B4232F;color:#fff}
+.st-btn.on-L{background:#D98E00;border-color:#D98E00;color:#fff}
+.st-btn.on-V{background:#1D6FB8;border-color:#1D6FB8;color:#fff}
+.savebar{color:#3d1022}
+.saved-badge{background:rgba(167,243,208,.55);border:1px solid rgba(255,255,255,.90);color:#14532D;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.saved-badge.none{background:rgba(255,255,255,.50);border-color:rgba(255,255,255,.90);color:rgba(61,16,34,.72)}
+.cls-card .st.done{background:rgba(167,243,208,.60);color:#14532D}
+.cls-card .st.todo{background:rgba(251,191,140,.60);color:#6B4E00}
+.warn.amber{background:rgba(251,191,140,.45);border:1px solid rgba(255,255,255,.90);color:#5C4300;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.warn.rose{background:rgba(253,186,201,.50);border:1px solid rgba(255,255,255,.90);color:#6B1029;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* নিচের মেনু ও সাইডবার */
+.bottomnav button{color:rgba(61,16,34,.78)}
+.bottomnav button.on{background:rgba(255,255,255,.82);color:#3d1022;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 18px rgba(107,31,58,.16)}
+.bottomnav .bdg{background:#70263F;color:#fff;border:2px solid rgba(255,255,255,.90)}
+.bottomnav button.on .bdg{background:#70263F;color:#fff}
+.navbtn{color:#3d1022}
+.navbtn svg{color:rgba(61,16,34,.65)}
+.navbtn:hover{background:rgba(255,255,255,.55)}
+.navbtn.on{background:rgba(255,255,255,.82);color:#3d1022;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 18px rgba(107,31,58,.16)}
+.navbtn.on svg{color:#70263F}
+.navbtn .bdg{background:#70263F;color:#fff}
+.side .who{border-bottom:1px solid rgba(61,16,34,.14)}
+.toast{background:rgba(255,255,255,.78);color:#3d1022;border:1px solid rgba(255,255,255,.90);
+ backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(107,31,58,.20)}
+.spin{border-color:rgba(255,255,255,.45);border-top-color:#fff}
+:focus-visible{outline:3px solid rgba(112,38,63,.45);outline-offset:2px}
+/* backdrop-filter না থাকলে বেশি অস্বচ্ছ সাদা — লেখা তবু স্পষ্ট */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ header.site,.login-card,.skel-card,.side,.card,.hero-card,.stat,.quick button,
+ .cls-card,.stu-row,.savebar,.bottomnav,.counts .chip,.chip,.tile,.cal .day,
+ .field input,.att-tools input,.att-tools select,.month-bar select,.pill.ghost,.toast{
+  background:rgba(255,255,255,.90)}
+}
 </style>
 </head>
 <body>
@@ -353,9 +505,20 @@ function bdToday(d){
   catch(e){return new Date(d.getTime()+6*3600000).toISOString().slice(0,10);}
 }
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},3400);}
-function db(){return (typeof firebase!=='undefined'&&firebase.database)?firebase.database():null;}
-function auth(){try{if(typeof fbAuth!=='undefined'&&fbAuth)return fbAuth;}catch(e){}
-  return (typeof firebase!=='undefined'&&firebase.auth)?firebase.auth():null;}
+/* v27: পোর্টালের আলাদা Firebase app — একই ব্রাউজারে অ্যাডমিন লগইন থাকলেও তা বদলাবে না।
+   Auth সেশন app-এর নাম অনুযায়ী আলাদা জমা থাকে (firebase:authUser:<key>:<appName>),
+   তাই পোর্টালে লগইন করলে অ্যাডমিন প্যানেলের [DEFAULT] সেশন অক্ষত থাকে। */
+var _portalApp=null;
+function portalApp(){
+  if(_portalApp)return _portalApp;
+  if(typeof firebase==='undefined'||!firebase.initializeApp)return null;
+  try{_portalApp=firebase.app('knnss-teacher-portal');}
+  catch(e){try{_portalApp=firebase.initializeApp(firebase.app().options,'knnss-teacher-portal');}catch(e2){return null;}}
+  return _portalApp;
+}
+function db(){var a=portalApp();return (a&&a.database)?a.database():null;}
+function auth(){var a=portalApp();return (a&&a.auth)?a.auth():null;}
+
 /* আইডি থেকে ভেতরের ইমেইল: KNSS260622 -> knss260622@teacher.knnss.local (রিসেটে -r2, -r3...) */
 function emailFor(loginId,gen){
   var local=String(loginId||'').trim().toLowerCase();
@@ -410,7 +573,7 @@ function doLogin(ev){
     var email=s1.val();
     if(!email||String(email).indexOf('@')<0)
       throw new Error('আইডি বা পাসওয়ার্ড ভুল, অথবা লগইন হালনাগাদ হয়নি। স্কুল অফিসে যোগাযোগ করুন।');
-    return auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+    return auth().setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(function(){})
       .then(function(){return auth().signInWithEmailAndPassword(email,pass);});
   }).then(function(cred){
     return loadOwn(cred.user,loginId).catch(function(e){
