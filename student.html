@@ -485,6 +485,16 @@ function bdToday(d){
   try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
   catch(e){return new Date(d.getTime()+6*3600000).toISOString().slice(0,10);}
 }
+function bdGreeting(d){
+  d=d||new Date();var h;
+  try{h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'numeric',hourCycle:'h23'}).format(d);}
+  catch(e){h=new Date(d.getTime()+6*3600000).getUTCHours();}
+  if(h>=5&&h<12)return 'শুভ সকাল';
+  if(h>=12&&h<17)return 'শুভ অপরাহ্ন';
+  if(h>=17&&h<21)return 'শুভ সন্ধ্যা';
+  return 'শুভ রাত্রি';
+}
+setInterval(function(){var g=document.getElementById('greet-line');if(g)g.textContent=bdGreeting();},60000);
 /* v27: পোর্টালের আলাদা Firebase app — একই ব্রাউজারে অ্যাডমিন লগইন থাকলেও তা বদলাবে না।
    Auth সেশন app-এর নাম অনুযায়ী আলাদা জমা থাকে (firebase:authUser:<key>:<appName>),
    তাই পোর্টালে লগইন করলে অ্যাডমিন প্যানেলের [DEFAULT] সেশন অক্ষত থাকে। */
@@ -691,7 +701,7 @@ function renderHome(){
   var notices=(D.notices||[]).slice(0,3);
   $('view-home').innerHTML=
     '<div class="card hero-card"><div class="hero-flex">'+photoHtml(p,'hero-photo','hero-ini')
-    +'<div><div style="opacity:.9;font-size:13.5px;font-weight:700">আসসালামু আলাইকুম</div>'
+    +'<div><div id="greet-line" style="opacity:.9;font-size:13.5px;font-weight:700">'+bdGreeting()+'</div>'
     +'<h2>'+esc(p.name||'শিক্ষার্থী')+'</h2>'
     +'<div class="meta">'+esc(CLS[p.classKey]||'')+(p.section?' · শাখা '+esc(p.section):'')+(p.group?' · '+esc(p.group):'')+'</div>'
     +'<div class="chips"><span class="chip">রোল: '+bn(p.roll||'—')+'</span>'

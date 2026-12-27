@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>শিক্ষক পোর্টাল — কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়</title>
-<meta name="description" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়ের শিক্ষক পোর্টাল — ক্লাসের হাজিরা ও নোটিশ।">
+<meta name="description" content="কান্দাপাড়া নূরুন্নেছা মাধ্যমিক বিদ্যালয়ের শিক্ষক পোর্টাল — ক্লাসের হাজিরা, নম্বর এন্ট্রি, নোটিশ ও প্রোফাইল।">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -422,6 +422,31 @@ a{color:#70263F}
  .cls-card b{overflow-wrap:break-word}
  .cls-card .st{flex-shrink:0}
 }
+
+/* ===== v28: নম্বর এন্ট্রি + প্রোফাইল ফর্ম ===== */
+.mk-row{align-items:flex-start;flex-wrap:wrap}
+.mk-inputs{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-left:auto}
+.mk-comp{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:#3d1022}
+.mk-comp small{font-weight:600;color:rgba(61,16,34,.66)}
+.mk-comp .mk-cf{color:#B4232F;font-weight:800}
+.mk-comp input{width:92px;padding:10px 11px;border-radius:12px;border:1px solid rgba(255,255,255,.90);
+ background:rgba(255,255,255,.55);font-size:16px;font-weight:700;color:#3d1022;outline:none;
+ backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%)}
+.mk-comp input:focus{border-color:rgba(112,38,63,.55);box-shadow:0 0 0 4px rgba(112,38,63,.14)}
+.mk-comp input.mk-bad{border-color:#B4232F;background:rgba(253,186,201,.45)}
+.mk-comp input:disabled{opacity:.55}
+.mk-total{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:rgba(61,16,34,.72);text-align:center}
+.mk-total b{font-size:19px;color:#3d1022;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.90);
+ border-radius:12px;padding:7px 14px;min-width:64px}
+.mk-row .st-btn{width:auto;padding:10px 14px}
+.mk-row .st-btn:disabled{opacity:.55;cursor:not-allowed}
+#view-profile .field input[type=file]{padding:11px 14px}
+@media(max-width:640px){
+ .mk-row{display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-areas:"photo info" "inputs inputs"}
+ .mk-inputs{grid-area:inputs;margin-left:0;width:100%}
+ .mk-comp{flex:1;min-width:96px}
+ .mk-comp input{width:100%}
+}
 </style>
 </head>
 <body>
@@ -472,6 +497,7 @@ a{color:#70263F}
     <div id="views">
       <div class="view" id="view-home"></div>
       <div class="view" id="view-attendance"></div>
+      <div class="view" id="view-marks"></div>
       <div class="view" id="view-notice"></div>
       <div class="view" id="view-profile"></div>
     </div>
@@ -509,14 +535,15 @@ var ICONS={
  book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
  brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
  refresh:'<path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/>',
- chev:'<path d="m9 18 6-6-6-6"/>'
+ chev:'<path d="m9 18 6-6-6-6"/>',
+ edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
 };
 function ic(name,size){return '<svg width="'+(size||22)+'" height="'+(size||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';}
 document.querySelectorAll('[data-ic]').forEach(function(el){el.innerHTML=ic(el.getAttribute('data-ic'),20);});
 $('pass-toggle').innerHTML=ic('eye',20);
 if(typeof bindSchoolLogos==='function'){try{bindSchoolLogos();}catch(e){}}
 
-var NAV=[['home','হোম','home'],['attendance','হাজিরা','cal'],['notice','নোটিশ','bell'],['profile','প্রোফাইল','user']];
+var NAV=[['home','হোম','home'],['attendance','হাজিরা','cal'],['marks','নম্বর','edit'],['notice','নোটিশ','bell'],['profile','প্রোফাইল','user']];
 var D=null,cur='home',myKey='',myLoginId='',myUid='';
 var att={date:'',clsIdx:0,state:{},savedExists:false,savedMeta:null,dirty:false,q:'',loadedKey:''};
 var liveToday={loaded:false,loading:false,date:'',promise:null};
@@ -526,6 +553,16 @@ function bdToday(d){
   try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
   catch(e){return new Date(d.getTime()+6*3600000).toISOString().slice(0,10);}
 }
+function bdGreeting(d){
+  d=d||new Date();var h;
+  try{h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'numeric',hourCycle:'h23'}).format(d);}
+  catch(e){h=new Date(d.getTime()+6*3600000).getUTCHours();}
+  if(h>=5&&h<12)return 'শুভ সকাল';
+  if(h>=12&&h<17)return 'শুভ অপরাহ্ন';
+  if(h>=17&&h<21)return 'শুভ সন্ধ্যা';
+  return 'শুভ রাত্রি';
+}
+setInterval(function(){var g=document.getElementById('greet-line');if(g)g.textContent=bdGreeting();},60000);
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},3400);}
 /* v27: পোর্টালের আলাদা Firebase app — একই ব্রাউজারে অ্যাডমিন লগইন থাকলেও তা বদলাবে না।
    Auth সেশন app-এর নাম অনুযায়ী আলাদা জমা থাকে (firebase:authUser:<key>:<appName>),
@@ -639,6 +676,7 @@ function enter(snap){
   $('side-name').textContent=p.name||'শিক্ষক';
   $('side-meta').textContent=[p.designation,p.subject].filter(Boolean).join(' · ')||'শিক্ষক পোর্টাল';
   att.date=bdToday();att.clsIdx=0;att.loadedKey='';liveToday={loaded:false,loading:false,date:'',promise:null};
+  mk={ck:'',sec:'',examId:'',subjectId:'',entries:{},status:'',meta:null,dirty:false,loadedKey:'',subs:{},subsLoaded:false,loading:false};pfReqs=null;pfPhotoData='';
   renderNav();renderAll();go('home');refreshLiveToday();
   window.scrollTo({top:0});
 }
@@ -648,7 +686,7 @@ function refreshData(){
   toast('নতুন তথ্য আনা হচ্ছে…');
   db().ref('teacherPortal/'+myKey).once('value').then(function(snap){
     if(!snap.val()){toast('তথ্য পাওয়া যায়নি। স্কুল অফিসে জানান।');return null;}
-    D=snap.val();att.loadedKey='';att.dirty=false;liveToday.loaded=false;
+    D=snap.val();att.loadedKey='';att.dirty=false;liveToday.loaded=false;mk.loadedKey='';mk.dirty=false;mk.subs={};mk.subsLoaded=false;pfReqs=null;
     renderNav();renderAll();go(cur);
     /* সিঙ্ক কপি পুরোনো হতে পারে — আজকের আসল হাজিরা লাইভ পড়ে হোম মেলাও */
     return refreshLiveToday(true);
@@ -660,6 +698,7 @@ function logout(){
     D=null;myKey='';myLoginId='';myUid='';cur='home';
     att={date:'',clsIdx:0,state:{},savedExists:false,savedMeta:null,dirty:false,q:'',loadedKey:''};
     liveToday={loaded:false,loading:false,date:'',promise:null};
+    mk={ck:'',sec:'',examId:'',subjectId:'',entries:{},status:'',meta:null,dirty:false,loadedKey:'',subs:{},subsLoaded:false,loading:false};pfReqs=null;pfPhotoData='';
     $('portal-view').classList.add('hidden');
     $('site-header').classList.add('hidden');
     $('bottom-nav').classList.add('hidden');
@@ -687,6 +726,8 @@ function go(view){
   NAV.forEach(function(n){var el=$('view-'+n[0]);if(el)el.classList.toggle('on',n[0]===view);});
   document.querySelectorAll('[data-nav]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-nav')===view);});
   if(view==='attendance')attLoad();
+  if(view==='marks'){renderMarksShell();mkLoadSubs();}
+  if(view==='profile')renderProfile();
   if(view==='home'&&D)refreshLiveToday(true);
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -736,14 +777,14 @@ function refreshLiveToday(force){
   });
   return liveToday.promise;
 }
-function renderAll(){renderHome();renderAttShell();renderNotice();renderProfile();}
+function renderAll(){renderHome();renderAttShell();renderMarksShell();renderNotice();renderProfile();}
 function renderHome(){
   var p=D.profile||{},cls=classes(),today=bdToday();
   var totalStu=cls.reduce(function(a,c){return a+toArr(c.students).length;},0);
   var doneToday=cls.filter(function(c){var s=savedFor(today,c);return s.total&&s.count>=s.total;}).length;
   var html='<div class="card hero-card"><div class="hero-flex">'
     +photoHtml(p.photo,p.name,'hero-photo','hero-ini')
-    +'<div><div class="greet">আসসালামু আলাইকুম</p><h2>'+esc(p.name||'শিক্ষক')+'</h2>'
+    +'<div><div class="greet" id="greet-line">'+bdGreeting()+'</div><h2>'+esc(p.name||'শিক্ষক')+'</h2>'
     +'<div class="meta">'+esc([p.designation,p.subject].filter(Boolean).join(' · ')||'শিক্ষক')+'</div>'
     +'<div class="chips"><span class="chip">আইডি: '+esc(p.loginId||myLoginId)+'</span>'
     +'<span class="chip">'+(D.allClasses?'সব শ্রেণি':bn(cls.length)+'টি শ্রেণি')+'</span></div></div></div></div>';
@@ -763,7 +804,7 @@ function renderHome(){
       +'<span class="st '+(done?'done':'todo')+'">'+stTxt+'</span>'+ic('chev',18)+'</button>';
   }).join('');
   html+='<div class="section-title">দ্রুত প্রবেশ</div><div class="quick" style="margin-bottom:16px">'
-    +quick('cal','হাজিরা নিন','attendance')+quick('bell','আমার নোটিশ','notice')
+    +quick('cal','হাজিরা নিন','attendance')+quick('edit','নম্বর এন্ট্রি','marks')+quick('bell','আমার নোটিশ','notice')
     +quick('user','আমার প্রোফাইল','profile')+quick('refresh','নতুন তথ্য আনুন','__refresh')
     +'</div>';
   $('view-home').innerHTML=html;
@@ -962,24 +1003,581 @@ function renderNotice(){
 }
 function renderProfile(){
   var p=D.profile||{},cls=classes();
-  var row=function(k,v){return v?'<div class="info-row"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></div>':'';};
+  var row=function(k,v){return '<div class="info-row"><b>'+esc(k)+'</b><span>'+esc(v||'—')+'</span></div>';};
+  var assignedTxt=mkAssigned().map(function(s){
+    return (CLS[s.classKey]||s.classKey)+' — '+(s.name||s.subjectId);
+  }).join(', ');
+  var fld=function(id,label,val,type,ph){
+    return '<div class="field"><label for="pf-'+id+'">'+esc(label)+'</label>'
+      +'<input id="pf-'+id+'" type="'+(type||'text')+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'"></div>';
+  };
   $('view-profile').innerHTML='<h2 class="page">আমার প্রোফাইল</h2>'
     +'<div class="card hero-card"><div class="hero-flex">'+photoHtml(p.photo,p.name,'hero-photo','hero-ini')
-    +'<div class="hero-txt"><h2>'+esc(p.name||'শিক্ষক')+'</h2><p>'+esc([p.designation,p.subject].filter(Boolean).join(' · '))+'</p>'
-    +'<div class="chips"><span class="chip">আইডি: '+esc(p.loginId||myLoginId)+'</span></div></div></div>'
-    +'<div class="card">'
-    +row('নাম',p.name)+row('পদবি',p.designation)+row('বিষয়',p.subject)
-    +row('মোবাইল',p.phone?bn(p.phone):'')+row('শিক্ষক আইডি',p.loginId||myLoginId)
+    +'<div><h2>'+esc(p.name||'শিক্ষক')+'</h2><div class="meta">'+esc([p.designation,p.subject].filter(Boolean).join(' · '))+'</div>'
+    +'<div class="chips"><span class="chip">আইডি: '+esc(p.loginId||myLoginId)+'</span>'
+    +(p.indexNo?'<span class="chip">ইনডেক্স: '+esc(bn(p.indexNo))+'</span>':'')+'</div></div></div></div>'
+    +'<div class="card"><h3>ব্যক্তিগত তথ্য</h3><div class="info-grid">'
+    +row('নাম (বাংলা)',p.name)+row('নাম (ইংরেজি)',p.nameEn)
+    +row('পিতার নাম',p.father)+row('মাতার নাম',p.mother)
+    +row('জন্ম তারিখ',p.dob?bn(p.dob):'')+row('মোবাইল',p.phone?bn(p.phone):'')
+    +row('ইমেইল',p.email)+row('ঠিকানা',p.address)
+    +'</div></div>'
+    +'<div class="card"><h3>চাকরির তথ্য</h3><div class="info-grid">'
+    +row('পদবি',p.designation)+row('বিষয়',p.subject)
+    +row('শিক্ষক আইডি',p.loginId||myLoginId)+row('ইনডেক্স নম্বর',p.indexNo?bn(p.indexNo):'')
+    +row('যোগদানের তারিখ',p.joiningDate?bn(p.joiningDate):'')
+    +row('শিক্ষাগত যোগ্যতা',p.qualification)+row('প্রশিক্ষণ',p.training)
     +row('বরাদ্দ শ্রেণি',D.allClasses?'সব শ্রেণি':cls.map(function(c){return c.label;}).join(', '))
-    +'<p class="sync-note" style="text-align:left">তথ্য বদলাতে হলে স্কুল অফিসে জানান। পাসওয়ার্ড ভুলে গেলে অফিস থেকে রিসেট করে নিন।</p>'
-    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">'
+    +row('বরাদ্দ বিষয়',assignedTxt||'কোনো বিষয় বরাদ্দ হয়নি — অ্যাডমিনকে বরাদ্দ করতে বলুন')
+    +'</div>'
+    +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">'
     +'<button type="button" class="pill ghost" onclick="TP.refresh()">নতুন তথ্য আনুন</button>'
-    +'<button type="button" class="pill crimson" onclick="TP.logout()">লগআউট</button></div></div>';
+    +'<button type="button" class="pill crimson" onclick="TP.logout()">লগআউট</button></div></div>'
+    +'<div class="card"><h3>তথ্য পরিবর্তনের অনুরোধ</h3>'
+    +'<p class="sync-note" style="text-align:left;margin:0 0 12px">নিচে নতুন তথ্য লিখে অনুরোধ পাঠান — সরাসরি বদলাবে না, অ্যাডমিন অনুমোদন করলে প্রোফাইলে বসবে। শুধু বদলানো ঘরগুলোই পাঠানো হবে। পদবি, ইনডেক্স নম্বর ও যোগদানের তারিখ বদলাতে স্কুল অফিসে জানান।</p>'
+    +'<div class="field"><label for="pf-photo-file">ছবি আপলোড করুন</label>'
+    +'<input id="pf-photo-file" type="file" accept="image/*" onchange="TP.pfPhotoFile(this)"></div>'
+    +'<img id="pf-photo-preview" class="hidden" alt="নতুন ছবি" style="width:96px;height:114px;object-fit:cover;border-radius:16px;margin-bottom:12px">'
+    +fld('photo-url','অথবা ছবির লিংক (URL)','','url','https://…')
+    +'<div class="info-grid">'
+    +fld('phone','মোবাইল',p.phone,'tel','01XXXXXXXXX')
+    +fld('email','ইমেইল',p.email,'email','name@example.com')
+    +fld('nameEn','নাম (ইংরেজি)',p.nameEn)
+    +fld('father','পিতার নাম',p.father)
+    +fld('mother','মাতার নাম',p.mother)
+    +fld('dob','জন্ম তারিখ',/^\d{4}-\d{2}-\d{2}$/.test(p.dob||'')?p.dob:'','date')
+    +fld('qualification','শিক্ষাগত যোগ্যতা',p.qualification,'text','যেমন: বি.এড, এম.এ (বাংলা)')
+    +fld('training','প্রশিক্ষণ',p.training,'text','যেমন: ICT প্রশিক্ষণ ২০২৫')
+    +'</div>'
+    +fld('address','ঠিকানা',p.address)
+    +'<button type="button" class="pill primary" id="pf-submit-btn" onclick="TP.pfSubmit()">পরিবর্তনের অনুরোধ পাঠান</button>'
+    +'<div class="section-title" style="margin-top:18px">আমার অনুরোধের অবস্থা</div><div id="pf-reqs"><p class="sync-note" style="text-align:left">লোড হচ্ছে…</p></div>'
+    +'</div>'
+    +'<div class="card"><h3>পাসওয়ার্ড বদলান</h3>'
+    +'<p class="sync-note" style="text-align:left;margin:0 0 12px">বর্তমান পাসওয়ার্ড দিয়ে যাচাই করে নতুন পাসওয়ার্ড বসান। পাসওয়ার্ড ভুলে গেলে স্কুল অফিস থেকে রিসেট করে নিন।</p>'
+    +'<div class="field"><label for="pf-pass-cur">বর্তমান পাসওয়ার্ড</label><input id="pf-pass-cur" type="password" autocomplete="current-password"></div>'
+    +'<div class="field"><label for="pf-pass-new">নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="pf-pass-new" type="password" autocomplete="new-password"></div>'
+    +'<div class="field"><label for="pf-pass-confirm">নতুন পাসওয়ার্ড আবার লিখুন</label><input id="pf-pass-confirm" type="password" autocomplete="new-password"></div>'
+    +'<button type="button" class="pill primary" id="pf-pass-btn" onclick="TP.pfChangePassword()">পাসওয়ার্ড বদলান</button>'
+    +'</div>';
+  pfPhotoData='';
+  pfLoadReqs();
+}
+
+
+/* ===== v28: শিক্ষক নম্বর এন্ট্রি + প্রোফাইল (teacherMarks / profileChangeRequests / marksAudit) ===== */
+/*PURE-START*/
+function mkCompPassOf(full,stored){return (stored!=null&&stored!==''&&!isNaN(+stored))?+stored:(+full>0?Math.ceil(+full*0.33):0);}
+function mkCompOn(sb){return sb&&sb.compPassOn!=null?!!sb.compPassOn:(!sb||sb.kind!=='continuous');}
+function mkCompLabel(sb,k){return k==='mcq'?'MCQ':k==='prac'?'ব্যবহারিক':(sb&&String(sb.code)==='154'?'সংক্ষিপ্ত-উত্তর':sb&&String(sb.code)==='102'?'নির্মিতি':'সৃজনশীল/তত্ত্বীয়');}
+function mkCompFails(sb,e){
+  if(!sb||!e||e.absent||!mkCompOn(sb))return [];
+  var parts=[['cq',+sb.theory||0,sb.cqPass,e.cq],['mcq',+sb.mcq||0,sb.mcqPass,e.mcq],['prac',+sb.prac||0,sb.pracPass,e.prac]];
+  return parts.filter(function(p){return p[1]>0&&p[3]!=null&&p[3]!==''&&+p[3]<mkCompPassOf(p[1],p[2]);})
+    .map(function(p){return mkCompLabel(sb,p[0]);});
+}
+function mkHasComps(sb){return !!sb&&((+sb.theory||0)>0||(+sb.mcq||0)>0||(+sb.prac||0)>0);}
+/* একটি শিক্ষার্থীর এন্ট্রি যাচাই: blank=অসম্পূর্ণ (০ নয়)। ফেরত {ok,complete,total,err} */
+function mkValidateEntry(sb,e){
+  e=e||{};
+  if(e.absent)return {ok:true,complete:true,total:null,err:''};
+  var fields=mkHasComps(sb)?[['cq',+sb.theory||0,'সৃজনশীল/তত্ত্বীয়'],['mcq',+sb.mcq||0,'MCQ'],['prac',+sb.prac||0,'ব্যবহারিক']]
+                           :[['total',+sb.full||0,'প্রাপ্ত নম্বর']];
+  var any=false,total=0,complete=true;
+  for(var i=0;i<fields.length;i++){
+    var f=fields[i][0],mx=fields[i][1],v=e[f];
+    if(mx<=0)continue;
+    if(v==null||v===''){ if(f==='cq'||f==='mcq'||f==='total')complete=false; continue; }
+    any=true;
+    if(isNaN(+v)||+v<0||+v>mx)return {ok:false,complete:false,total:null,err:fields[i][2]+' নম্বর ০–'+mx+'-এর মধ্যে হতে হবে'};
+    total+=+v;
+  }
+  if(!any)return {ok:true,complete:false,total:null,err:''};
+  if(mkHasComps(sb)&&total>(+sb.full||0))return {ok:false,complete:false,total:total,err:'মোট নম্বর পূর্ণমানের বেশি'};
+  return {ok:true,complete:complete,total:total,err:''};
+}
+function mkIsLocked(status){return status==='submitted'||status==='correction-requested'||status==='approved';}
+function mkCanTeacherWrite(oldStatus,newStatus){
+  if(['draft','submitted','correction-requested'].indexOf(newStatus)<0)return false;
+  if(!oldStatus)return newStatus!=='correction-requested';
+  if(['draft','rejected','correction-approved'].indexOf(oldStatus)>-1)return newStatus!=='correction-requested';
+  if(oldStatus==='submitted'||oldStatus==='approved')return newStatus==='correction-requested';
+  return false;
+}
+var MK_STATUS_BN={draft:'খসড়া',submitted:'জমা দেওয়া হয়েছে','correction-requested':'সংশোধনের অনুরোধ পাঠানো হয়েছে',
+  'correction-approved':'সংশোধনের অনুমতি পেয়েছেন — সম্পাদনা করুন',approved:'অনুমোদিত (আসল নম্বরে যোগ হয়েছে)',rejected:'ফেরত পাঠানো হয়েছে'};
+function pfDiff(cur,form,keys){
+  var out={};
+  keys.forEach(function(k){
+    var a=String((cur&&cur[k])||'').trim(),b=String((form&&form[k])||'').trim();
+    if(b!==''&&a!==b)out[k]=b; /* ফাঁকা ঘর পাঠানো হয় না — মুছে ফেলার অনুরোধ এখান থেকে নয় */
+  });
+  return out;
+}
+/*PURE-END*/
+
+var mk={ck:'',sec:'',examId:'',subjectId:'',entries:{},status:'',meta:null,dirty:false,loadedKey:'',subs:{},subsLoaded:false,loading:false};
+var pfReqs=null,pfPhotoData='';
+function mkExams(){return toArr(D&&D.exams).filter(function(e){return e&&e.id;});}
+function mkAssigned(){return toArr(D&&D.assignedSubjects).filter(function(s){return s&&s.subjectId&&s.classKey;});}
+function mkClassKeys(){
+  var seen={},out=[];
+  classes().forEach(function(c){if(!seen[c.ck]){seen[c.ck]=1;out.push(c.ck);}});
+  mkAssigned().forEach(function(s){if(!seen[s.classKey]){seen[s.classKey]=1;out.push(s.classKey);}});
+  return out.sort();
+}
+function mkSectionsFor(ck){
+  var seen={},out=[];
+  classes().forEach(function(c){if(c.ck===ck&&c.sec&&!seen[c.sec]){seen[c.sec]=1;out.push(c.sec);}});
+  return out;
+}
+function mkExamsFor(){
+  return mkExams().filter(function(e){
+    if(mk.ck&&e.classKey!==mk.ck)return false;
+    if(mk.sec&&e.section&&e.section!==mk.sec)return false;
+    /* বরাদ্দ শ্রেণি ও বরাদ্দ বিষয় — দুটোই মিলতে হবে */
+    if(!D.allClasses&&!classes().some(function(c){return c.ck===e.classKey;}))return false;
+    return mkAssigned().some(function(s){return s.classKey===e.classKey;});
+  });
+}
+function mkSubjectsFor(exam){
+  if(!exam)return [];
+  var byId={};
+  toArr(exam.subjects).forEach(function(s){if(s&&s.id)byId[s.id]=s;});
+  return mkAssigned().filter(function(s){return s.classKey===exam.classKey&&byId[s.subjectId];})
+    .map(function(s){return byId[s.subjectId];});
+}
+function mkExam(){return mkExams().filter(function(e){return e.id===mk.examId;})[0]||null;}
+function mkSubject(){var e=mkExam();return mkSubjectsFor(e).filter(function(s){return s.id===mk.subjectId;})[0]||null;}
+function mkStudents(){
+  var e=mkExam();if(!e)return [];
+  var sec=e.section||mk.sec||'';
+  var seen={},out=[];
+  classes().forEach(function(c){
+    if(c.ck!==e.classKey)return;
+    if(sec&&c.sec&&c.sec!==sec)return;
+    toArr(c.students).forEach(function(s){if(s&&s.id&&!seen[s.id]){seen[s.id]=1;out.push(s);}});
+  });
+  return out.sort(function(a,b){return String(a.section||'').localeCompare(String(b.section||''))||((+en(a.roll)||0)-(+en(b.roll)||0));});
+}
+function mkPath(examId,ck,subjectId){return 'teacherMarks/'+examId+'/'+ck+'/'+subjectId+'/'+myKey;}
+function mkAudit(action,examId,ck,subjectId){
+  if(!db()||!myKey)return Promise.resolve();
+  var p=(D&&D.profile)||{};
+  return db().ref('marksAudit').push({action:action,examId:examId||'',classKey:ck||'',subjectId:subjectId||'',
+    teacherKey:myKey,at:Date.now(),by:(p.name||'শিক্ষক')+' ('+(p.loginId||myLoginId)+')'}).catch(function(){});
+}
+function renderMarksShell(){
+  var el=$('view-marks');if(!el)return;
+  var assigned=mkAssigned();
+  var html='<h2 class="page">নম্বর এন্ট্রি</h2><p class="page-sub">শুধু আপনার বরাদ্দ শ্রেণি ও বরাদ্দ বিষয়ের নম্বর দিতে পারবেন। খসড়া সংরক্ষণ করে পরে জমা দিন — জমা দিলে অ্যাডমিন অনুমোদন করলে আসল নম্বরে যোগ হবে।</p>';
+  if(!assigned.length){
+    html+='<div class="card empty"><b>কোনো বিষয় বরাদ্দ করা হয়নি</b>অ্যাডমিনকে বিষয় বরাদ্দ করতে বলুন — অ্যাডমিন প্যানেলের “শিক্ষক নম্বর ও প্রোফাইল” পাতা থেকে শ্রেণি ও বিষয় বরাদ্দ করে “পোর্টাল তথ্য হালনাগাদ” করতে হবে। বরাদ্দ ছাড়া কোনো বিষয়ের নম্বর দেওয়া যাবে না।</div>';
+    el.innerHTML=html;return;
+  }
+  if(!mkExams().length){
+    html+='<div class="card empty"><b>কোনো পরীক্ষা পাওয়া যায়নি</b>অ্যাডমিনকে পরীক্ষা তৈরি করে “পোর্টাল তথ্য হালনাগাদ” করতে বলুন।</div>';
+    el.innerHTML=html;return;
+  }
+  if(!mk.ck||mkClassKeys().indexOf(mk.ck)<0)mk.ck=mkClassKeys()[0]||'';
+  var secs=mkSectionsFor(mk.ck);
+  if(mk.sec&&secs.indexOf(mk.sec)<0)mk.sec='';
+  var exams=mkExamsFor();
+  if(!exams.some(function(e){return e.id===mk.examId;}))mk.examId=exams.length?exams[0].id:'';
+  var exam=mkExam(),subs=mkSubjectsFor(exam);
+  if(!subs.some(function(s){return s.id===mk.subjectId;}))mk.subjectId=subs.length?subs[0].id:'';
+  html+='<div class="card"><div class="att-tools">'
+    +'<label>শ্রেণি<select id="mk-ck" onchange="TP.mkCk(this.value)">'
+    +mkClassKeys().map(function(ck){return '<option value="'+ck+'"'+(ck===mk.ck?' selected':'')+'>'+esc(CLS[ck]||ck)+'</option>';}).join('')+'</select></label>'
+    +'<label>শাখা<select id="mk-sec" onchange="TP.mkSec(this.value)"><option value="">সব শাখা</option>'
+    +secs.map(function(s){return '<option value="'+esc(s)+'"'+(s===mk.sec?' selected':'')+'>শাখা '+esc(s)+'</option>';}).join('')+'</select></label>'
+    +'<label class="grow">পরীক্ষা<select id="mk-exam" onchange="TP.mkExam(this.value)">'
+    +(exams.length?exams.map(function(e){return '<option value="'+esc(e.id)+'"'+(e.id===mk.examId?' selected':'')+'>'+esc(e.name||e.id)+' ('+bn(e.year||'')+')'+(e.section?' · শাখা '+esc(e.section):'')+'</option>';}).join('')
+      :'<option value="">— এই শ্রেণিতে পরীক্ষা নেই —</option>')+'</select></label>'
+    +'<label class="grow">বিষয় (বরাদ্দ)<select id="mk-sub" onchange="TP.mkSub(this.value)">'
+    +(subs.length?subs.map(function(s){return '<option value="'+esc(s.id)+'"'+(s.id===mk.subjectId?' selected':'')+'>'+esc(s.name||'')+' (পূর্ণ '+bn(s.full||0)+')</option>';}).join('')
+      :'<option value="">— বরাদ্দ বিষয় নেই —</option>')+'</select></label>'
+    +'</div><div id="mk-body"></div></div>'
+    +'<div class="section-title">আমার জমার অবস্থা</div><div class="card" id="mk-subs"><p class="sync-note" style="text-align:left">লোড হচ্ছে…</p></div>';
+  el.innerHTML=html;
+  mkLoad();
+  mkRenderSubs();
+}
+function mkCk(v){if(mk.dirty&&!confirm('অসংরক্ষিত নম্বর আছে। শ্রেণি বদলালে সেগুলো হারিয়ে যাবে। এগিয়ে যাবেন?')){renderMarksShell();return;}mk.ck=v;mk.sec='';mk.examId='';mk.subjectId='';mk.loadedKey='';mk.dirty=false;renderMarksShell();}
+function mkSec(v){mk.sec=v;mk.examId='';mk.subjectId='';mk.loadedKey='';renderMarksShell();}
+function mkExamSel(v){if(mk.dirty&&!confirm('অসংরক্ষিত নম্বর আছে। পরীক্ষা বদলালে সেগুলো হারিয়ে যাবে। এগিয়ে যাবেন?')){renderMarksShell();return;}mk.examId=v;mk.subjectId='';mk.loadedKey='';mk.dirty=false;renderMarksShell();}
+function mkSubSel(v){if(mk.dirty&&!confirm('অসংরক্ষিত নম্বর আছে। বিষয় বদলালে সেগুলো হারিয়ে যাবে। এগিয়ে যাবেন?')){renderMarksShell();return;}mk.subjectId=v;mk.loadedKey='';mk.dirty=false;renderMarksShell();}
+function mkLoad(){
+  var exam=mkExam(),sb=mkSubject(),body=$('mk-body');
+  if(!body)return;
+  if(!exam||!sb){body.innerHTML='<div class="empty">পরীক্ষা ও বরাদ্দ বিষয় বাছাই করুন। বিষয় না থাকলে অ্যাডমিনকে বিষয় বরাদ্দ করে পোর্টাল তথ্য হালনাগাদ করতে বলুন।</div>';return;}
+  if(!db()||!myKey){body.innerHTML='<div class="empty">সংযোগ পাওয়া যাচ্ছে না। আবার লগইন করুন।</div>';return;}
+  var key=exam.id+'|'+exam.classKey+'|'+sb.id;
+  if(mk.loadedKey===key){mkRenderBody();return;}
+  body.innerHTML='<p class="sync-note" style="text-align:left">আগের নম্বর লোড হচ্ছে…</p>';
+  mk.loading=true;
+  db().ref(mkPath(exam.id,exam.classKey,sb.id)).once('value').then(function(snap){
+    mk.loading=false;
+    var node=snap.val()||{};
+    mk.status=node.status||'';mk.meta=node;mk.entries={};
+    var saved=node.entries||{};
+    mkStudents().forEach(function(s){
+      var e=saved[s.id]||{};
+      mk.entries[s.id]={cq:e.cq==null?'':e.cq,mcq:e.mcq==null?'':e.mcq,prac:e.prac==null?'':e.prac,
+        total:e.total==null?'':e.total,absent:!!e.absent};
+    });
+    mk.dirty=false;mk.loadedKey=key;
+    mk.subs[key]=node.status?node:null;mk.subsLoaded=true;
+    mkRenderBody();mkRenderSubs();
+  }).catch(function(err){
+    mk.loading=false;
+    body.innerHTML='<div class="empty"><b>নম্বর লোড হয়নি</b>'+(/permission/i.test(String((err&&err.message)||err))
+      ?'অনুমতি নেই — Firebase Rules v4 Publish করা হয়েছে কিনা ও আপনার শ্রেণি-বিষয় বরাদ্দ আছে কিনা অ্যাডমিনকে দেখতে বলুন।'
+      :'ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।')+'</div>';
+  });
+}
+function mkBadge(status){
+  if(!status)return '<span class="saved-badge none">এখনো শুরু হয়নি</span>';
+  var cls=(status==='approved')?'saved-badge':(status==='rejected'||status==='correction-requested')?'saved-badge none':'saved-badge';
+  return '<span class="'+cls+'">'+esc(MK_STATUS_BN[status]||status)+'</span>';
+}
+function mkRenderBody(){
+  var body=$('mk-body'),exam=mkExam(),sb=mkSubject();
+  if(!body||!exam||!sb)return;
+  var locked=mkIsLocked(mk.status);
+  var comps=[];
+  if((+sb.theory||0)>0)comps.push(['cq',mkCompLabel(sb,'cq'),+sb.theory,sb.cqPass]);
+  if((+sb.mcq||0)>0)comps.push(['mcq','MCQ',+sb.mcq,sb.mcqPass]);
+  if((+sb.prac||0)>0)comps.push(['prac','ব্যবহারিক',+sb.prac,sb.pracPass]);
+  var students=mkStudents();
+  var done=0,abs=0,compFailN=0;
+  students.forEach(function(s){
+    var e=mk.entries[s.id]||{},v=mkValidateEntry(sb,e);
+    if(e.absent)abs++;else if(v.complete)done++;
+    if(mkCompFails(sb,e).length)compFailN++;
+  });
+  var html='<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px">'+mkBadge(mk.status)
+    +(mk.dirty?'<span class="saved-badge none">অসংরক্ষিত পরিবর্তন আছে</span>':'')
+    +'<span class="chip light">'+esc(CLS[exam.classKey]||exam.classKey)+(exam.section?' · শাখা '+esc(exam.section):(mk.sec?' · শাখা '+esc(mk.sec):''))+'</span>'
+    +'<span class="chip light">পূর্ণমান '+bn(sb.full||0)+' · পাস '+bn(sb.pass||0)+'</span></div>';
+  if(sb.splitNote)html+='<p class="sync-note" style="text-align:left;margin:0 0 8px">সরকারি বিভাজন: '+esc(sb.splitNote)+'</p>';
+  if(mk.status==='rejected'&&mk.meta&&mk.meta.rejectReason)
+    html+='<p class="warn rose on">অ্যাডমিন ফেরত পাঠিয়েছেন: '+esc(mk.meta.rejectReason)+' — ঠিক করে আবার জমা দিন।</p>';
+  if(mk.status==='correction-requested')
+    html+='<p class="warn amber on">সংশোধনের অনুরোধ পাঠানো হয়েছে'+(mk.meta&&mk.meta.correctionReason?': '+esc(mk.meta.correctionReason):'')+' — অ্যাডমিন অনুমতি দিলে সম্পাদনা খুলবে।</p>';
+  if(mk.status==='correction-approved')
+    html+='<p class="warn amber on">অ্যাডমিন সংশোধনের অনুমতি দিয়েছেন — নম্বর ঠিক করে আবার জমা দিন।</p>';
+  if(mk.status==='approved')
+    html+='<p class="warn amber on">অনুমোদিত হয়েছে — নম্বর আসল তালিকায় যোগ হয়েছে। ভুল থাকলে সংশোধনের অনুরোধ পাঠান।</p>';
+  html+='<div class="counts"><span class="chip">মোট '+bn(students.length)+' জন</span>'
+    +'<span class="chip">সম্পূর্ণ '+bn(done)+' জন</span><span class="chip">অনুপস্থিত '+bn(abs)+' জন</span>'
+    +'<span class="chip">বাকি '+bn(students.length-done-abs)+' জন</span>'
+    +(compFailN?'<span class="chip">অংশে ফেল '+bn(compFailN)+' জন</span>':'')+'</div>';
+  if(!students.length){
+    html+='<div class="empty">এই শ্রেণি/শাখায় কোনো শিক্ষার্থী নেই। অ্যাডমিনকে “পোর্টাল তথ্য হালনাগাদ” করতে বলুন।</div>';
+  }else{
+    html+=students.map(function(s){
+      var e=mk.entries[s.id]||{cq:'',mcq:'',prac:'',total:'',absent:false};
+      var v=mkValidateEntry(sb,e),fails=mkCompFails(sb,e);
+      var totalTxt=e.absent?'অনুপস্থিত':(v.total==null?'—':bn(v.total));
+      var inputs;
+      if(comps.length){
+        inputs=comps.map(function(c){
+          var cp=mkCompPassOf(c[2],c[3]);
+          var bad=e[c[0]]!==''&&e[c[0]]!=null&&(+e[c[0]]<0||+e[c[0]]>c[2]);
+          var cf=mkCompOn(sb)&&!e.absent&&e[c[0]]!==''&&e[c[0]]!=null&&+e[c[0]]<cp;
+          return '<label class="mk-comp"><span>'+esc(c[1])+' ('+bn(c[2])+')'+(mkCompOn(sb)?'<small>অংশে পাস '+bn(cp)+'</small>':'')+'</span>'
+            +'<input type="number" min="0" max="'+c[2]+'" step="any" inputmode="decimal" value="'+esc(e[c[0]])+'"'
+            +' class="'+(bad||cf?'mk-bad':'')+'" '+(locked||e.absent?'disabled':'')
+            +' onchange="TP.mkInp(\''+s.id+'\',\''+c[0]+'\',this.value)" aria-label="'+esc(s.name||'')+' '+esc(c[1])+'">'
+            +(cf?'<small class="mk-cf">অংশে ফেল</small>':'')+'</label>';
+        }).join('');
+      }else{
+        inputs='<label class="mk-comp"><span>প্রাপ্ত নম্বর ('+bn(sb.full||0)+')</span>'
+          +'<input type="number" min="0" max="'+(+sb.full||0)+'" step="any" inputmode="decimal" value="'+esc(e.total)+'"'
+          +' '+(locked||e.absent?'disabled':'')+' onchange="TP.mkInp(\''+s.id+'\',\'total\',this.value)"></label>';
+      }
+      return '<div class="stu-row mk-row">'+photoHtml(s.photo,s.name,'stu-photo','stu-ini')
+        +'<div class="stu-info"><b>'+esc(s.name||'')+'</b><span>রোল '+bn(s.roll||'—')+(s.section?' · শাখা '+esc(s.section):'')
+        +(fails.length?' · <span class="fail">'+esc(fails.join(', '))+'-তে ফেল</span>':'')
+        +(!e.absent&&!v.complete&&v.total!=null?' · <span class="fail">অসম্পূর্ণ</span>':'')
+        +(v.err?' · <span class="fail">'+esc(v.err)+'</span>':'')+'</span></div>'
+        +'<div class="mk-inputs">'+inputs
+        +'<div class="mk-total"><span>মোট</span><b>'+totalTxt+'</b></div>'
+        +'<button type="button" class="st-btn'+(e.absent?' on-A':'')+'" '+(locked?'disabled':'')
+        +' onclick="TP.mkAbsent(\''+s.id+'\')">'+(e.absent?'অনুপস্থিত':'উপস্থিত')+'</button>'
+        +'</div></div>';
+    }).join('');
+  }
+  html+='<p class="sync-note" style="text-align:left">ফাঁকা ঘর মানে অসম্পূর্ণ — ০ ধরা হবে না। সৃজনশীল ও MCQ থাকলে দুটোই দিতে হবে; ব্যবহারিক ফাঁকা রাখা যাবে। অংশভিত্তিক পাস: প্রতিটি অংশে পূর্ণমানের ৩৩% (বিষয়ে আলাদা পাস বসানো থাকলে সেটাই) না পেলে মোটে পাস হলেও বিষয়ে ফেল হবে।</p>';
+  if(!locked){
+    html+='<div class="savebar"><span class="txt">'+esc(sb.name||'')+' · সম্পূর্ণ '+bn(done+abs)+'/'+bn(students.length)+' জন</span>'
+      +'<button type="button" class="pill ghost" id="mk-draft-btn" onclick="TP.mkSave(0)">খসড়া সংরক্ষণ</button>'
+      +'<button type="button" class="pill primary" id="mk-submit-btn" onclick="TP.mkSave(1)">চূড়ান্ত জমা দিন</button></div>';
+  }else if(mk.status==='submitted'||mk.status==='approved'){
+    html+='<div class="field" style="margin-top:12px"><label for="mk-corr-reason">ভুল থাকলে সংশোধনের কারণ লিখুন</label>'
+      +'<input id="mk-corr-reason" type="text" placeholder="যেমন: রোল ৫-এর MCQ নম্বর ভুল বসেছে"></div>'
+      +'<button type="button" class="pill ghost" id="mk-corr-btn" onclick="TP.mkCorrection()">সংশোধনের অনুরোধ পাঠান</button>';
+  }
+  body.innerHTML=html;
+}
+function mkInp(sid,field,val){
+  var e=mk.entries[sid];if(!e)return;
+  e[field]=val===''?'':(+en(val));
+  if(field!=='total'){
+    var sb=mkSubject(),v=mkValidateEntry(sb,e);
+    e.total=v.total==null?'':v.total;
+  }
+  mk.dirty=true;mkRenderBody();
+}
+function mkAbsent(sid){
+  var e=mk.entries[sid];if(!e)return;
+  e.absent=!e.absent;mk.dirty=true;mkRenderBody();
+}
+function mkBuildNode(status,extra){
+  var exam=mkExam(),sb=mkSubject(),p=(D&&D.profile)||{};
+  var entries={};
+  mkStudents().forEach(function(s){
+    var e=mk.entries[s.id]||{};
+    if(e.absent){entries[s.id]={absent:true};return;}
+    var v=mkValidateEntry(sb,e);
+    if(v.total==null&&e.cq===''&&e.mcq===''&&e.prac===''&&e.total==='')return; /* পুরো ফাঁকা = এন্ট্রি নেই */
+    var out={};
+    if((+sb.theory||0)>0&&e.cq!==''&&e.cq!=null)out.cq=+e.cq;
+    if((+sb.mcq||0)>0&&e.mcq!==''&&e.mcq!=null)out.mcq=+e.mcq;
+    if((+sb.prac||0)>0&&e.prac!==''&&e.prac!=null)out.prac=+e.prac;
+    out.total=v.total==null?null:v.total;
+    out.absent=false;
+    entries[s.id]=out;
+  });
+  var node={status:status,entries:entries,updatedAt:Date.now(),
+    teacherName:p.name||'শিক্ষক',teacherKey:myKey,loginId:p.loginId||myLoginId,
+    examId:exam.id,examName:exam.name||'',classKey:exam.classKey,section:exam.section||mk.sec||'',
+    subjectId:sb.id,subjectName:sb.name||''};
+  Object.keys(extra||{}).forEach(function(k){node[k]=extra[k];});
+  /* আগের পর্যালোচনার তথ্য ধরে রাখো (ফেরতের কারণ ইত্যাদি) */
+  ['rejectReason','approvedAt','approvedBy'].forEach(function(k){
+    if(node[k]==null&&mk.meta&&mk.meta[k]!=null&&status==='draft')node[k]=mk.meta[k];
+  });
+  return node;
+}
+function mkSave(final){
+  var exam=mkExam(),sb=mkSubject();
+  if(!exam||!sb||!db()||!myKey){toast('সংযোগ পাওয়া যাচ্ছে না। আবার লগইন করুন।');return;}
+  if(mkIsLocked(mk.status)){toast('জমা দেওয়া নম্বর বদলানো যাবে না — সংশোধনের অনুরোধ পাঠান।');return;}
+  var students=mkStudents(),bad=[],incomplete=[];
+  students.forEach(function(s){
+    var v=mkValidateEntry(sb,mk.entries[s.id]||{});
+    if(!v.ok)bad.push(s.name+' (রোল '+(s.roll||'')+'): '+v.err);
+    else if(!v.complete)incomplete.push(s.name+' (রোল '+(s.roll||'')+')');
+  });
+  if(bad.length){toast('ভুল নম্বর আছে — '+bad[0]);mkRenderBody();return;}
+  if(final&&incomplete.length){
+    toast(bn(incomplete.length)+' জনের নম্বর অসম্পূর্ণ — সবার নম্বর বা অনুপস্থিতি দিয়ে তারপর জমা দিন। প্রথমজন: '+incomplete[0]);
+    mkRenderBody();return;
+  }
+  if(final&&!confirm('চূড়ান্ত জমা দিলে নম্বর বদলানো যাবে না (অ্যাডমিন অনুমতি দিলে ছাড়া)। জমা দেবেন?'))return;
+  var status=final?'submitted':'draft';
+  if(!mkCanTeacherWrite(mk.status,status)){toast('এই অবস্থায় সংরক্ষণ করা যাবে না। পাতা রিফ্রেশ করুন।');return;}
+  var node=mkBuildNode(status,final?{submittedAt:Date.now()}:{});
+  var btn=$(final?'mk-submit-btn':'mk-draft-btn');
+  if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> সংরক্ষণ হচ্ছে…';}
+  var path=mkPath(exam.id,exam.classKey,sb.id);
+  db().ref(path).set(node).then(function(){
+    return db().ref(path).once('value');
+  }).then(function(snap){
+    var back=snap.val()||{};
+    if(back.status!==status||back.updatedAt!==node.updatedAt)throw new Error('সংরক্ষণ যাচাই হয়নি — আবার চেষ্টা করুন।');
+    mk.status=status;mk.meta=back;mk.dirty=false;
+    mk.subs[exam.id+'|'+exam.classKey+'|'+sb.id]=back;
+    return mkAudit(final?'submit':'draft-save',exam.id,exam.classKey,sb.id);
+  }).then(function(){
+    mkRenderBody();mkRenderSubs();
+    toast(final?'নম্বর জমা দেওয়া হয়েছে — অ্যাডমিন অনুমোদন করলে আসল নম্বরে যোগ হবে।':'খসড়া সংরক্ষিত হয়েছে।');
+  }).catch(function(err){
+    mkRenderBody();
+    var m=String((err&&err.message)||err||'');
+    if(/permission/i.test(m))toast('অনুমতি নেই — Rules v4 Publish ও শ্রেণি-বিষয় বরাদ্দ অ্যাডমিনকে দেখতে বলুন।');
+    else toast(m||'সংরক্ষণ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+  });
+}
+function mkCorrection(){
+  var exam=mkExam(),sb=mkSubject();
+  if(!exam||!sb||!db()||!myKey)return;
+  var reasonEl=$('mk-corr-reason'),reason=reasonEl?reasonEl.value.trim():'';
+  if(!reason){toast('সংশোধনের কারণ লিখুন।');if(reasonEl)reasonEl.focus();return;}
+  if(!mkCanTeacherWrite(mk.status,'correction-requested')){toast('এখন সংশোধনের অনুরোধ পাঠানো যাবে না।');return;}
+  if(!confirm('সংশোধনের অনুরোধ পাঠাবেন? অ্যাডমিন অনুমতি না দেওয়া পর্যন্ত নম্বর বদলানো যাবে না।'))return;
+  var node=mkBuildNode('correction-requested',{correctionReason:reason,correctionAt:Date.now(),
+    submittedAt:(mk.meta&&mk.meta.submittedAt)||null});
+  if(mk.meta&&mk.meta.approvedAt)node.approvedAt=mk.meta.approvedAt;
+  var path=mkPath(exam.id,exam.classKey,sb.id);
+  var btn=$('mk-corr-btn');if(btn)btn.disabled=true;
+  db().ref(path).set(node).then(function(){
+    mk.status='correction-requested';mk.meta=node;mk.dirty=false;
+    mk.subs[exam.id+'|'+exam.classKey+'|'+sb.id]=node;
+    return mkAudit('correction-request',exam.id,exam.classKey,sb.id);
+  }).then(function(){
+    mkRenderBody();mkRenderSubs();
+    toast('সংশোধনের অনুরোধ পাঠানো হয়েছে।');
+  }).catch(function(err){
+    if(btn)btn.disabled=false;
+    toast(/permission/i.test(String((err&&err.message)||err))?'অনুমতি নেই — Rules v4 Publish অ্যাডমিনকে করতে বলুন।':'অনুরোধ পাঠানো হয়নি। আবার চেষ্টা করুন।');
+  });
+}
+function mkLoadSubs(){
+  if(!db()||!myKey||!mkAssigned().length)return Promise.resolve();
+  var jobs=[];
+  mkExams().forEach(function(e){
+    mkSubjectsFor(e).forEach(function(s){jobs.push([e,s]);});
+  });
+  return Promise.all(jobs.map(function(j){
+    var key=j[0].id+'|'+j[0].classKey+'|'+j[1].id;
+    return db().ref(mkPath(j[0].id,j[0].classKey,j[1].id)).once('value')
+      .then(function(snap){mk.subs[key]=snap.val()||null;})
+      .catch(function(){});
+  })).then(function(){mk.subsLoaded=true;mkRenderSubs();});
+}
+function mkRenderSubs(){
+  var box=$('mk-subs');if(!box)return;
+  var rows=Object.keys(mk.subs).filter(function(k){return mk.subs[k]&&mk.subs[k].status;})
+    .map(function(k){return mk.subs[k];})
+    .sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+  if(!rows.length){
+    box.innerHTML='<p class="sync-note" style="text-align:left">'+(mk.subsLoaded?'এখনো কোনো খসড়া বা জমা নেই।':'লোড হচ্ছে…')+'</p>';
+    return;
+  }
+  box.innerHTML=rows.map(function(n){
+    var when='';
+    if(n.updatedAt){try{when=bn(new Date(n.updatedAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true}));}catch(e){}}
+    return '<div class="info-row"><b>'+esc(n.subjectName||'')+'</b><span>'+esc(n.examName||'')+' · '+esc(CLS[n.classKey]||n.classKey||'')
+      +(n.section?' (শাখা '+esc(n.section)+')':'')+'<br>'+mkBadge(n.status)
+      +(when?' <span class="sync-note">'+esc(when)+'</span>':'')
+      +(n.status==='rejected'&&n.rejectReason?'<br><span class="fail">কারণ: '+esc(n.rejectReason)+'</span>':'')
+      +'</span></div>';
+  }).join('');
+}
+
+/* ---------- প্রোফাইল: পরিবর্তনের অনুরোধ + পাসওয়ার্ড ---------- */
+var PF_FIELDS=[['photo','ছবি'],['phone','মোবাইল'],['email','ইমেইল'],['address','ঠিকানা'],
+  ['nameEn','নাম (ইংরেজি)'],['father','পিতার নাম'],['mother','মাতার নাম'],['dob','জন্ম তারিখ'],
+  ['qualification','শিক্ষাগত যোগ্যতা'],['training','প্রশিক্ষণ']];
+function pfLoadReqs(){
+  var box=$('pf-reqs');if(!box||!db()||!myKey)return;
+  db().ref('profileChangeRequests/'+myKey).once('value').then(function(snap){
+    var data=snap.val()||{};
+    pfReqs=Object.keys(data).map(function(k){var r=data[k]||{};r._id=k;return r;})
+      .sort(function(a,b){return (b.at||0)-(a.at||0);});
+    pfRenderReqs();
+  }).catch(function(){
+    box.innerHTML='<p class="sync-note" style="text-align:left">অনুরোধের অবস্থা আনা যায়নি — Rules v4 Publish করা হয়েছে কিনা অ্যাডমিনকে দেখতে বলুন।</p>';
+  });
+}
+function pfRenderReqs(){
+  var box=$('pf-reqs');if(!box)return;
+  if(!pfReqs||!pfReqs.length){box.innerHTML='<p class="sync-note" style="text-align:left">এখনো কোনো পরিবর্তনের অনুরোধ পাঠাননি।</p>';return;}
+  var stBn={pending:'অপেক্ষমাণ — অ্যাডমিন দেখবেন',approved:'অনুমোদিত হয়েছে',rejected:'ফেরত পাঠানো হয়েছে'};
+  box.innerHTML=pfReqs.map(function(r){
+    var fields=Object.keys(r.fields||{}).map(function(k){
+      var f=PF_FIELDS.filter(function(x){return x[0]===k;})[0];
+      return f?f[1]:k;
+    }).join(', ');
+    var when='';
+    if(r.at){try{when=bn(new Date(r.at).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true}));}catch(e){}}
+    return '<div class="info-row"><b>'+esc(stBn[r.status]||r.status||'')+'</b><span>'+esc(fields)
+      +(when?'<br><span class="sync-note">'+esc(when)+'</span>':'')
+      +(r.status==='rejected'&&r.rejectReason?'<br><span class="fail">কারণ: '+esc(r.rejectReason)+'</span>':'')
+      +'</span></div>';
+  }).join('');
+}
+function pfPhotoFile(input){
+  var file=input.files&&input.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){
+      var MAX=900,w=img.width,h=img.height;
+      if(Math.max(w,h)>MAX){var r=MAX/Math.max(w,h);w=Math.round(w*r);h=Math.round(h*r);}
+      var c=document.createElement('canvas');c.width=w;c.height=h;
+      var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);
+      ctx.drawImage(img,0,0,w,h);
+      pfPhotoData=c.toDataURL('image/jpeg',0.75);
+      var prev=$('pf-photo-preview');
+      if(prev){prev.src=pfPhotoData;prev.classList.remove('hidden');}
+      toast('ছবি বাছাই হয়েছে — এখন “পরিবর্তনের অনুরোধ পাঠান” চাপুন।');
+    };
+    img.onerror=function(){toast('ছবিটি পড়া যায়নি, অন্য ছবি দিন।');};
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function pfSubmit(){
+  if(!db()||!myKey){toast('সংযোগ পাওয়া যাচ্ছে না। আবার লগইন করুন।');return;}
+  var p=(D&&D.profile)||{};
+  var form={};
+  PF_FIELDS.forEach(function(f){
+    if(f[0]==='photo'){form.photo=pfPhotoData||(($('pf-photo-url')||{}).value||'').trim();return;}
+    var el=$('pf-'+f[0]);form[f[0]]=el?el.value.trim():'';
+  });
+  if(form.photo&&!/^(https?:\/\/|data:image\/)/i.test(form.photo)){toast('ছবির লিংক ঠিক নয় — http দিয়ে শুরু হওয়া লিংক দিন, অথবা ছবি আপলোড করুন।');return;}
+  if(form.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)){toast('ইমেইল ঠিক করে লিখুন।');return;}
+  var cur={photo:p.photo||'',phone:p.phone||'',email:p.email||'',address:p.address||'',
+    nameEn:p.nameEn||'',father:p.father||'',mother:p.mother||'',dob:p.dob||'',
+    qualification:p.qualification||'',training:p.training||''};
+  var diff=pfDiff(cur,form,PF_FIELDS.map(function(f){return f[0];}));
+  if(!Object.keys(diff).length){toast('কিছুই বদলাননি — আগে নতুন তথ্য লিখুন।');return;}
+  if(!confirm('পরিবর্তনের অনুরোধ পাঠাবেন? অ্যাডমিন অনুমোদন করলেই তথ্য বদলাবে, এখনই বদলাবে না।'))return;
+  var btn=$('pf-submit-btn');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> পাঠানো হচ্ছে…';}
+  var req={fields:diff,status:'pending',at:Date.now(),
+    teacherName:p.name||'শিক্ষক',loginId:p.loginId||myLoginId};
+  db().ref('profileChangeRequests/'+myKey).push(req).then(function(){
+    return mkAudit('profile-change-request','','','');
+  }).then(function(){
+    if(btn){btn.disabled=false;btn.textContent='পরিবর্তনের অনুরোধ পাঠান';}
+    pfPhotoData='';
+    toast('অনুরোধ পাঠানো হয়েছে — অ্যাডমিন অনুমোদন করলে প্রোফাইলে দেখা যাবে।');
+    pfLoadReqs();
+  }).catch(function(err){
+    if(btn){btn.disabled=false;btn.textContent='পরিবর্তনের অনুরোধ পাঠান';}
+    toast(/permission/i.test(String((err&&err.message)||err))
+      ?'অনুমতি নেই — Rules v4 Publish অ্যাডমিনকে করতে বলুন।'
+      :'অনুরোধ পাঠানো হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+  });
+}
+function pfChangePassword(){
+  var cur=($('pf-pass-cur')||{}).value||'',nw=($('pf-pass-new')||{}).value||'',cf=($('pf-pass-confirm')||{}).value||'';
+  if(!cur||!nw||!cf){toast('তিনটি ঘরই পূরণ করুন।');return;}
+  if(nw.length<6){toast('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।');return;}
+  if(nw!==cf){toast('নতুন পাসওয়ার্ড দুই জায়গায় এক হয়নি।');return;}
+  if(nw===cur){toast('নতুন পাসওয়ার্ড আগেরটার থেকে আলাদা দিন।');return;}
+  var a=auth(),user=a&&a.currentUser;
+  if(!user||!user.email){toast('লগইন পাওয়া যাচ্ছে না। আবার লগইন করুন।');return;}
+  if(!confirm('পাসওয়ার্ড বদলাবেন? এরপর নতুন পাসওয়ার্ড দিয়ে লগইন করতে হবে।'))return;
+  var btn=$('pf-pass-btn');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> বদলানো হচ্ছে…';}
+  var cred=firebase.auth.EmailAuthProvider.credential(user.email,cur);
+  user.reauthenticateWithCredential(cred).then(function(){
+    return user.updatePassword(nw);
+  }).then(function(){
+    if(btn){btn.disabled=false;btn.textContent='পাসওয়ার্ড বদলান';}
+    ['pf-pass-cur','pf-pass-new','pf-pass-confirm'].forEach(function(id){var el=$(id);if(el)el.value='';});
+    toast('পাসওয়ার্ড বদলানো হয়েছে। পরেরবার নতুন পাসওয়ার্ড দিয়ে লগইন করুন।');
+  }).catch(function(err){
+    if(btn){btn.disabled=false;btn.textContent='পাসওয়ার্ড বদলান';}
+    var c=(err&&err.code)||'';
+    if(c==='auth/wrong-password'||c==='auth/invalid-credential')toast('বর্তমান পাসওয়ার্ড ভুল। আবার দেখে লিখুন।');
+    else if(c==='auth/weak-password')toast('নতুন পাসওয়ার্ড দুর্বল — কমপক্ষে ৬ অক্ষরের শক্ত পাসওয়ার্ড দিন।');
+    else if(c==='auth/requires-recent-login')toast('নিরাপত্তার জন্য আবার লগইন করে তারপর পাসওয়ার্ড বদলান।');
+    else if(c==='auth/too-many-requests')toast('অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।');
+    else if(c==='auth/network-request-failed')toast('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।');
+    else toast('পাসওয়ার্ড বদলানো হয়নি। আবার চেষ্টা করুন।');
+  });
 }
 
 $('login-form').addEventListener('submit',doLogin);
 window.TP={go:go,logout:logout,refresh:refreshData,openClass:openClass,
   attDate:attDate,attCls:attCls,attSearch:attSearch,attSet:attSet,attAll:attAll,attSave:attSave,
+  mkCk:mkCk,mkSec:mkSec,mkExam:mkExamSel,mkSub:mkSubSel,mkInp:mkInp,mkAbsent:mkAbsent,mkSave:mkSave,mkCorrection:mkCorrection,
+  pfPhotoFile:pfPhotoFile,pfSubmit:pfSubmit,pfChangePassword:pfChangePassword,
   togglePass:function(btn){
     var inp=$('login-pass'),show=inp.type==='password';
     inp.type=show?'text':'password';
@@ -987,7 +1585,8 @@ window.TP={go:go,logout:logout,refresh:refreshData,openClass:openClass,
     btn.setAttribute('aria-label',show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখান');
   },
   _test:{bdToday:bdToday,isWeekend:isWeekend,emailFor:emailFor,savedFor:savedFor,mergeLiveAttendance:mergeLiveAttendance,
-    setD:function(v){D=v;},getD:function(){return D;},renderHome:renderHome,refreshLiveToday:refreshLiveToday,setLiveLoaded:function(v){liveToday.loaded=!!v;liveToday.date=bdToday();}}};
+    setD:function(v){D=v;},getD:function(){return D;},renderHome:renderHome,
+    mkCompPassOf:mkCompPassOf,mkCompFails:mkCompFails,mkValidateEntry:mkValidateEntry,mkIsLocked:mkIsLocked,mkCanTeacherWrite:mkCanTeacherWrite,pfDiff:pfDiff,mkSubjectsFor:mkSubjectsFor,mkExamsFor:mkExamsFor,setMk:function(v){Object.keys(v).forEach(function(k){mk[k]=v[k];});},getMk:function(){return mk;},refreshLiveToday:refreshLiveToday,setLiveLoaded:function(v){liveToday.loaded=!!v;liveToday.date=bdToday();}}};
 restore();
 })();
 </script>

@@ -1906,7 +1906,8 @@ html[data-bd-theme="light"] body input::placeholder,html[data-bd-theme="light"] 
 
             if (idVal) {
                 const idx = appState.teachers.findIndex(t => t.id === Number(idVal));
-                if (idx > -1) appState.teachers[idx] = payload;
+                /* v28: প্রোফাইলের বাড়তি তথ্য (পিতা/মাতা/ইনডেক্স ইত্যাদি) এই ফর্মে নেই — আগের রেকর্ডের ওপর বসাও, মুছবে না */
+                if (idx > -1) appState.teachers[idx] = Object.assign({}, appState.teachers[idx], payload);
             } else {
                 appState.teachers.push(payload);
             }
@@ -9801,7 +9802,7 @@ var logins={},lastSlips=[],busy=false,loaded=false,loading=false,lastStuCount=-1
 function errMsg(e){var c=(e&&(e.code||e.message))||'';
   var ae=(window.KNSSAuth&&KNSSAuth.authErr)?KNSSAuth.authErr(e):null;
   if(ae)return ae;
-  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v3.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
+  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v4.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
   return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';}
 function fmtDate(ts){if(!ts)return '—';try{return bn(new Date(ts).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}));}catch(e){return '—';}}
 function bdNowParts(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');return {y:+p[0],m:+p[1],d:+p[2]};}catch(e){var n=new Date();return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};}}
@@ -9994,7 +9995,7 @@ function createLogin(st,password){
     }).then(function(snaps){
       var back=snaps[0].val(),map=snaps[1].val();
       if(!back||back.loginId!==loginId||back.uid!==acc.uid||!map||map.studentKey!==st.id)
-        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules v3 Publish করে আবার তৈরি করুন।');
+        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules v4 Publish করে আবার তৈরি করুন।');
       logins[st.id]=back;
       return {student:st,loginId:loginId,password:password};
     });
@@ -10088,7 +10089,7 @@ function setStatus(t){var el=$('slg-status');if(el)el.textContent=t||'';}
 function panelHtml(){
   return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">স্টুডেন্ট লগইন (Student Portal)</h3>'
   +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
-  +'<p class="text-sm text-brand-900">শিক্ষার্থীরা <b>student.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে <b>Firebase Auth</b> লগইন করে প্রোফাইল, নোটিশ, হাজিরা, ফলাফল ও ফি দেখতে পারবে — প্রত্যেকে শুধু নিজের তথ্যই দেখতে পাবে, ডেটাবেসের নিয়মেই (Rules v3) অন্যের তথ্য বন্ধ। <b>পুরোনো হ্যাশ লগইন আর কাজ করবে না</b> — যাদের “পুরোনো লগইন” দেখাচ্ছে, “শ্রেণির সবার লগইন তৈরি” চাপলেই নতুন Auth লগইন ও নতুন পাসওয়ার্ড হয়ে যাবে, স্লিপগুলো আবার দিতে হবে। পাসওয়ার্ড Firebase-এর কাছে থাকে, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b> এবং নতুন স্লিপ দিন।</p>'
+  +'<p class="text-sm text-brand-900">শিক্ষার্থীরা <b>student.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে <b>Firebase Auth</b> লগইন করে প্রোফাইল, নোটিশ, হাজিরা, ফলাফল ও ফি দেখতে পারবে — প্রত্যেকে শুধু নিজের তথ্যই দেখতে পাবে, ডেটাবেসের নিয়মেই (Rules v4) অন্যের তথ্য বন্ধ। <b>পুরোনো হ্যাশ লগইন আর কাজ করবে না</b> — যাদের “পুরোনো লগইন” দেখাচ্ছে, “শ্রেণির সবার লগইন তৈরি” চাপলেই নতুন Auth লগইন ও নতুন পাসওয়ার্ড হয়ে যাবে, স্লিপগুলো আবার দিতে হবে। পাসওয়ার্ড Firebase-এর কাছে থাকে, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b> এবং নতুন স্লিপ দিন।</p>'
   +'<div class="flex flex-wrap items-end gap-3">'
   +'<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="slg-class" class="'+I+' mt-1" onchange="SLG.render()"><option value="all">সব শ্রেণি</option>'
   +CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')+'</select></label>'
@@ -10232,7 +10233,7 @@ var importing=false,lastImportCheck=0;
 function errMsg(e){var c=(e&&(e.code||e.message))||'';
   var ae=(window.KNSSAuth&&KNSSAuth.authErr)?KNSSAuth.authErr(e):null;
   if(ae)return ae;
-  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v3.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
+  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v4.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
   return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';}
 function fmtDate(ts){if(!ts)return '—';try{return bn(new Date(ts).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}));}catch(e){return '—';}}
 function bdToday(){
@@ -10318,14 +10319,46 @@ function buildSnapshots(keys,ctx){
         att[date][cb[0]]={entries:r.entries,meta:r.meta||{}};
       });
     });
+    /* v28: বরাদ্দ বিষয় + পরীক্ষার কনফিগ সিঙ্ক কপিতে — শিক্ষক শুধু বরাদ্দ শ্রেণি/বিষয়ই দেখবেন,
+       আসল নম্বর/ফলাফল (rm/marks, rm/results) পোর্টালে যায় না। */
+    var assignedSubs=(Array.isArray(rec.assignedSubjects)?rec.assignedSubjects:[]).map(function(k){
+      var p=String(k).split('|'),ck=p[0],sid=p[1]||'';
+      var sb=((ctx.subjects||{})[ck]||{})[sid]||null;
+      return sb?{classKey:ck,subjectId:sid,name:sb.name||'',code:sb.code||''}:null;
+    }).filter(Boolean);
+    var assignedClassSet={};
+    combos.forEach(function(cb){assignedClassSet[cb[0]]=1;});
+    var exams=Object.keys(ctx.exams||{}).filter(function(exId){
+      var e=ctx.exams[exId]||{};
+      if(e.status==='archived')return false;
+      if(!assignedClassSet[e.classKey])return false;
+      return assignedSubs.some(function(s){return s.classKey===e.classKey;});
+    }).map(function(exId){
+      var e=ctx.exams[exId]||{};
+      var subs=assignedSubs.filter(function(s){return s.classKey===e.classKey;}).map(function(s){
+        var sb=((ctx.subjects||{})[e.classKey]||{})[s.subjectId]||{};
+        return {id:s.subjectId,name:sb.name||s.name,code:sb.code||s.code||'',group:sb.group||'',
+          full:+sb.full||0,pass:+sb.pass||0,theory:+sb.theory||0,mcq:+sb.mcq||0,prac:+sb.prac||0,
+          optional:!!sb.optional,kind:sb.kind||'main',combined:sb.combined||'',splitNote:sb.splitNote||'',
+          compPassOn:sb.compPassOn==null?null:!!sb.compPassOn,
+          cqPass:sb.cqPass==null?null:+sb.cqPass,mcqPass:sb.mcqPass==null?null:+sb.mcqPass,
+          pracPass:sb.pracPass==null?null:+sb.pracPass};
+      });
+      return {id:exId,name:e.name||'',year:e.year||'',type:e.type||'',classKey:e.classKey,
+        section:e.section||'',status:e.status||'',start:e.start||'',end:e.end||'',subjects:subs};
+    }).sort(function(a,b){return String(b.start||'').localeCompare(String(a.start||''));});
     out[key]={
       updatedAt:Date.now(),
-      profile:{name:t.name||rec.name||'',designation:t.designation||rec.designation||'',
-        subject:t.subject||rec.subject||'',phone:t.phone||'',
+      profile:{name:t.name||rec.name||'',nameEn:t.nameEn||'',father:t.father||'',mother:t.mother||'',
+        dob:t.dob||'',designation:t.designation||rec.designation||'',
+        subject:t.subject||rec.subject||'',phone:t.phone||'',email:t.email||'',address:t.address||'',
+        indexNo:t.indexNo||'',joiningDate:t.joiningDate||'',qualification:t.qualification||'',
+        training:t.training||'',
         photo:(typeof normalizePhotoUrl==='function')?normalizePhotoUrl(t.photo):(t.photo||''),
         loginId:rec.loginId||''},
       allClasses:!!rec.allClasses||!(rec.assigned&&rec.assigned.length),
       assigned:combos.map(function(cb){return comboKey(cb[0],cb[1]);}),
+      assignedSubjects:assignedSubs,exams:exams,
       classes:classes,notices:notices,attendance:att,
       holidays:(typeof window!=='undefined'&&window.BD_HOLIDAYS_2027)?window.BD_HOLIDAYS_2027:[]
     };
@@ -10336,9 +10369,12 @@ function syncTeachers(keys){
   keys=(keys||[]).filter(function(k){return logins[k];});
   if(!keys.length)return Promise.resolve(0);
   var year=+bdToday().slice(0,4);
-  return db().ref('attendance').orderByKey().startAt((year-1)+'-01-01').endAt(year+'-12-31').once('value')
-    .then(function(s){
-      var snaps=buildSnapshots(keys,{attendance:s.val()||{}}),up={};
+  return Promise.all([
+    db().ref('attendance').orderByKey().startAt((year-1)+'-01-01').endAt(year+'-12-31').once('value'),
+    db().ref('rm/exams').once('value'),
+    db().ref('rm/subjects').once('value')
+  ]).then(function(r){
+      var snaps=buildSnapshots(keys,{attendance:r[0].val()||{},exams:r[1].val()||{},subjects:r[2].val()||{}}),up={};
       Object.keys(snaps).forEach(function(k){up['teacherPortal/'+k]=snaps[k];});
       return db().ref().update(up).then(function(){return keys.length;});
     });
@@ -10369,13 +10405,17 @@ function createLogin(t,password){
       teacherRefId:String(t.id),name:t.name||'',designation:t.designation||'',subject:t.subject||'',
       allClasses:existing?!!existing.allClasses:true,
       assigned:existing&&Array.isArray(existing.assigned)?existing.assigned:[],
+      assignedSubjects:existing&&Array.isArray(existing.assignedSubjects)?existing.assignedSubjects:[],
       createdAt:existing&&existing.createdAt?existing.createdAt:Date.now(),updatedAt:Date.now()};
     var up={};
     up['teacherLogins/'+key]=rec;
     up['teacherLoginIds/'+loginId]=acc.email;
+    var assignedSubjectMap={};
+    rec.assignedSubjects.forEach(function(k){assignedSubjectMap[String(k)]=true;});
     up['authUsers/'+acc.uid]={role:'teacher',teacherKey:key,teacherRefId:String(t.id),
       loginId:loginId,active:true,allClasses:rec.allClasses,
-      assignedClasses:assignedClassMap(rec),assigned:rec.assigned,createdAt:Date.now()};
+      assignedClasses:assignedClassMap(rec),assigned:rec.assigned,
+      assignedSubjects:assignedSubjectMap,createdAt:Date.now()};
     if(existing&&existing.uid&&existing.uid!==acc.uid)up['authUsers/'+existing.uid]=null;
     if(existing&&existing.loginId&&existing.loginId!==loginId)up['teacherLoginIds/'+existing.loginId]=null;
     return db().ref().update(up).then(function(){
@@ -10384,7 +10424,7 @@ function createLogin(t,password){
     }).then(function(snaps){
       var back=snaps[0].val(),map=snaps[1].val();
       if(!back||back.loginId!==loginId||back.uid!==acc.uid||!map||map.teacherKey!==key)
-        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules v3 Publish করে আবার তৈরি করুন।');
+        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules v4 Publish করে আবার তৈরি করুন।');
       logins[key]=back;
       return {teacher:t,key:key,loginId:loginId,password:password};
     });
@@ -10600,7 +10640,7 @@ function setSyncReport(t){var el=$('tlg-sync-report');if(el)el.textContent=t||''
 function panelHtml(){
   return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">শিক্ষক লগইন (Teacher Portal)</h3>'
   +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
-  +'<p class="text-sm text-brand-900">শিক্ষকরা <b>teacher.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে <b>Firebase Auth</b> লগইন করে ক্লাসের হাজিরা নিতে পারবেন। হাজিরা এখন <b>সরাসরি আসল তালিকায় যোগ হয়</b> — ডেটাবেসের নিয়মেই (Rules v3) শিক্ষক শুধু নিজের বরাদ্দ শ্রেণির হাজিরা লিখতে পারবেন, অন্য শ্রেণি বা অন্য তথ্য বদলাতে পারবেন না। “শিক্ষক হাজিরা আমদানি” বোতামটি শুধু পুরোনো জমে থাকা হাজিরার জন্য। <b>পুরোনো হ্যাশ লগইন আর কাজ করবে না</b> — “সবার লগইন তৈরি” চাপলেই নতুন Auth লগইন ও নতুন পাসওয়ার্ড হয়ে যাবে। পাসওয়ার্ড Firebase-এর কাছে থাকে, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b>।</p>'
+  +'<p class="text-sm text-brand-900">শিক্ষকরা <b>teacher.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে <b>Firebase Auth</b> লগইন করে ক্লাসের হাজিরা নিতে পারবেন। হাজিরা এখন <b>সরাসরি আসল তালিকায় যোগ হয়</b> — ডেটাবেসের নিয়মেই (Rules v4) শিক্ষক শুধু নিজের বরাদ্দ শ্রেণির হাজিরা লিখতে পারবেন, অন্য শ্রেণি বা অন্য তথ্য বদলাতে পারবেন না। “শিক্ষক হাজিরা আমদানি” বোতামটি শুধু পুরোনো জমে থাকা হাজিরার জন্য। <b>পুরোনো হ্যাশ লগইন আর কাজ করবে না</b> — “সবার লগইন তৈরি” চাপলেই নতুন Auth লগইন ও নতুন পাসওয়ার্ড হয়ে যাবে। পাসওয়ার্ড Firebase-এর কাছে থাকে, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b>।</p>'
   +'<div class="flex flex-wrap items-end gap-3">'
   +'<label class="text-xs font-bold text-brand-900 flex-1 min-w-[180px]">খুঁজুন<input id="tlg-q" class="'+I+' mt-1" placeholder="নাম / বিষয় / আইডি" oninput="TLG.render()"></label>'
   +'<button type="button" class="'+MAIN+'" onclick="TLG.bulk()">সবার লগইন তৈরি</button>'
@@ -10723,7 +10763,7 @@ function ensurePanel(){
 window.TLG={render:render,load:load,
   refresh:function(){loaded=false;load().then(function(){toast('তালিকা হালনাগাদ হয়েছে');}).catch(function(e){toast(errMsg(e),'error');});},
   one:oneCreate,bulk:bulkCreate,toggle:toggleDisable,remove:removeLogin,
-  editAssign:editAssign,saveAssign:saveAssign,syncAll:syncAll,
+  editAssign:editAssign,saveAssign:saveAssign,syncAll:syncAll,syncTeachers:syncTeachers,
   importNow:function(){importTeacherAttendance({manual:true});},
   reprint:function(){printSlips(lastSlips);},
   _test:{mergeTeacherAtt:mergeTeacherAtt,makeLoginId:makeLoginId,assignedOf:assignedOf,assignedClassMap:assignedClassMap,emailFor:KNSSAuth.emailFor}};
@@ -10819,6 +10859,604 @@ function start(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 window.__knssNonAdminCheck={roleFromEmail:roleFromEmail,_state:state};
+})();
+</script>
+
+<!-- ===== v28: শিক্ষক নম্বর পর্যালোচনা + শিক্ষক প্রোফাইল/বিষয় বরাদ্দ + প্রোফাইল পরিবর্তন অনুমোদন
+     teacherMarks/ (staging) -> অনুমোদনে rm/marks/ (আসল) · profileChangeRequests/ · marksAudit/ ===== -->
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});};
+var bn=function(n){return String(n==null?'':n).replace(/[0-9]/g,function(d){return '০১২৩৪৫৬৭৮৯'[d];});};
+var en=function(t){return String(t==null?'':t).replace(/[০-৯]/g,function(c){return '০১২৩৪৫৬৭৮৯'.indexOf(c);});};
+var db=function(){return firebase.database();};
+var toast=function(m,t){if(typeof showAdminToast==='function')showAdminToast(m,t);};
+var CLS=[['c6','৬ষ্ঠ শ্রেণি'],['c7','৭ম শ্রেণি'],['c8','৮ম শ্রেণি'],['c9','৯ম শ্রেণি'],['c10','১০ম শ্রেণি']];
+var COMBOS=[['c6','ক'],['c6','খ'],['c7','ক'],['c7','খ'],['c8',''],['c9',''],['c10','']];
+var clsLabel=function(k){var f=CLS.filter(function(c){return c[0]===k;})[0];return f?f[1]:(k||'');};
+var comboLabel=function(ck,sec){return clsLabel(ck)+(sec?' (শাখা '+sec+')':'');};
+var I='w-full px-3 py-2 rounded-xl border border-brand-200 text-sm bg-white';
+var BTN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-brand-500 text-brand-700 bg-white';
+var MAIN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
+var DANGER='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border border-red-400 text-red-700 bg-white';
+var STATUS_BN={draft:'খসড়া',submitted:'জমা দেওয়া হয়েছে','correction-requested':'সংশোধনের অনুরোধ',
+  'correction-approved':'সংশোধনের অনুমতি দেওয়া হয়েছে',approved:'অনুমোদিত',rejected:'ফেরত পাঠানো হয়েছে'};
+var PF_LABEL={photo:'ছবি',phone:'মোবাইল',email:'ইমেইল',address:'ঠিকানা',nameEn:'নাম (ইংরেজি)',
+  father:'পিতার নাম',mother:'মাতার নাম',dob:'জন্ম তারিখ',qualification:'শিক্ষাগত যোগ্যতা',training:'প্রশিক্ষণ'};
+var PROFILE_FIELDS=[['name','নাম (বাংলা)'],['nameEn','নাম (ইংরেজি)'],['father','পিতার নাম'],['mother','মাতার নাম'],
+  ['dob','জন্ম তারিখ (YYYY-MM-DD)'],['phone','মোবাইল'],['email','ইমেইল'],['address','ঠিকানা'],
+  ['designation','পদবি'],['subject','বিষয় (প্রদর্শনী)'],['indexNo','ইনডেক্স নম্বর'],
+  ['joiningDate','যোগদানের তারিখ (YYYY-MM-DD)'],['qualification','শিক্ষাগত যোগ্যতা'],['training','প্রশিক্ষণ']];
+var data={marks:null,exams:{},subjects:{},logins:{},reqs:null,loaded:false,loading:false};
+var selTeacherKey='',openSub=null,busy=false;
+
+/*PURE-START*/
+function compPassOf(full,stored){return (stored!=null&&stored!==''&&!isNaN(+stored))?+stored:(+full>0?Math.ceil(+full*0.33):0);}
+function compOn(sb){return sb&&sb.compPassOn!=null?!!sb.compPassOn:(!sb||sb.kind!=='continuous');}
+function compFails(sb,e){
+  if(!sb||!e||e.absent||!compOn(sb))return [];
+  var parts=[['সৃজনশীল/তত্ত্বীয়',+sb.theory||0,sb.cqPass,e.cq],['MCQ',+sb.mcq||0,sb.mcqPass,e.mcq],
+             ['ব্যবহারিক',+sb.prac||0,sb.pracPass,e.prac]];
+  return parts.filter(function(p){return p[1]>0&&p[3]!=null&&p[3]!==''&&+p[3]<compPassOf(p[1],p[2]);})
+    .map(function(p){return p[0];});
+}
+function entryComplete(sb,e){
+  if(!e)return false;
+  if(e.absent)return true;
+  if(sb&&(+sb.theory||0)>0&&(e.cq==null||e.cq===''))return false;
+  if(sb&&(+sb.mcq||0)>0&&(e.mcq==null||e.mcq===''))return false;
+  return e.total!=null&&e.total!=='';
+}
+/* শিক্ষকের staging এন্ট্রি -> আসল rm/marks এন্ট্রি (অ্যাডমিন এন্ট্রির হুবহু ফরম্যাট + source)।
+   অসম্পূর্ণ হলে null — অনুমোদনে সেটি বাদ যাবে, আগের আসল নম্বর মুছবে না। */
+function rmEntryFromTeacher(sb,e,meta){
+  meta=meta||{};
+  if(!e)return null;
+  if(e.absent)return {absent:true,at:meta.at||Date.now(),by:meta.by||null,draft:null,
+    source:'teacher',teacherKey:meta.teacherKey||'',teacherName:meta.teacherName||''};
+  if(!entryComplete(sb,e))return null;
+  return {obt:+e.total,
+    theory:(sb&&(+sb.theory||0)>0&&e.cq!=null&&e.cq!=='')?+e.cq:null,
+    mcq:(sb&&(+sb.mcq||0)>0&&e.mcq!=null&&e.mcq!=='')?+e.mcq:null,
+    prac:(sb&&(+sb.prac||0)>0&&e.prac!=null&&e.prac!=='')?+e.prac:null,
+    at:meta.at||Date.now(),by:meta.by||null,draft:null,
+    source:'teacher',teacherKey:meta.teacherKey||'',teacherName:meta.teacherName||''};
+}
+function assignedSubjectMap(list){
+  var map={};
+  (Array.isArray(list)?list:[]).forEach(function(x){if(x)map[String(x)]=true;});
+  return map;
+}
+function applyProfileFields(teacher,fields,allowed){
+  var out=Object.assign({},teacher||{}),applied=[];
+  Object.keys(fields||{}).forEach(function(k){
+    if(allowed&&allowed.indexOf(k)<0)return;
+    out[k]=fields[k];applied.push(k);
+  });
+  return {teacher:out,applied:applied};
+}
+/*PURE-END*/
+
+function errMsg(e){
+  var c=String((e&&(e.code||e.message))||e||'');
+  if(/permission/i.test(c))return 'অনুমতি নেই (permission-denied) — firebase-rules-complete-v4.txt-এর পুরোটা Firebase Rules-এ বসিয়ে Publish করুন।';
+  return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';
+}
+function fmtWhen(ts){
+  if(!ts)return '—';
+  try{return bn(new Date(ts).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}));}
+  catch(e){return '—';}
+}
+function teachers(){try{return (typeof appState!=='undefined'&&Array.isArray(appState.teachers))?appState.teachers:[];}catch(e){return [];}}
+function teacherByRef(refId){return teachers().filter(function(t){return String(t.id)===String(refId);})[0]||null;}
+function studentsMap(){
+  var map={};
+  try{(typeof stuAll==='function'?stuAll():[]).forEach(function(s){map[s.id]=s;});}catch(e){}
+  return map;
+}
+function adminUid(){try{return (typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser)?fbAuth.currentUser.uid:null;}catch(e){return null;}}
+function audit(action,node,extra){
+  var rec={action:action,examId:(node&&node.examId)||'',classKey:(node&&node.classKey)||'',
+    subjectId:(node&&node.subjectId)||'',teacherKey:(node&&node.teacherKey)||'',
+    at:Date.now(),by:'admin:'+(adminUid()||'')};
+  Object.keys(extra||{}).forEach(function(k){rec[k]=extra[k];});
+  return db().ref('marksAudit').push(rec).catch(function(){});
+}
+function submissions(){
+  var out=[],root=data.marks||{};
+  Object.keys(root).forEach(function(examId){
+    Object.keys(root[examId]||{}).forEach(function(ck){
+      Object.keys(root[examId][ck]||{}).forEach(function(subjectId){
+        Object.keys(root[examId][ck][subjectId]||{}).forEach(function(teacherKey){
+          var n=root[examId][ck][subjectId][teacherKey]||{};
+          out.push(Object.assign({},n,{examId:n.examId||examId,classKey:n.classKey||ck,
+            subjectId:n.subjectId||subjectId,teacherKey:n.teacherKey||teacherKey,
+            _path:'teacherMarks/'+examId+'/'+ck+'/'+subjectId+'/'+teacherKey}));
+        });
+      });
+    });
+  });
+  return out.sort(function(a,b){return (b.updatedAt||0)-(a.updatedAt||0);});
+}
+function subjectOf(node){
+  return ((data.subjects[node.classKey]||{})[node.subjectId])||null;
+}
+function load(force){
+  if(data.loading)return data.loading;
+  if(data.loaded&&!force)return Promise.resolve(data);
+  setStatus('তথ্য লোড হচ্ছে…');
+  data.loading=Promise.all([
+    db().ref('teacherMarks').once('value'),
+    db().ref('rm/exams').once('value'),
+    db().ref('rm/subjects').once('value'),
+    db().ref('teacherLogins').once('value'),
+    db().ref('profileChangeRequests').once('value')
+  ]).then(function(r){
+    data.marks=r[0].val()||{};data.exams=r[1].val()||{};data.subjects=r[2].val()||{};
+    data.logins={};r[3].forEach(function(c){data.logins[c.key]=c.val()||{};});
+    data.reqs=r[4].val()||{};data.loaded=true;data.loading=false;
+    renderAll();
+    return data;
+  }).catch(function(e){
+    data.loading=false;
+    setStatus(errMsg(e));
+    var box=$('tmk-marks-list');if(box)box.innerHTML='<p class="font-bold text-red-700">'+esc(errMsg(e))+'</p>';
+    throw e;
+  });
+  return data.loading;
+}
+function setStatus(t){var el=$('tmk-status');if(el)el.textContent=t||'';}
+
+function panelHtml(){
+  return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">শিক্ষক নম্বর ও প্রোফাইল (v28)</h3>'
+  +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
+  +'<p class="text-sm text-brand-900">শিক্ষকরা পোর্টালের <b>“নম্বর”</b> পাতা থেকে শুধু নিজের <b>বরাদ্দ শ্রেণি ও বরাদ্দ বিষয়ের</b> নম্বর খসড়া/জমা দিতে পারবেন। জমা দেওয়া নম্বর <b>সরাসরি আসল নম্বরে যোগ হয় না</b> — নিচে পর্যালোচনা করে <b>অনুমোদন</b> করলেই আসল নম্বরে (rm/marks) বসবে। তারপর <b>ফলাফল ব্যবস্থাপনা থেকে রেজাল্ট আবার তৈরি</b> করতে হবে; ফলাফল প্রকাশ শুধু অ্যাডমিনই করতে পারবেন।</p>'
+  +'<div class="flex flex-wrap gap-2">'
+  +'<button type="button" class="'+MAIN+'" onclick="TMK.refresh()">তালিকা রিফ্রেশ</button>'
+  +'<button type="button" class="'+BTN+'" onclick="TMK.goExamSettings()">পরীক্ষা ও নম্বর বিভাজনের সেটিংস</button>'
+  +'<button type="button" class="'+BTN+'" onclick="TMK.goResult()">রেজাল্ট তৈরি / প্রকাশ (অ্যাডমিন)</button>'
+  +'</div>'
+  +'<p class="text-xs text-gray-600">নম্বরের বিভাজন (সৃজনশীল/MCQ/ব্যবহারিক, পূর্ণমান, পাস, অংশভিত্তিক পাস) আগের মতোই <b>ফলাফল ব্যবস্থাপনা → “২. বিষয়”</b> ট্যাব থেকে ঠিক হয় — শিক্ষকের নম্বর এন্ট্রির ঘর সেই বিভাজন অনুযায়ীই আসে। বিভাজন বদলালে শিক্ষক পোর্টালে পাঠাতে “শিক্ষক লগইন” পাতায় <b>“পোর্টাল তথ্য হালনাগাদ”</b> চাপুন।</p>'
+  +'<p id="tmk-status" class="text-sm font-bold text-brand-900"></p>'
+  +'</div>'
+  +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
+  +'<h4 class="font-bold text-brand-900">১) শিক্ষকের জমা দেওয়া নম্বর — পর্যালোচনা</h4>'
+  +'<div class="flex flex-wrap items-end gap-3"><label class="text-xs font-bold text-brand-900">অবস্থা'
+  +'<select id="tmk-filter" class="'+I+' mt-1" onchange="TMK.renderMarks()">'
+  +'<option value="pending">অপেক্ষমাণ (জমা + সংশোধনের অনুরোধ)</option><option value="all">সব</option>'
+  +Object.keys(STATUS_BN).map(function(s){return '<option value="'+s+'">'+STATUS_BN[s]+'</option>';}).join('')
+  +'</select></label></div>'
+  +'<div id="tmk-marks-list" class="text-sm text-gray-600">লোড হচ্ছে…</div>'
+  +'<div id="tmk-marks-detail"></div>'
+  +'</div>'
+  +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
+  +'<h4 class="font-bold text-brand-900">২) প্রোফাইল পরিবর্তনের অনুরোধ</h4>'
+  +'<div id="tmk-req-list" class="text-sm text-gray-600">লোড হচ্ছে…</div>'
+  +'</div>'
+  +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
+  +'<h4 class="font-bold text-brand-900">৩) শিক্ষকের প্রোফাইল, শ্রেণি ও বিষয় বরাদ্দ</h4>'
+  +'<p class="text-xs text-gray-600">শিক্ষক বাছাই করে প্রোফাইলের সব তথ্য, বরাদ্দ শ্রেণি ও বরাদ্দ বিষয় বসান। সংরক্ষণ করলেই শিক্ষক পোর্টালে হালনাগাদ হয়ে যাবে। <b>বিষয় বরাদ্দ না করলে শিক্ষক কোনো বিষয়ের নম্বর দিতে পারবেন না</b> (সব বিষয় নিজে থেকে খুলবে না)। লগইন না থাকলে আগে “শিক্ষক লগইন” পাতা থেকে লগইন তৈরি করুন।</p>'
+  +'<label class="text-xs font-bold text-brand-900 block">শিক্ষক<select id="tmk-teacher" class="'+I+' mt-1" onchange="TMK.pickTeacher(this.value)"></select></label>'
+  +'<div id="tmk-teacher-form"></div>'
+  +'</div>';
+}
+function renderAll(){renderMarks();renderReqs();renderTeacherPicker();}
+
+function statusPill(s){
+  var cls=s==='approved'?'bg-emerald-100 text-emerald-700':s==='rejected'?'bg-red-100 text-red-700':
+    s==='submitted'||s==='correction-requested'?'bg-amber-100 text-amber-800':'bg-gray-100 text-gray-600';
+  return '<span class="px-2 py-0.5 rounded-full '+cls+' font-bold">'+esc(STATUS_BN[s]||s||'—')+'</span>';
+}
+function renderMarks(){
+  var box=$('tmk-marks-list');if(!box)return;
+  var filter=($('tmk-filter')||{}).value||'pending';
+  var all=submissions();
+  var list=all.filter(function(n){
+    if(filter==='all')return true;
+    if(filter==='pending')return n.status==='submitted'||n.status==='correction-requested';
+    return n.status===filter;
+  });
+  var pending=all.filter(function(n){return n.status==='submitted'||n.status==='correction-requested';}).length;
+  setStatus('মোট জমা/খসড়া '+bn(all.length)+'টি · অপেক্ষমাণ '+bn(pending)+'টি · দেখানো হচ্ছে '+bn(list.length)+'টি');
+  if(!list.length){box.innerHTML='<p>এই অবস্থায় কোনো নম্বর জমা নেই।</p>';renderDetail();return;}
+  box.innerHTML='<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm min-w-[860px]"><thead><tr class="text-left bg-brand-50">'
+    +'<th class="p-2">শিক্ষক</th><th class="p-2">পরীক্ষা / শ্রেণি</th><th class="p-2">বিষয়</th><th class="p-2">শিক্ষার্থী</th><th class="p-2">অবস্থা</th><th class="p-2">শেষ হালনাগাদ</th><th class="p-2">অ্যাকশন</th></tr></thead><tbody>'
+    +list.map(function(n,i){
+      var cnt=Object.keys(n.entries||{}).length;
+      return '<tr class="border-t border-brand-100"><td class="p-2 font-bold">'+esc(n.teacherName||'')
+        +'<br><span class="text-[11px] text-gray-500 font-normal">'+esc(n.loginId||'')+'</span></td>'
+        +'<td class="p-2">'+esc(n.examName||((data.exams[n.examId]||{}).name)||n.examId)
+        +'<br><span class="text-[11px] text-gray-500">'+esc(comboLabel(n.classKey,n.section||''))+'</span></td>'
+        +'<td class="p-2">'+esc(n.subjectName||((subjectOf(n)||{}).name)||'')+'</td>'
+        +'<td class="p-2">'+bn(cnt)+' জন</td>'
+        +'<td class="p-2">'+statusPill(n.status)
+        +(n.status==='correction-requested'&&n.correctionReason?'<br><span class="text-[11px] text-amber-800">কারণ: '+esc(n.correctionReason)+'</span>':'')
+        +(n.status==='rejected'&&n.rejectReason?'<br><span class="text-[11px] text-red-700">কারণ: '+esc(n.rejectReason)+'</span>':'')
+        +'</td><td class="p-2 whitespace-nowrap">'+esc(fmtWhen(n.updatedAt))+'</td>'
+        +'<td class="p-2 whitespace-nowrap"><button type="button" class="'+BTN+'" onclick="TMK.viewSub(\''+esc(n._path)+'\')">দেখুন</button></td></tr>';
+    }).join('')+'</tbody></table></div>';
+  renderDetail();
+}
+function findSub(path){return submissions().filter(function(n){return n._path===path;})[0]||null;}
+function viewSub(path){openSub=path;renderDetail();var el=$('tmk-marks-detail');if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function renderDetail(){
+  var box=$('tmk-marks-detail');if(!box)return;
+  var n=openSub?findSub(openSub):null;
+  if(!n){box.innerHTML='';return;}
+  var sb=subjectOf(n),stu=studentsMap();
+  var ids=Object.keys(n.entries||{});
+  var rows=ids.map(function(sid){
+    var e=n.entries[sid]||{},s=stu[sid]||{};
+    var fails=compFails(sb,e),complete=entryComplete(sb,e);
+    return {sid:sid,e:e,s:s,fails:fails,complete:complete,
+      roll:(+en(s.roll)||9999)};
+  }).sort(function(a,b){return a.roll-b.roll;});
+  var absN=rows.filter(function(r){return r.e.absent;}).length;
+  var incN=rows.filter(function(r){return !r.complete;}).length;
+  var cfN=rows.filter(function(r){return r.fails.length;}).length;
+  var acts='';
+  if(n.status==='submitted'||n.status==='correction-requested')
+    acts+='<button type="button" class="'+MAIN+'" onclick="TMK.approveSub(\''+esc(n._path)+'\')">অনুমোদন করে আসল নম্বরে বসান</button> ';
+  if(n.status==='correction-requested')
+    acts+='<button type="button" class="'+BTN+'" onclick="TMK.permitCorrection(\''+esc(n._path)+'\')">সংশোধনের অনুমতি দিন</button> ';
+  if(n.status==='submitted'||n.status==='correction-requested')
+    acts+='<button type="button" class="'+DANGER+'" onclick="TMK.rejectSub(\''+esc(n._path)+'\')">কারণসহ ফেরত পাঠান</button>';
+  box.innerHTML='<div class="border border-brand-300 bg-brand-50 rounded-xl p-3 space-y-2">'
+    +'<p class="font-bold text-brand-900">'+esc(n.teacherName||'')+' — '+esc(n.subjectName||'')
+    +' · '+esc(n.examName||'')+' · '+esc(comboLabel(n.classKey,n.section||''))+' '+statusPill(n.status)+'</p>'
+    +'<p class="text-xs text-gray-700">মোট '+bn(rows.length)+' জন · অনুপস্থিত '+bn(absN)+' জন · অসম্পূর্ণ '+bn(incN)+' জন · অংশে ফেল '+bn(cfN)+' জন'
+    +(sb?' · পূর্ণমান '+bn(sb.full||0)+' · পাস '+bn(sb.pass||0):' · <b class="text-red-700">বিষয়ের বিভাজন পাওয়া যায়নি — আগে “২. বিষয়” ট্যাবে বিষয় ঠিক করুন</b>')+'</p>'
+    +'<div class="overflow-x-auto bg-white border border-brand-200 rounded-xl"><table class="w-full text-xs sm:text-sm min-w-[640px]"><thead><tr class="text-left bg-brand-50">'
+    +'<th class="p-2">রোল</th><th class="p-2">নাম</th><th class="p-2">সৃজনশীল/তত্ত্বীয়</th><th class="p-2">MCQ</th><th class="p-2">ব্যবহারিক</th><th class="p-2">মোট</th><th class="p-2">মন্তব্য</th></tr></thead><tbody>'
+    +rows.map(function(r){
+      var cell=function(v){return v==null||v===''?'—':bn(v);};
+      return '<tr class="border-t border-brand-100"><td class="p-2">'+bn(r.s.roll||'—')+'</td>'
+        +'<td class="p-2 font-bold">'+esc(r.s.name||r.sid)+'</td>'
+        +(r.e.absent?'<td class="p-2 text-red-700 font-bold" colspan="4">অনুপস্থিত</td>'
+          :'<td class="p-2">'+cell(r.e.cq)+'</td><td class="p-2">'+cell(r.e.mcq)+'</td><td class="p-2">'+cell(r.e.prac)+'</td><td class="p-2 font-bold">'+cell(r.e.total)+'</td>')
+        +'<td class="p-2">'+(r.fails.length?'<span class="text-red-700 font-bold">'+esc(r.fails.join(', '))+'-তে ফেল</span>':'')
+        +(!r.complete?'<span class="text-red-700 font-bold"> অসম্পূর্ণ — অনুমোদনে বাদ যাবে</span>':'')+'</td></tr>';
+    }).join('')+'</tbody></table></div>'
+    +(acts?'<div class="flex flex-wrap gap-2">'+acts+'</div>':'<p class="text-xs text-gray-600">এই অবস্থায় কোনো অ্যাকশন নেই।</p>')
+    +'<p class="text-xs text-gray-600">অনুমোদন করলে শুধু এই বিষয়ের এই শিক্ষার্থীদের নম্বর আসল তালিকায় বসবে — অন্য বিষয়/শিক্ষার্থীর নম্বর অক্ষত থাকবে। অসম্পূর্ণ এন্ট্রি বাদ যাবে, আগের নম্বর মুছবে না। অনুমোদনের পর ফলাফল ব্যবস্থাপনা থেকে <b>রেজাল্ট আবার তৈরি</b> করুন।</p>'
+    +'</div>';
+}
+function approveSub(path){
+  var n=findSub(path);if(!n||busy)return;
+  var sb=subjectOf(n);
+  if(!sb){toast('বিষয়ের বিভাজন পাওয়া যায়নি — ফলাফল ব্যবস্থাপনার “২. বিষয়” ট্যাবে বিষয় ঠিক করে তালিকা রিফ্রেশ করুন','error');return;}
+  var ids=Object.keys(n.entries||{});
+  var now=Date.now(),up={},skipped=0,written=0;
+  ids.forEach(function(sid){
+    var rec=rmEntryFromTeacher(sb,n.entries[sid],{at:now,by:adminUid(),teacherKey:n.teacherKey,teacherName:n.teacherName||''});
+    if(!rec){skipped++;return;}
+    up['rm/marks/'+n.examId+'/'+n.subjectId+'/'+sid]=rec;written++;
+  });
+  if(!written){toast('অনুমোদনের মতো সম্পূর্ণ নম্বর নেই','error');return;}
+  if(!confirm(bn(written)+' জনের নম্বর আসল তালিকায় বসাবেন?'+(skipped?' অসম্পূর্ণ '+bn(skipped)+' জন বাদ যাবে (আগের নম্বর থাকবে)।':'')
+    +'\nঅন্য বিষয়/শিক্ষার্থীর নম্বর বদলাবে না। এরপর রেজাল্ট আবার তৈরি করতে হবে।'))return;
+  busy=true;setStatus('অনুমোদন হচ্ছে…');
+  db().ref('rm/meta/'+n.examId).once('value').then(function(snap){
+    if(snap.exists())up['rm/meta/'+n.examId+'/stale']=true;
+    up[path+'/status']='approved';
+    up[path+'/approvedAt']=now;
+    up[path+'/approvedBy']='admin:'+(adminUid()||'');
+    up[path+'/updatedAt']=now;
+    return db().ref().update(up);
+  }).then(function(){
+    return audit('approve',n,{written:written,skipped:skipped});
+  }).then(function(){
+    busy=false;
+    toast('অনুমোদিত হয়েছে — '+bn(written)+' জনের নম্বর আসল তালিকায় বসেছে'+(skipped?' ('+bn(skipped)+' জন অসম্পূর্ণ বাদ)':'')
+      +'। এবার ফলাফল ব্যবস্থাপনা থেকে রেজাল্ট আবার তৈরি করুন।');
+    return load(true);
+  }).catch(function(e){busy=false;setStatus('');console.error(e);toast(errMsg(e),'error');});
+}
+function rejectSub(path){
+  var n=findSub(path);if(!n||busy)return;
+  var reason=prompt('ফেরত পাঠানোর কারণ লিখুন (শিক্ষক পোর্টালে দেখতে পাবেন):','');
+  if(reason===null)return;
+  reason=reason.trim();
+  if(!reason){toast('কারণ লিখতে হবে','error');return;}
+  busy=true;
+  var now=Date.now(),up={};
+  up[path+'/status']='rejected';up[path+'/rejectReason']=reason;
+  up[path+'/rejectedAt']=now;up[path+'/updatedAt']=now;
+  db().ref().update(up).then(function(){return audit('reject',n,{reason:reason});})
+  .then(function(){busy=false;toast('ফেরত পাঠানো হয়েছে — শিক্ষক ঠিক করে আবার জমা দিতে পারবেন');return load(true);})
+  .catch(function(e){busy=false;console.error(e);toast(errMsg(e),'error');});
+}
+function permitCorrection(path){
+  var n=findSub(path);if(!n||busy)return;
+  if(!confirm('শিক্ষককে নম্বর সংশোধনের অনুমতি দেবেন? অনুমতি পেলে তিনি সম্পাদনা করে আবার জমা দিতে পারবেন।'))return;
+  busy=true;
+  var now=Date.now(),up={};
+  up[path+'/status']='correction-approved';up[path+'/correctionApprovedAt']=now;up[path+'/updatedAt']=now;
+  db().ref().update(up).then(function(){return audit('correction-approved',n,{});})
+  .then(function(){busy=false;toast('সংশোধনের অনুমতি দেওয়া হয়েছে');return load(true);})
+  .catch(function(e){busy=false;console.error(e);toast(errMsg(e),'error');});
+}
+
+function reqList(){
+  var out=[],root=data.reqs||{};
+  Object.keys(root).forEach(function(teacherKey){
+    Object.keys(root[teacherKey]||{}).forEach(function(reqId){
+      var r=root[teacherKey][reqId]||{};
+      out.push(Object.assign({},r,{teacherKey:teacherKey,reqId:reqId}));
+    });
+  });
+  return out.sort(function(a,b){return (b.at||0)-(a.at||0);});
+}
+function renderReqs(){
+  var box=$('tmk-req-list');if(!box)return;
+  var list=reqList();
+  var pending=list.filter(function(r){return r.status==='pending';});
+  var show=pending.length?pending:list.slice(0,10);
+  if(!show.length){box.innerHTML='<p>কোনো প্রোফাইল পরিবর্তনের অনুরোধ নেই।</p>';return;}
+  box.innerHTML=(pending.length?'':'<p class="text-xs text-gray-600 mb-2">অপেক্ষমাণ অনুরোধ নেই — সাম্প্রতিকগুলো দেখানো হচ্ছে।</p>')
+    +show.map(function(r){
+      var login=data.logins[r.teacherKey]||{};
+      var t=teacherByRef(login.teacherRefId)||{};
+      var diffs=Object.keys(r.fields||{}).map(function(k){
+        var oldV=k==='photo'?(t.photo?'আগের ছবি আছে':'ছবি নেই'):String(t[k]==null?'':t[k]);
+        var newV=k==='photo'?'নতুন ছবি':String(r.fields[k]==null?'':r.fields[k]);
+        return '<tr class="border-t border-brand-100"><td class="p-2 font-bold">'+esc(PF_LABEL[k]||k)+'</td>'
+          +'<td class="p-2">'+esc(oldV||'—')+'</td><td class="p-2">→</td><td class="p-2 font-bold">'+esc(newV||'—')+'</td></tr>';
+      }).join('');
+      var st=r.status==='pending'?'<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">অপেক্ষমাণ</span>'
+        :r.status==='approved'?'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">অনুমোদিত</span>'
+        :'<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">ফেরত</span>';
+      return '<div class="border border-brand-200 rounded-xl p-3 mb-3">'
+        +'<p class="font-bold text-brand-900">'+esc(r.teacherName||t.name||login.name||'')+' ('+esc(r.loginId||login.loginId||'')+') '+st
+        +' <span class="text-[11px] text-gray-500 font-normal">'+esc(fmtWhen(r.at))+'</span></p>'
+        +'<div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm"><thead><tr class="text-left bg-brand-50"><th class="p-2">তথ্য</th><th class="p-2">আগের</th><th class="p-2"></th><th class="p-2">নতুন</th></tr></thead><tbody>'+diffs+'</tbody></table></div>'
+        +(r.status==='rejected'&&r.rejectReason?'<p class="text-xs text-red-700 font-bold">কারণ: '+esc(r.rejectReason)+'</p>':'')
+        +(r.status==='pending'
+          ?'<div class="flex flex-wrap gap-2 mt-2"><button type="button" class="'+MAIN+'" onclick="TMK.approveReq(\''+esc(r.teacherKey)+'\',\''+esc(r.reqId)+'\')">অনুমোদন করে প্রোফাইলে বসান</button>'
+           +'<button type="button" class="'+DANGER+'" onclick="TMK.rejectReq(\''+esc(r.teacherKey)+'\',\''+esc(r.reqId)+'\')">কারণসহ ফেরত</button></div>'
+          :'')
+        +'</div>';
+    }).join('');
+}
+function approveReq(teacherKey,reqId){
+  if(busy)return;
+  var r=reqList().filter(function(x){return x.teacherKey===teacherKey&&x.reqId===reqId;})[0];
+  if(!r||r.status!=='pending')return;
+  var login=data.logins[teacherKey]||{};
+  var t=teacherByRef(login.teacherRefId);
+  if(!t){toast('শিক্ষক তালিকায় এই শিক্ষককে পাওয়া যায়নি — আগে শিক্ষকমণ্ডলীতে তথ্য ঠিক করুন','error');return;}
+  if(!confirm('অনুরোধ অনুমোদন করে শিক্ষকের প্রোফাইলে বসাবেন?'))return;
+  busy=true;setStatus('প্রোফাইল হালনাগাদ হচ্ছে…');
+  var res=applyProfileFields(t,r.fields,Object.keys(PF_LABEL));
+  var idx=teachers().findIndex(function(x){return String(x.id)===String(t.id);});
+  var before=Object.assign({},t);
+  appState.teachers[idx]=res.teacher;
+  var save=(typeof saveAppState==='function')?saveAppState():Promise.resolve(false);
+  Promise.resolve(save).then(function(ok){
+    if(ok===false)throw new Error('শিক্ষকের তথ্য সেভ হয়নি — লগইন/ইন্টারনেট দেখে আবার চেষ্টা করুন');
+    var up={};
+    up['profileChangeRequests/'+teacherKey+'/'+reqId+'/status']='approved';
+    up['profileChangeRequests/'+teacherKey+'/'+reqId+'/approvedAt']=Date.now();
+    up['profileChangeRequests/'+teacherKey+'/'+reqId+'/approvedBy']='admin:'+(adminUid()||'');
+    return db().ref().update(up);
+  }).then(function(){
+    return audit('profile-change-approved',{teacherKey:teacherKey},{fields:res.applied.join(',')});
+  }).then(function(){
+    if(window.TLG&&TLG.syncTeachers)return TLG.syncTeachers([teacherKey]);
+  }).then(function(){
+    busy=false;
+    if(typeof refreshAdminDashboard==='function')try{refreshAdminDashboard();}catch(e){}
+    toast('প্রোফাইল হালনাগাদ ও শিক্ষক পোর্টালে পাঠানো হয়েছে');
+    return load(true);
+  }).catch(function(e){
+    busy=false;setStatus('');
+    if(idx>-1)appState.teachers[idx]=before;
+    console.error(e);toast(errMsg(e),'error');
+  });
+}
+function rejectReq(teacherKey,reqId){
+  if(busy)return;
+  var reason=prompt('ফেরত পাঠানোর কারণ লিখুন (শিক্ষক পোর্টালে দেখতে পাবেন):','');
+  if(reason===null)return;
+  reason=reason.trim();
+  if(!reason){toast('কারণ লিখতে হবে','error');return;}
+  busy=true;
+  var up={};
+  up['profileChangeRequests/'+teacherKey+'/'+reqId+'/status']='rejected';
+  up['profileChangeRequests/'+teacherKey+'/'+reqId+'/rejectReason']=reason;
+  up['profileChangeRequests/'+teacherKey+'/'+reqId+'/rejectedAt']=Date.now();
+  db().ref().update(up)
+  .then(function(){return audit('profile-change-rejected',{teacherKey:teacherKey},{reason:reason});})
+  .then(function(){busy=false;toast('অনুরোধ ফেরত পাঠানো হয়েছে');return load(true);})
+  .catch(function(e){busy=false;console.error(e);toast(errMsg(e),'error');});
+}
+
+function renderTeacherPicker(){
+  var sel=$('tmk-teacher');if(!sel)return;
+  var cur=selTeacherKey||sel.value;
+  var opts=teachers().map(function(t){
+    var key=Object.keys(data.logins).filter(function(k){
+      return String((data.logins[k]||{}).teacherRefId)===String(t.id);
+    })[0]||'';
+    return {t:t,key:key};
+  });
+  sel.innerHTML='<option value="">— শিক্ষক বাছাই করুন —</option>'+opts.map(function(o){
+    var login=o.key?data.logins[o.key]:null;
+    return '<option value="'+esc(o.key||('ref:'+o.t.id))+'"'+((o.key||('ref:'+o.t.id))===cur?' selected':'')+'>'
+      +esc(o.t.name||'')+(login?' ('+esc(login.loginId||'')+')':' (লগইন নেই)')+'</option>';
+  }).join('');
+  if(cur&&sel.value===cur){selTeacherKey=cur;renderTeacherForm();}
+}
+function pickTeacher(v){selTeacherKey=v;renderTeacherForm();}
+function currentTeacher(){
+  if(!selTeacherKey)return null;
+  if(selTeacherKey.indexOf('ref:')===0)return {key:'',login:null,t:teacherByRef(selTeacherKey.slice(4))};
+  var login=data.logins[selTeacherKey]||null;
+  return {key:selTeacherKey,login:login,t:login?teacherByRef(login.teacherRefId):null};
+}
+function renderTeacherForm(){
+  var box=$('tmk-teacher-form');if(!box)return;
+  var cur=currentTeacher();
+  if(!cur||!cur.t){box.innerHTML=selTeacherKey?'<p class="text-sm text-red-700 font-bold">শিক্ষক তালিকায় পাওয়া যায়নি।</p>':'';return;}
+  var t=cur.t,login=cur.login;
+  var assigned=login&&Array.isArray(login.assigned)?login.assigned:[];
+  var assignedSubs=login&&Array.isArray(login.assignedSubjects)?login.assignedSubjects:[];
+  var photoVal=String(t.photo||'');
+  var html='<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">'
+    +PROFILE_FIELDS.map(function(f){
+      return '<label class="text-xs font-bold text-brand-900">'+esc(f[1])
+        +'<input id="tmk-pf-'+f[0]+'" class="'+I+' mt-1" value="'+esc(t[f[0]]==null?'':t[f[0]])+'"></label>';
+    }).join('')
+    +'<label class="text-xs font-bold text-brand-900">ছবির লিংক (URL) — আপলোড করা ছবি থাকলে ফাঁকা রাখুন'
+    +'<input id="tmk-pf-photo" class="'+I+' mt-1" value="'+esc(/^https?:\/\//i.test(photoVal)?photoVal:'')+'" placeholder="https://…"></label>'
+    +'<label class="text-xs font-bold text-brand-900">ছবি আপলোড করুন'
+    +'<input type="file" accept="image/*" class="'+I+' mt-1" onchange="if(typeof handleImageFileUpload===\'function\')handleImageFileUpload(event,\'tmk-pf-photo-data\',900)"></label>'
+    +'<input type="hidden" id="tmk-pf-photo-data" value="">'
+    +'</div>';
+  if(!login){
+    html+='<p class="text-sm font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl p-3">এই শিক্ষকের লগইন নেই — প্রোফাইলের তথ্য সংরক্ষণ করা যাবে, কিন্তু শ্রেণি/বিষয় বরাদ্দের জন্য আগে “শিক্ষক লগইন” পাতা থেকে Auth লগইন তৈরি করুন।</p>';
+  }else{
+    html+='<div class="border border-brand-200 rounded-xl p-3 space-y-2">'
+      +'<p class="font-bold text-brand-900">বরাদ্দ শ্রেণি ('+esc(login.loginId||'')+')</p>'
+      +'<label class="flex items-center gap-2 text-sm font-bold text-brand-900 cursor-pointer"><input type="checkbox" id="tmk-all" class="w-4 h-4"'+(login.allClasses?' checked':'')+'> সব শ্রেণি (ষষ্ঠ–দশম)</label>'
+      +'<div class="flex flex-wrap gap-3">'
+      +COMBOS.map(function(cb){
+        var k=cb[0]+'|'+cb[1];
+        return '<label class="flex items-center gap-1.5 text-sm font-bold text-brand-900 cursor-pointer">'
+          +'<input type="checkbox" class="w-4 h-4 tmk-cls-cb" value="'+esc(k)+'"'+(assigned.indexOf(k)>-1?' checked':'')+'> '
+          +esc(comboLabel(cb[0],cb[1]))+'</label>';
+      }).join('')+'</div></div>';
+    html+='<div class="border border-brand-200 rounded-xl p-3 space-y-3">'
+      +'<p class="font-bold text-brand-900">বরাদ্দ বিষয় (শ্রেণি অনুযায়ী)</p>'
+      +CLS.map(function(c){
+        var subs=data.subjects[c[0]]||{};
+        var ids=Object.keys(subs).sort(function(a,b){return (+subs[a].code||0)-(+subs[b].code||0);});
+        return '<div><p class="text-sm font-bold text-brand-900">'+esc(c[1])+'</p>'
+          +(ids.length?'<div class="flex flex-wrap gap-3 mt-1">'+ids.map(function(sid){
+              var k=c[0]+'|'+sid,s=subs[sid]||{};
+              return '<label class="flex items-center gap-1.5 text-sm font-bold text-brand-900 cursor-pointer">'
+                +'<input type="checkbox" class="w-4 h-4 tmk-sub-cb" value="'+esc(k)+'"'+(assignedSubs.indexOf(k)>-1?' checked':'')+'> '
+                +esc(s.name||sid)+' <span class="text-[11px] text-gray-500">('+esc(s.code||'')+' · পূর্ণ '+bn(s.full||0)+')</span></label>';
+            }).join('')+'</div>'
+            :'<p class="text-xs text-gray-600">এই শ্রেণির বিষয় নেই — ফলাফল ব্যবস্থাপনার “২. বিষয়” ট্যাবে আগে বিষয়/টেমপ্লেট বসান।</p>')
+          +'</div>';
+      }).join('')
+      +'</div>';
+  }
+  html+='<div class="flex flex-wrap gap-2"><button type="button" class="'+MAIN+'" onclick="TMK.saveTeacher()">প্রোফাইল ও বরাদ্দ সংরক্ষণ</button></div>';
+  box.innerHTML=html;
+}
+function saveTeacher(){
+  var cur=currentTeacher();
+  if(!cur||!cur.t||busy)return;
+  var t=cur.t,login=cur.login;
+  var fields={};
+  PROFILE_FIELDS.forEach(function(f){
+    var el=$('tmk-pf-'+f[0]);fields[f[0]]=el?el.value.trim():'';
+  });
+  if(!fields.name){toast('নামের ঘর ফাঁকা রাখা যাবে না','error');return;}
+  var photoData=($('tmk-pf-photo-data')||{}).value||'';
+  var photoUrl=($('tmk-pf-photo')||{}).value?$('tmk-pf-photo').value.trim():'';
+  if(photoData)fields.photo=photoData;
+  else if(photoUrl)fields.photo=photoUrl;
+  else fields.photo=t.photo||'';
+  var all=false,assigned=[],assignedSubs=[];
+  if(login){
+    all=!!($('tmk-all')&&$('tmk-all').checked);
+    document.querySelectorAll('.tmk-cls-cb').forEach(function(el){if(el.checked)assigned.push(el.value);});
+    document.querySelectorAll('.tmk-sub-cb').forEach(function(el){if(el.checked)assignedSubs.push(el.value);});
+    if(!all&&!assigned.length){toast('অন্তত একটি শ্রেণি বাছাই করুন, অথবা “সব শ্রেণি” চালু করুন','error');return;}
+  }
+  if(!confirm('প্রোফাইল'+(login?' ও শ্রেণি-বিষয় বরাদ্দ':'')+' সংরক্ষণ করে শিক্ষক পোর্টালে পাঠাবেন?'))return;
+  busy=true;setStatus('সংরক্ষণ হচ্ছে…');
+  var idx=teachers().findIndex(function(x){return String(x.id)===String(t.id);});
+  var before=Object.assign({},t);
+  appState.teachers[idx]=Object.assign({},t,fields);
+  var save=(typeof saveAppState==='function')?saveAppState():Promise.resolve(false);
+  Promise.resolve(save).then(function(ok){
+    if(ok===false)throw new Error('শিক্ষকের তথ্য সেভ হয়নি — লগইন/ইন্টারনেট দেখে আবার চেষ্টা করুন');
+    if(!login)return null;
+    var classMap={};
+    var combos=all?COMBOS:assigned.map(function(k){var p=String(k).split('|');return [p[0],p[1]||''];});
+    combos.forEach(function(cb){classMap[cb[0]]=true;});
+    var up={};
+    up['teacherLogins/'+cur.key+'/allClasses']=all;
+    up['teacherLogins/'+cur.key+'/assigned']=all?[]:assigned;
+    up['teacherLogins/'+cur.key+'/assignedSubjects']=assignedSubs;
+    up['teacherLogins/'+cur.key+'/name']=fields.name;
+    up['teacherLogins/'+cur.key+'/designation']=fields.designation;
+    up['teacherLogins/'+cur.key+'/subject']=fields.subject;
+    up['teacherLogins/'+cur.key+'/updatedAt']=Date.now();
+    if(login.uid){
+      up['authUsers/'+login.uid+'/allClasses']=all;
+      up['authUsers/'+login.uid+'/assigned']=all?[]:assigned;
+      up['authUsers/'+login.uid+'/assignedClasses']=classMap;
+      up['authUsers/'+login.uid+'/assignedSubjects']=assignedSubjectMap(assignedSubs);
+    }
+    return db().ref().update(up);
+  }).then(function(){
+    if(login)return audit('assignment-save',{teacherKey:cur.key},
+      {assignedSubjects:assignedSubs.join(','),allClasses:all});
+  }).then(function(){
+    if(login&&window.TLG&&TLG.syncTeachers)return TLG.syncTeachers([cur.key]);
+  }).then(function(){
+    busy=false;setStatus('');
+    if(typeof refreshAdminDashboard==='function')try{refreshAdminDashboard();}catch(e){}
+    toast(login?'প্রোফাইল ও বরাদ্দ সংরক্ষিত — শিক্ষক পোর্টালে হালনাগাদ হয়েছে'
+               :'প্রোফাইল সংরক্ষিত হয়েছে (লগইন তৈরি হলে পোর্টালে যাবে)');
+    return load(true);
+  }).catch(function(e){
+    busy=false;setStatus('');
+    if(idx>-1)appState.teachers[idx]=before;
+    console.error(e);toast(errMsg(e),'error');
+  });
+}
+function goExamSettings(){
+  var b=$('nav-rm');
+  if(typeof switchAdminTab==='function'&&b)switchAdminTab('rm',b);
+  if(window.RM&&RM.tab)RM.tab('subj');
+  toast('নম্বর বিভাজন এখানকার “২. বিষয়” ট্যাব থেকে ঠিক হয় — বদলানোর পর শিক্ষক লগইন পাতায় “পোর্টাল তথ্য হালনাগাদ” চাপুন');
+}
+function goResult(){
+  var b=$('nav-rm');
+  if(typeof switchAdminTab==='function'&&b)switchAdminTab('rm',b);
+  if(window.RM&&RM.tab)RM.tab('res');
+}
+function ensurePanel(){
+  if($('admin-tab-bf-teachermarks'))return true;
+  var host=$('admin-tab-teachers');
+  if(!host||!host.parentNode)return false;
+  var aside=document.querySelector('#admin-dashboard-box aside');
+  if(aside&&!$('nav-bf-teachermarks')){
+    var b=document.createElement('button');b.type='button';b.id='nav-bf-teachermarks';
+    b.className='admin-nav-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold hover:bg-brand-800 text-brand-100 whitespace-nowrap cursor-pointer';
+    b.textContent='শিক্ষক নম্বর ও প্রোফাইল';
+    b.onclick=function(){switchAdminTab('bf-teachermarks',b);load().catch(function(){});};
+    aside.appendChild(b);
+  }
+  var d=document.createElement('div');
+  d.id='admin-tab-bf-teachermarks';d.className='admin-tab-panel hidden space-y-4';
+  d.innerHTML=panelHtml();
+  host.parentNode.appendChild(d);
+  return true;
+}
+window.TMK={load:load,renderMarks:renderMarks,viewSub:viewSub,approveSub:approveSub,
+  rejectSub:rejectSub,permitCorrection:permitCorrection,approveReq:approveReq,rejectReq:rejectReq,
+  pickTeacher:pickTeacher,saveTeacher:saveTeacher,goExamSettings:goExamSettings,goResult:goResult,
+  refresh:function(){load(true).then(function(){toast('তালিকা হালনাগাদ হয়েছে');}).catch(function(e){toast(errMsg(e),'error');});},
+  _test:{compPassOf:compPassOf,compFails:compFails,entryComplete:entryComplete,
+    rmEntryFromTeacher:rmEntryFromTeacher,assignedSubjectMap:assignedSubjectMap,
+    applyProfileFields:applyProfileFields,submissions:submissions,
+    setData:function(v){Object.keys(v).forEach(function(k){data[k]=v[k];});}}};
+function tick(){try{
+  ensurePanel();
+  var panel=$('admin-tab-bf-teachermarks');
+  if(panel&&!panel.classList.contains('hidden')&&!data.loaded&&!data.loading)load().catch(function(){});
+}catch(e){if(window.console)console.warn('bd-v28-tmk',e);}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
+setInterval(tick,2000);
 })();
 </script>
 
