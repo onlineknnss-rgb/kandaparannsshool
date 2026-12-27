@@ -361,6 +361,16 @@ a{color:#70263F}
  .field input,.att-tools input,.att-tools select,.month-bar select,.pill.ghost,.toast{
   background:rgba(255,255,255,.90)}
 }
+
+/* ===== মোবাইলে চাপা সারি ঠিক ===== */
+.notice>div{min-width:0}
+.notice h4,.notice p{overflow-wrap:break-word}
+@media(max-width:560px){
+ .info-row{flex-direction:column;gap:1px;padding:9px 0}
+ .info-row b{width:auto}
+ .tbl{min-width:520px}
+ .hero-card h2{overflow-wrap:break-word}
+}
 </style>
 </head>
 <body>

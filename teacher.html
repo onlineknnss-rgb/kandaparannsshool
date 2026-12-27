@@ -228,7 +228,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
 .stu-photo{width:46px;height:46px;border-radius:14px;object-fit:cover;flex-shrink:0;background:#EFE3D2}
 .stu-ini{width:46px;height:46px;border-radius:14px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--burgundy);color:var(--cream);font-family:'Noto Serif Bengali',serif;font-weight:800;font-size:18px}
 .stu-info{flex:1;min-width:0}
-.stu-info b{display:block;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stu-info b{display:block;font-size:16px;line-height:1.3;overflow-wrap:break-word}
 .stu-info span{font-size:13px;color:var(--muted)}
 .st-btns{display:flex;gap:6px;flex-shrink:0}
 .st-btn{border:1.5px solid var(--line);background:rgba(255,255,255,.85);color:var(--muted);border-radius:12px;padding:9px 0;width:52px;font-weight:700;font-size:13px;transition:all .15s}
@@ -400,6 +400,27 @@ a{color:#70263F}
  .cls-card,.stu-row,.savebar,.bottomnav,.counts .chip,.chip,.tile,.cal .day,
  .field input,.att-tools input,.att-tools select,.month-bar select,.pill.ghost,.toast{
   background:rgba(255,255,255,.90)}
+}
+
+/* ===== হাজিরা তালিকা মোবাইল লেআউট ঠিক (নাম কাটবে না) ===== */
+.stu-info b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;word-break:break-word}
+.stu-info span{display:block;margin-top:1px}
+@media(max-width:640px){
+ .att-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+ .att-tools label{display:flex;flex-direction:column;gap:5px;font-size:13px;min-width:0}
+ .att-tools input,.att-tools select{width:100%;min-width:0;margin-top:0}
+ .att-tools .grow{grid-column:1/-1;min-width:0}
+ .att-tools>button{grid-column:1/-1;width:100%;justify-content:center}
+ .stu-row{display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-areas:"photo info" "btns btns";align-items:center;column-gap:11px;row-gap:10px;padding:12px}
+ .stu-photo,.stu-ini{grid-area:photo;width:46px;height:46px;border-radius:14px}
+ .stu-info{grid-area:info;min-width:0}
+ .st-btns{grid-area:btns;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:100%}
+ .st-btn{width:auto;min-width:0;padding:10px 2px;font-size:13.5px}
+ .savebar{flex-wrap:wrap}
+ .savebar .txt{flex:1 1 100%}
+ .savebar .pill{flex:1;justify-content:center}
+ .cls-card b{overflow-wrap:break-word}
+ .cls-card .st{flex-shrink:0}
 }
 </style>
 </head>
