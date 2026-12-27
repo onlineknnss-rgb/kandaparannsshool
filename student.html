@@ -318,57 +318,84 @@ var D=null, cur='home', attMonth='';
 
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},3200);}
 function db(){return (typeof firebase!=='undefined'&&firebase.database)?firebase.database():null;}
-function sha256hex(text){
-  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
-    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-  });
+function auth(){try{if(typeof fbAuth!=='undefined'&&fbAuth)return fbAuth;}catch(e){}
+  return (typeof firebase!=='undefined'&&firebase.auth)?firebase.auth():null;}
+/* আইডি থেকে ভেতরের ইমেইল: KNSS260622 -> knss260622@student.knnss.local (রিসেটে -r2, -r3...) */
+function emailFor(loginId,gen){
+  var local=String(loginId||'').trim().toLowerCase();
+  if(gen&&+gen>1)local+='-r'+gen;
+  return local+'@student.knnss.local';
+}
+function authErrText(e){
+  var c=(e&&e.code)||'';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email')
+    return 'আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখুন।';
+  if(c==='auth/too-many-requests')return 'অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+  if(c==='auth/operation-not-allowed')return 'লগইন ব্যবস্থা এখনো চালু হয়নি। স্কুল অফিসকে জানান।';
+  if(c==='auth/network-request-failed')return 'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।';
+  if(c==='auth/user-disabled')return 'এই লগইনটি বন্ধ আছে। স্কুল অফিসে যোগাযোগ করুন।';
+  return (e&&e.message)||'লগইন হয়নি। আবার চেষ্টা করুন।';
 }
 function loginErr(msg){var e=$('login-err');e.textContent=msg||'';e.style.display=msg?'block':'none';}
 
+/* Firebase Auth লগইন: আইডি -> সূচি থেকে ভেতরের ইমেইল -> Auth যাচাই -> নিজের তথ্য */
+function loadOwn(user,loginId){
+  return db().ref('authUsers/'+user.uid).once('value').then(function(s1){
+    var map=s1.val();
+    if(!map||map.role!=='student')throw {code:'knnss/no-mapping'};
+    if(map.active===false)throw {code:'knnss/disabled'};
+    return db().ref('studentPortal/'+map.studentKey).once('value').then(function(s2){
+      var snap=s2.val();
+      if(!snap)throw new Error('তোমার তথ্য এখনো পোর্টালে বসানো হয়নি। স্কুল অফিসকে জানাও।');
+      myKey=map.studentKey;myUid=user.uid;myLoginId=loginId||map.loginId||'';
+      return snap;
+    });
+  });
+}
 function doLogin(ev){
   ev.preventDefault();
   var loginId=en($('login-id').value).trim().toUpperCase().replace(/\s+/g,'');
   var pass=$('login-pass').value;
   if(!loginId||!pass){loginErr('স্টুডেন্ট আইডি ও পাসওয়ার্ড দুটোই লিখো।');return;}
-  if(!db()){loginErr('সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করো।');return;}
+  if(!db()||!auth()){loginErr('সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করো।');return;}
   var btn=$('login-btn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> যাচাই হচ্ছে…';loginErr('');
   var fail=function(msg){btn.disabled=false;btn.textContent='লগইন করো';loginErr(msg);};
   db().ref('studentLoginIds/'+loginId).once('value').then(function(s1){
-    var studentKey=s1.val();
-    if(!studentKey)throw new Error('আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখো।');
-    return db().ref('studentLogins/'+studentKey).once('value').then(function(s2){
-      var rec=s2.val();
-      if(!rec||rec.loginId!==loginId)throw new Error('আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখো।');
-      if(rec.disabled)throw new Error('এই লগইনটি বন্ধ আছে। স্কুল অফিসে যোগাযোগ করো।');
-      return sha256hex((rec.salt||'')+':'+studentKey+':'+pass).then(function(hash){
-        if(hash!==rec.hash)throw new Error('আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখো।');
-        return db().ref('studentPortal/'+studentKey).once('value').then(function(s3){
-          var snap=s3.val();
-          if(!snap)throw new Error('তোমার তথ্য এখনো পোর্টালে বসানো হয়নি। স্কুল অফিসকে জানাও।');
-          myKey=studentKey;try{sessionStorage.setItem('knnss-student-session',JSON.stringify({k:studentKey,id:loginId,at:Date.now()}));}catch(e){}
-          btn.disabled=false;btn.textContent='লগইন করো';
-          enter(snap);
-          toast('স্বাগতম, '+(snap.profile&&snap.profile.name||'')+'!');
-        });
-      });
+    var email=s1.val();
+    if(!email||String(email).indexOf('@')<0)
+      throw new Error('আইডি বা পাসওয়ার্ড ভুল, অথবা লগইন হালনাগাদ হয়নি। স্কুল অফিসে যোগাযোগ করো।');
+    return auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithEmailAndPassword(email,pass);});
+  }).then(function(cred){
+    return loadOwn(cred.user,loginId).catch(function(e){
+      return auth().signOut().catch(function(){}).then(function(){throw e;});
     });
+  }).then(function(snap){
+    btn.disabled=false;btn.textContent='লগইন করো';
+    enter(snap);
+    toast('স্বাগতম, '+(snap.profile&&snap.profile.name||'')+'!');
   }).catch(function(err){
-    var m=(err&&err.message)||'';
-    if(/permission|PERMISSION/i.test(m))fail('পোর্টাল এখনো চালু হয়নি (Rules বাকি)। স্কুল অফিসকে জানাও।');
-    else if(/network|offline|disconnected/i.test(m))fail('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করো।');
-    else fail(m||'লগইন হয়নি। আবার চেষ্টা করো।');
+    var c=(err&&err.code)||'';
+    if(c==='knnss/disabled')fail('এই লগইনটি বন্ধ আছে। স্কুল অফিসে যোগাযোগ করো।');
+    else if(c==='knnss/no-mapping')fail('এই আইডির পোর্টাল অনুমতি নেই। স্কুল অফিসে যোগাযোগ করো।');
+    else if(/permission/i.test(String(c)+' '+((err&&err.message)||'')))
+      fail('পোর্টাল এখনো চালু হয়নি (Rules বাকি)। স্কুল অফিসকে জানাও।');
+    else fail(authErrText(err).replace('লিখুন','লিখো').replace('করুন','করো'));
   });
 }
-
 function restore(){
-  var raw=null;try{raw=sessionStorage.getItem('knnss-student-session');}catch(e){}
-  if(!raw||!db())return;
-  var s;try{s=JSON.parse(raw);}catch(e){return;}
-  if(!s||!s.k)return;
-  $('skeleton').classList.remove('hidden');
-  db().ref('studentPortal/'+s.k).once('value').then(function(snap){
-    if(snap.val())enter(snap.val());else $('skeleton').classList.add('hidden');
-  }).catch(function(){$('skeleton').classList.add('hidden');});
+  if(!db()||!auth())return;
+  var done=false;
+  auth().onAuthStateChanged(function(user){
+    if(done)return;done=true;
+    if(!user)return;
+    $('skeleton').classList.remove('hidden');
+    loadOwn(user,'').then(function(snap){enter(snap);}).catch(function(e){
+      $('skeleton').classList.add('hidden');
+      /* বন্ধ করা লগইন হলে সাইন আউট; ম্যাপিং না থাকলে (একই ব্রাউজারে অ্যাডমিন লগইন থাকতে পারে) ছোঁয়া হবে না */
+      if(e&&e.code==='knnss/disabled')auth().signOut().catch(function(){});
+    });
+  });
 }
 
 function enter(snap){
@@ -385,29 +412,28 @@ function enter(snap){
   renderNav();renderAll();go('home');
   window.scrollTo({top:0});
 }
-var myKey='';
+var myKey='',myUid='',myLoginId='';
 function refreshData(){
-  var raw=null;try{raw=sessionStorage.getItem('knnss-student-session');}catch(e){}
-  var s=null;try{s=raw?JSON.parse(raw):null;}catch(e){}
-  var k=myKey||(s&&s.k);
-  if(!k||!db()){toast('তথ্য আনা যায়নি। আবার লগইন করো।');return;}
+  if(!myKey||!db()||!auth()||!auth().currentUser){toast('তথ্য আনা যায়নি। আবার লগইন করো।');return;}
   toast('নতুন তথ্য আনা হচ্ছে…');
-  db().ref('studentPortal/'+k).once('value').then(function(snap){
+  db().ref('studentPortal/'+myKey).once('value').then(function(snap){
     if(snap.val()){D=snap.val();normD();renderNav();renderAll();go(cur);toast('তথ্য হালনাগাদ হয়েছে।');}
     else toast('তথ্য পাওয়া যায়নি। স্কুল অফিসে জানাও।');
   }).catch(function(){toast('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করো।');});
 }
 function logout(){
-  try{sessionStorage.removeItem('knnss-student-session');}catch(e){}
-  D=null;
-  $('portal-view').classList.add('hidden');
-  $('site-header').classList.add('hidden');
-  $('bottom-nav').classList.add('hidden');
-  $('btn-logout-top').classList.add('hidden');
-  $('login-view').classList.remove('hidden');
-  $('login-pass').value='';
-  window.scrollTo({top:0});
-  toast('লগআউট হয়েছে।');
+  var finish=function(){
+    D=null;myKey='';myUid='';myLoginId='';
+    $('portal-view').classList.add('hidden');
+    $('site-header').classList.add('hidden');
+    $('bottom-nav').classList.add('hidden');
+    $('btn-logout-top').classList.add('hidden');
+    $('login-view').classList.remove('hidden');
+    $('login-pass').value='';
+    window.scrollTo({top:0});
+    toast('লগআউট হয়েছে।');
+  };
+  if(auth())auth().signOut().then(finish).catch(finish);else finish();
 }
 function noticeCount(){return (D&&D.notices||[]).length;}
 function renderNav(){
@@ -627,7 +653,7 @@ function renderProfile(){
 function renderAll(){renderHome();renderNotice();renderAttendance();renderResult();renderFee();renderProfile();}
 
 window.SP={
-  go:go,logout:logout,refresh:refreshData,
+  go:go,logout:logout,refresh:refreshData,_test:{emailFor:emailFor},
   attMonth:function(v){attMonth=v;renderAttendance();},
   togglePass:function(btn){
     var i=$('login-pass'),show=i.type==='password';

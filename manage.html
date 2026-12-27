@@ -9722,7 +9722,64 @@ setInterval(tick,1500);
 </script>
 
 
-<!-- ===== v24: স্টুডেন্ট লগইন + ফলাফল অটো-সিঙ্ক ও সিঙ্ক রিপোর্ট (v23-এর ওপর) — studentLogins/, studentLoginIds/, studentPortal/ ===== -->
+<!-- ===== v26: Firebase Auth লগইন (শিক্ষার্থী + শিক্ষক) — secondary app দিয়ে অ্যাকাউন্ট তৈরি, অ্যাডমিন সেশন অক্ষত ===== -->
+<script>
+window.KNSSAuth=(function(){
+'use strict';
+/* আইডি থেকে ভেতরের ইমেইল: KNSS260622 -> knss260622@student.knnss.local
+   পাসওয়ার্ড রিসেটে নতুন অ্যাকাউন্ট: -r2, -r3... (পুরোনো অ্যাকাউন্টের ম্যাপিং মুছে যায়, Rules ঢুকতে দেয় না) */
+function emailFor(loginId,role,gen){
+  var local=String(loginId||'').trim().toLowerCase();
+  if(gen&&+gen>1)local+='-r'+gen;
+  return local+'@'+role+'.knnss.local';
+}
+function secondaryAuth(){
+  var app;
+  try{app=firebase.app('knnss-auth-admin');}
+  catch(e){app=firebase.initializeApp(firebase.app().options,'knnss-auth-admin');}
+  return app.auth();
+}
+/* আলাদা app instance-এ অ্যাকাউন্ট তৈরি — অ্যাডমিনের নিজের লগইন বদলায় না */
+function createAccount(email,password){
+  var a=secondaryAuth();
+  return a.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){})
+    .then(function(){return a.createUserWithEmailAndPassword(email,password);})
+    .then(function(cred){
+      var uid=cred.user.uid;
+      return a.signOut().catch(function(){}).then(function(){return uid;});
+    },function(err){
+      return a.signOut().catch(function(){}).then(function(){throw err;});
+    });
+}
+/* gen বাড়িয়ে চেষ্টা: ইমেইল আগে থেকে থাকলে (আগের রিসেট/অর্ধেক কাজ) পরের gen */
+function createWithGen(loginId,role,password,startGen){
+  var gen=startGen||1,tries=0;
+  function attempt(){
+    var email=emailFor(loginId,role,gen);
+    return createAccount(email,password).then(function(uid){
+      return {uid:uid,email:email,gen:gen};
+    },function(err){
+      if(err&&err.code==='auth/email-already-in-use'&&tries<6){gen++;tries++;return attempt();}
+      throw err;
+    });
+  }
+  return attempt();
+}
+function authErr(e){
+  var c=(e&&e.code)||'';
+  if(c==='auth/operation-not-allowed')
+    return 'Firebase Authentication-এ Email/Password চালু করা হয়নি — Firebase Console → Authentication → Sign-in method → Email/Password চালু করুন, তারপর আবার চেষ্টা করুন।';
+  if(c==='auth/weak-password')return 'পাসওয়ার্ড দুর্বল — কমপক্ষে ৬ অক্ষরের শক্ত পাসওয়ার্ড দিন।';
+  if(c==='auth/network-request-failed')return 'ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন।';
+  if(c==='auth/too-many-requests')return 'অনেকবার চেষ্টা হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+  if(c==='auth/invalid-email')return 'আইডি থেকে ইমেইল তৈরি হয়নি — আইডি দেখে আবার চেষ্টা করুন।';
+  return null;
+}
+return {emailFor:emailFor,createAccount:createAccount,createWithGen:createWithGen,authErr:authErr};
+})();
+</script>
+
+<!-- ===== v26: স্টুডেন্ট লগইন (Firebase Auth; v24-এর ওপর) + ফলাফল অটো-সিঙ্ক ও সিঙ্ক রিপোর্ট (v23-এর ওপর) — studentLogins/, studentLoginIds/, studentPortal/ ===== -->
 <script>
 (function(){
 'use strict';
@@ -9739,22 +9796,15 @@ var BTN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer border
 var MAIN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-brand-500 text-white';
 var logins={},lastSlips=[],busy=false,loaded=false,loading=false,lastStuCount=-1;
 function errMsg(e){var c=(e&&(e.code||e.message))||'';
-  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
+  var ae=(window.KNSSAuth&&KNSSAuth.authErr)?KNSSAuth.authErr(e):null;
+  if(ae)return ae;
+  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v3.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
   return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';}
 function fmtDate(ts){if(!ts)return '—';try{return bn(new Date(ts).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}));}catch(e){return '—';}}
 
 function students(){
   try{return (typeof stuAll==='function')?stuAll().filter(function(s){return (s.studentStatus||'regular')!=='archived';}):[];}
   catch(e){return [];}
-}
-function sha256hex(text){
-  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
-    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-  });
-}
-function randHex(bytes){
-  var a=new Uint8Array(bytes);crypto.getRandomValues(a);
-  return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
 }
 function genPassword(){
   var chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789',a=new Uint8Array(8);crypto.getRandomValues(a);
@@ -9889,8 +9939,8 @@ function syncStudents(list){
 function setSyncReport(t){var el=$('slg-sync-report');if(el)el.textContent=t||'';}
 function syncAll(opts){
   if(!loaded){load().then(function(){syncAll(opts);}).catch(function(e){toast(errMsg(e),'error');});return;}
-  var withLogin=students().filter(function(s){return logins[s.id];});
-  if(!withLogin.length){if(!(opts&&opts.auto))toast('আগে অন্তত একজনের লগইন তৈরি করুন');return;}
+  var withLogin=students().filter(function(s){return logins[s.id]&&logins[s.id].uid;});
+  if(!withLogin.length){if(!(opts&&opts.auto))toast('আগে অন্তত একজনের Auth লগইন তৈরি করুন (পুরোনো লগইন থাকলে “শ্রেণির সবার লগইন তৈরি” চাপলেই নতুন হয়ে যাবে)');return;}
   if(busy)return;busy=true;setStatus('পোর্টালের তথ্য হালনাগাদ হচ্ছে…');
   syncStudents(withLogin).then(function(rep){
     busy=false;render();
@@ -9915,21 +9965,27 @@ function createLogin(st,password){
   var taken=takenIds();
   var existing=logins[st.id];
   var loginId=existing&&existing.loginId?existing.loginId:makeLoginId(st,taken);
-  var salt=randHex(16);
-  return sha256hex(salt+':'+st.id+':'+password).then(function(hash){
-    var rec={loginId:loginId,hash:hash,salt:salt,disabled:false,
+  /* পুরোনো হ্যাশ লগইন থাকলে প্রথম Auth অ্যাকাউন্ট gen 1; Auth লগইনের রিসেটে gen বাড়ে (-r2, -r3) */
+  var startGen=existing&&existing.uid?((+existing.authGen||1)+1):1;
+  return KNSSAuth.createWithGen(loginId,'student',password,startGen).then(function(acc){
+    var rec={loginId:loginId,uid:acc.uid,email:acc.email,authGen:acc.gen,disabled:false,
       classKey:st.classKey,roll:String(st.roll||''),name:st.name||'',
       createdAt:existing&&existing.createdAt?existing.createdAt:Date.now(),updatedAt:Date.now()};
     var up={};
     up['studentLogins/'+st.id]=rec;
-    up['studentLoginIds/'+loginId]=st.id;
+    up['studentLoginIds/'+loginId]=acc.email;
+    up['authUsers/'+acc.uid]={role:'student',studentKey:st.id,loginId:loginId,
+      active:true,createdAt:Date.now()};
+    /* আগের অ্যাকাউন্টের অনুমতি তুলে নেওয়া — পুরোনো পাসওয়ার্ডে আর ঢোকা যাবে না */
+    if(existing&&existing.uid&&existing.uid!==acc.uid)up['authUsers/'+existing.uid]=null;
     if(existing&&existing.loginId&&existing.loginId!==loginId)up['studentLoginIds/'+existing.loginId]=null;
     return db().ref().update(up).then(function(){
-      return db().ref('studentLogins/'+st.id).once('value');
-    }).then(function(snap){
-      var back=snap.val();
-      if(!back||back.loginId!==loginId||back.hash!==hash)
-        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules Publish করে আবার তৈরি করুন।');
+      return Promise.all([db().ref('studentLogins/'+st.id).once('value'),
+        db().ref('authUsers/'+acc.uid).once('value')]);
+    }).then(function(snaps){
+      var back=snaps[0].val(),map=snaps[1].val();
+      if(!back||back.loginId!==loginId||back.uid!==acc.uid||!map||map.studentKey!==st.id)
+        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules v3 Publish করে আবার তৈরি করুন।');
       logins[st.id]=back;
       return {student:st,loginId:loginId,password:password};
     });
@@ -9938,7 +9994,7 @@ function createLogin(st,password){
 function oneCreate(studentKey){
   var st=students().filter(function(s){return s.id===studentKey;})[0];
   if(!st)return;
-  var isReset=!!logins[st.id];
+  var isReset=!!(logins[st.id]&&logins[st.id].uid);
   var custom=prompt((isReset?'নতুন পাসওয়ার্ড বসান':'পাসওয়ার্ড বসান')+' — '+st.name+' ('+clsLabel(st.classKey)+', রোল '+bn(st.roll)+')\nফাঁকা রাখলে নিজে থেকে শক্ত পাসওয়ার্ড তৈরি হবে। কমপক্ষে ৬ অক্ষর।','');
   if(custom===null)return;
   var password=custom.trim()||genPassword();
@@ -9955,9 +10011,9 @@ function oneCreate(studentKey){
 }
 function bulkCreate(){
   var ck=$('slg-class').value;
-  var list=students().filter(function(s){return (ck==='all'||s.classKey===ck)&&!logins[s.id];});
-  if(!list.length){toast('এই শ্রেণিতে লগইন ছাড়া কেউ নেই');return;}
-  if(!confirm(bn(list.length)+' জনের জন্য স্টুডেন্ট লগইন তৈরি হবে (নিজে থেকে পাসওয়ার্ডসহ)। চালিয়ে যাবেন?'))return;
+  var list=students().filter(function(s){return (ck==='all'||s.classKey===ck)&&!(logins[s.id]&&logins[s.id].uid);});
+  if(!list.length){toast('এই শ্রেণিতে সবার Auth লগইন ইতিমধ্যে আছে');return;}
+  if(!confirm(bn(list.length)+' জনের জন্য Firebase Auth লগইন তৈরি হবে (নিজে থেকে নতুন পাসওয়ার্ডসহ)। পুরোনো লগইন থাকলে তার পাসওয়ার্ড আর কাজ করবে না — নতুন স্লিপ দিতে হবে। চালিয়ে যাবেন?'))return;
   if(busy)return;busy=true;setStatus(bn(list.length)+' জনের লগইন তৈরি হচ্ছে…');
   var slips=[],chain=Promise.resolve();
   list.forEach(function(st){
@@ -9974,7 +10030,9 @@ function toggleDisable(studentKey){
   var rec=logins[studentKey];if(!rec)return;
   var next=!rec.disabled;
   if(!confirm(next?'এই লগইনটি বন্ধ করবেন? শিক্ষার্থী পোর্টালে ঢুকতে পারবে না।':'লগইনটি আবার চালু করবেন?'))return;
-  db().ref('studentLogins/'+studentKey+'/disabled').set(next).then(function(){
+  var up={};up['studentLogins/'+studentKey+'/disabled']=next;
+  if(rec.uid)up['authUsers/'+rec.uid+'/active']=!next;
+  db().ref().update(up).then(function(){
     return load();
   }).then(function(){toast(next?'লগইন বন্ধ করা হয়েছে':'লগইন চালু করা হয়েছে');
   }).catch(function(e){console.error(e);toast(errMsg(e),'error');});
@@ -9984,6 +10042,7 @@ function removeLogin(studentKey){
   if(!confirm('লগইনটি পুরোপুরি মুছে ফেলবেন? শিক্ষার্থীর পোর্টাল তথ্যও মুছে যাবে।'))return;
   var up={};up['studentLogins/'+studentKey]=null;up['studentPortal/'+studentKey]=null;
   if(rec.loginId)up['studentLoginIds/'+rec.loginId]=null;
+  if(rec.uid)up['authUsers/'+rec.uid]=null;
   db().ref().update(up).then(function(){return load();})
   .then(function(){toast('লগইন মুছে ফেলা হয়েছে');})
   .catch(function(e){console.error(e);toast(errMsg(e),'error');});
@@ -10020,7 +10079,7 @@ function setStatus(t){var el=$('slg-status');if(el)el.textContent=t||'';}
 function panelHtml(){
   return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">স্টুডেন্ট লগইন (Student Portal)</h3>'
   +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
-  +'<p class="text-sm text-brand-900">শিক্ষার্থীরা <b>student.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে লগইন করে প্রোফাইল, নোটিশ, হাজিরা, ফলাফল ও ফি দেখতে পারবে। আইডি ও লগইনের অবস্থা এখানে সংরক্ষিত থাকে — পেজ রিফ্রেশ করলেও তালিকায় দেখা যাবে। পাসওয়ার্ড হ্যাশ করে সংরক্ষণ হয়, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b> এবং নতুন স্লিপ দিন।</p>'
+  +'<p class="text-sm text-brand-900">শিক্ষার্থীরা <b>student.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে <b>Firebase Auth</b> লগইন করে প্রোফাইল, নোটিশ, হাজিরা, ফলাফল ও ফি দেখতে পারবে — প্রত্যেকে শুধু নিজের তথ্যই দেখতে পাবে, ডেটাবেসের নিয়মেই (Rules v3) অন্যের তথ্য বন্ধ। <b>পুরোনো হ্যাশ লগইন আর কাজ করবে না</b> — যাদের “পুরোনো লগইন” দেখাচ্ছে, “শ্রেণির সবার লগইন তৈরি” চাপলেই নতুন Auth লগইন ও নতুন পাসওয়ার্ড হয়ে যাবে, স্লিপগুলো আবার দিতে হবে। পাসওয়ার্ড Firebase-এর কাছে থাকে, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b> এবং নতুন স্লিপ দিন।</p>'
   +'<div class="flex flex-wrap items-end gap-3">'
   +'<label class="text-xs font-bold text-brand-900">শ্রেণি<select id="slg-class" class="'+I+' mt-1" onchange="SLG.render()"><option value="all">সব শ্রেণি</option>'
   +CLS.map(function(c){return '<option value="'+c[0]+'">'+c[1]+'</option>';}).join('')+'</select></label>'
@@ -10051,17 +10110,18 @@ function render(){
     var ord=function(k){return CLS.findIndex(function(c){return c[0]===k;});};
     return ord(a.classKey)-ord(b.classKey)||String(a.section||'').localeCompare(String(b.section||''))||((+en(a.roll)||0)-(+en(b.roll)||0));
   });
-  var withLogin=students().filter(function(s){return logins[s.id];}).length;
-  setStatus('মোট শিক্ষার্থী '+bn(students().length)+' জন · লগইন আছে '+bn(withLogin)+' জনের · দেখানো হচ্ছে '+bn(list.length)+' জন');
+  var withLogin=students().filter(function(s){return logins[s.id]&&logins[s.id].uid;}).length;
+  setStatus('মোট শিক্ষার্থী '+bn(students().length)+' জন · Auth লগইন আছে '+bn(withLogin)+' জনের · দেখানো হচ্ছে '+bn(list.length)+' জন');
   if(!list.length){box.innerHTML='<p>কাউকে পাওয়া যায়নি।</p>';return;}
   box.innerHTML='<table class="w-full text-xs sm:text-sm min-w-[820px]"><thead><tr class="text-left bg-brand-50">'
     +'<th class="p-2">শিক্ষার্থী</th><th class="p-2">শ্রেণি / রোল</th><th class="p-2">স্টুডেন্ট আইডি</th><th class="p-2">অবস্থা</th><th class="p-2">তৈরি / শেষ রিসেট</th><th class="p-2">অ্যাকশন</th></tr></thead><tbody>'
     +list.map(function(s){
       var lg=logins[s.id];
       var status=!lg?'<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-bold">লগইন নেই</span>'
+        :!lg.uid?'<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">পুরোনো লগইন — আবার তৈরি করুন</span>'
         :lg.disabled?'<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">বন্ধ</span>'
-        :'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">চালু</span>';
-      var acts='<button type="button" class="'+BTN+'" onclick="SLG.one(\''+s.id+'\')">'+(lg?'পাসওয়ার্ড রিসেট':'লগইন তৈরি')+'</button>';
+        :'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Auth চালু</span>';
+      var acts='<button type="button" class="'+BTN+'" onclick="SLG.one(\''+s.id+'\')">'+(lg&&lg.uid?'পাসওয়ার্ড রিসেট':'Auth লগইন তৈরি')+'</button>';
       if(lg)acts+=' <button type="button" class="'+BTN+'" onclick="SLG.toggle(\''+s.id+'\')">'+(lg.disabled?'চালু করুন':'বন্ধ করুন')+'</button>'
         +' <button type="button" class="'+BTN+'" onclick="SLG.remove(\''+s.id+'\')">মুছুন</button>';
       return '<tr class="border-t border-brand-100"><td class="p-2 font-bold">'+esc(s.name||'')
@@ -10124,7 +10184,7 @@ function ensurePanel(){
 }
 window.SLG={render:render,load:load,refresh:function(){loaded=false;load().then(function(){toast('তালিকা হালনাগাদ হয়েছে');}).catch(function(e){toast(errMsg(e),'error');});},one:oneCreate,bulk:bulkCreate,toggle:toggleDisable,remove:removeLogin,
   syncAll:syncAll,reprint:function(){printSlips(lastSlips);},
-  _test:{feeDueCalc:feeDueCalc,makeLoginId:makeLoginId,sha256hex:sha256hex,buildSnapshots:buildSnapshots,syncReport:syncReport,toArr:toArr}};
+  _test:{feeDueCalc:feeDueCalc,makeLoginId:makeLoginId,emailFor:KNSSAuth.emailFor,buildSnapshots:buildSnapshots,syncReport:syncReport,toArr:toArr}};
 function tick(){try{
   ensurePanel();
   var panel=$('admin-tab-bf-stulogin');
@@ -10133,13 +10193,13 @@ function tick(){try{
     var n=students().length;
     if(loaded&&n!==lastStuCount){lastStuCount=n;render();}
   }
-}catch(e){if(window.console)console.warn('bd-v23',e);}}
+}catch(e){if(window.console)console.warn('bd-v26-slg',e);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,2000);
 })();
 </script>
 
-<!-- ===== v25: শিক্ষক লগইন + হাজিরা আমদানি — teacherLogins/, teacherLoginIds/, teacherPortal/, teacherAttendance/ (staging) ===== -->
+<!-- ===== v26: শিক্ষক লগইন (Firebase Auth) + পুরোনো হাজিরা আমদানি — teacherLogins/, teacherLoginIds/, teacherPortal/, teacherAttendance/ (staging) ===== -->
 <script>
 (function(){
 'use strict';
@@ -10161,7 +10221,9 @@ var MAIN='px-3 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer bg-br
 var logins={},lastSlips=[],busy=false,loaded=false,loading=false,editKey=null;
 var importing=false,lastImportCheck=0;
 function errMsg(e){var c=(e&&(e.code||e.message))||'';
-  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v2.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
+  var ae=(window.KNSSAuth&&KNSSAuth.authErr)?KNSSAuth.authErr(e):null;
+  if(ae)return ae;
+  if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v3.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
   return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';}
 function fmtDate(ts){if(!ts)return '—';try{return bn(new Date(ts).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}));}catch(e){return '—';}}
 function bdToday(){return (typeof window.bdToday==='function')?window.bdToday():new Date().toISOString().slice(0,10);}
@@ -10178,11 +10240,6 @@ function loginFor(t){
   var ks=Object.keys(logins);
   for(var i=0;i<ks.length;i++){if(String((logins[ks[i]]||{}).teacherRefId)===ref)return {key:ks[i],rec:logins[ks[i]]};}
   return null;
-}
-function sha256hex(text){
-  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
-    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-  });
 }
 function randHex(bytes){
   var a=new Uint8Array(bytes);crypto.getRandomValues(a);
@@ -10208,6 +10265,12 @@ function assignedOf(rec){
   var list=a.map(function(x){var p=String(x).split('|');return [p[0],p[1]||''];})
     .filter(function(x){return CLS.some(function(c){return c[0]===x[0];});});
   return list.length?list:COMBOS.slice(); /* কিছু বরাদ্দ না থাকলে সব শ্রেণি */
+}
+/* Rules-এর জন্য শ্রেণি-ভিত্তিক ম্যাপ: {c6:true,c7:true} — attendance/{date}/{ck} লেখার অনুমতি এতে যাচাই হয় */
+function assignedClassMap(rec){
+  var map={};
+  assignedOf(rec).forEach(function(cb){map[cb[0]]=true;});
+  return map;
 }
 
 /* ---------- পোর্টাল স্ন্যাপশট সিঙ্ক ---------- */
@@ -10286,23 +10349,28 @@ function createLogin(t,password){
   var key=found?found.key:('t'+randHex(8));
   var existing=found?found.rec:null;
   var loginId=existing&&existing.loginId?existing.loginId:makeLoginId();
-  var salt=randHex(16);
-  return sha256hex(salt+':'+key+':'+password).then(function(hash){
-    var rec={loginId:loginId,hash:hash,salt:salt,disabled:false,
+  var startGen=existing&&existing.uid?((+existing.authGen||1)+1):1;
+  return KNSSAuth.createWithGen(loginId,'teacher',password,startGen).then(function(acc){
+    var rec={loginId:loginId,uid:acc.uid,email:acc.email,authGen:acc.gen,disabled:false,
       teacherRefId:String(t.id),name:t.name||'',designation:t.designation||'',subject:t.subject||'',
       allClasses:existing?!!existing.allClasses:true,
       assigned:existing&&Array.isArray(existing.assigned)?existing.assigned:[],
       createdAt:existing&&existing.createdAt?existing.createdAt:Date.now(),updatedAt:Date.now()};
     var up={};
     up['teacherLogins/'+key]=rec;
-    up['teacherLoginIds/'+loginId]=key;
+    up['teacherLoginIds/'+loginId]=acc.email;
+    up['authUsers/'+acc.uid]={role:'teacher',teacherKey:key,teacherRefId:String(t.id),
+      loginId:loginId,active:true,allClasses:rec.allClasses,
+      assignedClasses:assignedClassMap(rec),assigned:rec.assigned,createdAt:Date.now()};
+    if(existing&&existing.uid&&existing.uid!==acc.uid)up['authUsers/'+existing.uid]=null;
     if(existing&&existing.loginId&&existing.loginId!==loginId)up['teacherLoginIds/'+existing.loginId]=null;
     return db().ref().update(up).then(function(){
-      return db().ref('teacherLogins/'+key).once('value');
-    }).then(function(snap){
-      var back=snap.val();
-      if(!back||back.loginId!==loginId||back.hash!==hash)
-        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules Publish করে আবার তৈরি করুন।');
+      return Promise.all([db().ref('teacherLogins/'+key).once('value'),
+        db().ref('authUsers/'+acc.uid).once('value')]);
+    }).then(function(snaps){
+      var back=snaps[0].val(),map=snaps[1].val();
+      if(!back||back.loginId!==loginId||back.uid!==acc.uid||!map||map.teacherKey!==key)
+        throw new Error('সংরক্ষণ যাচাই হয়নি — তালিকা রিফ্রেশ করে দেখুন, না থাকলে Rules v3 Publish করে আবার তৈরি করুন।');
       logins[key]=back;
       return {teacher:t,key:key,loginId:loginId,password:password};
     });
@@ -10311,7 +10379,7 @@ function createLogin(t,password){
 function oneCreate(refId){
   var t=teachers().filter(function(x){return String(x.id)===String(refId);})[0];
   if(!t)return;
-  var isReset=!!loginFor(t);
+  var _f=loginFor(t);var isReset=!!(_f&&_f.rec.uid);
   var custom=prompt((isReset?'নতুন পাসওয়ার্ড বসান':'পাসওয়ার্ড বসান')+' — '+t.name+'\nফাঁকা রাখলে নিজে থেকে শক্ত পাসওয়ার্ড তৈরি হবে। কমপক্ষে ৬ অক্ষর।','');
   if(custom===null)return;
   var password=custom.trim()||genPassword();
@@ -10327,9 +10395,9 @@ function oneCreate(refId){
   }).catch(function(e){busy=false;setStatus('');console.error(e);toast(errMsg(e),'error');});
 }
 function bulkCreate(){
-  var list=teachers().filter(function(t){return !loginFor(t);});
-  if(!list.length){toast('সব শিক্ষকের লগইন ইতিমধ্যে আছে');return;}
-  if(!confirm(bn(list.length)+' জন শিক্ষকের জন্য লগইন তৈরি হবে (নিজে থেকে পাসওয়ার্ডসহ)। চালিয়ে যাবেন?'))return;
+  var list=teachers().filter(function(t){var f=loginFor(t);return !(f&&f.rec.uid);});
+  if(!list.length){toast('সব শিক্ষকের Auth লগইন ইতিমধ্যে আছে');return;}
+  if(!confirm(bn(list.length)+' জন শিক্ষকের জন্য Firebase Auth লগইন তৈরি হবে (নিজে থেকে নতুন পাসওয়ার্ডসহ)। পুরোনো লগইন থাকলে তার পাসওয়ার্ড আর কাজ করবে না — নতুন স্লিপ দিতে হবে। চালিয়ে যাবেন?'))return;
   if(busy)return;busy=true;setStatus(bn(list.length)+' জনের লগইন তৈরি হচ্ছে…');
   var slips=[],chain=Promise.resolve();
   list.forEach(function(t){
@@ -10346,7 +10414,9 @@ function toggleDisable(key){
   var rec=logins[key];if(!rec)return;
   var next=!rec.disabled;
   if(!confirm(next?'এই লগইনটি বন্ধ করবেন? শিক্ষক পোর্টালে ঢুকতে পারবেন না।':'লগইনটি আবার চালু করবেন?'))return;
-  db().ref('teacherLogins/'+key+'/disabled').set(next).then(function(){return load();})
+  var up={};up['teacherLogins/'+key+'/disabled']=next;
+  if(rec.uid)up['authUsers/'+rec.uid+'/active']=!next;
+  db().ref().update(up).then(function(){return load();})
   .then(function(){toast(next?'লগইন বন্ধ করা হয়েছে':'লগইন চালু করা হয়েছে');})
   .catch(function(e){console.error(e);toast(errMsg(e),'error');});
 }
@@ -10355,6 +10425,7 @@ function removeLogin(key){
   if(!confirm('লগইনটি পুরোপুরি মুছে ফেলবেন? শিক্ষকের পোর্টাল তথ্যও মুছে যাবে।'))return;
   var up={};up['teacherLogins/'+key]=null;up['teacherPortal/'+key]=null;
   if(rec.loginId)up['teacherLoginIds/'+rec.loginId]=null;
+  if(rec.uid)up['authUsers/'+rec.uid]=null;
   db().ref().update(up).then(function(){return load();})
   .then(function(){toast('লগইন মুছে ফেলা হয়েছে');})
   .catch(function(e){console.error(e);toast(errMsg(e),'error');});
@@ -10370,7 +10441,17 @@ function saveAssign(){
   });
   if(!all&&!assigned.length){toast('অন্তত একটি শ্রেণি বাছাই করুন, অথবা “সব শ্রেণি” চালু করুন','error');return;}
   if(busy)return;busy=true;setStatus('শ্রেণি বরাদ্দ সংরক্ষণ হচ্ছে…');
-  db().ref('teacherLogins/'+key).update({allClasses:!!all,assigned:all?[]:assigned,updatedAt:Date.now()})
+  var newRec=Object.assign({},rec,{allClasses:!!all,assigned:all?[]:assigned});
+  var up={};
+  up['teacherLogins/'+key+'/allClasses']=!!all;
+  up['teacherLogins/'+key+'/assigned']=all?[]:assigned;
+  up['teacherLogins/'+key+'/updatedAt']=Date.now();
+  if(rec.uid){
+    up['authUsers/'+rec.uid+'/allClasses']=!!all;
+    up['authUsers/'+rec.uid+'/assignedClasses']=assignedClassMap(newRec);
+    up['authUsers/'+rec.uid+'/assigned']=all?[]:assigned;
+  }
+  db().ref().update(up)
   .then(function(){return load();})
   .then(function(){return syncTeachers([key]);})
   .then(function(){
@@ -10505,7 +10586,7 @@ function setSyncReport(t){var el=$('tlg-sync-report');if(el)el.textContent=t||''
 function panelHtml(){
   return '<h3 class="font-serif-bn text-xl font-bold text-brand-900">শিক্ষক লগইন (Teacher Portal)</h3>'
   +'<div class="bg-white border border-brand-200 rounded-2xl p-4 space-y-3">'
-  +'<p class="text-sm text-brand-900">শিক্ষকরা <b>teacher.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে লগইন করে ক্লাসের হাজিরা নিতে পারবেন। হাজিরা প্রথমে আলাদা জায়গায় জমা হয়, তারপর <b>অ্যাডমিন প্যানেল খোলা থাকলেই নিজে থেকে আসল হাজিরায় যোগ হয়ে যায়</b> (হাজিরা পাতা খুললে সঙ্গে সঙ্গে)। পাসওয়ার্ড হ্যাশ করে সংরক্ষণ হয়, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b>।</p>'
+  +'<p class="text-sm text-brand-900">শিক্ষকরা <b>teacher.html</b> পাতায় নিজের আইডি-পাসওয়ার্ড দিয়ে <b>Firebase Auth</b> লগইন করে ক্লাসের হাজিরা নিতে পারবেন। হাজিরা এখন <b>সরাসরি আসল তালিকায় যোগ হয়</b> — ডেটাবেসের নিয়মেই (Rules v3) শিক্ষক শুধু নিজের বরাদ্দ শ্রেণির হাজিরা লিখতে পারবেন, অন্য শ্রেণি বা অন্য তথ্য বদলাতে পারবেন না। “শিক্ষক হাজিরা আমদানি” বোতামটি শুধু পুরোনো জমে থাকা হাজিরার জন্য। <b>পুরোনো হ্যাশ লগইন আর কাজ করবে না</b> — “সবার লগইন তৈরি” চাপলেই নতুন Auth লগইন ও নতুন পাসওয়ার্ড হয়ে যাবে। পাসওয়ার্ড Firebase-এর কাছে থাকে, তাই <b>পাসওয়ার্ড দেখা যাবে না, ভুলে গেলে রিসেট করুন</b>।</p>'
   +'<div class="flex flex-wrap items-end gap-3">'
   +'<label class="text-xs font-bold text-brand-900 flex-1 min-w-[180px]">খুঁজুন<input id="tlg-q" class="'+I+' mt-1" placeholder="নাম / বিষয় / আইডি" oninput="TLG.render()"></label>'
   +'<button type="button" class="'+MAIN+'" onclick="TLG.bulk()">সবার লগইন তৈরি</button>'
@@ -10549,8 +10630,8 @@ function render(){
     var f=loginFor(t);
     return [t.name,t.subject,t.designation,f&&f.rec.loginId].some(function(v){return en(v).toLowerCase().indexOf(q)>-1;});
   });
-  var withLogin=teachers().filter(function(t){return loginFor(t);}).length;
-  setStatus('মোট শিক্ষক '+bn(teachers().length)+' জন · লগইন আছে '+bn(withLogin)+' জনের · দেখানো হচ্ছে '+bn(list.length)+' জন');
+  var withLogin=teachers().filter(function(t){var f=loginFor(t);return f&&f.rec.uid;}).length;
+  setStatus('মোট শিক্ষক '+bn(teachers().length)+' জন · Auth লগইন আছে '+bn(withLogin)+' জনের · দেখানো হচ্ছে '+bn(list.length)+' জন');
   if(!teachers().length){box.innerHTML='<p>শিক্ষক তালিকা খালি। আগে “শিক্ষকমণ্ডলী” থেকে শিক্ষক যোগ করুন।</p>';return;}
   if(!list.length){box.innerHTML='<p>কাউকে পাওয়া যায়নি।</p>'+orphanHtml();return;}
   box.innerHTML='<table class="w-full text-xs sm:text-sm min-w-[860px]"><thead><tr class="text-left bg-brand-50">'
@@ -10558,11 +10639,12 @@ function render(){
     +list.map(function(t){
       var f=loginFor(t),lg=f?f.rec:null,key=f?f.key:'';
       var status=!lg?'<span class="px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 font-bold">লগইন নেই</span>'
+        :!lg.uid?'<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 font-bold">পুরোনো লগইন — আবার তৈরি করুন</span>'
         :lg.disabled?'<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-bold">বন্ধ</span>'
-        :'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">চালু</span>';
+        :'<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">Auth চালু</span>';
       var assignedTxt=!lg?'—':(lg.allClasses||!(lg.assigned&&lg.assigned.length)?'সব শ্রেণি'
         :lg.assigned.map(function(k){var p=String(k).split('|');return comboLabel(p[0],p[1]||'');}).join(', '));
-      var acts='<button type="button" class="'+BTN+'" onclick="TLG.one(\''+t.id+'\')">'+(lg?'পাসওয়ার্ড রিসেট':'লগইন তৈরি')+'</button>';
+      var acts='<button type="button" class="'+BTN+'" onclick="TLG.one(\''+t.id+'\')">'+(lg&&lg.uid?'পাসওয়ার্ড রিসেট':'Auth লগইন তৈরি')+'</button>';
       if(lg)acts+=' <button type="button" class="'+BTN+'" onclick="TLG.editAssign(\''+key+'\')">শ্রেণি বরাদ্দ</button>'
         +' <button type="button" class="'+BTN+'" onclick="TLG.toggle(\''+key+'\')">'+(lg.disabled?'চালু করুন':'বন্ধ করুন')+'</button>'
         +' <button type="button" class="'+BTN+'" onclick="TLG.remove(\''+key+'\')">মুছুন</button>';
@@ -10630,7 +10712,7 @@ window.TLG={render:render,load:load,
   editAssign:editAssign,saveAssign:saveAssign,syncAll:syncAll,
   importNow:function(){importTeacherAttendance({manual:true});},
   reprint:function(){printSlips(lastSlips);},
-  _test:{mergeTeacherAtt:mergeTeacherAtt,makeLoginId:makeLoginId,assignedOf:assignedOf,sha256hex:sha256hex}};
+  _test:{mergeTeacherAtt:mergeTeacherAtt,makeLoginId:makeLoginId,assignedOf:assignedOf,assignedClassMap:assignedClassMap,emailFor:KNSSAuth.emailFor}};
 function tick(){try{
   ensurePanel();
   var panel=$('admin-tab-bf-tealogin');
@@ -10645,7 +10727,7 @@ function tick(){try{
       importTeacherAttendance({});
     }
   }
-}catch(e){if(window.console)console.warn('bd-v25',e);}}
+}catch(e){if(window.console)console.warn('bd-v26-tlg',e);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,2000);
 })();

@@ -344,7 +344,7 @@ $('pass-toggle').innerHTML=ic('eye',20);
 if(typeof bindSchoolLogos==='function'){try{bindSchoolLogos();}catch(e){}}
 
 var NAV=[['home','হোম','home'],['attendance','হাজিরা','cal'],['notice','নোটিশ','bell'],['profile','প্রোফাইল','user']];
-var D=null,cur='home',myKey='',myLoginId='';
+var D=null,cur='home',myKey='',myLoginId='',myUid='';
 var att={date:'',clsIdx:0,state:{},savedExists:false,savedMeta:null,dirty:false,q:'',loadedKey:''};
 
 function bdToday(d){
@@ -354,10 +354,23 @@ function bdToday(d){
 }
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},3400);}
 function db(){return (typeof firebase!=='undefined'&&firebase.database)?firebase.database():null;}
-function sha256hex(text){
-  return crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)).then(function(buf){
-    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
-  });
+function auth(){try{if(typeof fbAuth!=='undefined'&&fbAuth)return fbAuth;}catch(e){}
+  return (typeof firebase!=='undefined'&&firebase.auth)?firebase.auth():null;}
+/* আইডি থেকে ভেতরের ইমেইল: KNSS260622 -> knss260622@teacher.knnss.local (রিসেটে -r2, -r3...) */
+function emailFor(loginId,gen){
+  var local=String(loginId||'').trim().toLowerCase();
+  if(gen&&+gen>1)local+='-r'+gen;
+  return local+'@teacher.knnss.local';
+}
+function authErrText(e){
+  var c=(e&&e.code)||'';
+  if(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email')
+    return 'আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখুন।';
+  if(c==='auth/too-many-requests')return 'অনেকবার ভুল চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।';
+  if(c==='auth/operation-not-allowed')return 'লগইন ব্যবস্থা এখনো চালু হয়নি। স্কুল অফিসকে জানান।';
+  if(c==='auth/network-request-failed')return 'ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।';
+  if(c==='auth/user-disabled')return 'এই লগইনটি বন্ধ আছে। স্কুল অফিসে যোগাযোগ করুন।';
+  return (e&&e.message)||'লগইন হয়নি। আবার চেষ্টা করুন।';
 }
 function toArr(v){if(Array.isArray(v))return v;if(v&&typeof v==='object')return Object.keys(v).sort(function(a,b){return (+a)-(+b);}).map(function(k){return v[k];});return [];}
 function classes(){return toArr(D&&D.classes).filter(function(c){return c&&c.ck;});}
@@ -371,51 +384,63 @@ function isWeekend(date){if(!date)return false;var d=new Date(date+'T12:00:00+06
 function fmtDateBn(date){var m=String(date||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?bn(+m[3]+'/'+(+m[2])+'/'+m[1]):bn(date||'');}
 
 function loginErr(msg){var e=$('login-err');e.textContent=msg||'';e.style.display=msg?'block':'none';}
+/* Firebase Auth লগইন: আইডি -> সূচি থেকে ভেতরের ইমেইল -> Auth যাচাই -> নিজের তথ্য */
+function loadOwn(user,loginId){
+  return db().ref('authUsers/'+user.uid).once('value').then(function(s1){
+    var map=s1.val();
+    if(!map||map.role!=='teacher')throw {code:'knnss/no-mapping'};
+    if(map.active===false)throw {code:'knnss/disabled'};
+    return db().ref('teacherPortal/'+map.teacherKey).once('value').then(function(s2){
+      var snap=s2.val();
+      if(!snap)throw new Error('আপনার তথ্য এখনো পোর্টালে বসানো হয়নি। স্কুল অফিসকে জানান।');
+      myKey=map.teacherKey;myUid=user.uid;myLoginId=loginId||map.loginId||'';
+      return snap;
+    });
+  });
+}
 function doLogin(ev){
   ev.preventDefault();
   var loginId=en($('login-id').value).trim().toUpperCase().replace(/\s+/g,'');
   var pass=$('login-pass').value;
   if(!loginId||!pass){loginErr('শিক্ষক আইডি ও পাসওয়ার্ড দুটোই লিখুন।');return;}
-  if(!db()){loginErr('সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।');return;}
+  if(!db()||!auth()){loginErr('সংযোগ পাওয়া যাচ্ছে না। ইন্টারনেট দেখে আবার চেষ্টা করুন।');return;}
   var btn=$('login-btn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> যাচাই হচ্ছে…';loginErr('');
   var fail=function(msg){btn.disabled=false;btn.textContent='লগইন করুন';loginErr(msg);};
   db().ref('teacherLoginIds/'+loginId).once('value').then(function(s1){
-    var key=s1.val();
-    if(!key)throw new Error('আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখুন।');
-    return db().ref('teacherLogins/'+key).once('value').then(function(s2){
-      var rec=s2.val();
-      if(!rec||rec.loginId!==loginId)throw new Error('আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখুন।');
-      if(rec.disabled)throw new Error('এই লগইনটি বন্ধ আছে। স্কুল অফিসে যোগাযোগ করুন।');
-      return sha256hex((rec.salt||'')+':'+key+':'+pass).then(function(hash){
-        if(hash!==rec.hash)throw new Error('আইডি বা পাসওয়ার্ড ভুল। আবার দেখে লিখুন।');
-        return db().ref('teacherPortal/'+key).once('value').then(function(s3){
-          var snap=s3.val();
-          if(!snap)throw new Error('আপনার তথ্য এখনো পোর্টালে বসানো হয়নি। স্কুল অফিসকে জানান।');
-          myKey=key;myLoginId=loginId;
-          try{sessionStorage.setItem('knnss-teacher-session',JSON.stringify({k:key,id:loginId,at:Date.now()}));}catch(e){}
-          btn.disabled=false;btn.textContent='লগইন করুন';
-          enter(snap);
-          toast('স্বাগতম, '+((snap.profile||{}).name||'')+'!');
-        });
-      });
+    var email=s1.val();
+    if(!email||String(email).indexOf('@')<0)
+      throw new Error('আইডি বা পাসওয়ার্ড ভুল, অথবা লগইন হালনাগাদ হয়নি। স্কুল অফিসে যোগাযোগ করুন।');
+    return auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})
+      .then(function(){return auth().signInWithEmailAndPassword(email,pass);});
+  }).then(function(cred){
+    return loadOwn(cred.user,loginId).catch(function(e){
+      return auth().signOut().catch(function(){}).then(function(){throw e;});
     });
+  }).then(function(snap){
+    btn.disabled=false;btn.textContent='লগইন করুন';
+    enter(snap);
+    toast('স্বাগতম, '+((snap.profile||{}).name||'')+'!');
   }).catch(function(err){
-    var m=(err&&err.message)||'';
-    if(/permission|PERMISSION/i.test(m))fail('পোর্টাল এখনো চালু হয়নি (Rules বাকি)। স্কুল অফিসকে জানান।');
-    else if(/network|offline|disconnected/i.test(m))fail('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।');
-    else fail(m||'লগইন হয়নি। আবার চেষ্টা করুন।');
+    var c=(err&&err.code)||'';
+    if(c==='knnss/disabled')fail('এই লগইনটি বন্ধ আছে। স্কুল অফিসে যোগাযোগ করুন।');
+    else if(c==='knnss/no-mapping')fail('এই আইডির পোর্টাল অনুমতি নেই। স্কুল অফিসে যোগাযোগ করুন।');
+    else if(/permission/i.test(String(c)+' '+((err&&err.message)||'')))
+      fail('পোর্টাল এখনো চালু হয়নি (Rules বাকি)। স্কুল অফিসকে জানান।');
+    else fail(authErrText(err));
   });
 }
 function restore(){
-  var raw=null;try{raw=sessionStorage.getItem('knnss-teacher-session');}catch(e){}
-  if(!raw||!db())return;
-  var s;try{s=JSON.parse(raw);}catch(e){return;}
-  if(!s||!s.k)return;
-  $('skeleton').classList.remove('hidden');
-  db().ref('teacherPortal/'+s.k).once('value').then(function(snap){
-    if(snap.val()){myKey=s.k;myLoginId=s.id||'';enter(snap.val());}
-    else $('skeleton').classList.add('hidden');
-  }).catch(function(){$('skeleton').classList.add('hidden');});
+  if(!db()||!auth())return;
+  var done=false;
+  auth().onAuthStateChanged(function(user){
+    if(done)return;done=true;
+    if(!user)return;
+    $('skeleton').classList.remove('hidden');
+    loadOwn(user,'').then(function(snap){enter(snap);}).catch(function(e){
+      $('skeleton').classList.add('hidden');
+      if(e&&e.code==='knnss/disabled')auth().signOut().catch(function(){});
+    });
+  });
 }
 function enter(snap){
   D=snap;
@@ -433,7 +458,7 @@ function enter(snap){
   window.scrollTo({top:0});
 }
 function refreshData(){
-  if(!myKey||!db()){toast('তথ্য আনা যায়নি। আবার লগইন করুন।');return;}
+  if(!myKey||!db()||!auth()||!auth().currentUser){toast('তথ্য আনা যায়নি। আবার লগইন করুন।');return;}
   toast('নতুন তথ্য আনা হচ্ছে…');
   db().ref('teacherPortal/'+myKey).once('value').then(function(snap){
     if(snap.val()){D=snap.val();att.loadedKey='';renderNav();renderAll();go(cur);toast('তথ্য হালনাগাদ হয়েছে।');}
@@ -441,16 +466,18 @@ function refreshData(){
   }).catch(function(){toast('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।');});
 }
 function logout(){
-  try{sessionStorage.removeItem('knnss-teacher-session');}catch(e){}
-  D=null;myKey='';myLoginId='';
-  $('portal-view').classList.add('hidden');
-  $('site-header').classList.add('hidden');
-  $('bottom-nav').classList.add('hidden');
-  $('btn-logout-top').classList.add('hidden');
-  $('login-view').classList.remove('hidden');
-  $('login-pass').value='';
-  window.scrollTo({top:0});
-  toast('লগআউট হয়েছে।');
+  var finish=function(){
+    D=null;myKey='';myLoginId='';myUid='';
+    $('portal-view').classList.add('hidden');
+    $('site-header').classList.add('hidden');
+    $('bottom-nav').classList.add('hidden');
+    $('btn-logout-top').classList.add('hidden');
+    $('login-view').classList.remove('hidden');
+    $('login-pass').value='';
+    window.scrollTo({top:0});
+    toast('লগআউট হয়েছে।');
+  };
+  if(auth())auth().signOut().then(finish).catch(finish);else finish();
 }
 function renderNav(){
   var html=NAV.map(function(n){
@@ -542,7 +569,7 @@ function renderAttShell(){
     +'<div id="att-list"></div>'
     +'<div class="savebar" id="att-savebar"><span class="txt" id="att-save-txt"></span>'
     +'<button type="button" class="pill primary" id="att-save-btn" onclick="TP.attSave()">হাজিরা সংরক্ষণ</button></div>'
-    +'<p class="sync-note" style="text-align:left">সংরক্ষণ করলে হাজিরা অ্যাডমিন প্যানেলে যোগ হবে। অ্যাডমিন প্যানেল খোলা থাকলে নিজে থেকেই আমদানি হয়; না থাকলে অ্যাডমিন পরের বার প্যানেল খুললেই যোগ হয়ে যাবে।</p>'
+    +'<p class="sync-note" style="text-align:left">সংরক্ষণ করলে হাজিরা সরাসরি অ্যাডমিন প্যানেলের আসল তালিকায় যোগ হবে — অপেক্ষা করতে হবে না। শুধু আপনার বরাদ্দ শ্রেণির হাজিরাই সংরক্ষণ করা যাবে।</p>'
     +'</div>';
 }
 function curCls(){return classes()[att.clsIdx]||null;}
@@ -567,22 +594,23 @@ function attLoad(){
   att.savedMeta=saved.meta;
   att.dirty=false;att.loadedKey=key;
   attRender();
-  /* নিজের পাঠানো (এখনো আমদানি হয়নি) হাজিরা থাকলে সেটাই দেখাও */
+  /* আসল হাজিরা সরাসরি পড়ো (বরাদ্দ শ্রেণি হলেই Rules অনুমতি দেবে) — হালনাগাদ অবস্থা দেখানোর জন্য */
   if(db()&&myKey){
-    db().ref('teacherAttendance/'+att.date+'/'+cls.ck+'/'+myKey).once('value').then(function(snap){
-      var st=snap.val();
-      if(!st||!st.entries||att.loadedKey!==key)return;
-      if((st.sec||'')!==(cls.sec||''))return;
-      var newer=!att.savedMeta||!att.savedMeta.savedAt||(st.savedAt||0)>=att.savedMeta.savedAt;
-      if(!newer)return;
+    db().ref('attendance/'+att.date+'/'+cls.ck).once('value').then(function(snap){
+      var rec=snap.val();
+      if(!rec||!rec.entries||att.loadedKey!==key)return;
+      var meta=(rec.meta&&rec.meta[cls.sec||'all'])||null;
+      var count=0;
       toArr(cls.students).forEach(function(s){
-        var v=st.entries[s.id];
-        if(['P','A','L','V'].indexOf(v)>-1)att.state[s.id]=v;
+        var v=rec.entries[s.id];
+        if(['P','A','L','V'].indexOf(v)>-1){att.state[s.id]=v;count++;}
       });
-      att.savedExists=true;
-      att.savedMeta={savedAt:st.savedAt||0,savedBy:st.savedBy||'',pending:!st.importedAt};
-      att.dirty=false;
-      attRender();
+      if(count>0){
+        att.savedExists=true;
+        att.savedMeta=meta||{savedAt:rec.savedAt||0,savedBy:rec.savedBy||''};
+        att.dirty=false;
+        attRender();
+      }
     }).catch(function(){});
   }
 }
@@ -605,7 +633,6 @@ function attRender(){
       if(att.savedMeta&&att.savedMeta.savedAt){
         try{extra=' · '+bn(new Date(att.savedMeta.savedAt).toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true}));}catch(e){}
       }
-      if(att.savedMeta&&att.savedMeta.pending)extra+=' · অ্যাডমিন প্যানেলে যোগ হওয়ার অপেক্ষায়';
       badge.innerHTML='<span class="saved-badge">সংরক্ষিত'+esc(extra)+'</span>';
     }
     else badge.innerHTML='<span class="saved-badge none">এখনো সংরক্ষণ হয়নি</span>';
@@ -655,33 +682,38 @@ function attSave(){
   var p=D.profile||{};
   var entries={};
   toArr(cls.students).forEach(function(s){entries[s.id]=att.state[s.id]||'P';});
-  var rec={entries:entries,sec:cls.sec||'',classKey:cls.ck,savedAt:Date.now(),
-    savedBy:(p.name||'শিক্ষক')+' ('+(p.loginId||myLoginId)+')',
-    teacherName:p.name||'',loginId:p.loginId||myLoginId};
+  var now=Date.now();
+  var who='শিক্ষক: '+(p.name||'শিক্ষক')+' ('+(p.loginId||myLoginId)+')';
+  /* সরাসরি আসল attendance-এ লেখা — Rules যাচাই করে শিক্ষক এই শ্রেণিতে বরাদ্দ কিনা।
+     শুধু নিজের শাখার শিক্ষার্থীদের entries ও নিজের meta বদলায়, অন্য শাখা অক্ষত থাকে। */
+  var up={savedAt:now,updatedAt:now,savedBy:who};
+  Object.keys(entries).forEach(function(id){up['entries/'+id]=entries[id];});
+  up['meta/'+(cls.sec||'all')]={savedAt:now,savedBy:who,source:'teacher'};
   var btn=$('att-save-btn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> সংরক্ষণ হচ্ছে…';
-  var path='teacherAttendance/'+att.date+'/'+cls.ck+'/'+myKey;
-  db().ref(path).set(rec).then(function(){
+  var path='attendance/'+att.date+'/'+cls.ck;
+  db().ref(path).update(up).then(function(){
     return db().ref(path).once('value');
   }).then(function(snap){
-    var back=snap.val();
-    if(!back||back.savedAt!==rec.savedAt)throw new Error('সংরক্ষণ যাচাই হয়নি — আবার চেষ্টা করুন।');
+    var back=snap.val()||{};
+    var bmeta=(back.meta&&back.meta[cls.sec||'all'])||{};
+    if(bmeta.savedAt!==now)throw new Error('সংরক্ষণ যাচাই হয়নি — আবার চেষ্টা করুন।');
     att.dirty=false;att.savedExists=true;
-    att.savedMeta={savedAt:rec.savedAt,savedBy:rec.savedBy,pending:true};
+    att.savedMeta={savedAt:now,savedBy:who};
     /* পোর্টালের নিজের কপিতেও বসিয়ে দাও, যাতে হোমে সঙ্গে সঙ্গে দেখা যায় */
     D.attendance=D.attendance||{};
     D.attendance[att.date]=D.attendance[att.date]||{};
     var curRec=D.attendance[att.date][cls.ck]||{entries:{},meta:{}};
     curRec.entries=curRec.entries||{};curRec.meta=curRec.meta||{};
     Object.keys(entries).forEach(function(k){curRec.entries[k]=entries[k];});
-    curRec.meta[cls.sec||'all']={savedAt:rec.savedAt,savedBy:rec.savedBy,source:'teacher'};
+    curRec.meta[cls.sec||'all']={savedAt:now,savedBy:who,source:'teacher'};
     D.attendance[att.date][cls.ck]=curRec;
     btn.disabled=false;btn.textContent='হাজিরা সংরক্ষণ';
     attRender();renderHome();
-    toast('হাজিরা সংরক্ষিত হয়েছে — অ্যাডমিন প্যানেলে যোগ হবে।');
+    toast('হাজিরা সংরক্ষিত হয়েছে — অ্যাডমিন প্যানেলে সরাসরি যোগ হয়েছে।');
   }).catch(function(err){
     btn.disabled=false;btn.textContent='হাজিরা সংরক্ষণ';
     var m=(err&&err.message)||'';
-    if(/permission|PERMISSION/i.test(m))toast('অনুমতি নেই — Firebase Rules Publish বাকি। স্কুল অফিসকে জানান।');
+    if(/permission|PERMISSION/i.test(m))toast('অনুমতি নেই — এই শ্রেণি আপনার বরাদ্দে নেই, অথবা Rules Publish বাকি। স্কুল অফিসকে জানান।');
     else toast(m||'সংরক্ষণ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।');
   });
 }
@@ -724,7 +756,7 @@ window.TP={go:go,logout:logout,refresh:refreshData,openClass:openClass,
     btn.innerHTML=ic(show?'eyeOff':'eye',20);
     btn.setAttribute('aria-label',show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখান');
   },
-  _test:{bdToday:bdToday,isWeekend:isWeekend,sha256hex:sha256hex}};
+  _test:{bdToday:bdToday,isWeekend:isWeekend,emailFor:emailFor}};
 restore();
 })();
 </script>
