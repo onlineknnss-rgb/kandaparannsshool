@@ -519,6 +519,7 @@ if(typeof bindSchoolLogos==='function'){try{bindSchoolLogos();}catch(e){}}
 var NAV=[['home','হোম','home'],['attendance','হাজিরা','cal'],['notice','নোটিশ','bell'],['profile','প্রোফাইল','user']];
 var D=null,cur='home',myKey='',myLoginId='',myUid='';
 var att={date:'',clsIdx:0,state:{},savedExists:false,savedMeta:null,dirty:false,q:'',loadedKey:''};
+var liveToday={loaded:false,loading:false,date:'',promise:null};
 
 function bdToday(d){
   d=d||new Date();
@@ -637,21 +638,28 @@ function enter(snap){
   var p=D.profile||{};
   $('side-name').textContent=p.name||'শিক্ষক';
   $('side-meta').textContent=[p.designation,p.subject].filter(Boolean).join(' · ')||'শিক্ষক পোর্টাল';
-  att.date=bdToday();att.clsIdx=0;att.loadedKey='';
-  renderNav();renderAll();go('home');
+  att.date=bdToday();att.clsIdx=0;att.loadedKey='';liveToday={loaded:false,loading:false,date:'',promise:null};
+  renderNav();renderAll();go('home');refreshLiveToday();
   window.scrollTo({top:0});
 }
 function refreshData(){
   if(!myKey||!db()||!auth()||!auth().currentUser){toast('তথ্য আনা যায়নি। আবার লগইন করুন।');return;}
+  if(att.dirty&&!confirm('অসংরক্ষিত হাজিরা পরিবর্তন আছে। নতুন তথ্য আনলে সেগুলো মুছে যাবে। এগিয়ে যাবেন?'))return;
   toast('নতুন তথ্য আনা হচ্ছে…');
   db().ref('teacherPortal/'+myKey).once('value').then(function(snap){
-    if(snap.val()){D=snap.val();att.loadedKey='';renderNav();renderAll();go(cur);toast('তথ্য হালনাগাদ হয়েছে।');}
-    else toast('তথ্য পাওয়া যায়নি। স্কুল অফিসে জানান।');
-  }).catch(function(){toast('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।');});
+    if(!snap.val()){toast('তথ্য পাওয়া যায়নি। স্কুল অফিসে জানান।');return null;}
+    D=snap.val();att.loadedKey='';att.dirty=false;liveToday.loaded=false;
+    renderNav();renderAll();go(cur);
+    /* সিঙ্ক কপি পুরোনো হতে পারে — আজকের আসল হাজিরা লাইভ পড়ে হোম মেলাও */
+    return refreshLiveToday(true);
+  }).then(function(r){if(r!==null)toast('তথ্য হালনাগাদ হয়েছে।');})
+  .catch(function(){toast('ইন্টারনেট সংযোগে সমস্যা। আবার চেষ্টা করুন।');});
 }
 function logout(){
   var finish=function(){
-    D=null;myKey='';myLoginId='';myUid='';
+    D=null;myKey='';myLoginId='';myUid='';cur='home';
+    att={date:'',clsIdx:0,state:{},savedExists:false,savedMeta:null,dirty:false,q:'',loadedKey:''};
+    liveToday={loaded:false,loading:false,date:'',promise:null};
     $('portal-view').classList.add('hidden');
     $('site-header').classList.add('hidden');
     $('bottom-nav').classList.add('hidden');
@@ -679,6 +687,7 @@ function go(view){
   NAV.forEach(function(n){var el=$('view-'+n[0]);if(el)el.classList.toggle('on',n[0]===view);});
   document.querySelectorAll('[data-nav]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-nav')===view);});
   if(view==='attendance')attLoad();
+  if(view==='home'&&D)refreshLiveToday(true);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function photoHtml(url,name,cls,iniCls){
@@ -695,6 +704,38 @@ function savedFor(date,cls){
   var meta=(rec.meta&&rec.meta[cls.sec||'all'])||null;
   return {entries:entries,meta:meta,count:mine.length,total:list.length};
 }
+/* লাইভ আসল হাজিরা (attendance/{date}/{ck}) নিজের কপিতে মেলাও — হোম ও হাজিরা পাতা একই তথ্য দেখাবে।
+   সিঙ্ক কপি (teacherPortal) অ্যাডমিন হালনাগাদ না করলে পুরোনো থাকে; শিক্ষকের সরাসরি সংরক্ষণ সেখানে যায় না। */
+function mergeLiveAttendance(date,cls,rec){
+  if(!D||!date||!cls)return;
+  D.attendance=D.attendance||{};
+  if(!rec||!rec.entries){
+    if(D.attendance[date])delete D.attendance[date][cls.ck];
+    return;
+  }
+  D.attendance[date]=D.attendance[date]||{};
+  D.attendance[date][cls.ck]={entries:rec.entries||{},meta:rec.meta||{}};
+}
+function refreshLiveToday(force){
+  if(!D||!db()||!myKey)return Promise.resolve(false);
+  var today=bdToday();
+  if(liveToday.loading&&liveToday.promise)return liveToday.promise;
+  if(!force&&liveToday.loaded&&liveToday.date===today)return Promise.resolve(true);
+  var seen={},cks=[];
+  classes().forEach(function(c){if(!seen[c.ck]){seen[c.ck]=1;cks.push(c);}});
+  if(!cks.length){liveToday.loaded=true;liveToday.date=today;return Promise.resolve(true);}
+  liveToday.loading=true;
+  liveToday.promise=Promise.all(cks.map(function(c){
+    return db().ref('attendance/'+today+'/'+c.ck).once('value')
+      .then(function(snap){mergeLiveAttendance(today,c,snap.val());return true;})
+      .catch(function(){return false;});
+  })).then(function(){
+    liveToday.loading=false;liveToday.loaded=true;liveToday.date=today;liveToday.promise=null;
+    if(D)renderHome();
+    return true;
+  });
+  return liveToday.promise;
+}
 function renderAll(){renderHome();renderAttShell();renderNotice();renderProfile();}
 function renderHome(){
   var p=D.profile||{},cls=classes(),today=bdToday();
@@ -708,17 +749,18 @@ function renderHome(){
     +'<span class="chip">'+(D.allClasses?'সব শ্রেণি':bn(cls.length)+'টি শ্রেণি')+'</span></div></div></div></div>';
   html+='<div class="stat-grid">'
     +stat('users','আমার শ্রেণি',bn(cls.length)+'টি')
-    +stat('cal','আজ হাজিরা হয়েছে',bn(doneToday)+'/'+bn(cls.length)+' শ্রেণি')
+    +stat('cal','আজ হাজিরা হয়েছে',(liveToday.loaded?bn(doneToday):'—')+'/'+bn(cls.length)+' শ্রেণি')
     +stat('book','মোট শিক্ষার্থী',bn(totalStu)+' জন')
     +stat('bell','মোট নোটিশ',bn(notices().length)+'টি')
     +'</div>';
   html+='<div class="section-title">আজকের হাজিরা</div>';
   if(!cls.length)html+='<div class="card empty">আপনার জন্য কোনো শ্রেণি বরাদ্দ করা হয়নি। স্কুল অফিসকে জানান — অ্যাডমিন প্যানেল থেকে শ্রেণি বরাদ্দ ও “পোর্টাল তথ্য হালনাগাদ” করতে হবে।</div>';
   html+=cls.map(function(c,i){
-    var s=savedFor(today,c),done=s.total&&s.count>=s.total;
+    var s=savedFor(today,c),done=s.total&&s.count>=s.total,partial=!done&&s.count>0;
+    var stTxt=!liveToday.loaded?'যাচাই হচ্ছে…':(done?'হাজিরা হয়েছে':(partial?'আংশিক হয়েছে ('+bn(s.count)+'/'+bn(s.total)+')':'হাজিরা বাকি'));
     return '<button type="button" class="cls-card" onclick="TP.openClass('+i+')">'
       +'<span><b>'+esc(c.label||CLS[c.ck]||c.ck)+'</b><br><span class="sub">'+bn(toArr(c.students).length)+' জন শিক্ষার্থী</span></span>'
-      +'<span class="st '+(done?'done':'todo')+'">'+(done?'হাজিরা হয়েছে':'হাজিরা বাকি')+'</span>'+ic('chev',18)+'</button>';
+      +'<span class="st '+(done?'done':'todo')+'">'+stTxt+'</span>'+ic('chev',18)+'</button>';
   }).join('');
   html+='<div class="section-title">দ্রুত প্রবেশ</div><div class="quick" style="margin-bottom:16px">'
     +quick('cal','হাজিরা নিন','attendance')+quick('bell','আমার নোটিশ','notice')
@@ -758,6 +800,7 @@ function renderAttShell(){
 }
 function curCls(){return classes()[att.clsIdx]||null;}
 function attDate(v){
+  if(!v){var di=$('att-date');if(di)di.value=att.date;return;}
   if(v>bdToday()){toast('ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না।');$('att-date').value=att.date;return;}
   att.date=v;att.loadedKey='';attLoad();
 }
@@ -781,20 +824,22 @@ function attLoad(){
   /* আসল হাজিরা সরাসরি পড়ো (বরাদ্দ শ্রেণি হলেই Rules অনুমতি দেবে) — হালনাগাদ অবস্থা দেখানোর জন্য */
   if(db()&&myKey){
     db().ref('attendance/'+att.date+'/'+cls.ck).once('value').then(function(snap){
+      if(att.loadedKey!==key)return;
       var rec=snap.val();
-      if(!rec||!rec.entries||att.loadedKey!==key)return;
-      var meta=(rec.meta&&rec.meta[cls.sec||'all'])||null;
+      /* লাইভ তথ্যই আসল — হোমের কপিতেও মেলাও, মুছে গেলে পুরোনো 'সংরক্ষিত' দেখাবে না */
+      mergeLiveAttendance(att.date,cls,rec);
+      if(att.date===bdToday()){liveToday.loaded=true;liveToday.date=att.date;renderHome();}
+      if(att.dirty)return; /* শিক্ষক ইতিমধ্যে বদল শুরু করেছেন — লাইভ ফিরলেও অসংরক্ষিত ট্যাপ মুছবে না */
+      var meta=(rec&&rec.meta&&rec.meta[cls.sec||'all'])||null;
       var count=0;
       toArr(cls.students).forEach(function(s){
-        var v=rec.entries[s.id];
+        var v=rec&&rec.entries?rec.entries[s.id]:null;
         if(['P','A','L','V'].indexOf(v)>-1){att.state[s.id]=v;count++;}
+        else att.state[s.id]='P';
       });
-      if(count>0){
-        att.savedExists=true;
-        att.savedMeta=meta||{savedAt:rec.savedAt||0,savedBy:rec.savedBy||''};
-        att.dirty=false;
-        attRender();
-      }
+      att.savedExists=count>0;
+      att.savedMeta=count>0?(meta||{savedAt:(rec&&rec.savedAt)||0,savedBy:(rec&&rec.savedBy)||''}):null;
+      attRender();
     }).catch(function(){});
   }
 }
@@ -858,7 +903,7 @@ function attSave(){
   if(att.date>bdToday()){toast('ভবিষ্যতের তারিখে হাজিরা নেওয়া যাবে না।');return;}
   if(!db()||!myKey){toast('সংযোগ পাওয়া যাচ্ছে না। আবার লগইন করুন।');return;}
   var msgs=[];
-  if(isWeekend(att.date))msgs.push('আজ সাপ্তাহিক ছুটির দিন (শুক্র/শনিবার)। তবু হাজিরা সংরক্ষণ করবেন?');
+  if(isWeekend(att.date))msgs.push((att.date===bdToday()?'আজ':'এই তারিখে')+' সাপ্তাহিক ছুটির দিন (শুক্র/শনিবার)। তবু হাজিরা সংরক্ষণ করবেন?');
   var hn=holidayName(att.date);
   if(hn)msgs.push((att.date===bdToday()?'আজ':'এই তারিখে')+' সরকারি ছুটি: '+hn+'। তবু হাজিরা সংরক্ষণ করবেন?');
   if(att.savedExists)msgs.push('এই দিনের হাজিরা আগেই সংরক্ষিত আছে। নতুন করে সংরক্ষণ করলে আগের তথ্য বদলে যাবে। এগিয়ে যাবেন?');
@@ -892,7 +937,8 @@ function attSave(){
     curRec.meta[cls.sec||'all']={savedAt:now,savedBy:who,source:'teacher'};
     D.attendance[att.date][cls.ck]=curRec;
     btn.disabled=false;btn.textContent='হাজিরা সংরক্ষণ';
-    attRender();renderHome();
+    if(att.date===bdToday()){liveToday.loaded=true;liveToday.date=att.date;}
+    attRender();renderHome();refreshLiveToday(true);
     toast('হাজিরা সংরক্ষিত হয়েছে — অ্যাডমিন প্যানেলে সরাসরি যোগ হয়েছে।');
   }).catch(function(err){
     btn.disabled=false;btn.textContent='হাজিরা সংরক্ষণ';
@@ -940,7 +986,8 @@ window.TP={go:go,logout:logout,refresh:refreshData,openClass:openClass,
     btn.innerHTML=ic(show?'eyeOff':'eye',20);
     btn.setAttribute('aria-label',show?'পাসওয়ার্ড লুকান':'পাসওয়ার্ড দেখান');
   },
-  _test:{bdToday:bdToday,isWeekend:isWeekend,emailFor:emailFor}};
+  _test:{bdToday:bdToday,isWeekend:isWeekend,emailFor:emailFor,savedFor:savedFor,mergeLiveAttendance:mergeLiveAttendance,
+    setD:function(v){D=v;},getD:function(){return D;},renderHome:renderHome,refreshLiveToday:refreshLiveToday,setLiveLoaded:function(v){liveToday.loaded=!!v;liveToday.date=bdToday();}}};
 restore();
 })();
 </script>

@@ -310,6 +310,7 @@ a{color:#70263F}
 .cal .day{background:rgba(255,255,255,.50);border:1px solid rgba(255,255,255,.90);color:#3d1022;
  backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%)}
 .cal .day.blank{background:transparent;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.cal .day.today{outline:2px solid #70263F;outline-offset:-2px;font-weight:800}
 .cal .day.P{background:rgba(167,243,208,.55);border-color:rgba(255,255,255,.90);color:#1E4620}
 .cal .day.A{background:rgba(253,186,201,.55);border-color:rgba(255,255,255,.90);color:#6B1029}
 .cal .day.L{background:rgba(251,191,140,.55);border-color:rgba(255,255,255,.90);color:#6B4E00}
@@ -479,6 +480,11 @@ var BOTTOM=[['home','হোম','home'],['notice','নোটিশ','bell'],['at
 var D=null, cur='home', attMonth='';
 
 function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove('show');},3200);}
+function bdToday(d){
+  d=d||new Date();
+  try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
+  catch(e){return new Date(d.getTime()+6*3600000).toISOString().slice(0,10);}
+}
 /* v27: পোর্টালের আলাদা Firebase app — একই ব্রাউজারে অ্যাডমিন লগইন থাকলেও তা বদলাবে না।
    Auth সেশন app-এর নাম অনুযায়ী আলাদা জমা থাকে (firebase:authUser:<key>:<appName>),
    তাই পোর্টালে লগইন করলে অ্যাডমিন প্যানেলের [DEFAULT] সেশন অক্ষত থাকে। */
@@ -596,7 +602,7 @@ function refreshData(){
 }
 function logout(){
   var finish=function(){
-    D=null;myKey='';myUid='';myLoginId='';
+    D=null;myKey='';myUid='';myLoginId='';cur='home';attMonth='';
     $('portal-view').classList.add('hidden');
     $('site-header').classList.add('hidden');
     $('bottom-nav').classList.add('hidden');
@@ -608,7 +614,7 @@ function logout(){
   };
   if(auth())auth().signOut().then(finish).catch(finish);else finish();
 }
-function noticeCount(){return (D&&D.notices||[]).length;}
+function noticeCount(){return toArr(D&&D.notices).length;}
 function renderNav(){
   $('side-nav').innerHTML=NAV.map(function(n){
     return '<button type="button" class="navbtn" data-nav="'+n[0]+'" onclick="SP.go(\''+n[0]+'\')">'+ic(n[2],20)+esc(n[1])
@@ -635,6 +641,14 @@ function photoHtml(p,cls,iniCls){
 }
 function attSummary(){
   var a=(D&&D.attendance)||{},s=a.summary||{};
+  /* ক্যালেন্ডারের দিনগুলো থাকলে সেখান থেকেই হিসাব — হোমের হার ও হাজিরা পাতার সংখ্যা সবসময় মিলবে */
+  var days=a.days||{},dk=Object.keys(days);
+  if(dk.length){
+    s={present:0,absent:0,late:0,leave:0,total:0};
+    dk.forEach(function(d){var v=days[d];
+      if(v==='P'){s.present++;s.total++;}else if(v==='A'){s.absent++;s.total++;}
+      else if(v==='L'){s.late++;s.total++;}else if(v==='V'){s.leave++;s.total++;}});
+  }
   var total=+s.total||0,leave=+s.leave||0,present=+s.present||0,late=+s.late||0;
   var denom=total-leave;
   return {present:present,absent:+s.absent||0,late:late,leave:leave,total:total,
@@ -645,13 +659,15 @@ function normD(){if(!D)return;D.results=toArr(D.results);D.notices=toArr(D.notic
   D.results.forEach(function(r){if(r)r.subjects=toArr(r.subjects);});
   if(D.fee)D.fee.payments=toArr(D.fee.payments);}
 function latestResult(){
-  var rs=(D&&D.results)||[];
-  return rs.length?rs[rs.length-1]:null;
+  var rs=((D&&D.results)||[]).slice();
+  if(!rs.length)return null;
+  rs.sort(function(a,b){return ((+a.year||0)-(+b.year||0))||((a.at||0)-(b.at||0));});
+  return rs[rs.length-1];
 }
 function syncNote(){
   if(!D||!D.updatedAt)return '';
   var d=new Date(D.updatedAt);
-  return '<p class="sync-note">তথ্য হালনাগাদ: '+bn(d.toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}))+' · কোনো তথ্য ভুল মনে হলে স্কুল অফিসে জানাও।</p>';
+  return '<p class="sync-note">তথ্য হালনাগাদ: '+bn(d.toLocaleString('bn-BD',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true}))+' · কোনো তথ্য ভুল মনে হলে স্কুল অফিসে জানাও। <button type="button" class="pill ghost" style="padding:4px 14px;font-size:12.5px;margin-left:6px" onclick="SP.refresh()">নতুন তথ্য আনো</button></p>';
 }
 function emptyState(icon,title,sub){
   return '<div class="empty"><div class="tile t-amber">'+ic(icon,26)+'</div><b>'+esc(title)+'</b>'+esc(sub)+'</div>';
@@ -710,7 +726,7 @@ function renderAttendance(){
   var a=D.attendance||{},days=a.days||{},s=attSummary();
   var months=Object.keys(days).reduce(function(acc,d){acc[d.slice(0,7)]=1;return acc;},{});
   var mk=Object.keys(months).sort();
-  if(!attMonth||!months[attMonth])attMonth=mk.length?mk[mk.length-1]:new Date().toISOString().slice(0,7);
+  if(!attMonth||!months[attMonth])attMonth=mk.length?mk[mk.length-1]:bdToday().slice(0,7);
   var y=+attMonth.slice(0,4),mo=+attMonth.slice(5,7);
   var first=new Date(Date.UTC(y,mo-1,1)),dim=new Date(Date.UTC(y,mo,0)).getUTCDate();
   var lead=(first.getUTCDay()+1)%7; /* শনিবার থেকে সপ্তাহ শুরু */
@@ -719,7 +735,7 @@ function renderAttendance(){
   var lab={P:'উপস্থিত',A:'অনুপস্থিত',L:'দেরি',V:'ছুটি'};
   for(var d=1;d<=dim;d++){
     var key=attMonth+'-'+String(d).padStart(2,'0'),st=days[key];
-    cells+='<div class="day '+(st||'')+'">'+bn(d)+(st?'<small>'+lab[st]+'</small>':'')+'</div>';
+    cells+='<div class="day '+(st||'')+(key===bdToday()?' today':'')+'">'+bn(d)+(st?'<small>'+lab[st]+'</small>':'')+'</div>';
   }
   var opts=mk.map(function(m){
     return '<option value="'+m+'"'+(m===attMonth?' selected':'')+'>'+MONTHS[+m.slice(5,7)-1]+' '+bn(m.slice(0,4))+'</option>';
@@ -756,7 +772,7 @@ function renderResult(){
           +(x.kind==='continuous'?' <span class="chip amber" style="padding:1px 9px;font-size:11.5px">ধারাবাহিক</span>':'')
           +(comp.length?'<div style="font-size:12.5px;color:var(--muted)">'+comp.join(' · ')+'</div>':'')
           +(x.compFailNote?'<div class="fail" style="font-size:12.5px">'+esc(x.compFailNote)+'</div>':'')
-          +'</td><td>'+(x.abs?'<span class="fail">অনুপস্থিত</span>':bn(x.obt)+' / '+bn(x.full))+'</td>'
+          +'</td><td>'+(x.abs?'<span class="fail">অনুপস্থিত</span>':(x.obt==null?'—':bn(x.obt)+' / '+bn(x.full)))+'</td>'
           +'<td>'+(x.abs?'—':bn((+x.gp||0).toFixed(2)))+'</td>'
           +'<td class="'+(x.g==='F'?'fail':'pass')+'">'+esc(x.abs?'—':(x.g||''))+'</td></tr>';
       }).join('');
@@ -790,7 +806,7 @@ function renderFee(){
     +stat('wallet',due>0?'t-crimson':'t-green',due==null?'—':money(due),'বেতন বকেয়া (আনুমানিক)')
     +stat('check','t-teal',money(paid),'মোট পরিশোধ')
     +stat('cal','t-amber',f.monthly?money(f.monthly):'—','মাসিক বেতন')
-    +stat('book','t-violet',bn(pays.length),'পরিশোধের সংখ্যা')
+    +stat('book','t-violet',bn(f.paymentCount==null?pays.length:f.paymentCount),'পরিশোধের সংখ্যা')
     +'</div>'
     +'<div class="card"><h3>পরিশোধের ইতিহাস</h3>'
     +(rows?'<div class="scroll-x"><table class="tbl"><thead><tr><th>তারিখ</th><th>বিবরণ</th><th>টাকা</th><th>মাধ্যম</th><th>রশিদ</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
@@ -826,7 +842,7 @@ function renderProfile(){
 function renderAll(){renderHome();renderNotice();renderAttendance();renderResult();renderFee();renderProfile();}
 
 window.SP={
-  go:go,logout:logout,refresh:refreshData,_test:{emailFor:emailFor},
+  go:go,logout:logout,refresh:refreshData,_test:{emailFor:emailFor,bdToday:bdToday,attSummary:attSummary,latestResult:latestResult,setD:function(v){D=v;normD();}},
   attMonth:function(v){attMonth=v;renderAttendance();},
   togglePass:function(btn){
     var i=$('login-pass'),show=i.type==='password';

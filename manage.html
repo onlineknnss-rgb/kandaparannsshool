@@ -5620,6 +5620,8 @@ async function attSave(){
     await db().ref(`attendance/${date}/${ck}`).update(up);
     attDirty=false; attSavedExists=true; attSavedMeta={savedAt:now,savedBy:who};
     toast('হাজিরা সংরক্ষিত হয়েছে');
+    try{ if(window.SLG&&SLG.syncAll) SLG.syncAll({auto:true,quiet:true}); }catch(e2){}
+    try{ if(window.TLG&&TLG.syncAll) TLG.syncAll({auto:true,quiet:true}); }catch(e2){}
     attAfterSave(date,ck,sec);
     attRender();
   }catch(e){ err(e); }
@@ -9743,6 +9745,7 @@ function secondaryAuth(){
 function createAccount(email,password){
   var a=secondaryAuth();
   return a.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function(){})
+    .then(function(){return a.signOut().catch(function(){});})
     .then(function(){return a.createUserWithEmailAndPassword(email,password);})
     .then(function(cred){
       var uid=cred.user.uid;
@@ -9801,6 +9804,7 @@ function errMsg(e){var c=(e&&(e.code||e.message))||'';
   if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v3.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
   return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';}
 function fmtDate(ts){if(!ts)return '—';try{return bn(new Date(ts).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}));}catch(e){return '—';}}
+function bdNowParts(){try{var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');return {y:+p[0],m:+p[1],d:+p[2]};}catch(e){var n=new Date();return {y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()};}}
 
 function students(){
   try{return (typeof stuAll==='function')?stuAll().filter(function(s){return (s.studentStatus||'regular')!=='archived';}):[];}
@@ -9811,7 +9815,7 @@ function genPassword(){
   return Array.from(a).map(function(b){return chars[b%chars.length];}).join('');
 }
 function makeLoginId(st,taken){
-  var year=String(new Date().getFullYear()).slice(2);
+  var year=String(bdNowParts().y).slice(2);
   var cls=String(st.classKey||'').replace(/\D/g,'')||'0';
   var roll=String(parseInt(en(st.roll),10)||0).padStart(2,'0');
   var base='KNSS'+year+cls.padStart(2,'0')+roll,id=base,n=1;
@@ -9827,10 +9831,10 @@ function takenIds(){
 function normCk(ck){ck=String(ck||'');return /^[6-9]$|^10$/.test(ck)?'c'+ck:ck;}
 function feeDueCalc(monthly,session,salaryPaid,now){
   monthly=+monthly||0;salaryPaid=+salaryPaid||0;
-  var y=+session||now.getFullYear(),months;
-  if(y<now.getFullYear())months=12;
-  else if(y>now.getFullYear())months=0;
-  else months=now.getMonth()+1;
+  var bp=bdNowParts(),y=+session||bp.y,months;
+  if(y<bp.y)months=12;
+  else if(y>bp.y)months=0;
+  else months=bp.m;
   return Math.max(0,monthly*months-salaryPaid);
 }
 function toArr(v){if(Array.isArray(v))return v;if(v&&typeof v==='object')return Object.keys(v).sort(function(a,b){return (+a)-(+b);}).map(function(k){return v[k];});return [];}
@@ -9861,7 +9865,7 @@ function buildSnapshots(list,ctx){
           abs:x.abs||0,opt:!!x.opt,kind:x.kind||'main',cr:x.cr==null?null:+x.cr,mc:x.mc==null?null:+x.mc,
           pr:x.pr==null?null:+x.pr,compFailNote:x.compFailNote||''};})});
     });
-    results.sort(function(a,b){return (a.at||0)-(b.at||0);});
+    results.sort(function(a,b){return ((+a.year||0)-(+b.year||0))||((a.at||0)-(b.at||0));});
     var pays=ctx.payments.filter(function(r){
       return normCk(r.ck)===st.classKey&&String(en(r.roll))===String(en(st.roll));
     }).map(function(r){
@@ -9869,9 +9873,14 @@ function buildSnapshots(list,ctx){
         at:r.at||0,type:r.type||'',label:r.label||r.type||'ফি',amount:+r.amount||0,
         trx:r.trx||'',method:r.method||'অনলাইন',invoice:r.invoice_id||''};
     }).sort(function(a,b){return b.at-a.at;});
-    var session=String(ctx.feeCfg.session||new Date().getFullYear());
+    var session=String(ctx.feeCfg.session||bdNowParts().y);
     var monthly=+((ctx.feeCfg.salary||{})[st.classKey])||0;
-    var salaryPaid=pays.filter(function(p){return p.type==='salary';}).reduce(function(a,p){return a+p.amount;},0);
+    var salaryPaid=pays.filter(function(p){
+      if(p.type!=='salary')return false;
+      if(!p.at)return true;
+      try{return +new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric'}).format(new Date(p.at))===+session;}
+      catch(e){return new Date(p.at).getFullYear()===+session;}
+    }).reduce(function(a,p){return a+p.amount;},0);
     var lg=logins[st.id]||{};
     out[st.id]={
       updatedAt:Date.now(),
@@ -9886,13 +9895,13 @@ function buildSnapshots(list,ctx){
       attendance:{days:days,summary:sum},
       results:results,
       fee:{session:session,monthly:monthly,due:monthly?feeDueCalc(monthly,session,salaryPaid,new Date()):null,
-        paidTotal:pays.reduce(function(a,p){return a+p.amount;},0),payments:pays.slice(0,60)}
+        paidTotal:pays.reduce(function(a,p){return a+p.amount;},0),paymentCount:pays.length,payments:pays.slice(0,60)}
     };
   });
   return out;
 }
 function loadCtx(){
-  var year=new Date().getFullYear();
+  var year=bdNowParts().y;
   var notices=[];
   try{
     notices=((typeof appState!=='undefined'&&appState.notices)||[]).slice(0,30).map(function(n){
@@ -9901,7 +9910,7 @@ function loadCtx(){
     });
   }catch(e){}
   return Promise.all([
-    db().ref('attendance').orderByKey().startAt(year+'-01-01').endAt(year+'-12-31').once('value'),
+    db().ref('attendance').orderByKey().startAt((year-1)+'-01-01').endAt(year+'-12-31').once('value'),
     db().ref('rm/exams').once('value'),db().ref('rm/results').once('value'),db().ref('rm/meta').once('value'),
     db().ref('feeSettings/config').once('value'),
     db().ref('feePayments').orderByChild('at').limitToLast(2000).once('value')
@@ -9955,7 +9964,7 @@ function syncAll(opts){
     if(rep.notReady.length)msg+=' রেজাল্ট তৈরি হয়নি: '+rep.notReady.join(', ')+'।';
     if(rep.archived.length)msg+=' আর্কাইভড (পোর্টালে যাবে না): '+rep.archived.join(', ')+'।';
     setSyncReport('শেষ সিঙ্ক: '+msg);
-    toast(rep.entries?msg:'ফলাফল পোর্টালে যায়নি — আগে রেজাল্ট তৈরি করুন (বিস্তারিত স্টুডেন্ট লগইন পাতায়)');
+    if(!(opts&&opts.quiet))toast(rep.entries?msg:'ফলাফল পোর্টালে যায়নি — আগে রেজাল্ট তৈরি করুন (বিস্তারিত স্টুডেন্ট লগইন পাতায়)');
   }).catch(function(e){busy=false;setStatus('');console.error(e);toast(errMsg(e),'error');});
 }
 
@@ -10226,7 +10235,11 @@ function errMsg(e){var c=(e&&(e.code||e.message))||'';
   if(/permission/i.test(String(c)))return 'অনুমতি নেই (permission-denied) — Firebase Rules Publish করতে হবে: firebase-rules-complete-v3.txt-এর পুরোটা Rules-এ বসিয়ে Publish করুন।';
   return 'ব্যর্থ হয়েছে'+(c?' — '+c:'')+'। আবার চেষ্টা করুন।';}
 function fmtDate(ts){if(!ts)return '—';try{return bn(new Date(ts).toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'}));}catch(e){return '—';}}
-function bdToday(){return (typeof window.bdToday==='function')?window.bdToday():new Date().toISOString().slice(0,10);}
+function bdToday(){
+  if(typeof window.bdToday==='function')return window.bdToday();
+  try{return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+  catch(e){return new Date(Date.now()+6*3600000).toISOString().slice(0,10);}
+}
 function teachers(){
   try{return (typeof appState!=='undefined'&&Array.isArray(appState.teachers))?appState.teachers:[];}
   catch(e){return [];}
@@ -10289,7 +10302,7 @@ function buildSnapshots(keys,ctx){
     var combos=assignedOf(rec);
     var classes=combos.map(function(cb){
       var ck=cb[0],sec=cb[1];
-      var list=allStu.filter(function(s){return s.classKey===ck&&(!sec||(s.section||'')===sec);})
+      var list=allStu.filter(function(s){return s.classKey===ck&&(!sec||(s.section||'')===sec||(!(s.section||'')&&sec==='ক'));})
         .sort(function(a,b){return String(a.section||'').localeCompare(String(b.section||''))||((+en(a.roll)||0)-(+en(b.roll)||0));})
         .map(function(s){return {id:s.id,name:s.name||'',roll:s.roll||'',section:s.section||'',
           photo:(typeof normalizePhotoUrl==='function')?normalizePhotoUrl(s.photo):(s.photo||'')};});
@@ -10322,24 +10335,25 @@ function buildSnapshots(keys,ctx){
 function syncTeachers(keys){
   keys=(keys||[]).filter(function(k){return logins[k];});
   if(!keys.length)return Promise.resolve(0);
-  var year=new Date().getFullYear();
-  return db().ref('attendance').orderByKey().startAt(year+'-01-01').endAt(year+'-12-31').once('value')
+  var year=+bdToday().slice(0,4);
+  return db().ref('attendance').orderByKey().startAt((year-1)+'-01-01').endAt(year+'-12-31').once('value')
     .then(function(s){
       var snaps=buildSnapshots(keys,{attendance:s.val()||{}}),up={};
       Object.keys(snaps).forEach(function(k){up['teacherPortal/'+k]=snaps[k];});
       return db().ref().update(up).then(function(){return keys.length;});
     });
 }
-function syncAll(){
-  if(!loaded){load().then(syncAll).catch(function(e){toast(errMsg(e),'error');});return;}
+function syncAll(opts){
+  opts=opts||{};
+  if(!loaded){if(!opts.auto)load().then(function(){syncAll(opts);}).catch(function(e){toast(errMsg(e),'error');});return;}
   var keys=Object.keys(logins);
-  if(!keys.length){toast('আগে অন্তত একজন শিক্ষকের লগইন তৈরি করুন');return;}
-  if(busy)return;busy=true;setStatus('শিক্ষক পোর্টালের তথ্য হালনাগাদ হচ্ছে…');
+  if(!keys.length){if(!opts.auto)toast('আগে অন্তত একজন শিক্ষকের লগইন তৈরি করুন');return;}
+  if(busy)return;busy=true;if(!opts.quiet)setStatus('শিক্ষক পোর্টালের তথ্য হালনাগাদ হচ্ছে…');
   syncTeachers(keys).then(function(n){
     busy=false;render();
     setSyncReport('শেষ সিঙ্ক: '+bn(n)+' জন শিক্ষকের পোর্টাল তথ্য হালনাগাদ হয়েছে (শ্রেণির শিক্ষার্থী তালিকা, নোটিশ ও হাজিরার কপিসহ)।');
-    toast(bn(n)+' জন শিক্ষকের পোর্টাল তথ্য হালনাগাদ হয়েছে');
-  }).catch(function(e){busy=false;setStatus('');console.error(e);toast(errMsg(e),'error');});
+    if(!opts.quiet)toast(bn(n)+' জন শিক্ষকের পোর্টাল তথ্য হালনাগাদ হয়েছে');
+  }).catch(function(e){busy=false;setStatus('');console.error(e);if(!opts.quiet)toast(errMsg(e),'error');});
 }
 
 /* ---------- লগইন তৈরি / রিসেট / বন্ধ / শ্রেণি বরাদ্দ ---------- */
@@ -10730,6 +10744,81 @@ function tick(){try{
 }catch(e){if(window.console)console.warn('bd-v26-tlg',e);}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',tick);else tick();
 setInterval(tick,2000);
+})();
+</script>
+
+
+<!-- ===== v27: অ্যাডমিন নয় এমন লগইন শনাক্তকরণ =====
+     শিক্ষক/শিক্ষার্থী পোর্টালে একই ব্রাউজারে লগইন করলে (v26 পর্যন্ত) অ্যাডমিনের
+     সেশন বদলে যেত; তখন প্যানেল খুললে সব তথ্যে permission-denied আসত আর
+     ভুল করে "Rules-এ students যোগ করুন" বার্তা দেখাত। এখন আসল কারণ দেখানো হয়। -->
+<script>
+(function(){
+'use strict';
+var state={checkedUid:null,nonAdmin:null};
+function roleFromEmail(email){
+  email=String(email||'').toLowerCase();
+  if(email.slice(-20)==='@student.knnss.local')return 'student';
+  if(email.slice(-20)==='@teacher.knnss.local')return 'teacher';
+  return null;
+}
+function roleBn(r){return r==='teacher'?'শিক্ষক':(r==='student'?'শিক্ষার্থী':'অন্য ব্যবহারকারী');}
+function showBanner(info){
+  state.nonAdmin=info;
+  var old=document.getElementById('knnss-nonadmin-banner');
+  if(old)old.remove();
+  var d=document.createElement('div');
+  d.id='knnss-nonadmin-banner';
+  d.setAttribute('role','alert');
+  d.style.cssText='position:fixed;inset:0;z-index:200000;background:rgba(35,20,25,.72);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+  var who=info.loginId?(' ('+info.loginId+')'):'';
+  d.innerHTML='<div style="background:#FFF7EC;color:#292522;max-width:440px;width:100%;border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.4);border:2px solid #70263F">'
+    +'<h3 style="margin:0 0 10px;font-size:19px;color:#512033">তুমি অ্যাডমিন হিসেবে লগইন নেই</h3>'
+    +'<p style="margin:0 0 8px;font-size:14.5px;line-height:1.7">এই ব্রাউজারে এখন <b>'+roleBn(info.role)+'</b> হিসেবে'+who+' লগইন আছে, অ্যাডমিন হিসেবে নয়। তাই শিক্ষার্থীসহ অ্যাডমিনের তথ্য দেখা যাচ্ছে না — তথ্য হারায়নি, Rules-ও ঠিক আছে।</p>'
+    +'<p style="margin:0 0 16px;font-size:14.5px;line-height:1.7">নিচের বোতামে লগআউট করে অ্যাডমিনের মোবাইল/ইমেইল ও পাসওয়ার্ড দিয়ে আবার ঢোকো। শিক্ষক/শিক্ষার্থী পোর্টাল পরীক্ষা করতে চাইলে আলাদা ব্রাউজার বা Incognito ব্যবহার করো।</p>'
+    +'<button type="button" id="knnss-nonadmin-logout" style="width:100%;padding:13px;border:0;border-radius:999px;background:#70263F;color:#fff;font-size:15px;font-weight:700;cursor:pointer">লগআউট করে অ্যাডমিন হিসেবে ঢুকি</button>'
+    +'</div>';
+  document.body.appendChild(d);
+  document.getElementById('knnss-nonadmin-logout').onclick=function(){
+    d.remove();state.nonAdmin=null;state.checkedUid=null;
+    if(typeof adminLogout==='function')adminLogout();
+    else if(typeof fbAuth!=='undefined'&&fbAuth)fbAuth.signOut();
+  };
+  fixStuBanner();
+}
+function fixStuBanner(){
+  if(!state.nonAdmin)return;
+  document.querySelectorAll('.stu-error-box').forEach(function(b){
+    if(b.textContent&&b.textContent.indexOf('Rules')>=0){
+      b.textContent='শিক্ষার্থীর তথ্য দেখা যাচ্ছে না, কারণ এই ব্রাউজারে '+roleBn(state.nonAdmin.role)+' হিসেবে লগইন আছে, অ্যাডমিন হিসেবে নয়। লগআউট করে অ্যাডমিন হিসেবে ঢুকলেই তালিকা ফিরবে।';
+      b.classList.remove('hidden');
+    }
+  });
+}
+function check(user){
+  if(!user){state.checkedUid=null;state.nonAdmin=null;
+    var old=document.getElementById('knnss-nonadmin-banner');if(old)old.remove();return;}
+  if(state.checkedUid===user.uid)return;
+  state.checkedUid=user.uid;
+  var role=roleFromEmail(user.email);
+  if(role){showBanner({role:role,loginId:String(user.email||'').split('@')[0].toUpperCase()});return;}
+  /* ইমেইল দেখে বোঝা না গেলে authUsers ম্যাপিং দেখা হয় (নিজেরটা পড়া যায়) */
+  try{
+    firebase.database().ref('authUsers/'+user.uid).once('value').then(function(snap){
+      var m=snap.val();
+      if(m&&(m.role==='student'||m.role==='teacher'))
+        showBanner({role:m.role,loginId:m.loginId||''});
+    }).catch(function(){});
+  }catch(e){}
+}
+function start(){
+  var a=(typeof fbAuth!=='undefined'&&fbAuth)?fbAuth:null;
+  if(!a){setTimeout(start,500);return;}
+  a.onAuthStateChanged(check);
+  setInterval(fixStuBanner,1500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+window.__knssNonAdminCheck={roleFromEmail:roleFromEmail,_state:state};
 })();
 </script>
 
